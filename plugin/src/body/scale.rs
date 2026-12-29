@@ -4,8 +4,9 @@
 //! Provenance: original code; plane geometry. The limit is that of docs/decisions/201-assumed.md.
 
 use crate::build::Given;
-use crate::build::page::{View, near};
+use crate::build::page::{P, View, near};
 use crate::build::true_scale::{Compared, LIMIT, all};
+use std::cmp::Ordering;
 
 /// What the sizes of a view say about its scale.
 #[derive(Clone, Debug, PartialEq)]
@@ -25,9 +26,14 @@ pub struct Fit {
 pub struct Misfit {
     /// Its number in the file.
     pub size: usize,
-    /// What it says, and what its lines measure, in mm.
+    /// What it says, and what its lines measure, in mm; and by how much that can be off.
     pub says: f64,
     pub lines: f64,
+    pub off: f64,
+    /// Whether it runs along the paper's x, and its y: both for a round, none when it runs aslant.
+    pub along: [bool; 2],
+    /// The middle of its view, on the page as it is turned.
+    pub view: P,
 }
 
 impl Fit {
@@ -37,26 +43,48 @@ impl Fit {
         [points * self.by, LIMIT * self.by * (1.0 + beyond)]
     }
 
+    /// Points: the longest size that says so.
+    fn long(&self) -> Option<f64> {
+        let both = self.longest.iter().flatten().copied();
+        both.max_by(f64::total_cmp)
+    }
+
+    /// Whether another view is drawn in this scale too.
+    fn is_as(&self, other: &Fit) -> bool {
+        let slip = |f: &Fit| f.long().map_or(0.0, |long| LIMIT / long);
+        near(self.by, other.by, (slip(self) + slip(other)) * self.by)
+    }
+
     /// The same scale for a view in line with this one that has no size of its own: the way that both share is as long in both, so
     /// they are drawn equally large. What is measured with it says "check this" like all that is measured.
     pub fn lent(&self) -> Fit {
-        let longest = self
-            .longest
-            .iter()
-            .flatten()
-            .copied()
-            .max_by(f64::total_cmp);
         Fit {
-            longest: [longest; 2],
+            longest: [self.long(); 2],
             ..self.clone()
         }
     }
 }
 
+/// mm: by how much a length of so many points can be off in this scale, which a size of `long` points says.
+fn slip(points: f64, by: f64, long: f64) -> f64 {
+    LIMIT * (1.0 + points / long) * by
+}
+
 fn fits(c: &Compared, pivot: &Compared) -> bool {
     let by = pivot.mm / pivot.points;
-    let slip = LIMIT * (1.0 + c.points / pivot.points);
-    near(c.points * by, c.mm, slip * by)
+    near(c.points * by, c.mm, slip(c.points, by, pivot.points))
+}
+
+/// `long`: as in `slip`.
+fn misfit(v: &View, c: &Compared, by: f64, long: f64) -> Misfit {
+    Misfit {
+        size: c.given.size,
+        says: c.mm,
+        lines: c.points * by,
+        off: slip(c.points, by, long),
+        along: c.along,
+        view: [(v.x0 + v.x1) / 2.0, (v.y0 + v.y1) / 2.0],
+    }
 }
 
 /// `sizes`: all that the drawing gives, also those for reference.
@@ -67,7 +95,7 @@ pub fn fit(v: &View, sizes: &[&Given]) -> Option<Fit> {
     let pivot = all.iter().max_by(|a, b| {
         (count(a), a.given.one_reading, a.points)
             .partial_cmp(&(count(b), b.given.one_reading, b.points))
-            .unwrap_or(std::cmp::Ordering::Equal)
+            .unwrap_or(Ordering::Equal)
     })?;
     let (with, without): (Vec<&Compared>, Vec<&Compared>) =
         all.iter().partition(|c| fits(c, pivot));
@@ -80,12 +108,8 @@ pub fn fit(v: &View, sizes: &[&Given]) -> Option<Fit> {
         along.max_by(f64::total_cmp)
     };
     let by = pivot.mm / pivot.points;
-    let misfit = |c: &&Compared| Misfit {
-        size: c.given.size,
-        says: c.mm,
-        lines: c.points * by,
-    };
-    let mut against: Vec<Misfit> = without.iter().map(misfit).collect();
+    let its = without.iter().map(|c| misfit(v, c, by, pivot.points));
+    let mut against: Vec<Misfit> = its.collect();
     against.sort_by_key(|m| m.size);
     against.dedup_by_key(|m| m.size);
     Some(Fit {
@@ -94,4 +118,33 @@ pub fn fit(v: &View, sizes: &[&Given]) -> Option<Fit> {
         longest: [longest(0), longest(1)],
         against,
     })
+}
+
+/// The sizes of all views that do not fit the one scale of the sheet. None when no view proves a scale, or two views prove two:
+/// then nobody can say which size is off. A view that proves none by itself is compared with that of the others.
+pub fn misfits(views: &[View], sizes: &[&Given]) -> Vec<Misfit> {
+    let own: Vec<Option<Fit>> = views.iter().map(|v| fit(v, sizes)).collect();
+    let sure = || own.iter().flatten().filter(|f| f.sure);
+    let by_long = |a: &&Fit, b: &&Fit| a.long().partial_cmp(&b.long()).unwrap_or(Ordering::Equal);
+    let best = sure().max_by(by_long);
+    let Some((best, long)) = best.and_then(|f| Some((f, f.long()?))) else {
+        return Vec::new();
+    };
+    if sure().any(|f| !best.is_as(f)) {
+        return Vec::new();
+    }
+    let mut out: Vec<Misfit> = Vec::new();
+    for (v, own) in views.iter().zip(&own) {
+        match own {
+            Some(own) if own.sure => out.extend(own.against.iter().cloned()),
+            _ => {
+                let its = all(v, sizes);
+                let its = its.iter().map(|c| misfit(v, c, best.by, long));
+                out.extend(its.filter(|m| !near(m.says, m.lines, m.off)));
+            }
+        }
+    }
+    out.sort_by_key(|m| m.size);
+    out.dedup_by_key(|m| m.size);
+    out
 }

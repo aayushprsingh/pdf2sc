@@ -302,8 +302,46 @@ fn a_size_that_fits_no_scale_is_named_and_the_others_still_say_it() {
         size: 4,
         says: 77.0,
         lines: 60.0,
+        off: 0.2 * (1.0 + 120.0 / 200.0) * 0.5,
+        along: [true, false],
+        view: [200.0, 150.0],
     };
     assert_eq!(fit.against, [odd]);
+}
+
+/// The view from the right, 60 by 100 points, with a line at 20: what is across it stands in no other view.
+fn right() -> View {
+    let mut lines = rectangle(360.0, 100.0, 60.0, 100.0);
+    lines.push(([380.0, 100.0], [380.0, 200.0]));
+    View::new(lines, &[])
+}
+
+/// The sizes that do not fit the one scale of the front view and the view from the right.
+fn off(sizes: &[Given]) -> Vec<usize> {
+    let sizes: Vec<&Given> = sizes.iter().collect();
+    let all = scale::misfits(&[front(), right()], &sizes);
+    all.iter().map(|m| m.size).collect()
+}
+
+#[test]
+fn the_sheet_has_one_scale_or_nobody_says_which_size_is_off() {
+    let deep = |value: f64| length(7, value, [360.0, 80.0], [420.0, 80.0]);
+    let part = |value: f64| length(8, value, [360.0, 90.0], [380.0, 90.0]);
+    let [a, b] = row(40.0, 77.0);
+    let four = [wide(100.0), a, b, high(50.0)];
+    let with = |more: &[Given]| [&four, more].concat();
+    assert_eq!(off(&with(&[deep(30.0), part(10.0)])), [4]);
+    // One size alone proves no scale of its view, but it is off by that of the front view.
+    let own = length(9, 33.0, [360.0, 80.0], [420.0, 80.0]);
+    assert_eq!(off(&with(&[own])), [4, 9]);
+    // The two of the other view agree with each other in another scale: is that view off, or the front view?
+    let up = length(10, 55.0, [440.0, 100.0], [440.0, 200.0]);
+    let other = [deep(33.0), part(11.0)];
+    assert!(scale::misfits(&[right()], &other.iter().collect::<Vec<_>>()).is_empty());
+    let apart = [other[0].clone(), other[1].clone(), up];
+    assert!(off(&with(&apart)).is_empty());
+    // Nothing proves a scale: two sizes, and each says another one.
+    assert!(off(&[wide(100.0), high(55.0)]).is_empty());
 }
 
 #[test]

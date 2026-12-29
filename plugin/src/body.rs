@@ -16,6 +16,7 @@ mod told;
 use crate::build::flat::is_flat;
 use crate::build::given::{Turn, sizes_of};
 use crate::build::page::{View, bounds, near, views_of};
+use crate::build::true_scale::against;
 use crate::build::turned::without_marks;
 use crate::build::views::Chosen;
 use crate::build::{Given, Res};
@@ -208,14 +209,14 @@ pub fn body(file: &File) -> Res<Body> {
     Ok(of_views(&views, &sizes, thick.as_ref(), unit))
 }
 
-/// The sizes of this file whose lines are not as long as their number says, where the other sizes of their view prove its scale:
-/// when sizes contradict each other, these are the ones that the drawing itself speaks against.
+/// The sizes of this file whose lines are not as long as their number says, where the other sizes prove the scale of the sheet:
+/// when sizes contradict each other, these are the ones that the drawing itself speaks against. None in a picture, whose lines are
+/// only about where they were drawn, and none when a text of the sheet says that nobody shall go by its lines.
 pub fn misfits(file: &File) -> Res<Vec<Misfit>> {
+    if file.drawing.is_picture() || against(file).is_some() {
+        return Ok(Vec::new());
+    }
     let (views, sizes, _) = seen(file)?;
     let sizes: Vec<&Given> = sizes.iter().collect();
-    let fits = views.iter().filter_map(|v| fit(v, &sizes));
-    let mut all: Vec<Misfit> = fits.filter(|f| f.sure).flat_map(|f| f.against).collect();
-    all.sort_by_key(|m| m.size);
-    all.dedup_by_key(|m| m.size);
-    Ok(all)
+    Ok(scale::misfits(&views, &sizes))
 }

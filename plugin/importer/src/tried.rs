@@ -1,13 +1,14 @@
 //! "When something is missing or does not fit" (#188): the one choice of the form, and what the importer tries by itself for "Build it".
 //! The fewest guesses that give a part win: none, what is drawn in the middle, sizes from the lines when the scale is proven, one flat
 //! plate, one line that does not fit. But a plate never wins over a part of the views when it would lose what they show: that is the
-//! order of `plugin/src/first.rs`. Two different parts with equally many guesses are none.
+//! order of `plugin/src/first.rs`. Two different parts with equally many guesses are none. When the sizes contradict each other, the one
+//! that its own lines speak against is left out (odd_size.rs).
 //! Decision: docs/decisions/188-asked-in-solidcraft.md. Provenance: original code; what can be taken, only `plugin/src` says.
 
 use crate::answers::{BELOW, BEYOND, NOTHING, answered};
 use crate::compare::are_alike;
 use crate::guesses::{Guesses, misfit};
-use crate::odd_size::{LEAVE_OUT, without_odd};
+use crate::odd_size::without_odd;
 use crate::part::{Built, Why, part};
 use crate::report::Said;
 use crate::sizes::Read;
@@ -161,28 +162,19 @@ pub fn tried(
     typed: Answers,
     asides: &[Aside],
 ) -> (Vec<[String; 2]>, Result<Tried, Why>) {
-    tried_with(read, typed, asides, LEAVE_OUT)
-}
-
-/// `leave_out`: sizes that contradict each other, and the lines speak against just one of them: the part without that one
-/// (odd_size.rs).
-pub fn tried_with(
-    read: Read,
-    typed: Answers,
-    asides: &[Aside],
-    leave_out: bool,
-) -> (Vec<[String; 2]>, Result<Tried, Why>) {
-    if !leave_out || typed.doubt == Doubt::Stop {
+    if typed.doubt == Doubt::Stop {
         return ways(read, typed, asides);
     }
     let first = ways(read.clone(), typed, asides);
     if first.1.is_ok() {
         return first;
     }
-    match without_odd(&read).map(|read| ways(read, typed, asides)) {
-        Some(again) if again.1.is_ok() => again,
-        _ => first,
-    }
+    let Some((read, odd)) = without_odd(&read) else {
+        return first;
+    };
+    let again = ways(read, typed, asides);
+    let is_plain = again.1.as_ref().is_ok_and(|t| odd.is_not_needed(t));
+    if is_plain { again } else { first }
 }
 
 /// The ways of `tried`, with the sizes as they are.
