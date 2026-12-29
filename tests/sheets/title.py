@@ -81,7 +81,7 @@ class Title:
         s.is_other("title block", self.box, [list(f) for f in self.said])
         if self.symbol:
             put = symbol(s, right - 66, top + 7, 16, self.symbol)
-            s.is_other("projection symbol", put, self.symbol)
+            s.is_other("projection symbol", put, means=self.symbol)
         s.letters = same
 
 

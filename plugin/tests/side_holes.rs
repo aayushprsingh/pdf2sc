@@ -7,10 +7,13 @@ mod common;
 use common::sheet::{Drawing, across, box_of, down, round};
 use common::{after, asked, built, set, told};
 use pdf2sc_plugin::assume::assume;
+use pdf2sc_plugin::build::look::unlike;
+use pdf2sc_plugin::build::plan::{Which, plan_with};
+use pdf2sc_plugin::build::rounded::rounded;
 use pdf2sc_plugin::file::read;
 use pdf2sc_plugin::kept::Kept;
 use pdf2sc_plugin::{part, table};
-use serde_json::json;
+use serde_json::{Value, json};
 use std::f64::consts::TAU;
 
 fn slanted(radii: &[f64], note: Option<&str>, placed: bool) -> Drawing {
@@ -118,6 +121,23 @@ fn a_side_thread_works_even_with_a_circle_hole_on_the_sheet() {
     let file = d.file();
     built(&file, "hole 1: hole_1_diameter (Ø8 mm), through");
     built(&file, "hole 2 for the thread M6x1, drilled");
+}
+
+#[test]
+fn a_side_hole_nearly_in_line_with_a_circle_has_a_place_of_its_own() {
+    // One size leads to the side hole, and the circle stands so many points beside it (#78).
+    let beside = |off: f64| {
+        let (mut d, x) = (slanted(&[7.5], Some("M6 THRU"), true), 175.0 + off);
+        d.arcs.push([x, 180.0, 12.0, 0.0, TAU]);
+        let walls = [168.0, 192.0].map(|y| [440.0, y, 470.0, y]);
+        d.dashed.extend(walls);
+        let own = round("diameter", 8.0, [x, 180.0], 12.0, [0.3, 2.4, 4.5]);
+        d.sizes
+            .extend([down(10.0, 150.0, 180.0, 355.0), own.words("THRU")]);
+        d.file()
+    };
+    built(&beside(0.0), "hole 2 for the thread M6x1, drilled");
+    asked(&beside(0.3), "two places that are drawn too close");
 }
 
 #[test]
@@ -320,4 +340,57 @@ fn a_thread_note_at_one_of_two_side_holes_with_sizes_drills_nothing_more() {
     built(&d.file(), "hole 2: ");
     let text = told(&d.file());
     assert!(!text.contains("hole 3"), "{text}");
+}
+
+/// SolidCraft's answer for one view: its box, and its lines with whether they are seen and whether they are smooth.
+fn shot(max: [f64; 2], lines: &[([f64; 4], bool, bool)]) -> Value {
+    let one = |([x, y, u, v], seen, smooth): &([f64; 4], bool, bool)| {
+        let kind = if *seen { "visible" } else { "hidden" };
+        let path = json!([{"type": "line", "a": [x, y], "b": [u, v]}]);
+        json!({"source": {"tangent": smooth}, "pieces": [{"visibility": kind, "path": path}]})
+    };
+    let lines: Vec<Value> = lines.iter().map(one).collect();
+    json!({"boundary_mm": {"min": [0, 0], "max": max}, "lines": lines})
+}
+
+/// A length to the middle of a hole that is seen only from the side is not compared with an edge beside that middle (#188).
+#[test]
+fn a_length_to_the_middle_of_a_side_hole_is_not_called_rounded() {
+    let mut d = slanted(&[7.5], Some("M6 THRU"), true);
+    for wall in &mut d.dashed[..2] {
+        wall[0] -= 1.5;
+        wall[2] -= 1.5;
+    }
+    d.sizes[4] = across(24.5, 100.0, 173.5, 130.0);
+    let file = read(d.file().to_string().as_bytes()).ok().unwrap();
+    let plan = plan_with(&file, Which::None).ok().unwrap();
+    // `middle`: that of the built hole. A smooth edge, which no sheet has to show, is 0.2 mm beside it.
+    let shots = |middle: f64| {
+        let front = [
+            ([0.0, 0.0, 40.0, 0.0], true, false),
+            ([40.0, 0.0, 40.0, 20.0], true, false),
+            ([40.0, 20.0, 10.0, 20.0], true, false),
+            ([10.0, 20.0, 0.0, 0.0], true, false),
+            ([middle - 2.5, 0.0, middle - 2.5, 20.0], false, false),
+            ([middle + 2.5, 0.0, middle + 2.5, 20.0], false, false),
+            ([24.7, 0.0, 24.7, 20.0], false, true),
+        ];
+        let side = [
+            ([0.0, 0.0, 10.0, 0.0], true, false),
+            ([10.0, 0.0, 10.0, 20.0], true, false),
+            ([10.0, 20.0, 0.0, 20.0], true, false),
+            ([0.0, 20.0, 0.0, 0.0], true, false),
+            ([2.5, 0.0, 2.5, 20.0], false, false),
+            ([7.5, 0.0, 7.5, 20.0], false, false),
+        ];
+        [shot([40.0, 20.0], &front), shot([10.0, 20.0], &side)]
+    };
+    assert_eq!(unlike(&plan.sheet, &shots(24.5)), Ok(()));
+    assert_eq!(rounded(&plan.sheet, &shots(24.5)), []);
+    // 0.03 mm beside it the number can be rounded, and the length on the part is that to the middle.
+    let off = rounded(&plan.sheet, &shots(24.47));
+    assert!(
+        matches!(off[..], [(4, its)] if (its - 24.47).abs() < 1e-9),
+        "{off:?}"
+    );
 }

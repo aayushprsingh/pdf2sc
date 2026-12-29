@@ -14,6 +14,7 @@ use super::reading::{Reading, Sort};
 use super::scale::is_off;
 use super::times::Counts;
 use super::{Kind, Size};
+use crate::Page;
 use crate::shapes::{Point, distance};
 
 /// Points: a CAD program draws equal holes equally large.
@@ -181,6 +182,8 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
             main.doubt(Doubt::OnlyFits);
         } else if got.pushed {
             main.doubt(Doubt::Pushed);
+        } else if got.twin {
+            main.doubt(Doubt::Twin);
         }
         if kind == Kind::Length && place.circle.is_some() {
             kind = Kind::Diameter;
@@ -238,6 +241,20 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
         at: round(r.middle()),
     };
     (size, round_at)
+}
+
+/// What is doubtful about the whole file is so about each size of it.
+pub fn doubt_file(page: &Page, size: &mut Size) {
+    let all = [
+        (
+            page.unsure > 0 && !size.points.is_empty(),
+            Doubt::UnsureLines,
+        ),
+        (page.comments_left > 0, Doubt::MoreComments),
+        (page.font_missing, Doubt::FontMissing),
+    ];
+    let its = all.into_iter().filter(|d| d.0).map(|d| d.1);
+    size.doubts.extend(its);
 }
 
 /// Are there as many circles of a size as its callouts say? `at`: the circle at each size.

@@ -47,11 +47,36 @@ impl Around {
     }
 }
 
+/// Many holes with sizes outvote the few lengths of a plate, and are taken for the outlines. Whole circles alone are none when
+/// exactly one wider kind of line closes a shape around all of them.
+fn around<'a>(circles: &'a Group, groups: &'a [Group], sizes: &[Given], page: Bounds) -> &'a Group {
+    let only_circles = circles.lines.is_empty() && circles.arcs.iter().all(Arc::whole);
+    if !only_circles || circles.arcs.len() > MOST / 4 {
+        return circles;
+    }
+    let holds_all = |g: &&Group| {
+        let few = g.lines.len() <= MOST && g.arcs.len() <= MOST / 4;
+        let wider = g.width > circles.width && circles.width >= LEAST * g.width;
+        if g.dash || g.lines.is_empty() || !few || !wider {
+            return false;
+        }
+        let views = views(&without_frame(g, groups, sizes, page).0);
+        let inside = |c: &Arc| views.iter().any(|v| v.has(c));
+        circles.arcs.iter().all(inside)
+    };
+    let mut found = groups.iter().filter(holds_all);
+    match (found.next(), found.next()) {
+        (Some(one), None) => one,
+        _ => circles,
+    }
+}
+
 /// Takes the circles that are holes from the other groups into the one of the outlines.
 pub fn with_holes(groups: &mut [Group], sizes: &[Given], page: Bounds) {
     let Ok(outline) = outlines(groups, sizes) else {
         return;
     };
+    let outline = around(outline, groups, sizes, page);
     if outline.lines.len() > MOST || outline.arcs.len() > MOST / 4 {
         return;
     }

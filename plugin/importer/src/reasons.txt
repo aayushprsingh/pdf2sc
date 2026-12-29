@@ -34,6 +34,8 @@ views that make no part, and one of them could be a flat plate with another thic
 views that make no part, and one of them could be a flat plate with more than one thickness | it could be a flat plate, but the drawing does not say so | other: is it a flat plate? Then open this file again, choose "Build it, and mark each guess", and type the right thickness
 # Lines that nothing explains.
 a view without a closed outline | the outline of one view has a gap | yourself
+an edge that is drawn too small to be built | one edge is drawn too small to be built | yourself
+two places that are drawn too close to tell apart | two places are drawn too close to tell apart | yourself
 an outline that is not the outermost one | the outer edge of one view was not found | yourself
 an outline that is not one closed line of straight edges | its outline is not made of straight edges only | yourself
 a turned part with a gap in its outline | the outline of the turned part has a gap | yourself
@@ -86,6 +88,7 @@ sizes with which a hole would run into an edge or into another hole | with these
 two sizes for one hole | one hole has two sizes | there: delete the one of the two that is wrong
 two sizes for one round | one round has two sizes | there: delete the one of the two that is wrong
 sizes that no text gives, and the lines of the drawing show them | some sizes were not found, but its lines show them | other: open this file again and choose "Build it, and mark each guess": you get them from the lines
+a row of the table of holes that fits no circle | a row of the hole table fits no circle of the drawing | there: mark the hole that is named below
 # How many times.
 a size at one of several equal rounds | it is not clear if all equal rounds have one size | there: say how many places have the size that is named below
 a size for another number of holes | a size is for more or fewer holes than are drawn | there: say how many places have the size that is named below
@@ -130,6 +133,8 @@ its signs for mm and for inches do not agree | its signs for mm and for inches d
 it names more than one unit | it names both mm and inches | other: open this file again and choose its Unit
 no size was found on it | no size was found on the drawing | there: mark its sizes by hand
 the page in this PDF is a picture, not text | the page in this PDF is a picture, not text | there: check each size
+the drawing in this PDF is a picture, not text | the drawing in this PDF is a picture, not text | there: check each size
+no number on it stands at a line of the drawing | no number on it stands at a line of the drawing | there: mark its sizes by hand
 the numbers in this PDF are lines, not text | the numbers in this PDF are lines, not text | there: check each size
 its numbers were read, but not what they measure | its numbers were read, but not what they measure | there: mark its sizes by hand
 it has text, but none of it was understood as a size | it has text, but none of it was understood as a size | there: mark its sizes by hand

@@ -2,6 +2,7 @@
 //! another round from the round itself. In the paper's directions: to the right, and up.
 //! Provenance: original code; plane geometry. The rules of tools/roundtrip/corners.py, and more for a round at a slanted edge.
 
+use super::lost::no_shared_place;
 use super::num::{Num, sizes_in};
 use super::outer::{Corner, Loop};
 use super::page::{Arc, P, dist, near};
@@ -36,6 +37,9 @@ pub fn spot(solver: &Solver, view: usize, p: P) -> Res<Spot> {
     };
     Ok([along(0)?, along(1)?])
 }
+
+/// mm: so near to its round a corner is on it.
+const EXACT: f64 = 1e-7;
 
 struct Outline<'a> {
     solver: &'a Solver<'a>,
@@ -88,20 +92,29 @@ impl Outline<'_> {
         for (arc, other, q) in sides {
             let Some(arc) = arc else { continue };
             let (c, r) = self.round(&arc)?;
+            let k = (0..2)
+                .find(|k| near(p[*k], q[*k], 0.1))
+                .filter(|_| other.is_none());
+            // A size to this corner can be rounded. Then the round says where it is, or the arc would not end there (#188).
+            let most = if k.is_some() { EXACT } else { AGREE };
             let wrong = match &at {
-                Ok(at) if (gap(at, &c) - r.value).abs() < AGREE => continue,
+                Ok(at) if (gap(at, &c) - r.value).abs() < most => continue,
                 Ok(at) => {
                     off(&Num::root(&[(1.0, &at[0].sub(&c[0])), (1.0, &at[1].sub(&c[1]))]).sub(&r))
                 }
                 Err(why) => why.clone(),
             };
-            let k = (0..2).find(|k| near(p[*k], q[*k], 0.1));
-            let (None, Some(k)) = (other, k) else {
+            let Some(k) = k else {
                 return Err(wrong);
             };
             let (_, side) = self.solver.place(self.view, k, p[k])?;
             let side = side.times(upward(self.solver.views[self.view].role, k));
-            let far = beside(&c, &r, k, &side, p[1 - k] > arc.centre[1 - k])?;
+            let far = match (beside(&c, &r, k, &side, p[1 - k] > arc.centre[1 - k]), &at) {
+                (Ok(far), _) => far,
+                // The round is a hair too small for its side: then the given place is as good as before.
+                (Err(_), Ok(at)) if (gap(at, &c) - r.value).abs() < AGREE => continue,
+                (Err(why), _) => return Err(why),
+            };
             at = Ok(if k == 0 { [side, far] } else { [far, side] });
         }
         at
@@ -274,6 +287,7 @@ pub fn outline(solver: &Solver, view: usize, of: &Loop, rounds: &[Round]) -> Res
         let (centre, radius) = me.round(c)?;
         return Ok(vec![Side::Circle(centre, radius)]);
     }
+    no_shared_place(solver, view, all)?;
     let points = (0..all.len())
         .map(|i| me.joint(i, 0))
         .collect::<Res<Vec<Spot>>>()?;

@@ -24,6 +24,8 @@ mod component;
 mod cutters;
 mod design;
 mod doubts;
+#[cfg(test)]
+mod drawn_tests;
 mod edges;
 mod features;
 #[cfg(test)]
@@ -32,9 +34,14 @@ mod formula;
 #[cfg(test)]
 mod guessed_unit_tests;
 mod guesses;
+mod holes;
+#[cfg(test)]
+mod holes_tests;
 #[cfg(test)]
 mod in_line_tests;
 mod kept;
+#[cfg(test)]
+mod let_pass_tests;
 mod mark;
 mod measured;
 #[cfg(test)]

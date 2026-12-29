@@ -49,6 +49,14 @@ pub fn why(why: &NoSizes) -> Why {
             "the page in this PDF is a picture, not text",
             "Take the PDF that the CAD program saved. Or save the page as a picture, best as PNG, and open that.".into(),
         ),
+        NoSizes::PartPicture => (
+            "the drawing in this PDF is a picture, not text",
+            "Take the PDF that the CAD program saved. Or save the drawing as a picture, best as PNG, and open that.".into(),
+        ),
+        NoSizes::Alone { texts } => (
+            "no number on it stands at a line of the drawing",
+            format!("These have a number: {}.", quoted(texts)),
+        ),
         NoSizes::Drawn => (
             "the numbers in this PDF are lines, not text",
             "Save the PDF again so that its texts stay text, when the CAD program can do that. Or save the page as a picture, best as PNG, and open that.".into(),
@@ -89,13 +97,24 @@ mod tests {
             NoSizes::NotJoined {
                 texts: texts.clone(),
             },
+            NoSizes::Alone {
+                texts: texts.clone(),
+            },
             NoSizes::NotUnderstood { texts, strange },
         ];
-        let others = [NoSizes::Picture, NoSizes::Drawn, NoSizes::Nothing];
+        let others = [
+            NoSizes::Picture,
+            NoSizes::PartPicture,
+            NoSizes::Drawn,
+            NoSizes::Nothing,
+        ];
         for one in named.iter().chain(&others) {
             let why = why(one);
             // One without a row in reasons.txt says "check each size", and here there is none to check.
-            if !matches!(one, NoSizes::Picture | NoSizes::Drawn) {
+            if !matches!(
+                one,
+                NoSizes::Picture | NoSizes::PartPicture | NoSizes::Drawn
+            ) {
                 let next = plain(&why.rule).1;
                 assert!(
                     matches!(next, Next::There("mark its sizes by hand")),
