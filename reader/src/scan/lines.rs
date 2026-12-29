@@ -5,6 +5,7 @@
 use super::closed::closed;
 use super::fit::{Circle, Sums, minus};
 use super::grey::{Grey, Ink};
+use super::heavy::by_weight;
 use super::joined::{absorbed, flattened, joined};
 use super::split::split;
 use super::thin::Chain;
@@ -149,6 +150,23 @@ impl Sight<'_> {
         weigh(self.pic, self.paper, 0.6 * self.cap, &on)
     }
 
+    /// The weight at each pixel from one place to another.
+    pub fn weights(&self, a: Point, b: Point) -> Vec<f64> {
+        let long = distance(a, b).max(1e-9);
+        let way = minus(b, a).map(|v| v / long);
+        let at = |i: usize| [0, 1].map(|k| a[k] + way[k] * i as f64);
+        let one = |i| {
+            across(
+                self.pic,
+                self.paper,
+                at(i),
+                [-way[1], way[0]],
+                0.6 * self.cap,
+            )
+        };
+        (0..=long as usize).map(one).collect()
+    }
+
     pub fn weigh_bow(&self, c: &Circle, points: &[Point]) -> Option<f64> {
         let on = points.iter().map(|p| {
             let out = minus(*p, c.centre);
@@ -177,7 +195,7 @@ impl Sight<'_> {
                 let points = &c.points[part.from..part.to];
                 match part.round {
                     Some(circle) => round.push((circle, points.to_vec())),
-                    None => straight.push(points),
+                    None => straight.extend(by_weight(points, self)),
                 }
             }
         }
