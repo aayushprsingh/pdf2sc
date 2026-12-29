@@ -369,7 +369,8 @@ export function fansOf(circles, arrows) {
 export function onCircle({ centre, radius, arcs = [], sweep = 7 }, at, page) {
   const point = (a) => [centre[0] + radius * Math.cos(a), centre[1] + radius * Math.sin(a)];
   if (sweep < 6 && arcs.length) {
-    const longest = arcs.reduce((a, b) => (b.sweep > a.sweep ? b : a));
+    // Of two that are as long, but for the rounding in the file, the first one.
+    const longest = arcs.reduce((a, b) => (b.sweep > a.sweep + 1e-3 ? b : a));
     return [0, 0.5, 1].map((t) => point(longest.from + t * longest.sweep));
   }
   const first = Math.atan2(at[1] - centre[1], at[0] - centre[0]);

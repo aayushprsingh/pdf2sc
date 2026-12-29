@@ -132,6 +132,9 @@ fn leader_of(ground: &Ground, ends: &Near<usize>, a: &Arrow, over: bool) -> Opti
     Some(path)
 }
 
+/// Radians.
+const SAME: f64 = 1e-3;
+
 /// Three points on a circle that are on the page, the first one near `at`; those of an arc on the arc.
 pub fn on_circle(ground: &Ground, c: &Circle, at: Point) -> Vec<Point> {
     let point = |a: f64| {
@@ -142,8 +145,8 @@ pub fn on_circle(ground: &Ground, c: &Circle, at: Point) -> Vec<Point> {
     };
     let arcs = c.arcs.iter().map(|i| &ground.arcs[*i]);
     if c.sweep < 6.0
-        // Of two that are as long the first one, as the page takes it.
-        && let Some(longest) = arcs.rev().max_by(|a, b| a.sweep.total_cmp(&b.sweep))
+        // Of two that are as long, but for the rounding in the file, the first one.
+        && let Some(longest) = arcs.reduce(|a, b| if b.sweep > a.sweep + SAME { b } else { a })
     {
         return [0.0, 0.5, 1.0]
             .map(|t| point(longest.from + t * longest.sweep))
