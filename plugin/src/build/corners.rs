@@ -108,7 +108,12 @@ impl Outline<'_> {
             };
             let (_, side) = self.solver.place(self.view, k, p[k])?;
             let side = side.times(upward(self.solver.views[self.view].role, k));
-            let far = beside(&c, &r, k, &side, p[1 - k] > arc.centre[1 - k])?;
+            let far = match (beside(&c, &r, k, &side, p[1 - k] > arc.centre[1 - k]), &at) {
+                (Ok(far), _) => far,
+                // The round is a hair too small for its side: then the given place is as good as before.
+                (Err(_), Ok(at)) if (gap(at, &c) - r.value).abs() < AGREE => continue,
+                (Err(why), _) => return Err(why),
+            };
             at = Ok(if k == 0 { [side, far] } else { [far, side] });
         }
         at

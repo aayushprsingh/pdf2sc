@@ -268,6 +268,18 @@ pub fn built(sheet: &Sheet, shots: &[Value]) -> Result<(f64, Vec<Built>), String
         part.smooth.lines.extend(&edges);
         part.smooth_hidden.lines.extend(edges);
     }
+    // A hole seen only from the side has silhouette walls, not a circle; the middle between the built ones is a place too.
+    for size in &sheet.sizes {
+        if let Marked::Side(_, radius, sides) = size {
+            for &(v, k, m) in sides {
+                if let Some(b) = built.get_mut(v)
+                    && let Some(c) = b.pair_at(k, m, 2.0 * radius)
+                {
+                    b.places[k].push(c);
+                }
+            }
+        }
+    }
     Ok((scale, built))
 }
 
@@ -285,20 +297,8 @@ fn side_holes(sheet: &Sheet, view: usize, scale: f64) -> Vec<(usize, f64, f64)> 
 
 /// What is not as on the drawing, in words with `{3}` for size 3. `shots`: the answers to `questions`.
 pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
-    let (scale, mut built) = built(sheet, shots)?;
+    let (scale, built) = built(sheet, shots)?;
     in_place(sheet, scale)?;
-    // A hole seen only from the side has silhouette walls, not a circle; the middle between the built ones is a place too.
-    for size in &sheet.sizes {
-        if let Marked::Side(_, radius, sides) = size {
-            for &(v, k, m) in sides {
-                if let Some(b) = built.get_mut(v)
-                    && let Some(c) = b.pair_at(k, m, 2.0 * radius)
-                {
-                    b.places[k].push(c);
-                }
-            }
-        }
-    }
     // Lengths first: a hole at a wrong place comes from one of them.
     let is_length = |m: &&Marked| matches!(m, Marked::Length(..));
     let (lengths, rounds): (Vec<_>, Vec<_>) = sheet.sizes.iter().partition(is_length);

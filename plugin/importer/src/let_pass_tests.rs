@@ -168,3 +168,89 @@ fn a_long_cross_belongs_to_its_hole_when_it_is_even() {
         );
     }
 }
+
+/// 60 x 40 x 20 mm, 3 points for a mm: from above, cut through a hole of 10 mm in its middle line, and from the right with all
+/// hidden lines. Behind the cut is a hole of 6 mm.
+fn cut_block() -> Drawing {
+    let mut d = Drawing::new();
+    d.solid.extend(box_of(100.0, 60.0, 280.0, 180.0));
+    d.solid.extend(box_of(100.0, 240.0, 280.0, 300.0));
+    d.solid.extend(box_of(340.0, 240.0, 460.0, 300.0));
+    let hatch = [185.0, 200.0, 215.0, 230.0, 245.0, 260.0];
+    d.thin.extend(hatch.map(|x| [x, 280.0, x + 8.0, 272.0]));
+    d.solid.extend([145.0, 175.0].map(|x| [x, 240.0, x, 300.0]));
+    for (x, y, r, right) in [(160.0, 120.0, 15.0, 400.0), (220.0, 90.0, 9.0, 430.0)] {
+        d.arcs.push([x, y, r, 0.0, 2.0 * PI]);
+        d.dashed
+            .extend([-r, r].map(|o| [right + o, 240.0, right + o, 300.0]));
+        let hole = round("diameter", r / 1.5, [x, y], r, [0.3, 2.4, 4.5]);
+        d.sizes.push(hole.words("THRU"));
+    }
+    d.sizes.splice(
+        0..0,
+        [
+            across(60.0, 100.0, 280.0, 340.0),
+            down(20.0, 240.0, 300.0, 60.0),
+            down(40.0, 60.0, 180.0, 60.0),
+            across(20.0, 100.0, 160.0, 40.0),
+            across(40.0, 100.0, 220.0, 30.0),
+            down(20.0, 60.0, 120.0, 80.0),
+            down(10.0, 60.0, 90.0, 90.0),
+        ],
+    );
+    d
+}
+
+#[test]
+fn a_section_is_not_a_view_that_lacks_its_hidden_lines() {
+    let out = built(&file_of(&cut_block())).expect("a part");
+    let volume = 20.0 * (60.0 * 40.0 - 25.0 * PI - 9.0 * PI);
+    let its = out.solid.volume();
+    assert!((its / volume - 1.0).abs() < 2e-3, "{its} {volume}");
+    let is_named = |a: &String| a.ends_with("is drawn without its hidden lines");
+    assert!(!out.assumed.iter().any(is_named), "{:?}", out.assumed);
+}
+
+/// A plate of 3 x 2 x .5 inches, 100 points for one, with a round corner whose middle is so far from both sides.
+fn round_corner(r: f64, middle: f64) -> Value {
+    let (x0, y0, x1, y1) = (100.0, 100.0, 400.0, 300.0);
+    let by = 100.0 * r;
+    let c = [x1 - by, y0 + by];
+    let mut d = Drawing::new();
+    d.solid.extend([
+        [x0, y0, c[0], y0],
+        [x1, c[1], x1, y1],
+        [x1, y1, x0, y1],
+        [x0, y1, x0, y0],
+    ]);
+    d.solid.extend(box_of(500.0, y0, 550.0, y1));
+    d.arcs.push([c[0], c[1], by, 1.5 * PI, 0.5 * PI]);
+    d.sizes.extend([
+        across(3.0, x0, x1, 360.0),
+        down(2.0, y0, y1, 60.0),
+        across(0.5, 500.0, 550.0, 360.0),
+        across(middle, c[0], x1, 60.0),
+        down(middle, y0, c[1], 440.0),
+        round("radius", r, c, by, [4.9, 5.5, 6.1]),
+    ]);
+    let mut file = file_of(&d);
+    file["drawing"]["unit"] = json!("inch");
+    for size in file["dimensions"].as_array_mut().expect("sizes") {
+        size["unit"] = json!("inch");
+    }
+    file
+}
+
+/// .0001 inch: the round does not reach its sides, and both of its ends are as far off.
+#[test]
+fn a_round_that_is_a_hair_too_small_for_its_sides_is_built() {
+    let out = built(&round_corner(0.6562, 0.6563)).expect("a part");
+    let area = 6.0 - (1.0 - PI / 4.0) * 0.6562 * 0.6562;
+    let volume = 0.5 * area * 25.4_f64.powi(3);
+    let its = out.solid.volume();
+    assert!((its / volume - 1.0).abs() < 1e-3, "{its} {volume}");
+    // .001 inch is more than that.
+    let why = built(&round_corner(0.6562, 0.6572)).err();
+    let why = why.expect("no part");
+    assert!(why.contains("add up"), "{why}");
+}

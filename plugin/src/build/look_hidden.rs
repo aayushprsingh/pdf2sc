@@ -23,8 +23,8 @@ pub fn bare(sheet: &Sheet) -> bool {
     sheet.views.iter().all(|v| none(&v.hidden))
 }
 
-/// The views that alone are drawn without their hidden lines, where the part has some: the row of the report for each. `shots`: the
-/// answers to the questions of look.rs, and the part has passed the look.
+/// The views that alone are drawn without their hidden lines, where the part has some: the row of the report for each. Not a
+/// section, which has none as a rule. `shots`: the answers to the questions of look.rs, and the part has passed the look.
 pub fn left_off(sheet: &Sheet, shots: &[Value]) -> Vec<String> {
     let Ok((_, built)) = built(sheet, shots) else {
         return Vec::new();
@@ -32,9 +32,12 @@ pub fn left_off(sheet: &Sheet, shots: &[Value]) -> Vec<String> {
     if bare(sheet) {
         return Vec::new();
     }
-    let pairs = built.iter().zip(&sheet.views);
-    let alone = pairs.filter(|(part, on)| none(&on.hidden) && !part.hidden.all_on(&[&part.seen]));
-    let told = |(part, _): (&Built, _)| {
+    let is_cut = |i: usize| sheet.section.is_some_and(|s| s.view == i);
+    let pairs = built.iter().zip(&sheet.views).enumerate();
+    let alone = pairs.filter(|(i, (part, on))| {
+        !is_cut(*i) && none(&on.hidden) && !part.hidden.all_on(&[&part.seen])
+    });
+    let told = |(_, (part, _)): (usize, (&Built, _))| {
         let view = part.view.called();
         format!("{view} is drawn without its hidden lines")
     };
