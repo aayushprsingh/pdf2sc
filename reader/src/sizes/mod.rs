@@ -81,6 +81,7 @@ mod unit;
 mod unit_signs;
 mod unsaid;
 mod value;
+pub mod witness;
 mod words;
 mod zones;
 
