@@ -61,9 +61,16 @@ pub fn arms(ground: &Ground, arrows: &Arrows, span: &Span) -> Vec<Vec<Point>> {
         for (at, far) in [(ends[0], ends[1]), (ends[1], ends[0])] {
             let slant = cross(way, unit(minus(far, at))).abs();
             // A line that crosses at a tip is an extension line, or the side of an arrow.
+            // Arrows from outside have no sides between the two tips.
+            let is_between = dot(minus(at, span.from), minus(at, span.to)) < 0.0;
+            let head = if span.way == Way::Outside && is_between {
+                0.0
+            } else {
+                1.2 * leg(arrows, span)
+            };
             let near_tip = [span.from, span.to]
                 .iter()
-                .any(|t| distance(*t, at) < 3.0_f64.max(1.2 * leg(arrows, span)));
+                .any(|t| distance(*t, at) < head.max(3.0));
             if to_segment(at, p, q) > MEET
                 || slant < 0.05
                 || distance(at, far) < 3.0

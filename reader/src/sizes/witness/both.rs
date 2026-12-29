@@ -157,7 +157,12 @@ fn one(witness: &Witness, n: usize, c: &Claim, size: Option<&Size>, tie: Option<
             };
             let speaks_against =
                 t.evidence.length == Length::Off || t.unsure.contains(&Unsure::AsGood);
-            out.marked = of_number || (of_place && !t.unsure.is_empty()) || speaks_against;
+            // Both follow one leader to rounds with the same middle: only the length tells which round it is.
+            let is_either = span.way == Way::Leader
+                && !span.others.is_empty()
+                && t.evidence.length != Length::Fits;
+            out.marked =
+                of_number || (of_place && !t.unsure.is_empty()) || speaks_against || is_either;
         }
         (Some(s), Some((t, span))) => {
             let is_better =

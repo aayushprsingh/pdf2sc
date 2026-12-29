@@ -185,8 +185,8 @@ pub fn of(sizes: &Sizes) -> Vec<Claim> {
 }
 
 fn blocks(all: &mut [Claim]) {
-    for i in 0..all.len() {
-        all[i].block = i;
+    for (i, c) in all.iter_mut().enumerate() {
+        c.block = i;
     }
     for i in 0..all.len() {
         for k in 0..all.len() {

@@ -77,6 +77,19 @@ fn meets(ground: &Ground, at: Point, way: Point, not: &HashSet<usize>) -> Option
     best.map(|s| along(at, way, s.max(0.0)))
 }
 
+/// The middle of a round on this line: then it is the middle line of the round, and the size goes to there.
+fn middle_on(ground: &Ground, tip: Point, end: Point) -> Option<Point> {
+    let on = ground.arcs.iter().filter(|a| {
+        a.sweep > 3.0
+            && a.radius > 1.0
+            && distance(a.centre, tip) > 6.0
+            && to_segment(a.centre, tip, end) < 0.4
+            && distance(a.centre, end) > 0.5 * a.radius
+    });
+    on.map(|a| a.centre)
+        .min_by(|a, b| distance(*a, tip).total_cmp(&distance(*b, tip)))
+}
+
 /// The foot of a tip, and the lines that lead there. Without an extension line it is the tip itself.
 fn foot(ground: &Ground, tip: Point, way: Point) -> (Point, Vec<usize>) {
     let lines = across(ground, tip, way);
@@ -90,7 +103,8 @@ fn foot(ground: &Ground, tip: Point, way: Point) -> (Point, Vec<usize>) {
                 continue;
             }
             let u = unit(minus(end, tip));
-            if let Some(p) = meets(ground, end, u, &not)
+            let foot = middle_on(ground, tip, end).or_else(|| meets(ground, end, u, &not));
+            if let Some(p) = foot
                 && best.is_none_or(|b| out > b.0)
             {
                 best = Some((out, p));

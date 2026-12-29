@@ -29,6 +29,9 @@ struct Table<'a> {
     has: Vec<Option<usize>>,
 }
 
+/// The number that has to leave its place, and the other place that it goes to, if there is one.
+type Moved = (usize, Option<usize>);
+
 impl Table<'_> {
     fn cost(&self, n: usize) -> f64 {
         self.has[n].map_or(NONE, |i| self.all[n][i].cost)
@@ -61,7 +64,7 @@ impl Table<'_> {
     }
 
     /// What it costs all together when `n` takes the place `i`: its present owner goes to another one.
-    fn move_to(&self, n: usize, i: usize) -> Option<(f64, Option<(usize, Option<usize>)>)> {
+    fn move_to(&self, n: usize, i: usize) -> Option<(f64, Option<Moved>)> {
         let option = &self.all[n][i];
         match self.owners(n, option.span)[..] {
             [] => Some((option.cost, None)),
