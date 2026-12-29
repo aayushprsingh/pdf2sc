@@ -6,8 +6,10 @@ with the same volume and the same box. Shares no code with the reader or the bui
 import itertools
 
 # From good to bad. "wrong, marked": another part, and at least one size says "check this". "wrong": another part, and nothing says so.
-STATES = ("right", "marked", "question", "wrong, marked", "wrong")
+# "asked": right too, for a sheet that must not give a part in silence: there is none and a reason, or the size in question says "check this".
+STATES = ("right", "asked", "marked", "question", "wrong, marked", "wrong")
 SMALL = 1e-3  # mm
+LIST = "tests/sheets/known.json"
 
 
 def turns():
@@ -64,35 +66,45 @@ def fits(right, found):
 
 
 def state(measured, holes, truth, marks, errors=False, names_unit=True):
-    """`marks`: the sizes that ask to be checked. A sheet that names no unit has to have one at the unit, else it was guessed in silence."""
+    """What came of a sheet. An assembly has no volume in its truth: no part is right for it. `marks`: the sizes that ask to be checked. A sheet that names no unit has to have one at the unit, else it was guessed in silence."""
+    must_ask = truth.get("must_ask")
     if not measured["bodies"]:
-        return "question"
+        return "asked" if must_ask else "question"
     if not names_unit and "drawing_unit" not in marks:
         return "wrong"
-    if not errors and is_the_part(measured, holes, truth):
-        return "marked" if marks else "right"
+    if must_ask and not marks:
+        return "wrong"
+    if not errors and "volume_mm3" in truth and is_the_part(measured, holes, truth):
+        return "asked" if must_ask else "marked" if marks else "right"
     return "wrong, marked" if marks else "wrong"
 
 
 def row_of(known, name):
-    """The row of a sheet in the list: its own, or the one of its whole style, "*/style"."""
-    return known.get(name) or known.get(f"*/{name.split('/')[-1]}", {})
+    """The row of a sheet in the list: its own, or the one of its whole style, "*/style", or of its part, "part/*"."""
+    return next((known[n] for n in rows_for(name) if n in known), {})
+
+
+def rows_for(name):
+    part, style = name.split("/")
+    return name, f"*/{style}", f"{part}/*"
 
 
 def against(known, results):
     """What does not agree with the list of known failures: a sentence for each. A wrong part without a mark is never known."""
-    used = {n for name in results for n in (name, f"*/{name.split('/')[-1]}")}
-    out = [f"{name}: in the list, and no sheet of this test" for name in known if name not in used]
+    used = {n for name in results for n in rows_for(name)}
+    out = [f"{name}: in {LIST}, and no sheet of this test" for name in known if name not in used]
     for name, (now, why) in results.items():
-        listed = row_of(known, name).get("is", "right")
+        # A row for a whole part or style is about the sheets that should give a part.
+        listed = "asked" if now == "asked" and name not in known else row_of(known, name).get("is", "right")
         if listed not in STATES[:-1]:
             out.append(f"{name}: \"{listed}\" can not be a known failure")
         if now == "wrong":
             out.append(f"{name}: a WRONG part, and nothing says so. {why}")
         elif now != listed:
             better = listed in STATES and STATES.index(now) < STATES.index(listed)
+            do = "is right now: take it out of" if now in STATES[:2] else f"is \"{now}\" now: change it in"
             out.append(f"{name}: {'better' if better else 'worse'} than the list says: {now}, not {listed}. {why}"
-                       + (" Change the list in this pull request." if better else ""))
+                       + (f" Its row {do} {LIST}, in this pull request." if better else ""))
     return out
 
 
@@ -100,7 +112,7 @@ def table(results, parts, styles):
     """Part by style, and the counts, as Markdown."""
     rows = [f"| | {' | '.join(styles)} |", "|---" * (len(styles) + 1) + "|"]
     for part in parts:
-        rows.append(f"| {part} | " + " | ".join(results.get(f"{part}/{style}", ("",))[0] for style in styles) + " |")
+        rows.append(f"| {part} | " + " | ".join(results.get(f"{part}/{style}", ("–",))[0] for style in styles) + " |")
     count = {s: sum(now == s for now, _ in results.values()) for s in STATES}
-    said = f"{count['right']} right, {count['marked']} marked, {count['question']} question, {count['wrong, marked'] + count['wrong']} wrong"
+    said = f"{count['right']} right, {count['asked']} asked as they should, {count['marked']} marked, {count['question']} question, {count['wrong, marked'] + count['wrong']} wrong"
     return "\n".join(rows), f"{said} ({count['wrong']} of them without a mark), of {len(results)} sheets"
