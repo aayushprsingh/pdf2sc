@@ -12,6 +12,8 @@ MEASURE = ("inspect.measure", {})
 MARK = "?? check this: "
 INCH = 25.4
 SHOP = "drawings/15-shop-sheet.pdf"
+# Only the way in which their numbers are written says the unit.
+GUESSED = {"one-sign", "inch-one-text-twice", "inch-weak-sign-at-its-scale"}
 
 
 def volume_and_box(name, measured):
@@ -28,7 +30,9 @@ def near(a, b):
 def unit_sheet(host, name, right):
     """A sheet of tests/unit that gives a part: in the right unit, and each number says so when the drawing does not name it."""
     reply, (measured, listed) = host.open(ROOT / "tests" / name, MEASURE, LIST)
-    assert reply["loss_report"]["summary"].startswith("The part is built, but nobody has checked it yet."), (name, reply)
+    guess = pathlib.Path(name).stem in GUESSED
+    first = "Built, but its unit is not named: it is taken as " if guess else "The part is built, but nobody has checked it yet."
+    assert reply["loss_report"]["summary"].startswith(first), (name, reply)
     is_plate(name, measured, right, 1)
     likely = "/forms-" not in name
     sizes = without_unit(name, listed, sure=not likely)
@@ -38,8 +42,8 @@ def unit_sheet(host, name, right):
     for p in sizes:
         assert ("does not name its unit" in p["comment"] and p["comment"].startswith(MARK)) == likely, (name, p)
     rows = [i["title"] for i in reply["loss_report"]["items"] if i["code"] == "unit"]
-    assert len(rows) == likely and all(r.startswith("Check the unit: ") for r in rows), (name, rows)
-    print(f"{name}: built with its volume and box, the unit {'likely' if likely else 'named'}", flush=True)
+    assert len(rows) == likely and all(r.startswith("Guess: the unit is " if guess else "Check the unit: ") for r in rows), (name, rows)
+    print(f"{name}: built with its volume and box, the unit {'guessed' if guess else 'likely' if likely else 'named'}", flush=True)
 
 
 def is_plate(name, measured, right, times):

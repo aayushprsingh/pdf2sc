@@ -34,6 +34,7 @@ class Plate:
 METRIC, THIN = Plate(MM, 100, 60, 8, 7, 15), Plate(INCH, 4, 2.5, 0.375, 0.25, 0.5)
 LARGE = Plate(INCH, 100, 60, 10, 12, 15)
 DECIMAL = {4: "4.000", 2.5: "2.500", 0.375: ".375", 0.25: ".250", 0.5: ".500", 3: "3.000", 1.5: "1.500"}
+ZERO_FIRST = {**DECIMAL, 0.375: "0.375", 0.25: "0.250", 0.5: "0.500"}
 FRACTION = {4: "4", 2.5: "2\u00bd", 0.375: "3/8", 0.25: "\u00bc", 0.5: "\u00bd", 3: "3", 1.5: "1 1/2"}
 # Four digits after the point or none say something about the unit. Two do not.
 NEUTRAL = {4: "4.00", 2.5: "2.50", 0.375: "0.38", 0.25: "0.25", 0.5: "0.50", 3: "3.00", 1.5: "1.50"}
@@ -157,11 +158,13 @@ SHEETS = {
     "mm-numbers-inch-tolerance": (None, lambda: draw(METRIC, rows=LIMIT, **SMALLER)),
     "mm-numbers-inch-thread": (None, lambda: draw(METRIC, notes=("THREADS OF THE MATING PART: 1/4-20 UNC",))),
     "mm-title-inch-tolerance": (None, lambda: draw(METRIC, rows=[*LIMIT, ("SCALE", "1:1")])),
-    "one-sign": (None, lambda: draw(METRIC, **SMALLER)),
+    # The way in which the numbers are written says it alone: a guess, for who wants a part with guesses (#188).
+    "one-sign": (METRIC, lambda: draw(METRIC, **SMALLER)),
     "no-sign": (None, lambda: draw(THIN, NEUTRAL, **SMALLER)),
     # What can be mm too, and one text that says it twice.
-    "inch-weak-sign": (None, lambda: draw(THIN, {**DECIMAL, 0.375: "0.375", 0.25: "0.250", 0.5: "0.500"}, **SMALLER)),
-    "inch-one-text-twice": (None, lambda: draw(THIN, {**DECIMAL, 2.5: f"2.500 {PM}.005"}, **SMALLER)),
+    "inch-weak-sign": (None, lambda: draw(THIN, ZERO_FIRST, **SMALLER)),
+    "inch-weak-sign-at-its-scale": (THIN, lambda: draw(THIN, ZERO_FIRST)),
+    "inch-one-text-twice": (THIN, lambda: draw(THIN, {**DECIMAL, 2.5: f"2.500 {PM}.005"}, **SMALLER)),
     "both-named": (None, lambda: draw(METRIC, rows=[("DIMENSIONS IN", "INCHES")], notes=("ALL DIMENSIONS IN MILLIMETERS",))),
     # No size is found.
     "scan": (None, scan),

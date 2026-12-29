@@ -40,7 +40,7 @@ fn as_read_with(change: impl FnOnce(&mut Sizes)) -> Read {
     };
     let mut sizes = page.sizes().map_err(|e| e.to_string()).expect("its sizes");
     change(&mut sizes);
-    let read = read(&page, &sizes, &source, None).map_err(|w| w.rule);
+    let read = read(&page, &sizes, &source, None, crate::tried::Doubt::Build).map_err(|w| w.rule);
     read.expect("read")
 }
 
