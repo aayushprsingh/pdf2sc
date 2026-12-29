@@ -77,6 +77,9 @@ impl Said {
     }
 }
 
+/// So sure is one sign that stands alone and on its side.
+const SURE_ALONE: f32 = 0.99;
+
 fn is_mark(c: char) -> bool {
     ".,±Ø°+-/x×".contains(c)
 }
@@ -334,7 +337,10 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
     let digit = signs.iter().any(|s| s.c.is_ascii_digit());
     let hatched = row.frame.way[0] == 0 && !digit && known < 3;
     // One stroke or letter alone, and not sure, is more often the end of a line than a text.
-    let stray = matches!(signs, [s] if s.sure < SURE && !('2'..='9').contains(&s.c));
+    // On its side it is that, or an arrow, also when it looks like a digit.
+    let sideways = row.frame.way[0] == 0;
+    let stray = matches!(signs, [s] if s.sure < SURE && !('2'..='9').contains(&s.c)
+        || sideways && s.sure < SURE_ALONE);
     // The center cross of a small hole is a stroke between two dashes. A letter there is the old mark of a datum.
     let letter = signs.iter().any(|s| s.c.is_alphabetic());
     let cross = matches!(signs, [a, _, .., b] if a.c == '-' && b.c == '-') && !letter;
