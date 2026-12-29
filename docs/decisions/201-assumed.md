@@ -6,7 +6,7 @@
 |---|---|---|
 | The place of a hole | the middle of its view, when it is drawn there both ways | "is it in the middle?" |
 | The size of some of several equal rounds | the one size that stands at one of them | "is it for all 4 equal rounds?" |
-| Any other length | what the lines measure, when their scale is sure | "measured from the left edge of the front view", with the number, its error, and the number that was taken |
+| Any other length, diameter or radius | what the lines measure, when their scale is sure | "measured from the left edge of the front view", with the number, its error, and the number that was taken |
 
 One rule, in Rust, for the importer and the page: [lack.rs](../../plugin/src/build/lack.rs) says what can be taken, [assume.rs](../../plugin/src/assume.rs) takes it. Nothing is taken as long as the drawing itself gives a part. When there is no part all the same, nothing of it stays, and the person reads the question with the reason why it was not taken.
 
@@ -18,7 +18,7 @@ Each of these makes it a question again:
 - **A size that does not fit its lines** in that view. It stands against all three: in a view that is stretched, or that has a piece broken out, what looks even or equal proves nothing either.
 - **Another size.** A size of the drawing always wins, also one for reference. A round with a size of its own keeps it.
 - **A count at the size:** `1X Ø6` is not for all of them. The reader says that it read a count, also when that is 1.
-- **A dimension line whose number could not be read,** when it can be about what is missing. The drawing gives a size there, and only the program does not know it. One to the middle of the view stops the first assumption, and one across one of the equal rounds the second. One that runs along the view stops all measuring that way, because the place can follow from it.
+- **A dimension line whose number could not be read,** when it can be about what is missing. The drawing gives a size there, and only the program does not know it. One to the middle of the view stops the first assumption, and one across a round or towards its middle stops the size of that round and of all equal ones. One that runs along the view stops all measuring that way, because the place can follow from it.
 - **A size that was seen and could not be used,** in the same way. One at another place is not about it. One without a line can be about anything of its kind, but a number that is surely larger than the whole view is no place and no round in it. An angle never is.
 - **A file of sizes without its drawing.** It does not say what else stands on the sheet, so nothing is assumed from it.
 
@@ -46,7 +46,7 @@ The scale of another view, or the one in the title block, proves nothing here: a
 
 - **Flat parts from a picture, and outlines that go by angles** ([31](31-outline-to-part.md)): there a person answers each question on the page.
 - **The panel for a part in an open design:** it goes by the file of sizes.
-- **A diameter or a radius,** also one that a turned part shows only from its side. The decision allows it for a length, and a round without a size stays a question until a later pull request.
+- **Diameters that a turned part shows only from its side.**
 
 **What can go wrong.** A break in a view that no size spans, drawn without a break line, looks like a shorter part. A drawing with a wrong size and lines that fit another one is measured as it is drawn. That is why each number is marked, and the finished part is compared with all lines of the drawing as before.
 

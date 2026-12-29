@@ -35,9 +35,9 @@ impl Sure {
         ]
     }
 
-    /// Whether a size of this view runs the same way.
-    pub fn runs(&self, k: usize) -> bool {
-        self.along[k]
+    /// Whether a size of this view runs the same way. `None`: a round, which needs both.
+    pub fn runs(&self, k: Option<usize>) -> bool {
+        k.map_or(self.along == [true; 2], |k| self.along[k])
     }
 }
 
@@ -127,12 +127,12 @@ mod tests {
         let Scale::Sure(s) = scale(&[wide(200.0), part(80.0)]) else {
             panic!("two agree");
         };
-        assert!(s.runs(0) && !s.runs(1));
+        assert!(s.runs(Some(0)) && !s.runs(Some(1)) && !s.runs(None));
         assert_eq!(s.measure(25.0)[0], 50.0);
         let Scale::Sure(s) = scale(&[wide(200.0), high(100.0)]) else {
             panic!("two agree");
         };
-        assert!(s.runs(0) && s.runs(1));
+        assert!(s.runs(None));
     }
 
     #[test]

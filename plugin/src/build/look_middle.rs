@@ -8,6 +8,8 @@ use super::sides::{place_on, runs, toward};
 
 /// Points that a middle line goes on past its round: 2 mm on a sheet.
 const BEYOND: f64 = 7.0;
+/// Of its radius: some programs draw it longer at a large round.
+const SHARE: f64 = 0.4;
 
 /// Does the middle line belong to a round of the built part, and end where that ends? Either it goes through
 /// the middle of a circle, or it runs between the two sides of a round that another view shows as a circle.
@@ -25,7 +27,8 @@ pub fn on_middle(
         |c: P| ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])).abs() / long;
     let through = |(c, r): &(P, f64)| {
         let c = part.place(*c);
-        let far = thread(c).max(r * part.scale) + BEYOND;
+        let radius = r * part.scale;
+        let far = thread(c).max(radius) + BEYOND.max(SHARE * radius);
         across(c) < NEAR && dist(a, c) < far && dist(b, c) < far
     };
     let v = &part.view;

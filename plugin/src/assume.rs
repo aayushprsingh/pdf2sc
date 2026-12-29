@@ -53,14 +53,24 @@ fn measured(file: &mut File, lines: Lines, from: Option<&str>) -> Taken {
     let digits = places(off) + usize::from(n.neat);
     let sign = unit.sign();
     let taken = tidy(n.value, 6);
+    let (what, many) = match lines.kind {
+        Kind::Diameter => ("diameter", lines.many),
+        Kind::Radius => ("radius", lines.many),
+        _ => ("length", 1),
+    };
+    let times = if many > 1 {
+        format!(" It counts for {many} equal rounds.")
+    } else {
+        String::new()
+    };
     let place = from.map_or(String::new(), |from| format!(", from {from}"));
     let whole = format!(
-        "No size was read for this length{place}. The lines measure {} \u{b1} {} {sign}, and {taken} {sign} was taken.",
+        "No size was read for this {what}{place}. The lines measure {} \u{b1} {} {sign}, and {taken} {sign} was taken.{times}",
         tidy(value, digits),
         tidy(off, digits),
     );
-    let d = add(file, Kind::Length, &taken.to_string());
-    d.points = lines.points;
+    let d = add(file, lines.kind, &taken.to_string());
+    (d.count, d.points) = (many as f64, lines.points);
     (d.read_by.name, d.doubtful) = (Some(MEASURED.into()), true);
     d.read_by.who = crate::file::Who::Reader;
     Taken {

@@ -17,6 +17,7 @@ NEAR = 0.7  # points: two lines at one place
 STEP = 1.5  # points from one place that is looked at to the next
 ENDS = 1.2  # points at both ends of a line that are not looked at
 BEYOND = 7  # points that a middle line goes on past its round: 2 mm on our sheets
+SHARE = 0.4  # of its radius: some programs draw it longer at a large round
 UNLIKE = "the built part does not look like the drawing"
 CALLED = {"front": "the front view", "above": "the view from above", "below": "the view from below", "left": "the view from the left", "right": "the view from the right"}
 
@@ -214,7 +215,7 @@ def on_middle(line, part, built, side):
     ends = (a, b)
     for c, r in part.rounds:
         c = part.place(c)
-        if across(c) < NEAR and all(math.dist(p, c) < r * part.scale + BEYOND for p in ends):
+        if across(c) < NEAR and all(math.dist(p, c) < r * part.scale + max(BEYOND, SHARE * r * part.scale) for p in ends):
             return True
     if part.view is side and near(a[1], b[1], 0.1) and near(a[1], (side.y0 + side.y1) / 2):
         return True

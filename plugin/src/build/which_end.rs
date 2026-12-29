@@ -52,12 +52,19 @@ fn fits(plan: &Plan) -> bool {
     })
 }
 
-/// The one of two plans of a turned part, for both projections, whose end views show what is there. None when it is not the
-/// same part, or when neither fits.
+/// The one of two plans of a part, for both projections: of a turned one that whose end views show what is there. None when it
+/// is not the same part, or when neither fits.
 pub fn the_one_that_fits(both: [Plan; 2]) -> Option<Plan> {
     let steps = |p: &Plan| serde_json::to_string(&p.steps).ok();
-    if both[0].sheet.side.is_none() || steps(&both[0]) != steps(&both[1]) {
+    if steps(&both[0]) != steps(&both[1]) {
         return None;
     }
-    both.into_iter().find(fits)
+    // A plate is the same from behind when each cut goes through all of it. A blind hole opens toward the one side or toward the
+    // other in the view beside it, and only the projection says which.
+    let deep = both[0]
+        .steps
+        .iter()
+        .filter(|s| s.1.get("distance").is_some());
+    let through = both[0].sheet.side.is_none() && deep.count() == 1;
+    both.into_iter().find(|plan| through || fits(plan))
 }

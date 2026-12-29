@@ -126,6 +126,21 @@ fn the_number_is_neat_only_within_the_error_of_the_lines() {
 }
 
 #[test]
+fn a_round_without_a_size_is_measured_with_all_that_are_equal() {
+    let mut d = plate(&[[60.0, 60.0], [180.0, 60.0]]);
+    d.sizes.remove(3);
+    d.sizes.push(down(20.0, Y, Y + 60.0, 370.0));
+    let (file, taken) = taken(&d);
+    let d = &file.dimensions[taken[0].size];
+    assert_eq!((d.value, d.count), (Some(6.0), 2.0));
+    assert!(
+        taken[0].whole.contains("It counts for 2 equal rounds"),
+        "{}",
+        taken[0].whole
+    );
+}
+
+#[test]
 fn a_sheet_that_is_not_to_scale_is_not_measured() {
     let mut note = seen(&one_missing().file());
     note.texts.push("DO NOT SCALE DRAWING".into());
@@ -133,18 +148,32 @@ fn a_sheet_that_is_not_to_scale_is_not_measured() {
     let mut json = one_missing().file();
     json["drawing"]["title_block"]["scale"] = json!("N.T.S.");
     says(seen(&json), "\"N.T.S.\"");
+    // It speaks against what looks even or equal as well.
+    for d in [
+        plate(&[[120.0, 60.0]]),
+        plate(&[[60.0, 60.0], [180.0, 60.0]]),
+    ] {
+        let mut file = seen(&d.file());
+        file.texts.push("NOT TO SCALE".into());
+        says(file, "\"NOT TO SCALE\"");
+    }
 }
 
 #[test]
-fn sizes_that_disagree_with_the_lines_are_no_scale() {
+fn sizes_that_disagree_with_the_lines_speak_against_all_three() {
     // A picture that is stretched along its height, and a view with a piece broken out of its length.
     for (size, value) in [(1, 42.0), (0, 200.0)] {
-        let mut d = one_missing();
-        d.sizes[size].value = value;
-        says(
-            seen(&d.file()),
-            "are not drawn in one scale in the front view",
-        );
+        for mut d in [
+            one_missing(),
+            plate(&[[120.0, 60.0]]),
+            plate(&[[60.0, 60.0], [180.0, 60.0]]),
+        ] {
+            d.sizes[size].value = value;
+            says(
+                seen(&d.file()),
+                "are not drawn in one scale in the front view",
+            );
+        }
     }
 }
 
@@ -174,6 +203,10 @@ fn a_view_in_another_scale_changes_nothing_in_this_one() {
     let (file, all) = taken(&d);
     assert_eq!(all.len(), 1);
     assert_eq!(file.dimensions[all[0].size].value, Some(30.0));
+    // There itself the two ways have two scales, and nothing is measured.
+    let round = [470.0, Y + 100.0, 3.0, 0.0, WHOLE];
+    d.arcs.push(round);
+    assert!(assume(&mut seen(&d.file()), true).is_err());
 }
 
 #[test]
@@ -324,4 +357,28 @@ fn a_hole_beside_the_middle_is_not_put_there() {
     // The person has said that it is not meant so.
     let mut file = seen(&plate(&[[120.0, 60.0]]).file());
     assert!(assume(&mut file, false).is_err());
+}
+
+#[test]
+fn the_projection_is_no_question_when_it_changes_nothing() {
+    let mut d = plate(&[[60.0, 40.0], [180.0, 80.0]]);
+    let at = [X + 180.0, Y + 80.0];
+    d.sizes.extend([
+        round("diameter", 6.0, at, 9.0, ALL),
+        across(20.0, X, X + 60.0, 130.0),
+        across(60.0, X, X + 180.0, 120.0),
+        down(13.333, Y, Y + 40.0, 370.0),
+        down(26.667, Y, Y + 80.0, 390.0),
+    ]);
+    let mut json = d.file();
+    json["drawing"]["projection"] = json!(null);
+    assert!(plan_with(&seen(&json), Which::None).is_ok());
+    // A blind hole is on the one face or on the other.
+    d.dashed[2..].iter_mut().for_each(|l| l[2] = 455.0);
+    d.dashed.push([455.0, Y + 71.0, 455.0, Y + 89.0]);
+    let mut json = d.file();
+    common::depth(&mut json, "5 DEEP", 4);
+    json["drawing"]["projection"] = json!(null);
+    let why = plan_with(&seen(&json), Which::None).err().unwrap();
+    assert_eq!(why.rule, "the sheet does not name its projection");
 }

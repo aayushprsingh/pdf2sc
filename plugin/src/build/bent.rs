@@ -2,6 +2,7 @@
 //! from the outer side.
 //! Provenance: original code; plane geometry. The lines of the page only say which round is meant, never how large it is.
 
+use super::lack::Open;
 use super::num::Num;
 use super::page::{Arc, View, dist, near};
 use super::places::{Round, Solver};
@@ -19,8 +20,12 @@ fn about(v: &View, arc: &Arc) -> String {
     format!("{}, {} in radius", v.called(), measured(arc.radius))
 }
 
-pub fn unsized_round(v: &View, arc: &Arc) -> Stop {
-    stop("a round without a size", &about(v, arc))
+/// `view`: the number of `v`.
+pub fn unsized_round(view: usize, v: &View, arc: &Arc) -> Stop {
+    Stop {
+        open: Some(Open::Round { view, arc: *arc }.into()),
+        ..stop("a round without a size", &about(v, arc))
+    }
 }
 
 /// The largest round with a size inside of this one, with the same middle and the same angles.
@@ -72,7 +77,7 @@ impl Solver<'_> {
                 Some((i, inner, self.beside_its_side(*view, arc)?))
             });
             let Some((i, inner, radius)) = found else {
-                return Err(unsized_round(&views[first], &alone));
+                return Err(unsized_round(first, &views[first], &alone));
             };
             let (view, arc) = open.remove(i);
             let v = &views[view];
