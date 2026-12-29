@@ -12,10 +12,10 @@ The one that invents least was to be taken. Compared on clean pictures: the draw
 
 | | Made up, 100 dpi: right / wrong | 150 dpi | 200 dpi | The 21 pictures: right / wrong |
 |---|---|---|---|---|
-| Own net, in the plugin | 117 / 7 | 136 / 6 | 144 / 3 | 163 / 18 |
+| Own net, in the plugin | 125 / 10 | 139 / 7 | 145 / 3 | 193 / 12 |
 | The page's reader with Tesseract | 98 / 40 | 143 / 10 | 145 / 6 | 115 / 79 |
 
-At 150 dpi the page reads seven sizes more, and at 200 dpi one. It has more wrong ones at each. No wrong size of the plugin is without a doubt of its own beside "read from a picture".
+At 150 dpi the page reads four sizes more. It has more wrong ones at each. No wrong size of the plugin is without a doubt of its own beside "read from a picture".
 
 - **ocrs 0.14.0** (MIT or Apache-2.0) cannot be compared by sizes without the rest of our reader, so only its texts were: it found 226 of 322 numbers on the 21 pictures and 61 that are not there; the own net 271 and 44. On the made-up ones it found 101, 96 and 86 of 155; the own net 141, 146 and 146. It needs 745 to 903 MB of memory on a computer, and SolidCraft gives a plugin 128 MB. Its models are 12 MB, learned from pictures under CC BY-SA 4.0, and their own licence is not clear. Not taken.
 - **Tesseract as a part of the plugin** was not built. What is published is made for JavaScript and needs its functions, and building it for a plugin needs a second compiler with its library. It is wrong more often too. Not taken.
@@ -33,8 +33,14 @@ At 150 dpi the page reads seven sizes more, and at 200 dpi one. It has more wron
 - **The unit has to be named or chosen.** A picture does not know how large its paper was, so the scale proves nothing. What the sheet says in words counts.
 - **A sheet that lies on its side or stands on its head is refused** in one sentence. 60 on its head is a clean 09. The page asks the person which way is up; the plugin can only say it.
 - **Refused in one sentence:** a photo or a shaded picture, a picture without numbers, one with far too much on it, one with more than 4000 x 3000 pixels, a broken one.
-- **Limits.** 12 million pixels, known from the header before anything is unpacked. A drawing of 4000 x 3000 took 1.9 to 2.6 seconds within SolidCraft's 128 MB and 30 seconds. Noise, dust, grids and hatching over the whole picture were refused within 1.5 seconds.
+- **Limits.** 12 million pixels, known from the header before anything is unpacked. A drawing of 4000 x 3000 took 2.5 to 3.3 seconds within SolidCraft's 128 MB and 30 seconds. Noise, dust, grids and hatching over the whole picture were refused within 2 seconds.
 - `png`, `zune-jpeg` and `image-webp` (MIT or Apache-2.0) unpack the files. The first two are in the plugin already, for the pictures inside of PDFs.
+
+## From lines to a part
+
+- **What was measured.** Of the 15 made-up sheets that give a part as a PDF, 6 give one as a picture of 100 dpi, 11 at 150 and 9 at 200. In SolidCraft each of these parts had the volume and the box of the one from the PDF. Of the 21 pictures of a user one gives its part, with the unit chosen and the thickness typed.
+- **What most often stands in the way:** a letter that was not read is taken for a small view, one length or round is not found, or the part is of a kind that the builder does not make.
+- **Sharp or round.** A corner of wide lines that is sharp in the drawing is a little round in the picture. It is taken as sharp when there is ink where its two sides cross. A true round of a size close to the width of the line can become a sharp corner by that: a round of 0.7 mm at 100 dpi sometimes did, one of 1 mm did not.
 
 ## Beside the page's JavaScript
 

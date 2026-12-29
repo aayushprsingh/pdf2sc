@@ -195,7 +195,7 @@ solidcraft-cli plugin test target/pdf2sc-open --require-cases
 python3 plugin/importer/ci/test_import.py target/pdf2sc-open <empty folder>
 ```
 
-The last one opens each PDF of `tests/`, four pictures and eight made-up sheets in SolidCraft, and compares the volume, the box and each size of a part with the known ones. It also puts one wrong number at each place of the made-up sheets: none of them may give a part. And it chooses the unit of sheets that do not say it, the right one and the wrong one.
+The last one opens each PDF of `tests/`, five pictures and eight made-up sheets in SolidCraft, and compares the volume, the box and each size of a part with the known ones. It also puts one wrong number at each place of the made-up sheets: none of them may give a part. And it chooses the unit of sheets that do not say it, the right one and the wrong one.
 
 What was decided: [how a PDF is read](decisions/166-open-a-pdf.md), also about the release, [how it becomes a part](decisions/168-pdf-to-part.md), and [what is asked in SolidCraft](decisions/188-asked-in-solidcraft.md).
 

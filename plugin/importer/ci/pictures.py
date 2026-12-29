@@ -2,6 +2,7 @@
 picture is another one than the lines say. Used by test_import.py. Original code."""
 
 import collections
+import json
 import struct
 import zlib
 
@@ -10,6 +11,7 @@ from only_end import without_unit
 from units import MARK, MEASURE, ROOT, is_plate
 
 MM = {"unit": "Millimeters"}
+LOOKS = json.loads((ROOT / "tests/looks/truth.json").read_text())
 
 
 def grey(wide, high, pixel, says=None):
@@ -19,6 +21,18 @@ def grey(wide, high, pixel, says=None):
     rows = b"".join(b"\0" + bytes(pixel(x, y) for x in range(wide)) for y in range(high))
     head = struct.pack(">IIBBBBB", *(says or (wide, high)), 8, 0, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + part(b"IHDR", head) + part(b"IDAT", zlib.compress(rows)) + part(b"IEND", b"")
+
+
+def of_looks(host):
+    """The part in black and its sizes in grey over it, as a screenshot: one view, so the thickness is typed too."""
+    right = LOOKS["two-tones"]
+    reply, (measured,) = host.open(ROOT / "tests/pictures/two-tones.png", MEASURE, **MM, how_thick=10)
+    [body] = measured["bodies"]
+    box = sorted(body["bbox"]["max"][k] - body["bbox"]["min"][k] for k in range(3))
+    assert abs(body["volume_mm3"] / right["volume_mm3"] - 1) < 1e-6, (body, right)
+    assert all(abs(a - b) < 1e-6 for a, b in zip(box, sorted(right["box_mm"]))), (body, right)
+    assert reply["loss_report"]["summary"].startswith("The part is built, but nobody has checked it yet."), reply
+    print("two-tones.png: built with its volume and box", flush=True)
 
 
 def from_pictures(host, truth):
@@ -37,6 +51,7 @@ def from_pictures(host, truth):
         assert all(p["comment"].startswith(MARK) and "read from a picture" in p["comment"] for p in sizes), (name, sizes)
         assert sum(i["code"] == "scanned" for i in report["items"]) == 1, (name, report)
         print(f"{name}: built with its volume and box, each of its {len(sizes)} sizes to check", flush=True)
+    of_looks(host)
     for name in ("plate-dark.png", "plate-smaller.webp"):
         reply, (measured,) = host.open(ROOT / "tests/pictures" / name, MEASURE, **MM)
         if measured["bodies"]:

@@ -99,6 +99,7 @@ Real sheets of single parts, for all to use (#4). [public/SHA256SUMS](public/SHA
 | [pictures/plate.jpg](pictures/plate.jpg) | the same as JPEG, with its blur at each line | the same | the same |
 | [pictures/plate-dark.png](pictures/plate-dark.png) | the same, light on dark, as many screens show a drawing | the same | the same |
 | [pictures/plate-smaller.webp](pictures/plate-smaller.webp) | the same as WebP, made smaller, 1500 pixels wide | the same | the same |
+| [pictures/two-tones.png](pictures/two-tones.png) | [looks/two-tones.pdf](looks/two-tones.pdf), painted at 150 dpi | painted from our own drawing with our own reader; no real part | the same |
 
 [unit/truth.json](unit/truth.json) has the volume and the box of each plate of `unit/` by school arithmetic; null means that no part may come from the sheet. The reason stands in [samples.json](../plugin/importer/tests/samples.json).
 
