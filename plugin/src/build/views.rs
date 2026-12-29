@@ -118,7 +118,7 @@ fn in_line(shapes: &[Heap], part: &[usize]) -> String {
 }
 
 /// How far apart two boxes are.
-fn gap(a: &[f64; 4], b: &[f64; 4]) -> f64 {
+pub(super) fn gap(a: &[f64; 4], b: &[f64; 4]) -> f64 {
     let along = |k: usize| (a[k] - b[k + 2]).max(b[k] - a[k + 2]).max(0.0);
     along(0).hypot(along(1))
 }
@@ -185,7 +185,7 @@ fn without(groups: &[Group], out: &[&Heap], kept: &[&Heap]) -> Vec<Group> {
 }
 
 /// The shapes on the sheet that may be views. None when the sizes point at no outlines, or at too many.
-fn shapes(groups: &[Group], sizes: &[Given], page: [f64; 4]) -> Vec<Heap> {
+pub(super) fn shapes(groups: &[Group], sizes: &[Given], page: [f64; 4]) -> Vec<Heap> {
     match outlines(groups, sizes) {
         Ok(o) if o.lines.len() <= MOST && o.arcs.len() <= MOST / 4 => {
             numbered(heaps(&without_frame(o, groups, sizes, page).0), page)
@@ -306,7 +306,7 @@ impl Chosen {
     }
 
     /// All views with their numbers, and which of them line up.
-    fn list(&self) -> String {
+    pub(super) fn list(&self) -> String {
         let n = self.shapes.len();
         let mut all: Vec<String> = (0..n.min(LISTED)).map(|i| self.at(i)).collect();
         if n > LISTED {

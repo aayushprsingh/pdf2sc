@@ -2,6 +2,7 @@
 //! scales and marks of the surface. Their numbers are no sizes; each is kept with the reason.
 //! Provenance: port of `web/page/read-sheet.js`, of this repository.
 
+use super::balloons::balloons_of;
 use super::blocks::{Parts, parts};
 use super::geometry::{Area, holds};
 use super::ground::Ground;
@@ -13,6 +14,7 @@ use super::run::Run;
 use super::said::{Said, scale_of};
 use super::zones::zones;
 use crate::shapes::Point;
+use std::collections::HashSet;
 
 patterns! {
     /// NOTES: and "1. DEBURR ALL EDGES", but not 4 HOLES.
@@ -66,6 +68,7 @@ pub struct Sheet {
     /// Of each run why it is no size.
     pub others: Vec<Option<Why>>,
     pub tables: Vec<Area>,
+    pub balloons: HashSet<usize>,
     pub rim: Option<Area>,
     pub scale: Option<Said>,
     /// Those that stand beside a single view.
@@ -175,10 +178,12 @@ fn why(
     })
 }
 
-pub fn sheet_of(ground: &Ground, runs: &[Run]) -> Sheet {
+/// `tips`: of the arrows of the page.
+pub fn sheet_of(ground: &Ground, runs: &[Run], tips: &[Point]) -> Sheet {
     let way = -way_of(ground).to_radians();
     let turn = [way.cos(), way.sin()];
-    let parts = parts(runs, ground, turn);
+    let balloons = balloons_of(ground, runs);
+    let parts = parts(runs, ground, turn, &balloons, tips);
     let stacked = stacked_scale(ground, runs);
     let listed = in_parts(runs);
     let zoned = zones(runs);
@@ -207,6 +212,7 @@ pub fn sheet_of(ground: &Ground, runs: &[Run]) -> Sheet {
     let sheet = Sheet {
         others,
         tables: parts.tables,
+        balloons: balloons.runs,
         rim: parts.rim,
         scale: None,
         views: Vec::new(),

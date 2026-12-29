@@ -1,0 +1,34 @@
+# 266: Made-up sheets with their truth and their labels
+
+**Status:** proposed in the pull request that adds this file, for [#266](https://github.com/mkinney/pdf2sc/issues/266).
+
+A generator, [tests/sheets](../../tests/sheets/README.md), makes a test sheet from a part as data and a style as data. Beside the PDF it writes the truth of the part, and the place and meaning of what is on the sheet ([asked for in the issue](https://github.com/mkinney/pdf2sc/issues/266#issuecomment-8189216017)).
+
+## What is chosen
+
+- **The views follow from the solid.** A part is a few bodies that are added and cut away. Which edges a view shows, and which of them are dashed, is computed from these bodies, and so are the volume, the middle of mass and the holes. So a sheet cannot show another part than its truth.
+- **A sheet is made when it is needed,** not kept: the same part, style and seed give the same bytes.
+- **The format of the labels** is `pdf2sc made-up sheet, 1`, described in the [README](../../tests/sheets/README.md). Something that reads it can depend on it; a change of what a field means gets the next number.
+- **Python without packages,** as for the other test drawings, and their pen, [pen.py](../../tests/drawings/pen.py). No new library. The letters are Helvetica, which each PDF program has by itself; its widths are Adobe's public metrics.
+- **Clean room.** Nothing is traced, copied or resized. A trouble of a private sheet is taken over in words only. No part, size, text, logo or layout comes from one.
+
+- **The judge compares the part, not the reading:** volume, box, middle of mass and each hole, in any of the 24 ways that a part can stand. The mirror image is a wrong part, because a misread projection makes just that.
+- **What is not right yet stands in one list** with its reason, [known.json](../../tests/sheets/known.json). The test is red when a sheet gets worse and when it gets better, so the list is always today's state. A wrong part without a mark cannot be on it.
+
+## What is usual on a sheet
+
+The ranges in [styles.py](../../tests/sheets/styles.py) were set by eye after the published sheets in [tests/public](../../tests/public) and by the sheets that this repository draws already. They are choices for tests, not a standard:
+
+| What | Range |
+|---|---|
+| outlines | 1.0 to 1.9 points; other lines about 0.35 to 0.5 of that |
+| letters | 8.5 to 12 points |
+| arrows | 6.5 to 10 points long, filled, open or a slash |
+| extension lines | begin 0.8 to 4 points from the outline, and go 3 to 7 over |
+| dimension lines | the first 25 to 36 points from the view, the next ones 20 to 27 on, more where level numbers need it |
+| the title block | rows with labels, cells with small labels, or a low strip along the frame |
+
+## Dropped
+
+- **Sheets kept as files:** many files that nobody reads, and a new look of a style would change them all.
+- **Views drawn by hand** for each part, as in the older test drawings: a second truth beside the first one.

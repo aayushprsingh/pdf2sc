@@ -200,6 +200,52 @@ def views():
     return s
 
 
+def circled(s, x, y, n):
+    """A number in a circle, around the point (x, y) of the sheet."""
+    s.arc(x, y, 7, width=0.4)
+    s.text(x - s.wide(n, 9) / 2, y - 3.2, n, 9)
+
+
+def like_table():
+    """Numbers in circles whose leaders run level and upright to the edges of the part: with these it looks like a table, and is none."""
+    s = Sheet().view(130, 240)
+    s.edge([(0, 0), (120, 0), (120, 60), (0, 60)], close=True)
+    s.hole(60, 32, 16)
+    s.across((0, 0), (120, 0), -60, "120", 120, asks=False)
+    s.across((0, 0), (0, 60), 46, "60", 60, asks=False)
+    s.across((0, 0), (40, 0), 24, "40", 40, asks=False)
+    s.leader(60, 32, 8, 60, 14, f"{O}16", 16, drop=130, asks=False)
+    s.note(*s.at(103, 26), "M6", "thread")
+    for n, (x, y, bend, to) in enumerate(((10, 50, 20, 60), (12, 20, 22, 0), (75, 52, 87, 60), (80, 12, 90, 0)), 1):
+        (u, v), (w, _), (_, z) = s.at(x, y), s.at(bend, y), s.at(0, to)
+        circled(s, u, v, str(n))
+        s.line(u + 7, v, w, v)
+        s.line(w, v, w, z)
+    s.frame(title("PLATE WITH CIRCLES", "1:1", "MM"))
+    return s
+
+
+def small_list():
+    """A small list of screws beside the part, its numbers in circles: a table of two columns and three rows, and no size in it."""
+    s = Sheet().view(130, 240)
+    s.edge([(0, 0), (90, 0), (90, 60), (0, 60)], close=True)
+    s.hole(45, 30, 16)
+    s.across((0, 0), (90, 0), -60, "90", 90, asks=False)
+    s.across((0, 0), (0, 60), 46, "60", 60, asks=False)
+    s.leader(45, 30, 8, 60, 14, f"{O}16", 16, drop=130, asks=False)
+    x, y, high = 560, 300, 26
+    for i in range(4):
+        s.line(x, y + i * high, x + 110, y + i * high)
+    for u in (0, 30, 110):
+        s.line(x + u, y, x + u, y + 3 * high)
+    for i, words in enumerate(("M6", "M8", f"{O}8")):
+        middle = y + (2.5 - i) * high
+        circled(s, x + 15, middle, str(i + 1))
+        s.text(x + 40, middle - 3.5, words)
+    s.frame(title("PLATE WITH SCREWS", "1:1", "MM"))
+    return s
+
+
 def flag(s, x, y, n):
     """The number of a note in a hexagon."""
     p = [(x + 8 * math.cos(math.radians(60 * i)), y + 8 * math.sin(math.radians(60 * i))) for i in range(7)]
@@ -281,7 +327,7 @@ def not_read():
     return s
 
 
-make.DRAWINGS = {"brackets": brackets, "rows": rows, "rows-inch": rows_inch, "times": times, "times-open": times_open, "times-inch": times_inch, "views": views, "one-side": one_side, "one-side-mm": one_side_mm, "not-read": not_read}
+make.DRAWINGS = {"brackets": brackets, "rows": rows, "rows-inch": rows_inch, "times": times, "times-open": times_open, "times-inch": times_inch, "views": views, "like-table": like_table, "small-list": small_list, "one-side": one_side, "one-side-mm": one_side_mm, "not-read": not_read}
 make.SCALES, make.INCHES = {}, {"rows-inch", "times-inch", "one-side"}
 
 if __name__ == "__main__":

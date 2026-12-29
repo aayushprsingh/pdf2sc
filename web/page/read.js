@@ -7,7 +7,7 @@ import { roundLines, slipOf } from "./read-arcs.js";
 import { arrowsOf, circleAt, circlesOf, fansOf, leadersOf, onCircle, pairsOf } from "./read-lines.js";
 import { beside, general, heed, textOf } from "./read-beside.js";
 import { bareLines, freeOf } from "./read-bare.js";
-import { inViews, noCells, noPlaces, onlyLine } from "./read-none.js";
+import { inViews, keepBalloons, noCells, noPlaces, onlyLine } from "./read-none.js";
 import { generalOf, toCompare } from "./read-general.js";
 import { assign, candidates, lengthOf, secondUnit } from "./read-join.js";
 import { bracketed } from "./read-brackets.js";
@@ -248,14 +248,17 @@ export function readPage(given, page) {
   const texts = once(content.texts);
   const runs = runsOf(texts, near);
   const way = wayOf(content.texts);
-  const sheet = sheetOf({ runs, near, lines: content.lines, page, way });
-  const { others } = sheet;
   const found = arrowsOf(content, near);
+  const sheet = sheetOf({ runs, near, lines: content.lines, page, way, tips: found.arrows.map((a) => a.tip) });
+  const { others } = sheet;
   const textsAt = (p) => runs.filter((r) => {
     const [x, y] = r.local(p);
     return x > r.x0 - r.size && x < r.x1 + r.size && y > r.low - 0.6 * r.size && y < r.high + 0.6 * r.size;
   });
-  if ([...others.values()].includes("table")) noCells(pairsOf(found, near, textsAt).pairs, others);
+  if ([...others.values()].includes("table")) {
+    keepBalloons(sheet, found.arrows);
+    noCells(pairsOf(found, near, textsAt).pairs, others);
+  }
   const sayings = runs.map((r) => r.text).filter((t) => !/^\[/.test(t)).map(tidy);
   const take = (list, u) => {
     const all = list.filter((r) => !others.has(r)).map((r) => ({ r, reads: bracketed(r, readRun(r, u)), sheet: sheet.scale ?? { of: 1, to: 1 } }));

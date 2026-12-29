@@ -29,10 +29,10 @@ Two things are less than on the page:
 
 `web/tests/sizes.mjs` runs the page's own reader and the library over each PDF under `tests/` and the page's example. It compares kind, value, tolerance, count, line, doubts, notes, unit, scale, general tolerance, title block, inspection plan and lines without a number.
 
-- **The library never calls a size sure that the page doubts, does not have or reads as another one**, and never refuses a page on which the page finds sizes. The same holds for a note without a doubt, the general tolerance and a field of the title block. No list can allow it. CI also asks this of 580 sheets that `tests/drawings/make.py` and `tests/doubts/make.py` draw.
+- **The library never calls a size sure that the page doubts, does not have or reads as another one**, and never refuses a page on which the page finds sizes. The same holds for a note without a doubt, the general tolerance and a field of the title block. No list can allow it. CI also asks this of 620 sheets that `tests/drawings/make.py` and `tests/doubts/make.py` draw.
 - Each other difference stands in [`reader/tests/differences.json`](../../reader/tests/differences.json) with its reason. A new one fails, and so does one that is gone but still on the list.
 
-On the 62 files there are 509 sizes in both, 363 of them sure in both, and 5 differences for 2 reasons. On the 580 sheets there are 41 more, which CI does not list:
+On the 62 files there are 509 sizes in both, 363 of them sure in both, and 5 differences for 2 reasons. On the 620 sheets there are 41 more, which CI does not list:
 
 - 37 times the page also asks about a second circle with the same middle, and the library does not: the reason "circle" of the list. The size has another doubt in both.
 - 4 times on one sheet with large letters: three sizes ask only in the library, and it does not find the inspection plan. There the number 120 and the circled number 1 behind it touch, so the library's reader takes them for one text.

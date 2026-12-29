@@ -37,6 +37,12 @@ impl<T> std::ops::Deref for New<T> {
     }
 }
 
+impl<T> std::ops::DerefMut for New<T> {
+    fn deref_mut(&mut self) -> &mut Option<T> {
+        &mut self.says
+    }
+}
+
 impl<'de, T: Deserialize<'de>> Deserialize<'de> for New<T> {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         let says = Option::deserialize(d)?;
