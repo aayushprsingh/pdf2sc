@@ -30,6 +30,8 @@ pub struct Lettered {
     pub lines: Vec<u16>,
     pub tones: Option<Tones>,
     pub said: Vec<Said>,
+    /// The bars of fractions, from end to end.
+    pub bars: Vec<[[f64; 2]; 2]>,
     /// How high the letters of the sizes are.
     pub cap: f64,
     /// The boxes of shaded pictures.
@@ -103,6 +105,7 @@ pub fn lettered(
     let tones = Tones::of(pic, &ink, paper, first);
     let reader = Reader::new().ok_or(Refusal::BadPicture)?;
     let (mut said, mut lies, mut looked) = (Vec::new(), Lies::default(), 0);
+    let mut bars = Vec::new();
     let mut order = heights.clone();
     order.sort_by(|a, b| b.total_cmp(a));
     let next = order.iter().skip(1).copied().map(Some).chain([None]);
@@ -144,6 +147,7 @@ pub fn lettered(
         lies = both;
         beside::doubted(&mut mine, &all.list);
         said.extend(mine);
+        bars.extend(words.bars.iter().map(|(bar, up)| middle_line(bar, *up)));
         read_out(&mut whole, &all, &words.taken);
     }
     let cap = height_of_sizes(&heights, &said).unwrap_or(first);
@@ -155,11 +159,24 @@ pub fn lettered(
         lines: whole.id,
         tones,
         said,
+        bars,
         cap,
         shaded,
         lies,
         unread,
     })
+}
+
+/// Through the middle of a bar, from end to end.
+fn middle_line(p: &Piece, up: bool) -> [[f64; 2]; 2] {
+    let middle = |a: usize, b: usize| (a + b) as f64 / 2.0;
+    if up {
+        let x = middle(p.x0, p.x1);
+        [[x, p.y0 as f64], [x, p.y1 as f64]]
+    } else {
+        let y = middle(p.y0, p.y1);
+        [[p.x0 as f64, y], [p.x1 as f64, y]]
+    }
 }
 
 /// What was read is no line, and no letter of another text.

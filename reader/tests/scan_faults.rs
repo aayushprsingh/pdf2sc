@@ -8,7 +8,7 @@ mod faulty;
 #[path = "common/worn.rs"]
 mod worn;
 
-use faulty::{End, FACES, Made, length, made};
+use faulty::{End, FACES, Made, length, made, print};
 use pdf2sc_reader::scan::Shot;
 use pdf2sc_reader::sizes::{Doubt, Size, Sizes, Unit};
 use worn::{painted, worn};
@@ -100,4 +100,27 @@ fn a_small_decimal_point_is_read_or_asked_about() {
     for (look, least) in [("clean", 7), ("tilt", 4)] {
         assert!(right(sheet, &read(sheet, 100.0, look)) >= least, "{look}");
     }
+}
+
+/// 1 3/4 with small digits above each other: the bar between them is what makes them a fraction.
+#[test]
+fn a_small_stacked_fraction_is_one_number() {
+    let mut sheet = made("plain").sheet();
+    sheet.content = String::from("0.6 w 1.4 w 60 180 180 60 re S 0.6 w\n");
+    let numbers = [("1", "3", "4"), ("2", "1", "2"), ("3", "5", "8")];
+    for (i, (whole, above, below)) in numbers.into_iter().enumerate() {
+        let (y, long) = (470.0 - 60.0 * i as f64, [105.0, 150.0, 217.5][i]);
+        sheet.content += &length("", [60.0, y], long, End::Head(7.0, 2.4), 10.0);
+        let x = 60.0 + long / 2.0;
+        sheet.content +=
+            &(print(whole, x - 6.0, y + 6.0, 10.0) + &print(above, x + 1.0, y + 10.5, 6.5));
+        sheet.content += &print(below, x + 1.0, y + 3.0, 6.5);
+        sheet.content += &format!("{} {} m {} {} l S\n", x, y + 9.0, x + 5.6, y + 9.0);
+    }
+    let shot = Shot::open(&painted(sheet.bytes(), 200.0).png());
+    let page = shot.and_then(|s| s.read()).unwrap();
+    let got = page.sizes_in(Some(Unit::Inch)).unwrap();
+    let mut all: Vec<_> = got.sizes.iter().filter_map(|s| s.value).collect();
+    all.sort_by(f64::total_cmp);
+    assert_eq!(all, [1.75, 2.5, 3.625], "{got:?}");
 }

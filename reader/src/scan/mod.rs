@@ -144,6 +144,7 @@ fn traced(pic: &Grey, seen: Lettered, paper: u8) -> Result<sheet::Trace, Refusal
         lines,
         tones,
         said,
+        bars,
         cap,
         shaded,
         lies,
@@ -182,6 +183,13 @@ fn traced(pic: &Grey, seen: Lettered, paper: u8) -> Result<sheet::Trace, Refusal
     let pens = pens::Pens::of(&found);
     let mut lines = pens::drawn(&found.strokes, &pens, cap);
     axes::centered(&mut lines, &found.bows, cap);
+    // The bar of a fraction was taken out with its numbers, and the rules look for it.
+    let width = lines.iter().map(|l| l.width).fold(f64::MAX, f64::min);
+    lines.extend(bars.into_iter().map(|ends| pens::Drawn {
+        ends,
+        width,
+        dash: "none",
+    }));
     Ok(sheet::Trace {
         size: [pic.w, pic.h],
         cap,
