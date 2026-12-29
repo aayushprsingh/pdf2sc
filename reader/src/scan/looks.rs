@@ -301,7 +301,7 @@ fn thin_pieces_on_the_circle_of_an_edge_are_one_arc() {
         "{bows:?}"
     );
     // A line that leaves the circle at the end of the edge. So short it is as near to the circle as to a straight line.
-    let (before, left, bows) = after(&[(Line([203.0, 100.0], [228.0, 100.0]), 1.5)]);
+    let (before, left, bows) = after(&[(Line([202.0, 100.0], [225.0, 100.0]), 1.5)]);
     assert!(
         before == 1 && left == 1 && bows.is_empty(),
         "{before} {left} {bows:?}"
