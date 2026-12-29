@@ -16,6 +16,9 @@ pub fn of_the_sheet(text: &str) -> bool {
 /// How far from the edge of the page the frame is, and how much of its side a line of it covers, as shares.
 const EDGE: f64 = 0.15;
 const LONG: f64 = 0.8;
+/// The same for a frame with gaps or a corner cut out for its title block (#188). It is so close to the edge that no view is.
+const CLOSE: f64 = 0.03;
+const PIECES: f64 = 0.3;
 /// How wide a box is that is taken for the frame wherever it begins and ends, as a share of the page.
 const WIDE: f64 = 0.9;
 /// Points: marks of a section line and the like are smaller. So can a view be.
@@ -91,8 +94,8 @@ impl Left {
     }
 }
 
-/// The frame as [left, top, right, bottom], when lines run along all four edges of the page.
-fn at_the_edges(groups: &[Group], page: [f64; 4]) -> Option<[f64; 4]> {
+/// The frame as [left, top, right, bottom], when lines run along all four edges of the page. `edge`, `long`: as EDGE and LONG.
+fn at_the_edges(groups: &[Group], page: [f64; 4], [edge, long]: [f64; 2]) -> Option<[f64; 4]> {
     let mut out = [0.0; 4];
     for (side, at) in out.iter_mut().enumerate() {
         let k = side % 2;
@@ -103,14 +106,14 @@ fn at_the_edges(groups: &[Group], page: [f64; 4]) -> Option<[f64; 4]> {
             .iter()
             .filter(|g| !g.dash)
             .flat_map(|g| &g.lines)
-            .filter(|(a, b)| near(a[k], b[k], 0.05) && inward(a[k]) < EDGE * (high - low))
+            .filter(|(a, b)| near(a[k], b[k], 0.05) && inward(a[k]) < edge * (high - low))
             .map(|(a, b)| (inward(a[k]), dist(*a, *b)))
             .collect();
         lines.sort_by(|a, b| a.0.total_cmp(&b.0));
         // Of a double frame the inner one.
         let mut runs = lines.chunk_by(|a, b| b.0 - a.0 < TOUCH);
-        let long = |run: &&[(f64, f64)]| run.iter().map(|l| l.1).sum::<f64>() > LONG * whole;
-        let in_from = runs.rfind(long)?.last()?.0;
+        let is_side = |run: &&[(f64, f64)]| run.iter().map(|l| l.1).sum::<f64>() > long * whole;
+        let in_from = runs.rfind(is_side)?.last()?.0;
         *at = if side < 2 {
             low + in_from
         } else {
@@ -154,10 +157,13 @@ fn frame(groups: &[Group], sizes: &[Given], page: [f64; 4]) -> Option<[f64; 4]> 
     let marks = || sizes.iter().flat_map(|s| &s.points);
     let holds =
         |f: &[f64; 4]| marks().all(|p| (0..2).all(|k| f[k] + 1.0 < p[k] && p[k] < f[k + 2] - 1.0));
-    let wide = || wide_box(groups, page).filter(|_| marks().next().is_some());
-    at_the_edges(groups, page)
+    let marked = marks().next().is_some();
+    let wide = || wide_box(groups, page).filter(|_| marked);
+    let pieces = || at_the_edges(groups, page, [CLOSE, PIECES]).filter(|_| marked);
+    at_the_edges(groups, page, [EDGE, LONG])
         .filter(holds)
         .or_else(|| wide().filter(holds))
+        .or_else(|| pieces().filter(holds))
 }
 
 /// What is not built, and the frame, which nobody has to look for in it.

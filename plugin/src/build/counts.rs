@@ -2,6 +2,7 @@
 //! Provenance: original code.
 
 use super::threads::number;
+use crate::file::File;
 
 /// One sign for all hyphens and dashes.
 pub fn hyphens(text: &str) -> String {
@@ -78,6 +79,13 @@ pub fn counts(note: &str) -> Vec<u32> {
         out.extend(n.filter(|n| !out.contains(n)));
     }
     out
+}
+
+/// Whether the drawing says for how many the size with this number is, also when that is for one.
+pub fn is_counted(file: &File, size: usize) -> bool {
+    let d = &file.dimensions[size];
+    let mut said = d.text.iter().chain(d.words.iter());
+    file.counted.contains(&size) || said.any(|t| !counts(t).is_empty())
 }
 
 #[cfg(test)]

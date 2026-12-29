@@ -11,7 +11,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from asked import STOP  # noqa: E402
-from sheets import DIA, box, dashed, example, in_the_block, rod, sheet  # noqa: E402
+from sheets import DIA, FRONT, SIDE, TOP, box, dashed, example, in_the_block, rod, sheet  # noqa: E402
 
 HOLE = f"{DIA}7 THRU"
 
@@ -57,11 +57,30 @@ def middle(change=None, x=40):
     return s
 
 
+def corners(size="R5", drawn=5.05):
+    """80 x 40 x 10 with two round corners of 5, of which one has its size; the other one is drawn a hair larger (#127)."""
+    s = sheet("PLATE").view(*FRONT)
+    s.edge([(80, 5), (80, 40), (0, 40), (0, 5)])
+    s.edge([(5, 0), (75, 0)])
+    s.arc(*s.at(5, 5), 5 * s.unit, 180, 270)
+    s.arc(*s.at(75, 5), drawn * s.unit, 270, 360)
+    s.leader(5, 5, 5, 225, -24, size, 5, kind="radius")
+    s.across((0, 0), (80, 0), -60, "80", 80)
+    s.across((0, 0), (0, 40), 40, "40", 40)
+    s.view(*SIDE)
+    box(s, 10, 40)
+    s.across((0, 0), (10, 0), -34, "10", 10)
+    s.view(*TOP)
+    box(s, 80, 10)
+    return s
+
+
 def text(x, y, words):
     return lambda s: s.text(x, y, words)
 
 
 EQUAL, MIDDLE = example.volume(), 80 * 40 * 10 - rod(12, 10)
+CORNERS = 80 * 40 * 10 - 2 * (5 * 5 * 10 - rod(10, 10) / 4)
 # The volume, or None: then something on the sheet speaks against what would be assumed.
 SHEETS = {
     "equal": (EQUAL, lambda: equal()),
@@ -69,6 +88,9 @@ SHEETS = {
     "equal-once-beside": (None, lambda: equal(beside("1X"))),
     "equal-unread": (None, lambda: equal(at_another_hole(f"{DIA}7.O"))),
     "equal-scale-none": (None, lambda: equal(in_the_block("1:1", "NONE"))),
+    "corners": (CORNERS, lambda: corners()),
+    "corners-once": (None, lambda: corners("1X R5")),
+    "corners-of-two-sizes": (None, lambda: corners(drawn=5.2)),
     "middle": (MIDDLE, lambda: middle()),
     "middle-no-line": (None, lambda: middle(text(420, 480, "38"))),
     "measured": (MIDDLE, lambda: middle(x=30)),
@@ -77,7 +99,7 @@ SHEETS = {
 }
 
 # What the report asks about each part, and how often.
-ASKS = {"equal": ("is it for all 4 equal rounds?", 1), "middle": ("is it in the middle?", 1), "measured": (" mm: measured from the ", 2)}
+ASKS = {"equal": ("is it for all 4 equal rounds?", 1), "corners": ("is it for all 2 equal rounds?", 1), "middle": ("is it in the middle?", 1), "measured": (" mm: measured from the ", 2)}
 
 
 def assumes(host, scratch, measure):

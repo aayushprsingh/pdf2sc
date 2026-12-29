@@ -1,13 +1,15 @@
 //! Equal rounds in a file that rounds its places (#106). The radius that follows from a part of a circle is then off by more
 //! than the places are, and for each round by another bit. When a count or TYP says how many are equal, they are taken for
-//! equal, and that is said. Two radii that can be told apart on the drawing stay two.
+//! equal, and that is said. When nobody says how many, it is asked, as for rounds that are drawn exactly alike (#127). Two radii
+//! that can be told apart on the drawing stay two.
 //! Provenance: original code.
 
+use super::counts::is_counted;
 use super::given::Sizes;
 use super::page::{Arc, P, View, circle, dist, near};
 use super::unplaced::{EQUAL, equal, is_round, own};
 use super::{Given, measured};
-use crate::file::Kind;
+use crate::file::{File, Kind};
 use std::f64::consts::{FRAC_PI_3, PI, TAU};
 
 /// Points: how far the ends of two equal rounds may differ in width.
@@ -174,14 +176,27 @@ fn middles(rounds: &[Arc]) -> usize {
     out.len()
 }
 
-/// Gives the rounds that a size counts for the radius of the one that it stands at. Returns what is told about that.
-pub fn level(views: &mut [View], sizes: &Sizes) -> Vec<String> {
+/// Whether another round lies inside of this one, about the same middle: then this one is the outer round of a wall, and its
+/// radius follows from the wall (bent.rs).
+fn is_outer(view: &View, arc: &Arc) -> bool {
+    let inside = |a: &Arc| {
+        let smaller = a.radius < arc.radius - EQUAL;
+        !a.whole() && smaller && dist(a.centre, arc.centre) < 0.3
+    };
+    view.arcs.iter().any(inside)
+}
+
+/// Gives the rounds that a size counts for the radius of the one that it stands at. Returns what is told about that. So it does
+/// for a size that nobody counted: round_sizes.rs then asks whether it is for all of them, and never takes that by itself. When
+/// the drawing says that the size is there once, the others stay rounds without one.
+pub fn level(views: &mut [View], sizes: &Sizes, file: &File) -> Vec<String> {
     let mut told: Vec<String> = Vec::new();
     for view in views.iter_mut() {
         told.extend(of_one_circle(view, sizes));
     }
     for s in &sizes.used {
-        if !is_round(s) || !(s.typical || s.count > 1) {
+        let said = s.typical || s.count > 1;
+        if !is_round(s) || !said && is_counted(file, s.size) {
             continue;
         }
         let mut at = views.iter().enumerate();
@@ -202,7 +217,9 @@ pub fn level(views: &mut [View], sizes: &Sizes) -> Vec<String> {
         let mut aside = sizes.aside.iter().map(|a| &a.0);
         let clear = !sizes.used.iter().any(|o| o.size != s.size && other(o))
             && !aside.any(|o| differs(o) && other(o));
-        if !many || !clear || !one_radius(&all) || s.count > 1 && s.count as usize != n {
+        let outer = !said && all.iter().any(|a| is_outer(view, a));
+        let miscounted = s.count > 1 && s.count as usize != n;
+        if !many || !clear || outer || miscounted || !one_radius(&all) {
             continue;
         }
         for arc in &mut view.arcs {

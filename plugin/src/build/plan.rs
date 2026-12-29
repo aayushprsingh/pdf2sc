@@ -14,13 +14,12 @@ use super::diameters::threads_inside;
 use super::flat::{is_flat, no_thickness};
 use super::flat_plan::flat_plan;
 use super::follows::{COUNT, EITHER, MIDDLE, WHICH};
-use super::frame::with_frame;
 use super::given::{Sizes, Turn, sizes_of};
 use super::lack::with_lack;
 use super::look_hidden::{ASSUMED, bare};
 use super::lost::no_shared_width;
 use super::mouths::restored;
-use super::num::{named, sizes_in};
+use super::num::sizes_in;
 use super::over::{HATCH, hidden_in_face, passed_over};
 use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
@@ -219,7 +218,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             (draft.map_err(lacks)?, section)
         }
         None => {
-            let told = level(&mut views, &all);
+            let told = level(&mut views, &all, file);
             assumed.extend(told.iter().map(|t| on_part(t, &file.drawing)));
             across(&views, groups, &mut all.used);
             let found = side_holes::place(&mut views, groups, &all, first, by, &mut assumed);
@@ -252,7 +251,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     if side.is_none() {
         each_depth_used(&sizes, &draft.steps)?;
     }
-    over.extend(passed_over(groups, &known, &views, &threads, cut)?);
+    let [other, by_color] = passed_over(groups, &known, &views, &threads, cut)?;
+    over.extend(other);
+    assumed.extend(by_color);
     if file.plate.is_some() {
         over.extend(views.iter().filter_map(|v| hidden_in_face(v, &threads)));
     }
@@ -366,30 +367,6 @@ impl Plan {
     fn same(&self, other: &Plan) -> bool {
         let text = |p: &Plan| serde_json::to_string(p).ok();
         text(self).is_some() && text(self) == text(other)
-    }
-
-    /// What will be built, what was assumed for it, and what not. `name`: how a size is called.
-    pub fn told(&self, name: &dyn Fn(usize) -> String) -> [String; 3] {
-        let list = |all: &[String]| named(&all.join("; "), name);
-        let not = [self.not.as_slice(), &self.over].concat();
-        let not = if not.is_empty() {
-            String::new()
-        } else {
-            format!("Not built: {}.", list(&not))
-        };
-        let assumed = if self.assumed.is_empty() {
-            String::new()
-        } else {
-            let all = list(&self.assumed);
-            format!(
-                "Assumed: {all}. If this is not so, change it on the web page, or the size in the design."
-            )
-        };
-        [
-            format!("Will be built: {}.", list(&self.will)),
-            assumed,
-            with_frame(not, self.framed),
-        ]
     }
 
     /// The sizes that a step needs.

@@ -65,6 +65,8 @@ impl Trace {
         let pen = |width: f64, dash| Pen {
             width: (width * q * 100.0).round() / 100.0,
             dash,
+            // A picture is read in grey.
+            color: None,
         };
         let lines = self.lines.iter().filter(|l| !in_word(l, &self.said));
         page.lines = lines

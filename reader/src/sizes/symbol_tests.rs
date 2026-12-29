@@ -8,7 +8,11 @@ use crate::shapes::Arc;
 use std::f64::consts::{PI, TAU};
 
 fn pen(dash: &'static str) -> Pen {
-    Pen { width: 0.5, dash }
+    Pen {
+        width: 0.5,
+        dash,
+        color: None,
+    }
 }
 
 fn circle(page: &mut Page, centre: Point, radius: f64, dash: &'static str) {

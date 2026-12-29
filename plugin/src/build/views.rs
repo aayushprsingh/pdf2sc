@@ -205,6 +205,9 @@ impl Chosen {
         let mut groups = groups(d, turn);
         let page = bounds(&[[0.0, 0.0], turn.at([d.page.width, d.page.height])]);
         let sizes = marks(file, turn);
+        if file.by_color {
+            one_width::loosen(&mut groups);
+        }
         // A picture has the outline alone, and its sizes stand at the edges themselves.
         let one_width = !d.is_picture() && one_width::split(&mut groups, &sizes, page);
         with_holes(&mut groups, &sizes, page);

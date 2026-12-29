@@ -3,6 +3,7 @@
 
 pub use crate::fields::{New, given};
 use crate::fields::{maybe, nothing};
+pub use crate::file_views::{Along, LinesUp, View, ViewKind};
 use crate::unusable::Unusable;
 use crate::with_picture::{WITH_PICTURE, has_picture, too_large};
 use crate::{rules, short};
@@ -94,6 +95,9 @@ pub struct File {
     /// The sizes that were seen on the sheet and left out, because no number or no line was found. Never in a file.
     #[serde(skip)]
     pub unusable: Vec<Unusable>,
+    /// All whole lines are equally wide on the sheet, and the importer has made some thinner for their color alone. Never in a file.
+    #[serde(skip)]
+    pub by_color: bool,
 }
 
 #[derive(Clone, Deserialize)]
@@ -208,48 +212,6 @@ pub struct TitleBlock {
     pub material: Option<String>,
     #[serde(deserialize_with = "given")]
     pub scale: Option<String>,
-}
-
-#[derive(Clone, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum ViewKind {
-    Front,
-    Top,
-    Bottom,
-    Left,
-    Right,
-    Back,
-    Section,
-    Detail,
-    Other,
-}
-
-#[derive(Clone, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Along {
-    Horizontal,
-    Vertical,
-}
-
-#[derive(Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct View {
-    pub id: String,
-    #[serde(rename = "kind")]
-    pub _kind: ViewKind,
-    #[serde(deserialize_with = "given")]
-    pub name: Option<String>,
-    #[serde(rename = "box", deserialize_with = "given")]
-    pub _box: Option<[f64; 4]>,
-    pub lines_up_with: Vec<LinesUp>,
-}
-
-#[derive(Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct LinesUp {
-    pub view: String,
-    #[serde(rename = "along")]
-    pub _along: Along,
 }
 
 #[derive(Deserialize, Serialize, Clone, Copy, PartialEq, Eq, Debug)]

@@ -12,6 +12,8 @@
 
 One rule, in Rust, for the importer and the page: [lack.rs](../../plugin/src/build/lack.rs) says what can be taken, [assume.rs](../../plugin/src/assume.rs) takes it. Nothing is taken as long as the drawing itself gives a part. When there is no part all the same, nothing of it stays, and the person reads the question with the reason why it was not taken.
 
+Equal are also round corners that the file draws a hair apart, because it rounds its places (#127, proposed in its pull request). The limits are those for a count or `TYP` ([alike.rs](../../plugin/src/build/alike.rs)): no more than 3 % between the largest and the smallest, and less on a large sheet, so never R5 and R5.2. The part then also says that they are drawn "almost alike". Whole circles have to be drawn exactly alike, and the outer round of a bent wall is never one of them: its radius follows from the wall.
+
 ## What speaks against it
 
 Each of these makes it a question again:

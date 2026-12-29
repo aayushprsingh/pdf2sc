@@ -5,7 +5,7 @@
 
 use super::about::{About, Run, SAME, at_round, can_be_about, ends, is_about, middle};
 use super::alike::in_two_widths;
-use super::counts::counts;
+use super::counts::is_counted;
 use super::diameters::from_edge_to_edge;
 use super::from_lines::{length, round};
 use super::given::{Sizes, Turn};
@@ -210,7 +210,7 @@ impl Sheet<'_> {
         }
         // What can be taken, and what a size that is not known has to be about to speak against it.
         let (about, found) = match *open {
-            Open::Rounds { size, .. } if self.counted(size) => {
+            Open::Rounds { size, .. } if is_counted(self.file, size) => {
                 return Err(format!("beside {{{size}}} stands how often it is there"));
             }
             Open::Rounds {
@@ -301,16 +301,6 @@ impl Sheet<'_> {
         let its = self.sizes.iter().find(|s| s.size == size);
         let arc = its.and_then(|s| own(v, s));
         arc.is_some_and(|a| in_two_widths(v, a))
-    }
-
-    /// Whether the drawing says for how many a size is, also when that is for one.
-    fn counted(&self, size: usize) -> bool {
-        if self.file.counted.contains(&size) {
-            return true;
-        }
-        let d = &self.file.dimensions[size];
-        let mut said = d.text.iter().chain(d.words.iter());
-        said.any(|t| !counts(t).is_empty())
     }
 
     /// The hole that is drawn in the middle of its view, both ways, when the missing place is its own.

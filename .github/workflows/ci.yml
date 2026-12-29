@@ -153,6 +153,10 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/sheet"
           python3 ../tools/roundtrip/test_sheet.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/pdfjs/pdf.min.mjs" "$RUNNER_TEMP/sheet"
+      - name: Models of other people, from the STEP file to the plugin
+        run: |
+          mkdir "$RUNNER_TEMP/models"
+          python3 ../tools/roundtrip/test_models.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/pdfjs/pdf.min.mjs" "$RUNNER_TEMP/models"
       - name: What a sheet says without a number of its own
         run: python3 ../tools/roundtrip/test_follows.py target/pdf2sc "$RUNNER_TEMP/follows"
       - name: Made-up shop sheets of the usual kind, from the file of the page to the part, with volume and box

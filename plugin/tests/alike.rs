@@ -88,7 +88,8 @@ fn corners_that_are_drawn_a_little_apart_are_equal_by_typ_or_a_count() {
 #[test]
 fn without_a_word_or_with_another_count_they_are_a_question() {
     let rough = [15.0, 14.8, 15.15, 15.0];
-    asked(&corners(rough, &[radius(5.0, 0)]), "round");
+    // One question for all of them (#127).
+    asked(&corners(rough, &[radius(5.0, 0)]), "4 equal rounds");
     asked(&corners(rough, &[radius(5.0, 0).times(3)]), "round");
 }
 

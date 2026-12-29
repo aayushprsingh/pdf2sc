@@ -280,6 +280,27 @@ fn twice() -> Drawing {
     d
 }
 
+/// The inside radius of the lower bend is 9 mm, and the outer round of the upper one follows from its wall: 4 + 5. That one is
+/// drawn 0.05 mm larger, and the size of the other one says nothing about it (#127).
+#[test]
+fn an_outer_round_nearly_as_large_as_another_round_follows_from_its_wall() {
+    let mut d = twice();
+    let [y27, x19] = [150.0 + 81.0, 100.0 + 57.0];
+    (d.solid[3][3], d.solid[7][1]) = (y27, y27);
+    (d.solid[4][0], d.solid[6][2]) = (x19, x19);
+    d.arcs[0][2] = 27.15;
+    for (arc, r) in [(2, 39.0), (3, 27.0)] {
+        (d.arcs[arc][0], d.arcs[arc][1], d.arcs[arc][2]) = (x19, y27, r);
+    }
+    d.sizes[5].count = 1;
+    let marks = [0.3, 0.8, 1.3];
+    d.sizes.push(round("radius", 9.0, [x19, y27], 27.0, marks));
+    for file in both_orders(d) {
+        built(&file, TOLD);
+        assert_eq!(told(&file).matches(TOLD).count(), 2, "{}", told(&file));
+    }
+}
+
 #[test]
 fn two_bends_follow_in_any_order() {
     for file in both_orders(twice()) {
