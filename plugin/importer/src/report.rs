@@ -6,7 +6,7 @@ use crate::doubts;
 use crate::kept::{self, Kept};
 use crate::part::{Params, Why};
 use crate::points::{ABOUT, LEFT, LOOK, Points, ROW};
-use crate::rows::{assumed, behind, left, of_topic, unread};
+use crate::rows::{and_drawn, assumed, behind, left, of_topic, unread};
 use crate::said::Said;
 use crate::texts::only_texts;
 use crate::thick;
@@ -188,6 +188,7 @@ impl Report {
 
     /// The person wants to see the sizes first.
     pub fn review(&mut self, said: &Said, params: &Params, not: &[String]) {
+        self.aside(|topic| topic == Topic::Drawn);
         self.left(not);
         if let Some(pair) = &said.pair {
             self.add(LOOK, "drawing", &pair.row(), &pair.behind());
@@ -213,6 +214,7 @@ impl Report {
             .guesses
             .rows(odd)
             .and(std::mem::take(&mut self.points));
+        self.aside(|topic| topic == Topic::Drawn);
         self.left(&built.not);
         self.said(said, &built.params, built.noted.as_deref());
         for text in &built.assumed {
@@ -307,6 +309,7 @@ impl Report {
             &format!("No part: {reason}."),
             &more.join(" "),
         );
+        self.aside(|topic| topic == Topic::Drawn);
         let (mut line, mut next) = (String::new(), next);
         if let Some(against) = against {
             line = format!(" {}", against.line);
@@ -377,6 +380,8 @@ impl Report {
     }
 
     pub fn json(self) -> Value {
-        json!({"summary": short(&self.summary, LINE), "items": self.points.items()})
+        let items = self.points.items();
+        let line = and_drawn(self.summary, &items, LINE);
+        json!({"summary": short(&line, LINE), "items": items})
     }
 }

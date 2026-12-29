@@ -64,10 +64,11 @@ fn block() -> Drawing {
     d
 }
 
-/// The block with a middle line that goes `past` its hole, on a page with so many times more units.
+/// The block with a middle line that goes `past` its hole, on a page with so many times more units. At one side only: one that is
+/// even about the hole can be an arm of a long cross, which may go farther (#188).
 fn block_on(unit: &str, by: f64, past: f64) -> Value {
     let mut d = block();
-    d.chain.push([251.0 - past, 310.0, 269.0 + past, 310.0]);
+    d.chain.push([251.0 - past, 310.0, 269.0, 310.0]);
     let mut file = d.file();
     let drawing = &mut file["drawing"];
     drawing["page"]["unit"] = json!(unit);

@@ -1,10 +1,13 @@
 """The untidy made-up sheets (#266) through the importer: each part in each style, once.
-python3 test_styles.py <package folder> <empty folder> [solidcraft-cli]
+python3 test_styles.py <package folder> <empty folder> [solidcraft-cli]                    all pairs, as once a day
+python3 test_styles.py <package folder> <empty folder> [solidcraft-cli] --small            each part once and each style once, as in a pull request
+python3 test_styles.py <package folder> <empty folder> [solidcraft-cli] --more 100 5       all pairs in the looks 100 to 104
 
 Each sheet gives the right part, the right one with something to check, a question (no part, and the reason), or a wrong part. What is
 not right today stands in tests/sheets/known.json with its reason. The test fails when a sheet does worse than the list says,
 and also when it does better, so that the list stays true. A wrong part without a mark always fails. Original code."""
 
+import argparse
 import collections
 import concurrent.futures
 import json
@@ -19,15 +22,16 @@ sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE), str(ROOT / "tests/sheets")]
-from judge import against, state, table  # noqa: E402
-from make import PARTS, STYLES, Luck, fits, looks, sheet_name, write  # noqa: E402
+from judge import against, row_of, state, table  # noqa: E402
+from make import PARTS, STYLES, Luck, fits, looks, sheet_name, small_set, write  # noqa: E402
 from test_import import HOLES, LIST, MARK, MEASURE, Importer  # noqa: E402
 
 WORKERS = 4
 KNOWN = ROOT / "tests/sheets/known.json"
 # Which projection each part has in the style "angle", and whether the symbol for it is there: all four are in the test.
+# The step without the symbol is not its own mirror image, so a projection that is guessed in silence gives a wrong part there.
 ANGLES = {"washer": ("third", True), "bushing": ("first", True), "pin": ("third", False), "plate": ("first", False), "bracket": ("first", True),
-          "block": ("third", True), "shaft": ("first", True), "flange": ("first", False), "slotted": ("third", True), "step": ("first", True),
+          "block": ("third", True), "shaft": ("first", True), "flange": ("first", False), "slotted": ("third", True), "step": ("first", False),
           "clamp": ("third", False), "cover": ("first", False)}
 
 
@@ -78,34 +82,64 @@ def ready(cli, package, scratch):
     return host
 
 
-def main(package, scratch, cli="solidcraft-cli"):
-    start, scratch = time.monotonic(), pathlib.Path(scratch).resolve()
-    paths = {f"{part}/{style}": write(scratch / "sheets", part, style, seed_of(part, style)) for style in STYLES for part in PARTS if fits(part, style)}
+def run(package, scratch, cli, jobs):
+    """{(part, style, seed): (its state, what the report says)}"""
     hosts = queue.SimpleQueue()
     for i in range(WORKERS):
         hosts.put(ready(cli, package, scratch / f"host-{i}"))
 
-    def tried(name, path):
-        part, style = name.split("/")
-        host = hosts.get()
+    def tried(job):
+        part, style, seed = job
+        path, host = write(scratch / "sheets", part, style, seed), hosts.get()
         try:
-            return one(host, path, looks(style, Luck(sheet_name(part, style, seed_of(part, style))))["names_unit"])
+            return one(host, path, looks(style, Luck(sheet_name(part, style, seed)))["names_unit"])
         finally:
             hosts.put(host)
+            path.unlink()  # 4 MB for a picture; the same command makes it again
 
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
-        results = dict(zip(paths, pool.map(tried, paths, paths.values())))
-    for name, (now, why) in results.items():
-        print(f"{name} ({paths[name].name}): {now}. {why}")
-    rows, count = table(results, PARTS, STYLES)
-    print(f"\n{rows}\n\n{count}, in {time.monotonic() - start:.0f} s", flush=True)
+        return dict(zip(jobs, pool.map(tried, jobs)))
+
+
+def show(words):
+    print(f"\n{words}", flush=True)
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a", encoding="utf-8") as out:
-            out.write(f"### Made-up sheets: part by style\n\n{rows}\n\n{count}\n")
-    known = json.loads(KNOWN.read_text(encoding="utf-8"), object_pairs_hook=once)
-    missing = [name for name, said in known.items() if not said.get("why")]
-    wrong = against(known, results) + [f"{name}: the list gives no reason" for name in missing]
-    sys.exit("\n".join(["", *wrong, "", "To make a sheet again: python3 -I tests/sheets/make.py <part> <style> --seed <seed>"]) if wrong else 0)
+            out.write(f"{words}\n\n")
+
+
+def main():
+    ask = argparse.ArgumentParser(description="Opens the made-up sheets with the importer and judges each part.")
+    ask.add_argument("package")
+    ask.add_argument("scratch")
+    ask.add_argument("cli", nargs="?", default="solidcraft-cli")
+    ask.add_argument("--small", action="store_true", help="each part once and each style once, not all pairs")
+    ask.add_argument("--more", nargs=2, type=int, metavar=("FIRST", "COUNT"), help="all pairs in these other looks; only a wrong part without a mark fails")
+    said = ask.parse_args()
+    start, known = time.monotonic(), json.loads(KNOWN.read_text(encoding="utf-8"), object_pairs_hook=once)
+    pairs = [(part, style) for style in STYLES for part in PARTS if fits(part, style)]
+    if said.small:
+        pairs = small_set(lambda name: row_of(known, name).get("is") == "question")
+    seeds = range(said.more[0], sum(said.more)) if said.more else [None]
+    jobs = [(part, style, seed_of(part, style) if seed is None else seed) for seed in seeds for part, style in pairs]
+    found = run(said.package, pathlib.Path(said.scratch).resolve(), said.cli, jobs)
+    for (part, style, seed), (now, why) in found.items():
+        if not said.more or now.startswith("wrong"):
+            print(f"{part}/{style} --seed {seed}: {now}. {why}")
+    if said.more:
+        show(f"### More looks, seeds {seeds[0]} to {seeds[-1]}\n\n{table(found, (), ())[1]}, in {time.monotonic() - start:.0f} s")
+        wrong = [f"{part}/{style} --seed {seed}: a WRONG part, and nothing says so. {why}" for (part, style, seed), (now, why) in found.items() if now == "wrong"]
+    else:
+        results = {f"{part}/{style}": what for (part, style, _), what in found.items()}
+        rows, count = table(results, PARTS, STYLES)
+        if said.small:
+            rows = "\n".join(["| Sheet | Result |", "|---|---|", *(f"| {name} | {now} |" for name, (now, _) in results.items())])
+        show(f"### Made-up sheets: {'a small set' if said.small else 'part by style'}\n\n{rows}\n\n{count}, in {time.monotonic() - start:.0f} s")
+        missing = [name for name, row in known.items() if not row.get("why")]
+        wrong = against(known, results, whole=not said.small) + [f"{name}: the list gives no reason" for name in missing]
+    if wrong:
+        show("**Not as it should be:**\n\n" + "\n".join(f"- {line}" for line in wrong))
+        sys.exit("To make a sheet again: python3 -I tests/sheets/make.py <part> <style> --seed <seed>")
 
 
 def once(pairs):
@@ -116,4 +150,4 @@ def once(pairs):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main()

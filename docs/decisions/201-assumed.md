@@ -61,6 +61,16 @@ The scale of another view, or the one in the title block, proves nothing here: a
 - Where a round with a size meets a slanted edge with a bend, only one place of that corner is measured, the one that moves it least, and the other one follows from the round: two neat numbers would lie beside it. When both are measured for another reason, the round goes before one of them, as long as they differ by no more than 0.2 mm. More, or two sizes of the drawing that do not lie on the round, stay a question ([round_ends.rs](../../plugin/tests/round_ends.rs)).
 - A length is measured from the nearer end of the view that has a place, so that errors do not add up. At most 40 things are taken for one part by itself: nobody checks more. For more the page [asks, with one list](201-asked.md), and the importer goes by [what is chosen in its form](188-asked-in-solidcraft.md#one-drop-one-part).
 
+## What the look at the finished part lets pass
+
+*[Decided](https://github.com/mkinney/pdf2sc/pull/283#issuecomment-8193642469) for a view without its hidden lines; the two others are proposed in the same pull request.*
+
+The finished part is compared with every line and size of its drawing. Three differences are none ([#188](https://github.com/mkinney/pdf2sc/issues/188)), and the first two are said:
+
+- **A length that is printed rounded.** Where a round meets an edge, the corner follows from the round, and the sheet can give the way to it as `12.7` where it is 12.679. The length may differ by half of its last decimal, and by 0.05 mm at most. The size says "check this:" and how long it is on the part. Not for a whole number, a fraction or a size with a tolerance of its own. The corner then lies exactly on the round, also when the number is off by less than 0.004 mm. Only when the round is by so little too small to reach its side, the given place stays.
+- **One view without its hidden lines,** when other views have theirs: a CAD program can leave them out of one view. Each hidden edge of the part in that view has to be a visible line in another one. A view with some hidden lines has to have them all, and a floor that is only asked about has to be drawn. The part is built, and the report names the view under "Assumed". That is a guess like any other, so the name of the design gets `CHECK: ` for it ([#263](https://github.com/mkinney/pdf2sc/pull/263)). A section is not named: it has no hidden lines as a rule.
+- **A long cross in the middle of a hole,** up to three radii and 7 points from its middle; on a fine picture the 7 are [as many more pixels](163-pictures.md) as for any middle line. It has to be even about the hole, or it could be the middle line of something else.
+
 ## A diagonal between two holes
 
 *Proposed, not decided.* Four holes in a square are often given by their diagonal, and no text says at which angle it lies. It is taken as 45 degrees ([diagonal.rs](../../plugin/src/build/diagonal.rs)) when

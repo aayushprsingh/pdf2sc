@@ -7,6 +7,7 @@ const SAYS = [
   [/^Another dimension line is as near/, ["AsNear"]],
   [/^The number fits this line, but it also stands/, ["OnlyFits"]],
   [/^Another number stands at this line too/, ["Pushed"]],
+  [/^On the same line stands another place that is just as long/, ["Twin"]],
   [/^The line leads to a circle, but no Ø or R/, ["NoSign"]],
   [/^No circle shows that the letter n/, ["LetterN"]],
   [/^Two circles lie one inside the other here/, ["OtherCircle"]],

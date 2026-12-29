@@ -9,6 +9,7 @@ use super::corners::{Side, Spot};
 use super::diameters::Diameters;
 use super::follows::on_a_turned_part;
 use super::letters::LETTERS;
+use super::lost::{no_flat_cone, no_short_edge, stops};
 use super::num::Num;
 use super::page::{Group, Line, Role, TOUCH, View, dist, near};
 use super::places::Solver;
@@ -33,7 +34,7 @@ pub fn without_marks(v: View) -> (View, usize) {
         return (v, 0);
     }
     let mut clean = View::new(Vec::new(), &v.arcs);
-    (clean.dashed, clean.middles) = (v.dashed, v.middles);
+    (clean.dashed, clean.middles, clean.axes) = (v.dashed, v.middles, v.axes);
     clean.dashed_arcs = v.dashed_arcs;
     (clean, v.lines.len())
 }
@@ -164,6 +165,7 @@ pub fn turned(
 ) -> Res<Draft> {
     let (side, alone) = (&all_views[at], all_views.len() == 1);
     let middle = (side.y0 + side.y1) / 2.0;
+    no_short_edge(side)?;
     let views = std::slice::from_ref(side);
     let mut solver = Solver::new(views, sizes)?;
     chamfers.iter().for_each(|c| c.step(&mut solver, &[0]));
@@ -196,6 +198,9 @@ pub fn turned(
         };
         let (_, x) = solver.place(0, 0, a[0])?;
         let (_, y) = solver.place(0, 0, b[0])?;
+        if r == s {
+            no_flat_cone(side, a, b)?;
+        }
         if r == s || *place == x {
             return Ok(r);
         }
@@ -219,13 +224,7 @@ pub fn turned(
             }
         })
         .collect();
-    let mut stops: Vec<f64> = Vec::new();
-    for x in lines().flat_map(|(a, b)| [a[0], b[0]]) {
-        if !stops.iter().any(|s| near(*s, x, TOUCH)) {
-            stops.push(x);
-        }
-    }
-    stops.sort_by(f64::total_cmp);
+    let stops = stops(side, dashed)?;
     let mut outer: Vec<[Num; 2]> = Vec::new();
     let mut bore: Vec<Vec<[Num; 2]>> = Vec::new();
     let mut rings: Vec<Vec<[Num; 2]>> = Vec::new();

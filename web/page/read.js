@@ -25,6 +25,7 @@ import { isCount, pointed } from "./read-times.js";
 import { titleOf } from "./read-title.js";
 import { apartOf, foreignOf, marksOf, named, unitsOf } from "./read-unit.js";
 import { mayCount } from "./read-twice.js";
+import { twins } from "./read-twin.js";
 import { readRun, strange, tidy } from "./read-words.js";
 
 const READER = "pdf2sc text reader 1";
@@ -122,6 +123,7 @@ function finish(item, got, { perPoint, views, circles, page, near, points: writt
     if (got.next !== null && got.next - got.score < 0.25) doubt(0.8, "Another dimension line is as near to this number.");
     else if (got.moved) doubt(0.8, "The number fits this line, but it also stands at another one, which it does not fit. Look which one it belongs to.");
     else if (got.pushed) doubt(0.8, "Another number stands at this line too, and has no line now. Look which one of them belongs to it.");
+    else if (got.twin) doubt(0.8, "On the same line stands another place that is just as long, and it has no number. Look which one this number belongs to.");
     if (kind === "length" && place.circle) {
       const bare = text;
       kind = "diameter";
@@ -319,6 +321,7 @@ export function readPage(given, page) {
   depthsAtLines(items, unit, drawn, done, freeOf(pairs, done), lines?.perPoint ?? null);
   const scale = { ...weigh(sheet.scale, unit, lines), said: sheet.scale && { of: sheet.scale.of, to: sheet.scale.to, text: sheet.scale.text }, fit: lines?.fit ?? 0, of: lines?.of ?? 0, not: lines?.not ?? [] };
   const perPoint = lines?.perPoint ?? null;
+  if (perPoint) twins(pairs, done, ({ main }, pair) => Boolean(main.value) && !off(main.value, pair.long, perPoint));
 
   // A size below another one in the same callout belongs to the same circle.
   const placeOf = (item) => {

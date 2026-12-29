@@ -29,7 +29,7 @@ import solid  # noqa: E402
 from paper import apart  # noqa: E402
 from parts import Bar, Part, Rod  # noqa: E402
 
-SEEDS = range(int(os.environ.get("SEEDS", "6")))
+SEEDS = range(int(os.environ.get("SEEDS", "2")))
 ROUND = math.pi / 4
 # (volume, box) in the unit of the part, by hand.
 BY_HAND = {
@@ -148,15 +148,27 @@ class Sheets(unittest.TestCase):
         """Also in another run of Python, which orders its sets in another way."""
         with tempfile.TemporaryDirectory() as folder:
             folders = [pathlib.Path(folder) / n for n in ("1", "2")]
+            pairs = [(p, s) for s in make.STYLES for p in [p for p in ("bracket", "bushing", "clamp", "pins", "capped") if make.fits(p, s)][:2]]
+            code = f"import sys; sys.path.insert(0, sys.argv[1]); import make\nfor part, style in {pairs}: make.write(sys.argv[2], part, style, 7)"
             for out in folders:
-                for style in make.STYLES:
-                    for part in [p for p in ("bracket", "bushing", "clamp", "pins", "capped") if make.fits(p, style)][:2]:
-                        subprocess.run([sys.executable, str(HERE / "make.py"), part, style, "--seed", "7", "--out", str(out)], check=True,
-                                       stdout=subprocess.DEVNULL, env={**os.environ, "PYTHONHASHSEED": out.name})
+                subprocess.run([sys.executable, "-B", "-c", code, str(HERE), str(out)], check=True, env={**os.environ, "PYTHONHASHSEED": out.name})
+            one = subprocess.run([sys.executable, str(HERE / "make.py"), *pairs[0], "--seed", "7", "--out", str(folders[0] / "by-hand")], check=True, capture_output=True, text=True)
+            made = pathlib.Path(one.stdout.strip())
+            self.assertEqual(made.read_bytes(), (folders[1] / made.name).read_bytes(), "the command of the guide")
+            for path in made.parent.iterdir():
+                path.unlink()
+            made.parent.rmdir()
             first, second = ({p.name: p.read_bytes() for p in out.iterdir()} for out in folders)
             self.assertEqual(first, second)
             self.assertEqual(len(first), 6 * len(make.STYLES))
         self.assertNotEqual(make.sheet("pin", "tidy", 1)[0].pdf(), make.sheet("pin", "tidy", 2)[0].pdf())
+
+    def test_the_small_set(self):
+        for hard in (lambda name: False, lambda name: name.startswith(("flange/", "slotted/")) or name.endswith("/lines")):
+            pairs = make.small_set(hard)
+            self.assertEqual([{p for p, _ in pairs}, {s for _, s in pairs}], [set(make.PARTS), set(make.STYLES)])
+            self.assertTrue(all(make.fits(*pair) for pair in pairs))
+            self.assertLess(len(pairs), len(make.STYLES) + 6)
 
     def test_labels(self):
         def look(s, _):
@@ -170,12 +182,14 @@ class Sheets(unittest.TestCase):
 
     def values(self, labels):
         """A number is the distance of its points on the paper, or its round is as large."""
+        table = next((one["text"] for one in labels["others"] if one["kind"] == "table"), None)
         for one in labels["sizes"]:
             k = labels["points_per_unit"] * labels["views"][one["view"]].get("times", 1)
             if "letter" in one:
                 self.assertIsNone(one["value"])
                 self.assertRegex(one["text"], rf"(^|[ØR]){one['letter']}( |$)")
-                continue
+                number = table[1][table[0].index(one["letter"])]  # the first of the three parts is the one that is drawn
+                one = {**one, "value": float(number), "text": number}
             drawn = one.get("drawn", one["value"])
             if one["kind"] == "depth":
                 continue

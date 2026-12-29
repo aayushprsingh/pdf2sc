@@ -2,9 +2,8 @@
 //! which line.
 //! Provenance: port of `readPage` in `web/page/read.js`, of this repository.
 
-use super::angles::fans_of;
 use super::areas::{Sheet, Why, sheet_of};
-use super::arrows::{Arrows, arrows_of};
+use super::arrows::arrows_of;
 use super::assign::{Done, assign, key};
 use super::bare::bare_lines;
 use super::beside::{Texts, beside};
@@ -13,15 +12,16 @@ use super::by_note::by_notes;
 use super::callouts::{callouts, is_harmless};
 use super::depth::depths_at_lines;
 use super::doubt::Doubt;
-use super::finish::{Whole, count_circles, finish, is_stray};
+use super::drawn_words::drawn_beside;
+use super::finish::{Whole, count_circles, doubt_file, finish, is_stray};
 use super::general::general_of;
-use super::geometry::{middle, round};
+use super::geometry::round;
 use super::ground::Ground;
-use super::join::{Candidate, Candidates, Drawn, Item, Leader, candidates};
-use super::leaders::{circle_at, circles_of, leaders_of};
+use super::join::{Candidate, Candidates, Drawn, Item, candidates};
 use super::letters::{strange, tidy, upper};
 use super::notes::in_lists;
 use super::own::of_sheet;
+use super::page_lines::drawn_of;
 use super::pairs::pairs_of;
 use super::places::{Placed, at_lines, in_views, place};
 use super::reading::{Reading, Sort};
@@ -30,10 +30,10 @@ use super::scale::{Lines, lengths_say, weigh};
 use super::second::second_units;
 use super::times::Counts;
 use super::title::title_of;
+use super::twin::twins;
 use super::unsaid::text_of;
 use super::words::read_drawn;
 use super::{Both, Left, Note, Size, Sizes, Unit, none, unit};
-use crate::shapes::distance;
 use crate::{Page, Refusal};
 use std::collections::HashSet;
 
@@ -45,40 +45,6 @@ pub fn item(runs: &[Run], id: usize, unit: Option<Unit>) -> Option<Item> {
 fn take(runs: &[Run], others: &[Option<Why>], unit: Option<Unit>) -> Vec<Item> {
     let free = (0..runs.len()).filter(|i| others[*i].is_none() && !runs[*i].nil);
     free.filter_map(|i| item(runs, i, unit)).collect()
-}
-
-fn drawn_of(ground: &Ground, arrows: Arrows, runs: &[Run], sheet: &Sheet) -> Drawn {
-    let mut found = pairs_of(ground, &arrows, runs);
-    none::no_places(&mut found, sheet);
-    let circles = circles_of(ground, &HashSet::new());
-    for d in &mut found.pairs {
-        let centre = middle(d.p, d.q);
-        d.circle = circles.iter().position(|c| {
-            c.sweep > 1.0
-                && (c.radius - d.long / 2.0).abs() < 0.4
-                && distance(c.centre, centre) < 0.4
-        });
-    }
-    let mut all = Vec::new();
-    for arrow in found.left {
-        let a = &arrows.all[arrow];
-        if let Some(circle) = circle_at(ground, a, &circles) {
-            let paths = leaders_of(ground, &arrows.ends, a).into_iter();
-            all.extend(paths.map(|path| Leader {
-                arrow,
-                path,
-                circle,
-            }));
-        }
-    }
-    Drawn {
-        fans: fans_of(ground, &arrows),
-        arrows,
-        pairs: found.pairs,
-        open: found.open,
-        leaders: all,
-        circles,
-    }
 }
 
 /// Which text stands at which place, and what the lengths of the lines say.
@@ -121,6 +87,9 @@ fn join(
         items.push(item);
     }
     depths_at_lines(&mut items, unit, drawn, ground, &mut done, per_point);
+    if let Some(scale) = per_point {
+        twins(&mut done, &items, drawn, scale);
+    }
     Joined {
         items,
         done,
@@ -227,10 +196,15 @@ fn order(sizes: &mut [Size]) {
     });
 }
 
-/// `chosen`: the unit that a person chose. The numbers are read in it, whatever the drawing names.
-pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
+/// `chosen`: the unit that a person chose. The numbers are read in it, whatever the drawing names. `known`: the texts of the page
+/// that something else has read.
+pub fn read_page(
+    page: &Page,
+    chosen: Option<Unit>,
+    known: &HashSet<usize>,
+) -> Result<Sizes, Refusal> {
     let budget = Budget::begin();
-    let mut ground = Ground::new(page);
+    let mut ground = Ground::without(page, known);
     let mut runs = runs_of(&mut ground);
     let ground = ground;
     let arrows = arrows_of(&ground);
@@ -313,6 +287,7 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
         let reads = std::iter::once(&mut item.main).chain(&mut item.more);
         reads.for_each(|read| read.doubt(Doubt::CrossedBar));
     }
+    let strokes = drawn_beside(page, &mut items);
     let counts = Counts::new(
         &ground,
         &drawn.pairs,
@@ -334,15 +309,7 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
             continue;
         }
         let (mut size, round_at) = finish(item, got.as_ref(), &whole);
-        if page.unsure > 0 && !size.points.is_empty() {
-            size.doubts.push(Doubt::UnsureLines);
-        }
-        if page.comments_left > 0 {
-            size.doubts.push(Doubt::MoreComments);
-        }
-        if page.font_missing {
-            size.doubts.push(Doubt::FontMissing);
-        }
+        doubt_file(page, &mut size);
         let odd = |w: &&String| !is_harmless(w);
         if size.doubts.is_empty()
             && let Some(word) = size.words.iter().find(odd)
@@ -392,6 +359,8 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
         by_note,
         title,
         bare: bare.into_iter().map(|l| l.map(round)).collect(),
+        drawn: strokes,
         unseen: page.unseen + ground.far,
+        holes: None,
     })
 }

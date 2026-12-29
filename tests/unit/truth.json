@@ -26,7 +26,13 @@
  "letters-as-lines": null,
  "letters-as-shapes": null,
  "sizes-by-letters": null,
+ "one-size-among-lines": null,
+ "bevel-against-lines": null,
+ "picture-in-a-book": null,
+ "number-alone": null,
  "forms-decimal": {"volume_mm3": 60244.892815399086, "box_mm": [101.6, 63.5, 9.524999999999999], "sizes_mm": [12.7, 76.19999999999999, 101.6, 63.5, 12.7, 38.099999999999994, 6.35, 9.524999999999999]},
  "forms-fractions": {"volume_mm3": 60244.892815399086, "box_mm": [101.6, 63.5, 9.524999999999999], "sizes_mm": [12.7, 76.19999999999999, 101.6, 63.5, 12.7, 38.099999999999994, 6.35, 9.524999999999999]},
- "forms-on-its-side": {"volume_mm3": 46768.4956797928, "box_mm": [100.0, 60.0, 8.0], "sizes_mm": [15.0, 70.0, 100.0, 60.0, 15.0, 30.0, 7.0, 8.0]}
+ "forms-on-its-side": {"volume_mm3": 46768.4956797928, "box_mm": [100.0, 60.0, 8.0], "sizes_mm": [15.0, 70.0, 100.0, 60.0, 15.0, 30.0, 7.0, 8.0]},
+ "forms-note-as-lines": {"volume_mm3": 46768.4956797928, "box_mm": [100.0, 60.0, 8.0], "sizes_mm": [15.0, 70.0, 100.0, 60.0, 15.0, 30.0, 7.0, 8.0]},
+ "forms-tolerance-as-lines": {"volume_mm3": 46768.4956797928, "box_mm": [100.0, 60.0, 8.0], "sizes_mm": [15.0, 70.0, 100.0, 60.0, 15.0, 30.0, 7.0, 8.0]}
 }

@@ -99,6 +99,8 @@ A file can write a limit in pieces, and in any order: the digits before the sign
 
 **Arrows that make no place** (`web/page/read-none.js`). Two sizes in two views often stand on one line, and then the last arrow of the one points at the first arrow of the other. When both sizes are shorter than the space between them, that space is no size: they had room for their arrows inside, so it would have it too. The arrows at the middles of the sheet's frame, its centring marks, are none either. Such a space takes only a number that fits its length, and it makes no other number doubtful. When the space is not longer than both sizes, the page goes on asking.
 
+**Two equal places on one line** (`web/page/read-twin.js`). Behind the arrows of a narrow place, a number can stand over the place beside it. When both are equally long, the number fits both, and its length does not say which one it belongs to. When the other place has no number of its own, the page asks for a look. A number in the gap of its line stays without a question, and so does a chain in which each place has its number.
+
 **Rows from one edge are no table.** Dimension lines that touch each other look like the rules of a table. A number in the gap of a line with an arrow at both ends is a size like any other. One that stands over such a line, or between two arrows from outside, is one when it fits the length and no other line is as near; else it asks.
 
 **A list of parts without lines** (`web/page/read-parts.js`). Two heads such as `ITEM`, `QTY` or `PART NO` and `NAME` on one line, with rows of two cells or more right below or above them, are a table too: `91251` in it is no size.

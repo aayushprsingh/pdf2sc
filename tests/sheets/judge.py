@@ -66,7 +66,7 @@ def fits(right, found):
 
 
 def state(measured, holes, truth, marks, errors=False, names_unit=True):
-    """What came of a sheet. An assembly has no volume in its truth: no part is right for it. `marks`: the sizes that ask to be checked. A sheet that names no unit has to have one at the unit, else it was guessed in silence."""
+    """What came of a sheet. A table for three parts and an assembly have no volume in their truth: no part is right for them. `marks`: the sizes that ask to be checked. A sheet that names no unit has to have one at the unit, else it was guessed in silence."""
     must_ask = truth.get("must_ask")
     if not measured["bodies"]:
         return "asked" if must_ask else "question"
@@ -89,10 +89,11 @@ def rows_for(name):
     return name, f"*/{style}", f"{part}/*"
 
 
-def against(known, results):
-    """What does not agree with the list of known failures: a sentence for each. A wrong part without a mark is never known."""
+def against(known, results, whole=True):
+    """What does not agree with the list of known failures: a sentence for each. A wrong part without a mark is never known.
+    `whole`: each sheet of the list has to be among the results."""
     used = {n for name in results for n in rows_for(name)}
-    out = [f"{name}: in {LIST}, and no sheet of this test" for name in known if name not in used]
+    out = [f"{name}: in {LIST}, and no sheet of this test" for name in known if whole and name not in used]
     for name, (now, why) in results.items():
         # A row for a whole part or style is about the sheets that should give a part.
         listed = "asked" if now == "asked" and name not in known else row_of(known, name).get("is", "right")
@@ -103,6 +104,8 @@ def against(known, results):
         elif now != listed:
             better = listed in STATES and STATES.index(now) < STATES.index(listed)
             do = "is right now: take it out of" if now in STATES[:2] else f"is \"{now}\" now: change it in"
+            if name not in known and listed != "right":
+                do = f"stands for other sheets too: give this one a row of its own, \"{now}\", in"
             out.append(f"{name}: {'better' if better else 'worse'} than the list says: {now}, not {listed}. {why}"
                        + (f" Its row {do} {LIST}, in this pull request." if better else ""))
     return out

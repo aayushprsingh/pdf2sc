@@ -5,6 +5,7 @@ Original code, no packages.
 
 import dataclasses
 
+from drawn import half_round
 from parts import Bar, Long, Part, Rod, Round
 
 
@@ -59,7 +60,7 @@ def lettered(part, luck):
     sizes, columns = list(part.sizes), []
     for letter, i in zip("AB", sorted((first, second))):
         one = sizes[i]
-        value = one.rod.d if isinstance(one, Round) else length(one)
+        value = length(one) if isinstance(one, Long) else one.rod.d / 2 if half_round(one.rod) else one.rod.d
         said = (lambda n: f"{n:g}") if part.unit == "mm" else (lambda n: f"{n:.3f}")
         step = 0.0625 if part.unit == "inch" else max(1, round(0.08 * value))
         columns.append([letter, *(said(value + n * step) for n in range(3))])

@@ -2,6 +2,7 @@
 //! points of the page, y down.
 //! Provenance: original code, the same rules as tools/roundtrip/linework.py of this repository.
 
+use super::axes::axes;
 use super::frame::{Left, without_frame};
 use super::heaps::{heaps, no_other_view, views_among};
 use super::{Given, Res, stop};
@@ -64,6 +65,8 @@ pub struct View {
     /// The hidden rounds, such as a hole from behind.
     pub dashed_arcs: Vec<Arc>,
     pub middles: Vec<Line>,
+    /// The two middle lines across all of it, which a sheet can measure from (axes.rs).
+    pub axes: Vec<Line>,
     pub role: Role,
 }
 
@@ -186,6 +189,7 @@ impl View {
             dashed: Vec::new(),
             dashed_arcs: Vec::new(),
             middles: Vec::new(),
+            axes: Vec::new(),
             role: Role::Front,
         }
     }
@@ -263,6 +267,7 @@ pub fn views_of(groups: &[Group], sizes: &[Given], page: [f64; 4]) -> Res<(Vec<V
         .collect();
     no_other_view((groups, sizes), &outline, &gone, &views, page, &mut left)?;
     for view in &mut views {
+        view.axes = axes(groups, view);
         for group in groups.iter().filter(|g| g.dash && g.width < outline.width) {
             let inside = |l: &&Line| view.holds(&l.0) && view.holds(&l.1);
             let mine: Vec<Line> = group.lines.iter().filter(inside).copied().collect();
