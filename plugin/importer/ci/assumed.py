@@ -39,12 +39,12 @@ def at_another_hole(words):
     return change
 
 
-def middle(change=None):
-    """80 x 40 x 10 with a hole of 12 that is drawn in the middle, and no text says where it is."""
+def middle(change=None, x=40):
+    """80 x 40 x 10 with a hole of 12 that is drawn in the middle, or `x` from the left, and no text says where it is."""
     s = sheet("PLATE").view(150, 260)
     box(s, 80, 40)
-    s.hole(40, 20, 12)
-    s.leader(40, 20, 6, 60, 24, f"{DIA}12 THRU", 12, drop=60)
+    s.hole(x, 20, 12)
+    s.leader(x, 20, 6, 60, 24, f"{DIA}12 THRU", 12, drop=60)
     s.across((0, 0), (80, 0), -34, "80", 80)
     s.across((0, 0), (0, 40), 34, "40", 40)
     s.view(560, 260)
@@ -70,8 +70,13 @@ SHEETS = {
     "equal-scale-none": (None, lambda: equal(in_the_block("1:1", "NONE"))),
     "middle": (MIDDLE, lambda: middle()),
     "middle-no-line": (None, lambda: middle(text(420, 480, "38"))),
+    "measured": (MIDDLE, lambda: middle(x=30)),
+    "measured-no-line": (None, lambda: middle(text(420, 480, "28"), x=30)),
     "middle-not-scaled": (None, lambda: middle(text(40, 80, "DRAWING NOT TO BE SCALED"))),
 }
+
+# What the report asks about each part, and how often.
+ASKS = {"equal": ("is it for all 4 equal rounds?", 1), "middle": ("is it in the middle?", 1), "measured": (" mm: measured from the ", 2)}
 
 
 def assumes(host, scratch, measure):
@@ -84,8 +89,8 @@ def assumes(host, scratch, measure):
             assert not bodies and rows[0].startswith("No part: "), (name, rows)
             continue
         assert len(bodies) == 1 and math.isclose(bodies[0]["volume_mm3"], volume, rel_tol=1e-6), (name, bodies, volume, rows)
-        ask = "is it in the middle?" if name == "middle" else "is it for all 4 equal rounds?"
-        assert len([r for r in rows if r.endswith(ask)]) == 1, (name, rows)
+        ask, many = ASKS[name]
+        assert len([r for r in rows if ask in r]) == many, (name, rows)
     good = [name for name, (volume, _) in SHEETS.items() if volume]
     print(f"a missing size is assumed on {len(good)} sheets, and a question on the other {len(SHEETS) - len(good)}", flush=True)
 

@@ -90,7 +90,8 @@ async function assumed(h, name) {
   await h.choose(join(h.out, `${name}.pdf`));
   const now = await settled(h);
   assert.equal(now === "can", volume !== null, now);
-  if (volume) assert.match(await h.text("make-sizes"), name === "middle" ? /It is drawn in the middle of its view, and was put there/ : /It was taken for all of them/);
+  const says = { equal: /It was taken for all of them/, middle: /It is drawn in the middle of its view, and was put there/, measured: /The lines measure 30 .*and 30 mm was taken/ };
+  if (volume) assert.match(await h.text(name === "measured" ? "make" : "make-sizes"), says[name]);
 }
 await test("assumed: equal rounds", WIDE, (h) => assumed(h, "equal"));
 await test("assumed: not when the size counts one", WIDE, (h) => assumed(h, "equal-once"));
@@ -99,6 +100,8 @@ await test("assumed: not when another size there was not read", WIDE, (h) => ass
 await test("assumed: not when the scale is none", WIDE, (h) => assumed(h, "equal-scale-none"));
 await test("assumed: the middle", WIDE, (h) => assumed(h, "middle"));
 await test("assumed: not when a length has no line", WIDE, (h) => assumed(h, "middle-no-line"));
+await test("assumed: what the lines measure", WIDE, (h) => assumed(h, "measured"));
+await test("assumed: nothing is measured when a length has no line", WIDE, (h) => assumed(h, "measured-no-line"));
 await test("assumed: not on a sheet that is not to be scaled", WIDE, (h) => assumed(h, "middle-not-scaled"));
 
 // The way before there was a button for the part: the same sheet, up to the file for the plugin.

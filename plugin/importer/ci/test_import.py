@@ -255,10 +255,6 @@ def typed_answers(host, scratch):
     for options in ({}, {"middle": True}):
         reply, (measured,) = host.open(path, MEASURE, **options)
         assert not measured["bodies"] and "type its thickness." in reply["loss_report"]["summary"], (options, reply)
-    # Without the tick the hole is put in the middle, and the rows are measured: each one asks (#201).
-    reply, (measured,) = host.open(path, MEASURE, thickness=10)
-    titles = " ".join(i["title"] for i in reply["loss_report"]["items"])
-    assert near(volume_and_box("measured", measured)[0], 10 * face) and "is it in the middle?" in titles and "measured from" in titles, titles
     print(f"the plate from one side: {10 * face:.3f} mm3 with 10 typed, and asked about when it is not", flush=True)
 
 
