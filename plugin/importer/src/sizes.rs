@@ -286,7 +286,7 @@ pub fn read_in(
     }
     let mut guesses = Guesses {
         of_the_sheet: !about.is_empty() || taken.told.is_some(),
-        unit: taken.is_guess.then(|| unit::word(taken.unit)),
+        unit: taken.line.clone(),
         ..Guesses::default()
     };
     let per_point = scale.per_point.or(scale.per_words).filter(|p| *p > 0.0);

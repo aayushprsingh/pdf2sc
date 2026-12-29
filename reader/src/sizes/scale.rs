@@ -71,6 +71,8 @@ pub struct Scale {
     /// The unit of the drawing, or the only one with which the title block and the lengths agree. That one is a proposal: the
     /// drawing does not name it.
     pub unit: Option<Unit>,
+    /// The drawing names a unit, and the title block and the lengths agree only in this other one.
+    pub other: Option<Unit>,
     /// The true length of a point on the paper, by the lengths and by the words, in the unit of the drawing.
     pub per_point: Option<f64>,
     pub per_words: Option<f64>,
@@ -93,13 +95,16 @@ pub fn weigh(
         inch / 72.0 * said.map_or(1.0, |s| s.to / s.of)
     };
     let same = |u: &Unit| lines.is_some_and(|l| (l.per_point / by(*u) - 1.0).abs() < 0.02);
-    let mut found = unit;
+    let (mut found, mut other) = (unit, None);
     let state = match (said, lines, unit) {
         (None, None, _) => State::None,
         (None, Some(_), _) => State::Lines,
         (Some(_), None, _) => State::Words,
         (Some(_), Some(_), Some(u)) if same(&u) => State::Agree,
-        (Some(_), Some(_), Some(_)) => State::Differ,
+        (Some(_), Some(_), Some(_)) => {
+            other = [Unit::Mm, Unit::Inch].into_iter().find(same);
+            State::Differ
+        }
         (Some(_), Some(_), None) => {
             found = [Unit::Mm, Unit::Inch].into_iter().find(same);
             found.map_or(State::Differ, |_| State::Unit)
@@ -108,6 +113,7 @@ pub fn weigh(
     Scale {
         state,
         unit: found,
+        other,
         per_point: lines.map(|l| l.per_point),
         per_words: said.and(found).map(by),
         said: said.map(|s| s.text.clone()),

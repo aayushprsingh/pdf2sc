@@ -4,9 +4,10 @@
 //! Provenance: original code; the rules are in docs/decisions/187-unit-from-the-sheet.md. What the signs are stands in `reader/`.
 
 use crate::part::Why;
+use crate::thoughts::large;
 use crate::tried::Doubt;
 use pdf2sc_plugin::measure::tidy;
-use pdf2sc_reader::sizes::{Both, Says, Sizes, Unit, UnitSigns};
+use pdf2sc_reader::sizes::{Both, Says, Sizes, State, Unit, UnitSigns};
 use pdf2sc_reader::{Page, Refusal};
 
 pub struct Taken {
@@ -17,8 +18,8 @@ pub struct Taken {
     pub doubt: Option<String>,
     /// The row of the report for all sizes, and the reason behind it.
     pub told: Option<[String; 2]>,
-    /// One sign alone says it.
-    pub is_guess: bool,
+    /// It is a guess, or in doubt: for the first line of the report, behind "Built, but ".
+    pub line: Option<String>,
 }
 
 /// The unit that the person chose. It can be left over from the drawing before.
@@ -114,10 +115,18 @@ fn too_few(signs: &UnitSigns) -> Option<&'static str> {
 
 fn against(plain: &Sizes, signs: &UnitSigns, unit: Unit) -> Option<Against> {
     // Centimeters are refused in any case.
-    if plain.unit == Some(unit) || plain.foreign.is_some() {
+    if plain.foreign.is_some() {
         return None;
     }
     let (yes, no) = (word(unit), word(other(unit)));
+    if plain.unit == Some(unit) {
+        let line = format!("You chose {yes}, but the scale fits the lines only in {no}.");
+        return plain.scale.other.map(|_| Against {
+            whole: line.clone(),
+            line,
+            can_be_why: true,
+        });
+    }
     let signs = signs.strong(other(unit));
     let says = if plain.unit.is_some() && plain.both.is_none() {
         format!("the drawing says {no}")
@@ -193,9 +202,99 @@ impl Choice {
             from: "person",
             told,
             doubt,
-            is_guess: false,
+            line: None,
         }
     }
+}
+
+/// The sizes of the page. When the drawing names a unit, and its scale fits the lines only in the other one, they are read in that
+/// one: but not when a size has the named unit at its number, and not for a person who wants to be told.
+pub fn sizes(page: &Page, chosen: Option<Unit>, on_doubt: Doubt) -> Result<Sizes, Refusal> {
+    let read = page.sizes_in(chosen)?;
+    let at_sizes = read.unit.map_or(0, |unit| marks(&read, unit));
+    let proven = read.scale.other.filter(|_| {
+        chosen.is_none() && read.foreign.is_none() && at_sizes == 0 && on_doubt == Doubt::Build
+    });
+    if proven.is_some() {
+        let again = page.sizes_in(proven)?;
+        if again.scale.state == State::Agree {
+            return Ok(again);
+        }
+    }
+    Ok(read)
+}
+
+/// How many sizes have this unit at their number.
+fn marks(sizes: &Sizes, unit: Unit) -> usize {
+    match unit {
+        Unit::Mm => sizes.marks.mm,
+        Unit::Inch => sizes.marks.inch,
+    }
+}
+
+/// The unit in which alone the scale of the title block fits the lines, when the words of the sheet name another one, or both.
+fn by_lines(sizes: &Sizes) -> Option<Unit> {
+    let scale = &sizes.scale;
+    match sizes.unit {
+        Some(named) => {
+            let read_so = scale.unit.filter(|_| scale.state == State::Agree);
+            scale.other.or(read_so).filter(|unit| *unit != named)
+        }
+        None => {
+            let one = scale.unit.filter(|_| scale.state == State::Unit)?;
+            (sizes.units.len() > 1 && marks(sizes, other(one)) == 0).then_some(one)
+        }
+    }
+}
+
+/// The part is built all the same, in the unit that the lines prove, and each number asks (#188). When the sizes themselves have the
+/// other unit at their numbers, they are what they say.
+fn against_lines(sizes: &Sizes, proven: Unit, on_doubt: Doubt) -> Result<Taken, Why> {
+    let its = word(proven);
+    let fits = format!("its scale fits the lines only in {its}");
+    let (rule, says) = match sizes.unit {
+        Some(named) => (
+            "its scale fits the lines only in the other unit",
+            format!("the sheet says {}", word(named)),
+        ),
+        None => ("it names more than one unit", "the sheet names both".into()),
+    };
+    if on_doubt == Doubt::Stop {
+        return Err(Why {
+            about: format!("{}, and {fits}.", large(&says)),
+            ..Why::new(rule)
+        });
+    }
+    let unit = match sizes.scale.other {
+        Some(proven) => other(proven),
+        None => proven,
+    };
+    let taken = word(unit);
+    let why = if unit == proven {
+        ""
+    } else {
+        ", as at the sizes themselves"
+    };
+    let scale = sizes.scale.said.as_deref().unwrap_or_default();
+    let text = format!(
+        "The unit is in doubt: {says}, and the scale {scale} fits the lengths of the lines only in {its}. It was taken as {taken}{why}."
+    );
+    Ok(Taken {
+        unit,
+        from: if sizes.unit == Some(unit) {
+            "drawing"
+        } else {
+            "default"
+        },
+        doubt: Some(text.clone()),
+        told: Some([
+            format!("Check the unit: {says}, its scale only fits {its}"),
+            text,
+        ]),
+        line: Some(format!(
+            "its unit is in doubt: {says}, and {fits}. It is taken as {taken}."
+        )),
+    })
 }
 
 /// `on_doubt`: what the person wants when something is missing.
@@ -213,6 +312,9 @@ pub fn taken(
     if let Some(choice) = choice {
         return Ok(choice.taken());
     }
+    if let Some(proven) = by_lines(sizes) {
+        return against_lines(sizes, proven, on_doubt);
+    }
     if let Some(unit) = sizes.unit {
         let from = match unit {
             Unit::Mm => "The mm were taken.",
@@ -223,7 +325,7 @@ pub fn taken(
             from: "drawing",
             doubt: None,
             told: sizes.both.as_ref().map(|b| both_row(b, unit, from)),
-            is_guess: false,
+            line: None,
         });
     }
     if sizes.units.len() > 1 {
@@ -261,6 +363,6 @@ pub fn taken(
         from: "default",
         doubt: Some(text.clone()),
         told: Some([row, text]),
-        is_guess,
+        line: is_guess.then(|| format!("its unit is not named: it is taken as {its}.")),
     })
 }

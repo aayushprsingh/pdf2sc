@@ -104,6 +104,10 @@ fn ask(doubt: &Doubt) -> String {
         return plain.into();
     }
     match doubt {
+        Doubt::Struck(new) if new.is_empty() => "is it crossed out?".into(),
+        Doubt::Struck(new) => {
+            format!("is it crossed out, and is it {} now?", t(&new.join(" or ")))
+        }
         Doubt::OtherUnit(u) => format!("is it in {u}?"),
         Doubt::Unread(s) | Doubt::BehindCount(s) | Doubt::Left(s) => {
             format!("what does \"{}\" mean?", t(s))

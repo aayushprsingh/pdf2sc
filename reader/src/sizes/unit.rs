@@ -6,6 +6,7 @@ use super::join::Item;
 use super::letters::{tidy, upper};
 use super::pattern::patterns;
 use super::phrases::places;
+use super::unit_words::{can_name, is_metric};
 
 const NAME: &str = r"(?:MM|MILLIMET(?:ER|RE)S?|INCH(?:ES)?|IN\.?)";
 const FIRST: &str = r"(?:MM|MILLIMET(?:ER|RE)S?|INCH(?:ES)?|(?<=(?:DIM(?:ENSION)?S?\.?|UNITS?|LINEAR|SIZES) ?[:=(] ?|\bIN )IN\.?)";
@@ -71,13 +72,14 @@ const NAMES_ELSEWHERE: [&str; 18] = [
 ];
 
 /// Do these texts say one of these words as the unit: DIMENSIONS IN INCHES, ALL MM, (MM)?
-fn says(texts: &[String], words: &[&str]) -> bool {
+/// `may`: can the word at this place name it at all?
+fn says_if(texts: &[String], words: &[&str], may: fn(&str, (usize, usize)) -> bool) -> bool {
     texts.iter().any(|text| {
         let inner = text.strip_prefix('(').unwrap_or(text);
         let inner = inner.strip_suffix(')').unwrap_or(inner);
         words.iter().any(|word| {
             inner == *word
-                || places(text, word).into_iter().any(|(at, _)| {
+                || places(text, word).into_iter().any(|(at, to)| {
                     let before = &text[..at];
                     let named = |name: &&str| {
                         let ends = before.match_indices(*name).map(|(i, n)| i + n.len());
@@ -93,14 +95,25 @@ fn says(texts: &[String], words: &[&str]) -> bool {
                         let rest = near.strip_suffix(*name);
                         rest.is_some_and(|r| !r.ends_with(char::is_alphabetic))
                     };
-                    all || NAMES.iter().any(named) || NAMES_ELSEWHERE.iter().any(elsewhere)
+                    let is_name =
+                        all || NAMES.iter().any(named) || NAMES_ELSEWHERE.iter().any(elsewhere);
+                    is_name && may(text, (at, to))
                 })
         })
     })
 }
 
+fn says(texts: &[String], words: &[&str]) -> bool {
+    says_if(texts, words, |_, _| true)
+}
+
+fn of_sheet(text: &str, at: (usize, usize)) -> bool {
+    can_name(text, at, &NAMES)
+}
+
 fn has(texts: &[String], words: &[&str]) -> bool {
-    let one = |t: &String| words.iter().any(|w| !places(t, w).is_empty());
+    let named = |t: &str, w: &str| places(t, w).into_iter().any(|at| of_sheet(t, at));
+    let one = |t: &String| words.iter().any(|w| named(t, w));
     texts.iter().any(one)
 }
 
@@ -118,10 +131,22 @@ fn first(text: &str) -> String {
 /// The units that the words of a drawing name: none, one, or both. `texts`: in capital letters.
 pub fn units_of(texts: &[String]) -> Vec<Unit> {
     let texts: Vec<String> = texts.iter().map(|t| first(t)).collect();
-    let mm = says(&texts, &MM) || has(&texts, &["MILLIMETERS", "MILLIMETRES"]);
-    let inch = says(&texts, &INCH) || has(&texts, &["INCHES"]) || texts.iter().any(|t| IN.is(t));
+    let mm = says_if(&texts, &MM, of_sheet) || has(&texts, &["MILLIMETERS", "MILLIMETRES"]);
+    let inch = says_if(&texts, &INCH, of_sheet)
+        || has(&texts, &["INCHES"])
+        || texts
+            .iter()
+            .any(|t| IN.is(t) && has(std::slice::from_ref(t), &["IN"]));
     let both = [(mm, Unit::Mm), (inch, Unit::Inch)];
     both.into_iter().filter(|b| b.0).map(|b| b.1).collect()
+}
+
+/// The same with the stamp METRIC, which names mm.
+pub fn with_metric(mut words: Vec<Unit>, texts: &[String]) -> Vec<Unit> {
+    if !words.contains(&Unit::Mm) && texts.iter().any(|t| is_metric(t)) {
+        words.insert(0, Unit::Mm);
+    }
+    words
 }
 
 /// Is it a number, perhaps with a fraction, and then one of these?

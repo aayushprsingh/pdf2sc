@@ -54,6 +54,8 @@ mod one_plate_tests;
 mod part;
 mod path;
 mod points;
+#[cfg(test)]
+mod proven_unit_tests;
 mod report;
 mod rows;
 #[cfg(test)]
@@ -207,9 +209,8 @@ pub fn open(
         sha256: &sha256,
         pages: drawing.pages(),
     };
-    let sizes = page
-        .sizes_in(want.unit)
-        .map_err(|why| Why::new(why.to_string()));
+    let sizes =
+        unit::sizes(&page, want.unit, want.answers.doubt).map_err(|why| Why::new(why.to_string()));
     if let Ok(sizes) = &sizes {
         report.asides = page.asides(sizes);
     }

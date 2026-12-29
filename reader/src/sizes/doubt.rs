@@ -38,6 +38,8 @@ pub enum Doubt {
     Strange,
     OddSign,
     CrossedBar,
+    /// A line is drawn through the number, and these numbers can be the new one.
+    Struck(Vec<String>),
     /// The signs of a diameter and of a radius.
     TwoSigns,
     /// A number that no rule knows.
@@ -203,6 +205,17 @@ impl fmt::Display for Doubt {
             Self::NoValue(why) | Self::OneLimit(why) => f.write_str(why),
             Self::OtherUnit(u) => {
                 write!(f, "It says {u}, but the drawing is set to the other unit.")
+            }
+            Self::Struck(new) => {
+                f.write_str("A line is drawn through this number: is it crossed out?")?;
+                if new.is_empty() {
+                    return Ok(());
+                }
+                let new = new.join(" and ");
+                write!(
+                    f,
+                    " Beside it or in a note stands {new}. Look whether that is the new size: it was not taken."
+                )
             }
             Self::Unread(t) => write!(f, "Not read: {t}."),
             Self::Among(t) => write!(f, "Other words stand beside it: {t}."),

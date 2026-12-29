@@ -38,6 +38,8 @@ A wrong unit makes a part 25.4 times too large or too small. So when a drawing d
 
 **Still possible:** a sheet whose signs all agree and are all wrong, such as an old drawing in mm with numbers like `.250` and a tolerance of `±.005`. It says "check this:" at each size.
 
+**Later:** what a word in a note names, and what happens when a named unit does not fit the scale, stands in [301](301-three-silent.md).
+
 ## Why no size was found
 
 "No size was found on it" did not say what to do. Now the first row says which one it is, in this order:

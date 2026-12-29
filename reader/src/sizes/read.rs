@@ -27,6 +27,7 @@ use super::reading::{Reading, Sort};
 use super::run::{Run, runs_of};
 use super::scale::{Lines, lengths_say, weigh};
 use super::second::second_units;
+use super::struck::struck;
 use super::times::Counts;
 use super::title::title_of;
 use super::unsaid::text_of;
@@ -145,7 +146,8 @@ fn named(runs: &[Run], others: &[Option<Why>], ground: &Ground) -> Named {
         .collect();
     // The sizes say their unit too. They are asked on a copy: the pieces of a callout are put together for good only when the
     // unit is known, because a size of the other one has no value.
-    let in_words = unit::units_of(&sayings);
+    let plain = unit::units_of(&sayings);
+    let in_words = unit::with_metric(plain.clone(), &sayings);
     let before = match in_words[..] {
         [one] => Some(one),
         _ => None,
@@ -158,7 +160,8 @@ fn named(runs: &[Run], others: &[Option<Why>], ground: &Ground) -> Named {
     let both = both.max_by(|a, b| a.apart.total_cmp(&b.apart));
     let marks = unit::marks_of(&asked);
     let (unit, units) = unit::named(&in_words, marks);
-    let foreign = if units.is_empty() {
+    // Centimeters are metric too.
+    let foreign = if units.is_empty() || (plain.is_empty() && !in_words.is_empty()) {
         unit::foreign_of(&sayings, &asked)
     } else {
         None
@@ -312,6 +315,7 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
         let reads = std::iter::once(&mut item.main).chain(&mut item.more);
         reads.for_each(|read| read.doubt(Doubt::CrossedBar));
     }
+    struck(&mut items, &runs, &ground, &tips);
     let counts = Counts::new(
         &ground,
         &drawn.pairs,

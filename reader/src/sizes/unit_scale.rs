@@ -81,6 +81,7 @@ mod tests {
         let scale = |per_point, fit, of| Scale {
             state: State::Lines,
             unit: None,
+            other: None,
             per_point: Some(per_point),
             per_words: None,
             said: None,

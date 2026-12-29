@@ -14,8 +14,9 @@ const LINES: &str = "lines inside a view: a pocket, a rib or a step that no outl
 
 #[derive(Clone, Debug, Default)]
 pub struct Guesses {
-    /// The unit, by nothing but the way in which the numbers are written (unit.rs). Its row stands with those of the unit.
-    pub unit: Option<&'static str>,
+    /// The unit, when nothing but the way of writing numbers says it, or when the scale speaks against it: as the end of the first
+    /// line (unit.rs). Its row stands with those of the unit.
+    pub unit: Option<String>,
     /// It is one flat plate, and so thick: `10 mm`.
     pub plate: Option<String>,
     /// What speaks against the plate, as a sentence.
@@ -69,8 +70,7 @@ impl Guesses {
             out.push(format!("Built although one line does not fit: {line}."));
         }
         let more = [
-            self.unit
-                .map(|its| format!("its unit is not named: it is taken as {its}.")),
+            self.unit.clone(),
             many(
                 self.measured,
                 "size was missing: it is measured from the lines.",

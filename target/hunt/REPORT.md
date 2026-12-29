@@ -1,5 +1,7 @@
 # The hunt for a wrong part without a mark (#301)
 
+**The three faults are repaired:** [docs/decisions/301-three-silent.md](../../docs/decisions/301-three-silent.md). No sheet is wrong without a mark now, [known.json](known.json) is empty, and [result.txt](result.txt) is the run after the repair. All below is the report from before it, with the lines of code of `af587eb`.
+
 - Three faults give a wrong part and no size says "check this": a note that has the word of the other unit in it, an inch form with the stamp METRIC, and a size that a revision crossed out.
 - The first two build the part 25.4 times too small or too large. The third builds the old length (80 for 85).
 - 74 made-up sheets were run through the importer of `main` (`af587eb`) with solidcraft-cli 0.76.0: 12 are wrong without a mark (3 faults), 6 are wrong with a mark, 28 are a question, 28 are right (17 of them with a mark). [result.txt](result.txt) has each report.
