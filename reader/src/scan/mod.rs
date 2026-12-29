@@ -7,6 +7,7 @@ mod axes;
 mod beside;
 mod blunt;
 mod closed;
+mod continued;
 mod fit;
 mod grey;
 mod heavy;
@@ -167,6 +168,9 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
     let ink = arrows::Layers { ink, edges };
     let round = part.iter().flat_map(|p| &p.bows).chain(&found.bows);
     let round: Vec<lines::Bow> = round.cloned().collect();
+    let slip = look.at(ink.ink).slip();
+    continued::continued(&mut found, &round, slip, cap);
+    let round = [round, found.bows.clone()].concat();
     let mut arrows = arrows::arrows_on(ink, &mut found.strokes, &round, cap);
     leader::reached(&mut found.strokes, &arrows, &look.at(ink.ink));
     arrows.extend(arrows::arrows_on_bows(ink, &mut found.bows, cap));

@@ -47,7 +47,8 @@ impl Solver<'_> {
         };
         let mut open: Vec<Arc> = Vec::new();
         let mut out: Vec<Round> = Vec::new();
-        let mut found: Vec<(usize, Vec<P>)> = Vec::new();
+        // (size, the middles of its rounds, how many arcs)
+        let mut found: Vec<(usize, Vec<P>, usize)> = Vec::new();
         for a in &v.arcs {
             let fits = |g: &&(usize, usize)| {
                 let its = &v.arcs[g.0];
@@ -115,9 +116,10 @@ impl Solver<'_> {
             }
             let i = found.iter().position(|f| like(f.0, size));
             let i = i.unwrap_or_else(|| {
-                found.push((size, Vec::new()));
+                found.push((size, Vec::new(), 0));
                 found.len() - 1
             });
+            found[i].2 += 1;
             if found[i].1.iter().all(|p| dist(a.centre, *p) > 0.3) {
                 found[i].1.push(a.centre);
             }
@@ -134,10 +136,11 @@ impl Solver<'_> {
         if let Some(alone) = alone.filter(|_| !hidden) {
             return Err(unsized_round(view, v, alone));
         }
-        for (size, spots) in found {
+        for (size, spots, arcs) in found {
             let all = given.iter().filter(|g| like(g.1, size));
             let said: u32 = all.map(|g| self.sizes[g.1].count).sum();
-            if said as usize != spots.len() {
+            // Two slots around one middle, or the two ends of a disc with flats: 2X can mean the two arcs of that circle.
+            if ![spots.len(), arcs].contains(&(said as usize)) {
                 let name = self.sizes[size].name();
                 let about = format!(
                     "{name}: {said} times, and {} in {}",

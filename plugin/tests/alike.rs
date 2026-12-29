@@ -308,3 +308,31 @@ fn a_hole_of_a_thread_that_is_drawn_too_large_beside_another_one_is_never_built_
     let all = [[5.2, 5.0], [6.1, 6.1], [6.1, 6.45], [6.45, 6.1]].map(how);
     assert_eq!(all, ["built", "built", "asked", "told"]);
 }
+
+/// A plate of 60 x 60 with a round of 30 at two corners across from each other: both are arcs of one circle, and 2X means those two.
+#[test]
+fn a_radius_that_counts_the_two_arcs_of_one_circle_is_no_question() {
+    let two = |count: u32| {
+        let (c, r) = ([220.0, 220.0], 120.0);
+        let mut d = Drawing::new();
+        d.solid.extend([
+            [100.0, 220.0, 100.0, 340.0],
+            [100.0, 340.0, 220.0, 340.0],
+            [340.0, 220.0, 340.0, 100.0],
+            [340.0, 100.0, 220.0, 100.0],
+        ]);
+        d.arcs.push([c[0], c[1], r, 0.0, FRAC_PI_2]);
+        d.arcs.push([c[0], c[1], r, PI, FRAC_PI_2]);
+        d.sizes.push(across(60.0, 100.0, 340.0, 380.0));
+        d.sizes.push(down(60.0, 100.0, 340.0, 60.0));
+        d.sizes
+            .push(round("radius", 30.0, c, r, [0.3, 0.8, 1.3]).times(count));
+        d.solid.extend(box_of(440.0, 100.0, 472.0, 340.0));
+        d.sizes.push(across(8.0, 440.0, 472.0, 380.0));
+        d.file()
+    };
+    for count in [1, 2] {
+        built(&two(count), "a plate of");
+    }
+    asked(&two(3), "counts more or fewer rounds");
+}

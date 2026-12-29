@@ -2,6 +2,7 @@
 //! Original code. Whole sheets are in tests/looks.
 
 use super::arrows::Arrow;
+use super::continued::continued;
 use super::fit::{Circle, Sums};
 use super::grey::{Grey, Ink};
 use super::joined::flattened;
@@ -244,4 +245,71 @@ fn a_nearly_straight_arc_behind_a_side_is_more_of_it() {
     let (bows, end) = left(150.0, 15.0);
     assert!(bows == 0 && (end - 217.0).abs() < 0.5, "{bows} {end}");
     assert_eq!(left(10.0, 15.0), (1, 200.0));
+}
+
+/// Two slots beside a hole, along two circles around its middle. The inner arc of one and the outer arc of the other lie on one circle
+/// too, to half a pixel, but not around the hole.
+#[test]
+fn the_arcs_of_two_slots_go_around_the_hole_between_them() {
+    let c = [200.0, 150.0];
+    let arc = |radius: f64, from: f64| (round(c, radius, from - 0.28, 0.56), 3.0);
+    let hole = (round(c, 60.0, 0.0, TAU), 3.0);
+    let all = found(&[
+        hole,
+        arc(150.0, 0.0),
+        arc(150.0, PI),
+        arc(165.0, 0.0),
+        arc(165.0, PI),
+    ]);
+    let mut slots: Vec<Circle> = all.bows.iter().map(|b| b.circle).collect();
+    slots.retain(|b| b.radius > 100.0);
+    assert_eq!(slots.len(), 4, "{slots:?}");
+    for b in slots {
+        let off = (b.radius - 150.0).abs().min((b.radius - 165.0).abs());
+        assert!(off < 1.0 && distance(b.centre, c) < 1.0, "{b:?}");
+    }
+}
+
+/// The edge is heavy, and what goes on along its circle is thin and has a gap where another edge crosses it.
+#[test]
+fn thin_pieces_on_the_circle_of_an_edge_are_one_arc() {
+    let pieces = |bent: bool| {
+        let c = [200.0, 400.0];
+        let on = |t: f64| [c[0] + 300.0 * t.sin(), c[1] - 300.0 * t.cos()];
+        let piece = |a: f64, b: f64| match bent {
+            true => (round(c, 300.0, a - FRAC_PI_2, b - a), 1.5),
+            // The line that leaves the circle at the end of the edge.
+            false => (
+                Line(
+                    [on(0.0)[0] + 300.0 * a, 100.0],
+                    [on(0.0)[0] + 300.0 * b, 100.0],
+                ),
+                1.5,
+            ),
+        };
+        let mut all = found(&[piece(0.05, 0.17), piece(0.21, 0.35)]);
+        let edge = Bow {
+            circle: Circle {
+                centre: c,
+                radius: 300.0,
+            },
+            from: -FRAC_PI_2 - 0.4,
+            sweep: 0.4,
+            weight: Some(4.0),
+        };
+        let before = all.strokes.len();
+        continued(&mut all, &[edge], 1.6, CAP);
+        (before, all.strokes.len(), all.bows)
+    };
+    let (before, after, bows) = pieces(true);
+    assert!(before == 2 && after == 0, "{before} {after}");
+    assert!(
+        bows.len() == 1 && (bows[0].sweep - 0.3).abs() < 0.02,
+        "{bows:?}"
+    );
+    let (before, after, bows) = pieces(false);
+    assert!(
+        before == after && bows.is_empty(),
+        "{before} {after} {bows:?}"
+    );
 }

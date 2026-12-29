@@ -4,44 +4,105 @@
 use super::fit::Circle;
 use super::lines::{Bow, Sight, alike};
 use super::sharp::sharpened;
-use crate::shapes::Point;
+use crate::shapes::{Point, distance};
 use std::f64::consts::TAU;
+
+/// With more round pieces than this each one goes to the best circle so far: to compare all pairs again and again would take too long.
+const MANY: usize = 120;
+/// Pixels: so much better is a circle around the middle of a hole.
+const AROUND: f64 = 0.6;
+
+/// Round pieces that lie on one circle.
+struct Group {
+    circle: Circle,
+    points: Vec<Point>,
+    weight: Option<f64>,
+}
 
 impl Sight<'_> {
     /// Round pieces with the same middle and radius become one circle or arc.
     pub fn rounded(&self, mut round: Vec<(Circle, Vec<Point>)>) -> Vec<Bow> {
-        let cap = self.cap;
         round.sort_by_key(|r| std::cmp::Reverse(r.1.len()));
-        let mut groups: Vec<(Circle, Vec<Point>, Option<f64>)> = Vec::new();
-        for (circle, points) in round {
-            let weight = self.weigh_bow(&circle, &points);
-            // A short arc alone says little about its circle; both together have to lie on one.
-            let mut best: Option<(f64, usize, Circle)> = None;
-            for (k, (g, its, w)) in groups.iter().enumerate() {
-                if !alike(*w, weight) || g.worst(&points) > 2.0 + 0.1 * g.radius {
-                    continue;
+        let all = round.into_iter().map(|(circle, points)| Group {
+            weight: self.weigh_bow(&circle, &points),
+            circle,
+            points,
+        });
+        let all: Vec<Group> = all.collect();
+        let groups = if all.len() > MANY {
+            self.one_by_one(all)
+        } else {
+            self.best_first(all)
+        };
+        let bows = groups.into_iter();
+        bows.flat_map(|g| self.bows(g.circle, g.points)).collect()
+    }
+
+    /// The circle of both, and how far the worst pixel is from it. A short arc alone says little about its circle; both together have
+    /// to lie on one.
+    fn both(&self, g: &Group, h: &Group) -> Option<(f64, Circle)> {
+        if !alike(g.weight, h.weight) || g.circle.worst(&h.points) > 2.0 + 0.1 * g.circle.radius {
+            return None;
+        }
+        let both = [g.points.as_slice(), &h.points].concat();
+        let c = Circle::through(&both)?;
+        let off = c.worst(&both);
+        let may = 1.2 + (0.004 * c.radius).min(0.05 * self.cap) + 0.02 * self.cap;
+        (off < may).then_some((off, c))
+    }
+
+    fn one_by_one(&self, all: Vec<Group>) -> Vec<Group> {
+        let mut out: Vec<Group> = Vec::new();
+        for h in all {
+            let fits = out.iter().enumerate();
+            let fits = fits.filter_map(|(k, g)| Some((k, self.both(g, &h)?)));
+            match fits.min_by(|a, b| a.1.0.total_cmp(&b.1.0)) {
+                Some((k, (_, c))) => {
+                    out[k].circle = c;
+                    out[k].points.extend(h.points);
                 }
-                let both = [its.as_slice(), &points].concat();
-                let Some(c) = Circle::through(&both) else {
-                    continue;
-                };
-                let off = c.worst(&both);
-                let may = 1.2 + (0.004 * c.radius).min(0.05 * cap) + 0.02 * cap;
-                if off < may && best.is_none_or(|b| off < b.0) {
-                    best = Some((off, k, c));
-                }
-            }
-            match best {
-                Some((_, k, c)) => {
-                    groups[k].0 = c;
-                    groups[k].1.extend(points);
-                }
-                None => groups.push((circle, points, weight)),
+                None => out.push(h),
             }
         }
-        let bows = groups.into_iter();
-        bows.flat_map(|(c, points, _)| self.bows(c, points))
-            .collect()
+        out
+    }
+
+    /// The two that fit best are joined first. Two slots around a hole each have a short arc on the inner and on the outer circle. The
+    /// inner one of the left slot and the outer one of the right lie on one circle too, to half a pixel, but that has its middle beside
+    /// the hole.
+    fn best_first(&self, mut all: Vec<Group>) -> Vec<Group> {
+        let whole = all
+            .iter()
+            .filter(|g| g.points.len() as f64 > 0.6 * TAU * g.circle.radius);
+        let holes: Vec<Circle> = whole.map(|g| g.circle).collect();
+        let fit = |g: &Group, h: &Group| {
+            let (off, c) = self.both(g, h)?;
+            let near = |o: &Circle| distance(o.centre, c.centre) < 1.5 + 0.004 * c.radius;
+            Some((off - if holes.iter().any(near) { AROUND } else { 0.0 }, c))
+        };
+        let n = all.len();
+        let mut fits = Vec::new();
+        for k in 0..n {
+            fits.extend((0..k).filter_map(|i| Some((i, k, fit(&all[i], &all[k])?))));
+        }
+        let mut gone = vec![false; n];
+        let best = |fits: &[(usize, usize, (f64, Circle))]| {
+            let all = fits.iter().copied();
+            all.min_by(|a, b| a.2.0.total_cmp(&b.2.0))
+        };
+        while let Some((i, k, (_, circle))) = best(&fits) {
+            let points = std::mem::take(&mut all[k].points);
+            all[i].points.extend(points);
+            all[i].circle = circle;
+            gone[k] = true;
+            fits.retain(|f| ![f.0, f.1].iter().any(|m| [i, k].contains(m)));
+            for m in (0..n).filter(|m| *m != i && !gone[*m]) {
+                let (a, b) = (m.min(i), m.max(i));
+                fits.extend(fit(&all[a], &all[b]).map(|f| (a, b, f)));
+            }
+        }
+        let left = all.into_iter().zip(gone);
+        left.filter_map(|(g, gone)| (!gone).then_some(g)).collect()
     }
 
     /// One circle, or an arc for each part of it that is drawn.
