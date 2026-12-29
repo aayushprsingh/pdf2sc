@@ -68,10 +68,10 @@ fn sums(dpi: f32) -> Sums {
         };
         let inches = truth["scale"][1] == "inch";
         let unit = if inches { Unit::Inch } else { Unit::Mm };
-        let sizes = page
-            .sizes_in(Some(unit))
-            .map(|s| s.sizes)
-            .unwrap_or_default();
+        let sizes = page.sizes_in(Some(unit)).map(|s| s.sizes);
+        let mut sizes = sizes.unwrap_or_default();
+        // Of two that are read alike, the one without a doubt is the right one: else it would count as silent.
+        sizes.sort_by_key(|s| s.doubts.len());
         let mut said = String::new();
         for size in &sizes {
             assert!(size.doubts.contains(&Doubt::Picture), "{name}: {size:?}");

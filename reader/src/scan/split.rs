@@ -168,6 +168,14 @@ pub fn split(points: &[Point], slip: f64, least: usize) -> Vec<Part> {
     out
 }
 
+/// How far these places are from one line, or from one circle when that is nearer.
+pub fn off_one(points: &[Point]) -> f64 {
+    let run = Run::new(points);
+    let line = run.line(0, points.len()).off;
+    run.circle(0, points.len())
+        .map_or(line, |c| c.off.min(line))
+}
+
 /// Moves each cut to where both sides fit best.
 fn settle(run: &Run, parts: &mut [Part]) {
     for _ in 0..3 {

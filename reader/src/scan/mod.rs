@@ -5,6 +5,7 @@
 mod arrows;
 mod axes;
 mod beside;
+mod blunt;
 mod closed;
 mod fit;
 mod grey;
@@ -18,6 +19,7 @@ mod paint;
 mod pens;
 mod profile;
 mod shade;
+mod sharp;
 mod sheet;
 mod signs;
 mod split;
@@ -25,6 +27,7 @@ mod split;
 pub mod teach;
 mod text;
 mod thin;
+mod through;
 mod tidy;
 mod ways;
 mod words;
@@ -127,7 +130,7 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
         paper: f64::from(paper),
         cap,
     };
-    let mut found = sight.lines_of(&thin.chains()).ok_or(Refusal::TooMuch)?;
+    let mut found = sight.lines_of(thin.chains()).ok_or(Refusal::TooMuch)?;
     let mut arrows = arrows::arrows_on(&ink, &mut found.strokes, &found.bows, cap);
     arrows.extend(arrows::arrows_on_bows(&ink, &mut found.bows, cap));
     let slack = tidy::Slack::of(cap);

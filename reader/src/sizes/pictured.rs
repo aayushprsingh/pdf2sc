@@ -21,6 +21,10 @@ pub fn unclear(size: &mut Size, signs: &[Doubtful]) {
     if is_lost_space(&size.text) {
         size.doubts.push(Doubt::Sign('/', None));
     }
+    // 2. was 2.2, and its last digit is lost.
+    if let Some(point) = size.text.chars().last().filter(|c| ".,".contains(*c)) {
+        size.doubts.push(Doubt::Sign(point, None));
+    }
 }
 
 /// The space of 2 1/2 is often lost, and no shop drawing writes 21/2 for a length.

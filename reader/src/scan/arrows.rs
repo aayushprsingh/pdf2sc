@@ -2,6 +2,7 @@
 //! grows evenly and then ends at once, there is an arrow, filled or open.
 //! Provenance: port of `web/page/scan-arrows.js`, of this repository. Common practice of measuring a profile.
 
+use super::blunt::{Blunt, blunt};
 use super::fit::{dot, minus};
 use super::grey::Ink;
 use super::lines::{Bow, Stroke};
@@ -159,6 +160,22 @@ impl Look<'_> {
     }
 }
 
+fn of_blunt(p: &Profile, b: &Blunt, line: f64) -> Arrow {
+    let tip = (b.at[0] + b.at[1]) as f64 / 2.0;
+    let s = tip - p.over;
+    let sign = if (b.back as f64) < tip { 1.0 } else { -1.0 };
+    Arrow {
+        tip: [0, 1].map(|k| p.a[k] + p.way[k] * s),
+        way: p.way.map(|v| v * sign),
+        long: (tip - b.back as f64).abs(),
+        wide: b.wide,
+        line,
+        stop: true,
+        fit: 0.0,
+        s,
+    }
+}
+
 /// The arrows of one line.
 fn on_line(ink: &Ink, ends: [Point; 2], cap: f64) -> Vec<Arrow> {
     let p = profile(ink, ends, (0.3 * cap).round(), 1.65 * cap);
@@ -207,6 +224,12 @@ fn on_line(ink: &Ink, ends: [Point; 2], cap: f64) -> Vec<Arrow> {
     let is_new = |o: &Arrow| all.iter().all(|a| (a.s - o.s).abs() > 0.5 * cap);
     let new: Vec<Arrow> = of_open.into_iter().filter(is_new).collect();
     all.extend(new);
+    let blunt = blunt(&p.out, plain, tall, cap).into_iter();
+    let blunt: Vec<Arrow> = blunt
+        .map(|b| of_blunt(&p, &b, plain))
+        .filter(|a| all.iter().all(|o| (o.s - a.s).abs() > 0.5 * cap) && a.ends(ink, cap))
+        .collect();
+    all.extend(blunt);
     // Of two at one tip the better one stays.
     let better = |a: &Arrow, o: &Arrow| {
         (o.s - a.s).abs() < 0.2 * cap

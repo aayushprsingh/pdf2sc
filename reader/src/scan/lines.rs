@@ -6,8 +6,10 @@ use super::closed::closed;
 use super::fit::{Circle, Sums, minus};
 use super::grey::{Grey, Ink};
 use super::joined::{absorbed, joined};
+use super::sharp::sharpened;
 use super::split::split;
 use super::thin::Chain;
+use super::through::through;
 use crate::shapes::{Point, distance};
 use std::f64::consts::TAU;
 
@@ -149,17 +151,19 @@ impl Sight<'_> {
     }
 
     /// All lines and circles. None: far too many.
-    pub fn lines_of(&self, chains: &[Chain]) -> Option<Found> {
+    pub fn lines_of(&self, chains: Vec<Chain>) -> Option<Found> {
         let cap = self.cap;
+        let near = 0.42 + 0.008 * cap;
+        let chains = through(chains, self, near);
         let least = (0.45 * cap) as usize;
         let (mut straight, mut round) = (Vec::new(), Vec::new());
-        for c in chains {
+        for c in &chains {
             // A short run with a free end grows out of the corner of a thick line or of an arrow: it is no line of its own.
             let one_free = c.open[0] != c.open[1];
             if one_free && (c.points.len() as f64) < 0.28 * cap {
                 continue;
             }
-            for part in split(&c.points, 0.42 + 0.008 * cap, least) {
+            for part in split(&c.points, near, least) {
                 let points = &c.points[part.from..part.to];
                 match part.round {
                     Some(circle) => round.push((circle, points.to_vec())),
@@ -248,6 +252,7 @@ impl Sight<'_> {
     }
 
     fn bow(&self, circle: Circle, points: Vec<Point>) -> Option<Bow> {
+        let circle = sharpened(self, circle, &points);
         let weight = self.weigh_bow(&circle, &points);
         let n = (TAU * circle.radius).round().max(24.0);
         let hits = (0..n as usize).filter(|i| {
