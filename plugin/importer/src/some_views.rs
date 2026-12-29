@@ -19,6 +19,9 @@ const LEFT_OUT: &str = "what was taken for no view of this part: ";
 
 const ONLY_SOME: &str = "Not every shape on the sheet lines up, so only those that do were taken as its views. If these are the wrong ones, open the file again and type the right numbers into \"Which views\".";
 
+const JOINED: &str =
+    "The part is drawn broken, and its two pieces were put together as long as its size says.";
+
 type Made = (Vec<[String; 2]>, Tried);
 
 /// What the ways say when none makes a part.
@@ -27,6 +30,8 @@ pub enum Against {
     Two(Why),
     /// The only way there is, and what it lacks.
     Lacks(Why),
+    /// What a part lacks whose pieces were put together: no other way can be right.
+    Broken(Why),
     /// The views that fit in no way.
     Misfits(Vec<Misfit>),
 }
@@ -36,6 +41,10 @@ impl Against {
     pub fn or(self, first: Why) -> Why {
         match self {
             Against::Two(why) => why,
+            Against::Broken(why) => Why {
+                more: format!("{} {JOINED}", why.more).trim().into(),
+                ..why
+            },
             // Any other reason says more than where a view stands.
             Against::Lacks(why) if first.rule == NO_LINE_UP => Why {
                 more: format!("{} {ONLY_SOME}", why.more).trim().into(),
@@ -117,11 +126,13 @@ pub fn some_views(
     let mut found: Option<Made> = None;
     let mut lacks = Vec::new();
     for way in ways {
+        let (is_one_view, is_broken) = (way.file.picked.len() == 1, way.is_broken);
         let (rows, made) = go(read_so(read, way));
         let made = match made {
             Ok(made) => made,
+            Err(why) if is_broken => return Some(Err(Against::Broken(why))),
             Err(why) => {
-                lacks.push(why);
+                lacks.push((why, is_one_view));
                 continue;
             }
         };
@@ -134,7 +145,8 @@ pub fn some_views(
         }
     }
     let is_only = against.is_empty() && lacks.len() == 1;
-    let only = lacks.pop().filter(|_| is_only);
+    // What a single view lacks says less than that the others do not line up with it.
+    let only = lacks.pop().filter(|(_, one)| is_only && !one).map(|l| l.0);
     Some(found.ok_or_else(|| only.map_or(Against::Misfits(against), Against::Lacks)))
 }
 

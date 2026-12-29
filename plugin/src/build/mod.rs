@@ -18,6 +18,7 @@ pub mod beside;
 pub mod beyond;
 pub mod bites;
 pub mod bridges;
+mod broken;
 pub mod chamfer_note;
 pub mod chamfers;
 pub mod closed;

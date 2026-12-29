@@ -4,6 +4,7 @@
 //! Provenance: original code; plane geometry, and what every book of drawing says about views: those of one part stand in line and in
 //! one scale, and a detail does neither.
 
+use super::broken::whole;
 use super::detail::{Place, place_of};
 use super::frame::place;
 use super::given::Turn;
@@ -32,6 +33,8 @@ pub struct Reading {
     pub told: Vec<String>,
     /// The sizes that stand at a detail, by their numbers, and were put to the view that it enlarges.
     pub moved: Vec<usize>,
+    /// The part is drawn broken, and was put together (broken.rs).
+    pub is_broken: bool,
     /// The enlarged views themselves.
     enlarged: Vec<usize>,
 }
@@ -227,6 +230,7 @@ impl<'a> Sheet<'a> {
             file: self.file.clone(),
             told: Vec::new(),
             moved: Vec::new(),
+            is_broken: false,
             enlarged: Vec::new(),
         };
         for i in self.views().into_iter().filter(|i| !way.contains(i)) {
@@ -298,6 +302,17 @@ pub fn readings(file: &File) -> (Vec<Reading>, Vec<Misfit>) {
     let Some(sheet) = is_open.then(|| Sheet::new(file).ok()).flatten() else {
         return (all, Vec::new());
     };
+    if let Some((file, told)) = whole(file) {
+        all.push(Reading {
+            file,
+            told: vec![told],
+            moved: Vec::new(),
+            is_broken: true,
+            enlarged: Vec::new(),
+        });
+        // The other ways would take one of the pieces for the part.
+        return (all, Vec::new());
+    }
     if !(2..=SHAPES).contains(&sheet.shapes().len()) {
         return (all, Vec::new());
     }

@@ -7,6 +7,7 @@ The parts, the looks and the pen are those of make.py. Original code, no package
 """
 
 import argparse
+import math
 import pathlib
 import sys
 
@@ -43,6 +44,39 @@ class Detail(View):
 
     def centres(self):
         pass
+
+
+class Broken(View):
+    """The front view without a piece of its middle, between two equal zigzag lines. `cut`: where the piece begins and ends along x."""
+
+    def __init__(self, s, part, name, asked, k, cut):
+        self.cut, self.gap = cut, 10 / k
+        super().__init__(s, part, name, asked, k)
+        (a, b), out = cut, []
+        for p, q, there in self.lines:
+            low, high = sorted((p, q))
+            pieces = [(low, (a, low[1])), ((b, high[1]), high)] if low[0] < a and high[0] > b else [(p, q)]
+            out += [(*one, there) for one in pieces]
+        self.lines = out
+        self.edge = [p[1] for one in out for p in one[:2] if p[0] in cut]
+
+    def on(self, p):
+        a, b = self.cut
+        return super().on((p[0] - (b - a) + self.gap if p[0] >= b else p[0], p[1]))
+
+    def box(self):
+        return (*self.on(self.low), *self.on((self.low[0] + self.size[0], self.low[1] + self.size[1])))
+
+    def value(self, one):
+        return round(math.dist(one.a, one.b) if one.round else abs(one.a[0] - one.b[0]), 6)
+
+    def draw(self):
+        super().draw()
+        s, look = self.s, self.look
+        for at in self.cut:
+            (x, low), (_, high) = self.on((at, min(self.edge))), self.on((at, max(self.edge)))
+            m, w = (low + high) / 2, 4
+            s.path([(x, low - 6), (x, m - 5), (x - w, m - 3), (x + w, m + 3), (x, m + 5), (x, high + 6)], look["thick"])
 
 
 def inside(a, b, there, window):
@@ -90,9 +124,14 @@ class Table:
         s.is_other("table", self.box())
 
 
-def views_of(s, part, k):
+CUT = 24, 42  # in the neck of the pin
+
+
+def views_of(s, part, k, broken=False):
     names = [{"side": "right" if s.look["angle"] == "third" else "left"}.get(v, v) for v in part.views]
-    return {n: View(s, part, n, [one for one in part.sizes if one.view == v], k) for n, v in zip(names, part.views)}
+    asked = {n: [one for one in part.sizes if one.view == v] for n, v in zip(names, part.views)}
+    kind = {n: (lambda *of: Broken(*of, CUT)) if broken and n == "front" else View for n in names}
+    return {n: kind[n](s, part, n, asked[n], k) for n in names}
 
 
 def none(s, part, k, luck):
@@ -147,6 +186,7 @@ CAUSES = {
     "other-scale": ("a view that stands there once more, twice as large", ["bracket", "pin", "slotted"], other_scale, "part"),
     "table": ("a ruled table beside the views", ["bracket", "pin"], table, "part"),
     "one-width": ("all lines have one width, and the arrow heads are drawn as lines", ["bracket", "slotted"], none, "part"),
+    "broken": ("a turned part that is drawn broken, with sizes across the break", ["pin"], none, "part"),
     "moved": ("a view stands a few mm out of line", ["bracket"], none, "part"),
     "far-off": ("a view stands far out of line", ["bracket"], none, "question"),
     "a-view-more": ("one view of another part beside the views, with its own sizes", ["bracket", "slotted"], a_view_more, "question"),
@@ -176,7 +216,7 @@ def sheet(cause, seed=0):
     scratch, s = kind(*PAPER, look), kind(*PAPER, look)
     both, reach = {}, {}
     for on in (scratch, s):  # first to see how much room each takes, then on the sheet
-        its = views_of(on, part, k)
+        its = views_of(on, part, k, cause == "broken")
         its |= {f"more {i}": one for i, one in enumerate(CAUSES[cause][2](on, part, k, Luck(words + "/more")))}
         both[on] = its
     for name, one in both[scratch].items():
