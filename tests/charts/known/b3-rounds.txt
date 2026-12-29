@@ -1,0 +1,8 @@
+# name | alone | on the sheet | why
+round-half-shown-arrow | marked, not at its place | marked, not at its place | Ø1.60: Not joined to a line of the drawing.
+round-through-middle-outside | marked | marked | Ø.90: Another dimension line is as near to this number.
+round-far-middle-bent-line | marked, not at its place | marked, not at its place | R3.00: Not joined to a line of the drawing.
+round-radius-ball | marked | marked | SR.40: Of a ball (S).
+round-diameter-ball | marked | marked | SØ1.05: Of a ball (S).
+round-four-rounds-radius-typ | marked | marked | R.20 TYP: Typical (TYP): it counts for more places than this one. How many is not said.
+round-length-arc | missed | missed | ⌒1.23: left out: a note

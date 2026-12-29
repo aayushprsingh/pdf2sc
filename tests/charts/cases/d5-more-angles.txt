@@ -1,0 +1,22 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: 5. A chamfer in words = chamfer-word-*
+chamfer-word-three-ways | CHAMFER 2, 45° X 2 CHAMFER, and CHAMFER 45° without a length | mm | edges 2 say=CHAMFER 2 // 45° X 2 CHAMFER // !CHAMFER 45° | chamfer 2 ; chamfer 2
+chamfer-word-with-angle | CHAMFER 3 X 45° with three leaders | mm | fan at=corners size=3 say=CHAMFER 3 X 45° | chamfer 3, 3 times
+chamfer-both-ends | 2 X 45° BOTH ENDS at one end | mm | edges 2 dx=-66 say=2 X 45° BOTH ENDS | chamfer 2, 2 times
+#: 5. An angle with a tolerance = angle-tolerance-*, angle-more-*
+angle-more-min | 45° MIN | mm | wedge 45 r=62 long=40 text=outside out=30 say=45° MIN | angle 45
+angle-more-minus-0 | 45° +3°/-0° over each other | mm | wedge 45 r=62 long=40 text=outside out=28 say=45°{stack +3° ^ -0°} | angle 45, +3/0
+#: 5. An angle as a word, or at a leader without an arc = angle-word-*
+angle-word-deg-at-leader | 15 DEG at a leader | mm | bevel 15 say=15 DEG | angle 15
+angle-word-sign-at-leader | 20° at a leader, without an arc | mm | bevel 20 say=20° | angle 20
+angle-word-deg-in-arc | 30 DEG in the arc | mm | wedge 30 r=66 long=40 text=outside out=28 say=30 DEG | angle 30
+#: 5. An edge break only in the notes = chamfer-note-*
+chamfer-note-all-edges | BREAK ALL EDGES 0.3 X 45° under a block | mm | only_words wide=1 say=30 // !BREAK ALL EDGES 0.3 X 45° | length 30
+#: 5. An exact angle in a box = angle-exact-*
+angle-exact-boxed | two holes on a circle, 60° in a box in the arc | mm | holes_apart 60 say={box 60°} | angle 60, basic
+#: 5. A place in percent of a length = angle-percent-*
+angle-percent-places | 15 % and 85 % at a slanted face | mm | percent say=15 % // 85 % | none
+#: 5. A groove in one sentence = angle-groove-*
+angle-groove-sentence | V-GROOVE: DEPTH 4, ANGLE 90° | mm | groove 4 say=!V-GROOVE: // DEPTH 4 // ANGLE 90° | depth 4 ; angle 90
+#: 5. Several angles about one point = angle-nested-*
+angle-nested-arcs | 25, 70 and 160 degrees from one side, three arcs | mm | fan_of_angles 25 70 160 say=25° // 70° // 160° | angle 25 ; angle 70 ; angle 160

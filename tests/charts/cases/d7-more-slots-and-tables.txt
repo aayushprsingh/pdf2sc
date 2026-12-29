@@ -1,0 +1,28 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: 7. Sizes only in running text = words-only-*
+words-only-plate | Plate 80 x 50 x 4 mm, corners R3 under an outline | mm | described say=!Plate ~ 80 x ~ 50 x ~ 4 mm, ~ !corners ~ R3 | length 80 ; length 50 ; length 4 ; radius 3
+words-only-list | a list of WIDTH, HEIGHT and HOLE | mm | described hole=yes say=!WIDTH ~ 32 // !HEIGHT ~ 18 // !HOLE ~ Ø6 | length 32 ; length 18 ; diameter 6
+#: 7. The stock size = stock-*, form-stock-size-written-part
+stock-size-on-thickness | 1.5 (STOCK SIZE) at the side of a sheet | mm | sheet_side 1.5 side=-1 at=leader say=1.5 (STOCK SIZE) | length 1.5
+stock-size-from-rod | 12 ROD across a shaft | mm | shaft 12 off=44 text=gap say=12 ROD | diameter 12
+#: 7. A table with a row for each part size = table-sizes-*
+table-sizes-four-rows | a bolt with A and B, and a table with four part sizes | mm | sizes_table form=bolt say=NO. ; A ; B // 1 ; 6 ; 20 // 2 ; 6 ; 28 // 3 ; 8 ; 36 // 4 ; 8 ; 44 | none
+#: 7. Rows named -1, -2, -3 = table-dash-*
+table-dash-numbers | a column DASH NO. with -1 to -4 | inch | sizes_table say=DASH NO. ; A ; B // -1 ; .250 ; .500 // -2 ; .250 ; .750 // -3 ; .312 ; 1.000 // -4 ; .312 ; 1.250 | none
+#: 7. Columns MIN and MAX = table-minmax-*
+table-minmax-two-heads | A and B, each with MIN and MAX | mm | sizes_table form=head say=NO. ; MIN ; MAX ; MIN ; MAX // 1 ; 5.8 ; 6.0 ; 27.5 ; 28.0 // 2 ; 7.8 ; 8.0 ; 35.5 ; 36.0 | none
+#: 7. A slot that is given as a hole = slot-hole-*
+slot-hole-note | 6 SLOT THRU at the round end, and the distance of its middles | mm | slotted 24 6 say=6 SLOT THRU // 24 | length 6 ; length 24
+slot-hole-note-count | 2X R4 at the round end | mm | slotted 26 8 say=2X R4 // 26 | radius 4, 2 times ; length 26
+#: 7. A table with inch and mm = table-units-*
+table-units-two-rows | the first row in inches, the second in mm | inch | sizes_table say=UNIT ; A ; B // INCH ; .250 ; 1.125 // MM ; 6.35 ; 28.58 | none
+#: 7. A cell that holds for several rows = table-span-*
+table-span-one-value | one value for three rows | mm | sizes_table form=span say=NO. ; A ; B ; C // 1 ; 6 ; 20 ; 12 // 2 ; 6 ; 28 ; 12 // 3 ; 8 ; 36 ; 12 | none
+#: 7. A spring, its list beside it = spring-*
+spring-view-and-list | a spring with its diameter and length, and a list | mm | spring 14 40 say=40 // Ø14 // WIRE 1.2 // COILS 9 // WOUND RIGHT HAND // LOAD 25 N AT 30 | length 40 ; diameter 14
+#: 7. A curved slot = slot-curved-*
+slot-curved-radius-and-angle | a slot along a radius of 28 over 50 degrees, 6 wide | mm | curved_slot 28 50 6 say=R28 // 50° // 6 | radius 28 ; angle 50 ; length 6
+#: 7. A tolerance in the head of a column = table-head-*
+table-head-tolerance | A DIA +.001 -.000 over plain numbers | inch | sizes_table say=NO. ; A DIA ; +.001 -.000 // 1 ; .250 ; .500 // 2 ; .312 ; .625 // 3 ; .375 ; .750 | none
+#: 7. A dovetail = slot-dovetail-*
+slot-dovetail-groove | a groove 30 wide at its sharp corners, 10 deep, 60 degrees | mm | dovetail 30 10 60 say=30 // 10 // 60° | length 30 ; length 10 ; angle 60

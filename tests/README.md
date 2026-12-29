@@ -2,7 +2,7 @@
 
 Each drawing in this repository has a row here. No row, no drawing.
 
-Untidy made-up sheets, each with its known part, are made by one command and not kept here: [sheets/README.md](sheets/README.md).
+Untidy made-up sheets, each with its known part, are made by one command and not kept here: [sheets/README.md](sheets/README.md). So are the charts that try one skill of the reader each, a font, a sign or a way of dimensioning: [charts/README.md](charts/README.md).
 
 | File | What it shows | Source, figure and page | Licence |
 |---|---|---|---|

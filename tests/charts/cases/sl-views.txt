@@ -1,0 +1,60 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Turned view = std-turned-view
+std-turned-view | VIEW B, ROTATED 25° CCW | mm | slanted_view 44 18 25 say=44 // 18 // VIEW B // ROTATED 25° CCW | length 44 ; length 18
+#: Half section = std-half-section
+std-half-section | one half cut, one from outside | mm | cut_view half say=40 // 26 | length 40 ; length 26
+#: Revolved section on the view = std-revolved-section
+std-revolved-section | a thin oval turned into an arm | mm | arm 54 12 form=inside say=54 // 12 | length 54 ; length 12
+#: Ribs, shafts, bolts not hatched in a cut = std-rib-not-hatched
+std-rib-not-hatched | a rib without hatch in a cut | mm | cut_view rib say=40 // 6 | length 40 ; length 6
+#: Thin parts all black = std-thin-part-black
+std-thin-part-black | a black gasket between two plates | mm | cut_view thin say=40 // 20.8 | length 40 ; length 20.8
+#: Hatch stopped round a number = std-hatch-round-a-number
+std-hatch-round-a-number | 24 in a gap of the hatch | mm | cut_view number say=40 // 24 | length 40 ; length 24
+#: Thin two-dash line: next part or other position = std-next-part
+std-next-part | the part beside it in a thin two-dash line | mm | neighbour wide=26 say=26 | length 26
+#: Repeated detail drawn once or twice = std-repeated-teeth
+std-repeated-teeth | two teeth are drawn, the note says 9 | mm | some_teeth 58 6 say=58 // !9 TEETH, PITCH 6 | length 58
+#: Thin line that stops before the outline = std-soft-edge
+std-soft-edge | a thin line that ends before the edges | mm | line_in_face 44 24 say=44 // 24 | length 44 ; length 24
+#: Sizes on a 3D view = std-sizes-on-3d
+std-sizes-on-3d | 28, 20 and 14 along the three axes | mm | isometric 28 20 14 say=28 // 20 // 14 | length 28 ; length 20 ; length 14
+#: Small letter at the arrow, big letter at the view = std-view-small-letter
+std-view-small-letter | b at the arrow, B over the view | mm | by_arrow 30 form=small say=30 // 20 | length 30 ; length 20
+#: Cone over rings with a filled arrow = std-mirror-view
+std-mirror-view | the sign of a view in a mirror | mm | mirror_sign 40 say=40 | length 40
+#: Cut along a stepped or bent line = std-stepped-cut
+std-stepped-cut | A-A along a line with two steps | mm | cutting 38 form=steps say=A // Ø38 | diameter 38
+#: Hole turned into the cut = std-hole-turned-into-cut
+std-hole-turned-into-cut | a flange of four holes, one is turned into the cut | mm | cut_view turned_hole say=9 // 4X Ø4 | length 9 ; diameter 4, 4 times
+#: Cut shape beside the view, tied by a thin middle line = std-section-beside
+std-section-beside | the oval stands under the arm | mm | arm 54 12 form=beside say=54 // 12 | length 54 ; length 12
+#: Small cut inside a wavy or zigzag line = std-local-cut
+std-local-cut | a wavy line round a cut open place | mm | cut_view local say=40 // 18 | length 40 ; length 18
+#: Small view of one slot, tied by a middle line = std-slot-view
+std-slot-view | the shape of a keyway over a shaft | mm | slot_view 18 6 say=44 // 18 | length 44 ; length 18
+#: Half view without strokes, lines run a little over the middle = std-half-lines-run-over
+std-half-lines-run-over | the edges run a little past the middle line, 56 is the whole width | mm | half_part 28 30 form=over say=56 // 30 | length 56 ; length 30
+#: Straight line where two round bodies meet = std-cross-bore
+std-cross-bore | two straight lines for a cross bore | mm | line_in_face 44 20 form=meet say=44 // 20 | length 44 ; length 20
+#: Thin two-dash line in a cut view = std-in-front-of-cut
+std-in-front-of-cut | a thin two-dash outline in a cut | mm | cut_view front say=40 // 20 | length 40 ; length 20
+#: Finished part in a thin two-dash line inside a raw part = std-finished-in-raw
+std-finished-in-raw | 46 for the raw part, 40 for the finished one | mm | line_in_face 46 26 form=raw say=46 // 40 | length 46 ; length 40
+#: Slanted 3D view with short depth = std-oblique-half-depth
+std-oblique-half-depth | 26 deep, drawn half as long | mm | oblique 36 18 26 say=36 // 18 // 26 | length 36 ; length 18 ; length 26
+#: First-angle sheet = std-first-angle
+std-first-angle | the view from above under the front view, the cone at the left | mm | angle_pair first say=34 // 14 // 10 | length 34 ; length 14 ; length 10
+#: Third-angle sheet = std-third-angle
+std-third-angle | the view from above over the front view, the rings at the left | mm | angle_pair third say=34 // 14 // 10 | length 34 ; length 14 ; length 10
+#: Arrow and letter views = std-arrow-view
+std-arrow-view | B at an arrow, and VIEW B | mm | by_arrow 30 say=30 // 20 | length 30 ; length 20
+#: Detail with its own scale = std-detail-scale
+std-detail-scale | a groove five times larger beside the part | mm | detail 1.4 times=5 say=1.4 | length 1.4
+#: Scale with a stroke or a colon = std-scale-stroke, std-scale-colon
+std-scale-stroke | SCALE 1/4 | mm | title 40 say=40 // SCALE ; 1/4 | length 40
+std-scale-colon | SCALE 1:4 | mm | title 40 say=40 // SCALE ; 1:4 | length 40
+#: Thin line across a flat blank = std-bend-line
+std-bend-line | a thin line where a flat sheet is bent | mm | line_in_face 46 26 form=bend say=46 // 26 // BEND UP 90° | length 46 ; length 26
+#: Item number in large digits, no circle = std-tall-item-number
+std-tall-item-number | a 7 twice as high as the sizes | mm | tall_number 44 say=44 // 7 | length 44

@@ -1,0 +1,25 @@
+# name | alone | on the sheet | why
+length-letters-in-table | asked | asked | made up: length 1; 18: Near it stands A. It is not known whether that belongs to it.; Near it stands B. It is not known whether that belongs to it.; Near it stands C. It is not known whether that belongs to it.; Near it stands NO.. It is not known whether that belongs to it.; Near it stands 1. It is not known whether that belongs to it.; Near it stands 12. It is not known whether that belongs to it.; And 1 more texts stand near it.; Not joined to a line of the drawing.; 12: Near it stands A. It is not known whether that belongs to it.; Near it stands B. It is not known whether that belongs to it.; Near it stands C. It is not known whether that belongs to it.; Near it stands NO.. It is not known whether that belongs to it.; Near it stands 1. It is not known whether that belongs to it.; Near it stands 18. It is not known whether that belongs to it.; And 1 more texts stand near it.; Not joined to a line of the drawing.
+length-detail-larger | right | marked | 2: The number does not fit the length of its line.
+length-detail-larger-5 | right | marked | 1.6: The number does not fit the length of its line.
+length-word-both-ends | asked | asked | 18 BOTH ENDS: count 1
+length-word-nominal | marked | marked | 32 NOMINAL: Other words stand beside it: NOMINAL.
+length-word-width-before | marked | marked | WIDTH 45: Other words stand beside it: WIDTH.
+length-word-slot-center | marked | marked | 48 SLOT CENTER: Other words stand beside it: SLOT CENTER.
+length-unit-cm | asked | asked | 3.7 cm: value 3.7
+parts-four-on-a-sheet | marked | marked | 24: Near it stands PART 3 SCALE 1:1. It is not known whether that belongs to it.; The number fits this line, but it also stands at another one, which it does not fit.; 20: Near it stands PART 1 SCALE 1:1. It is not known whether that belongs to it.; 18: Near it stands PART 4 SCALE 1:1. It is not known whether that belongs to it.; The number fits this line, but it also stands at another one, which it does not fit.
+length-ref-under | marked | marked | 40 REF: Near it stands REF. It is not known whether that belongs to it.
+length-cut-by-break | marked | marked | 90: Not joined to a line of the drawing.
+length-basic-bsc-behind | asked | asked | 37.30 BSC: not taken as basic
+length-basic-bsc-under | asked | asked | 37.30 BSC: not taken as basic
+length-mixed-numbers-and-letters | asked | asked | made up: length 1; 18: Near it stands A. It is not known whether that belongs to it.; Near it stands B. It is not known whether that belongs to it.; Near it stands NO.. It is not known whether that belongs to it.; Near it stands 1. It is not known whether that belongs to it.; Near it stands 12. It is not known whether that belongs to it.; Not joined to a line of the drawing.; 12: Near it stands A. It is not known whether that belongs to it.; Near it stands B. It is not known whether that belongs to it.; Near it stands NO.. It is not known whether that belongs to it.; Near it stands 1. It is not known whether that belongs to it.; Near it stands 18. It is not known whether that belongs to it.; Not joined to a line of the drawing.
+length-point-half-high | asked | asked | 1·62: its number has no value
+length-float-inside | right | marked | 50: The number does not fit the length of its line.
+length-formula-radius | asked | asked | made up: length 2
+length-formula-bend | asked | asked | made up: diameter + 1/2 t
+length-about-sign | asked | asked | ~35: its number has no value
+length-about-word | marked | marked | APPROX 32: Other words stand beside it: APPROX.
+length-feet-and-inches | asked | asked | 4'-2 3/8": its number has no value
+length-feet-and-whole-inches | asked | asked | 2'-6": its number has no value
+length-comma-and-point | asked | asked | made up: length 0.2
+length-zigzag-in-line | right | marked | 180: The number does not fit the length of its line.

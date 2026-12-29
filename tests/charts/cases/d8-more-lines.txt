@@ -1,0 +1,23 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: 8. Dashed lines for edges behind = line-dashed-*, hole-side-view-dimension
+line-dashed-bore | a diameter across the dashed lines of a bore | mm | shaft 10 dash=yes text=over say=Ø10 | diameter 10
+#: 8. The sizes in a colour = line-colour-*
+line-colour-blue | the sizes in blue, the part in black | mm | coloured 40 20 say=40 // 20 | length 40 ; length 20
+line-colour-red | the sizes in red | mm | coloured 40 20 colour=red say=40 // 20 | length 40 ; length 20
+line-colour-green | the sizes in green | mm | coloured 40 20 colour=green say=40 // 20 | length 40 ; length 20
+#: 8. Filled faces with sizes on top = line-filled-*
+line-filled-blue-black-size | a blue plate, the size black inside, the holes white | mm | coloured 46 30 fill=blue colour=black say=46 | length 46
+line-filled-grey-white-size | a grey plate, the size white | mm | coloured 46 30 fill=grey colour=white say=46 | length 46
+#: 8. Grey hair lines = line-hair-*
+line-hair-grey | the sizes grey and very thin | mm | coloured 40 20 colour=grey width=0.13 say=40 // 20 | length 40 ; length 20
+#: 8. Hatch in a cut face, with a size over it = line-hatch-*
+line-hatch-white-patch | the number on a white patch in the hatch | mm | cut_ring 16 40 say=40 | length 40
+line-hatch-without-patch | the number right on the hatch | mm | cut_ring 16 40 patch=no say=40 | length 40
+#: 8. Break lines = line-break-*
+line-break-s-shaped | a bar with S-shaped ends and a gap: 200 over 56 drawn | mm | broken 56 kind=bar say=200 | length 200
+#: 8. The sign of the centre line = line-centre-*
+line-centre-sign | C and L at the end of the line, a size from the middle | mm | centre 28 say=28 | length 28
+line-centre-sign-turned | the sign turned by 90 degrees | mm | centre 28 turned=yes say=28 | length 28
+line-centre-without-sign | a centre line without a sign | mm | centre 28 sign=no say=28 | length 28
+#: 8. A long line with two short dashes: a neighbour part = line-neighbour-*
+line-neighbour-part | the part beside it in thin lines | mm | neighbour say=24 | length 24

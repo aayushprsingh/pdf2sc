@@ -1,0 +1,12 @@
+# name | alone | on the sheet | why
+std-slot-flat-ends | marked, not at its place | marked, not at its place | R9: Not joined to a line of the drawing.
+std-full-knurl | marked | marked | 20 FULL KNURL: Other words stand beside it: FULL KNURL.
+std-bent-rod | marked | marked | R12: The number does not fit the length of its line.
+std-bend-table | asked | right | made up: length 62; made up: length 35; made up: length 2
+std-tube-od-wall | missed | missed | .50 OD X .049 WALL: left out: a note
+std-tube-round | marked | marked | Ø 48 x 3: Other words stand beside it: x 3.; Not joined to a line of the drawing.
+std-pipe-one-line | marked | marked | Ø 8 x 1: Other words stand beside it: x 1.; Not joined to a line of the drawing.
+std-pipe-bend | marked | marked | R25: Not joined to a line of the drawing.
+std-knurl-before-and-after | missed | marked | Ø14.4 MIN AFTER: left out: a note; Ø14 BEFORE: left out: a note
+std-gauge-in-brackets | missed | missed | .060 (16 GA): left out: a note
+std-fall-degrees | asked | asked | made up: angle 2°

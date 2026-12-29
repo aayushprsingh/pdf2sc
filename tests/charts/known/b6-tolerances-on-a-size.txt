@@ -1,0 +1,13 @@
+# name | alone | on the sheet | why
+limits-two-rows | asked | asked | 40+0.2/−0.1: tolerance None
+limits-limit-only | marked | marked | 40.0 -0.2: Only one limit is written: 40.0-0.2. 0 is taken for the other one. Look whether that is meant.
+limits-tolerance-under-line | marked | marked | 40 ±0.1: ±0.1 stands a little away from the number, and is taken as its tolerance.
+limits-upper-over-lower-size | marked | marked | 40.1/39.9: Two limits stand here, 40.1 and 39.9. The size is 40.1, and the other one is its tolerance.
+limits-sizes-line | asked | asked | 39.9-40.1: tolerance None
+limits-max | marked | marked | 40 MAX: Only a limit (MAX): at most this size.
+limits-min | marked | marked | 40 MIN: Only a limit (MIN): at least this size.
+limits-fit-hole | marked | marked | Ø18 H7: A fit stands beside it: H7. Its limits are not read.
+limits-fit-shaft | marked | marked | Ø22 g6: A fit stands beside it: g6. Its limits are not read.
+limits-fit | marked | marked | Ø24 H7/g6: Other words stand beside it: H7/g6.
+limits-fit-2 | asked | asked | Ø20 H7 (+0.021/0): tolerance None
+limits-tolerance-frame-under | marked | marked | Ø19 ±0.05: A tolerance frame stands at it, and is not read.

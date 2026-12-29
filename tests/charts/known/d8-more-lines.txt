@@ -1,0 +1,4 @@
+# name | alone | on the sheet | why
+line-hatch-white-patch | wrong | wrong | 40: taken as basic
+line-hatch-without-patch | wrong | wrong | 40: taken as basic
+line-break-s-shaped | right | marked | 200: The number does not fit the length of its line.

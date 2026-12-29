@@ -21,8 +21,13 @@ def test_svg():
     assert got == ["tests/a.svg: no row in tests/README.md", "tests/b.svg: a private path", "web/c.svg: more than 400 lines"]
 
 
+def test_font():
+    assert check.problems(["tests/x/A.ttf", "tests/x/A.OFL.txt", "tests/x/B.ttf"], "", lambda f: "fine") == ["tests/x/B.ttf: a font without its licence beside it"]
+
+
 if __name__ == "__main__":
     test_rules()
     test_base64()
     test_svg()
+    test_font()
     print("test_check: ok")

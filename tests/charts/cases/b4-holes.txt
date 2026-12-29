@@ -1,0 +1,21 @@
+# name | what it shows | unit | how it is drawn | the right answer
+hole-through | through | inch | box holes: through | diameter 0.375
+hole-blind-depth | blind, with its depth | inch | box holes: blind, with its depth | diameter 0.406 ; depth 0.5
+hole-blind-depth-words | blind, depth in words | inch | box holes: blind, depth in words | diameter 0.437 ; depth 0.5
+hole-counterbore | counterbore | inch | box holes: counterbore | diameter 0.281 ; diameter 0.5 ; depth 0.25
+hole-countersink | countersink | inch | box holes: countersink | diameter 0.25 ; diameter 0.531
+hole-spotface-words | spotface in words | inch | box holes: spotface in words | diameter 0.344 ; diameter 0.625
+hole-thread-inches | thread in inches | inch | box holes: thread in inches | thread 1/2-13 UNC-2B
+hole-metric-thread | metric thread | inch | box holes: metric thread | thread M10x1.5
+hole-thread-number-depth | thread, number and depth | inch | box holes: thread, number and depth | thread #10-24 UNC ; depth 0.38
+hole-four-rows | a note in four rows | inch | box holes: a note in four rows | diameter 0.312 ; depth 0.9 ; thread 3/8-16 UNC-2B ; depth 0.7 ; diameter 0.563 ; depth 0.1
+hole-four-holes-note | four holes, one note | inch | box holes: four holes, one note | diameter 0.23, 4 times
+hole-circle-bolts | a circle of bolts | inch | box holes: a circle of bolts | diameter 0.18, 6 times ; diameter 1.1
+hole-letters-table | letters and a table | inch | box holes: letters and a table | diameter 0.266, 2 times ; diameter 0.391
+hole-side-view-dimension | on the side view, a dimension | inch | box holes: on the side view, a dimension | diameter 0.5
+hole-side-view-leader | on the side view, a leader | inch | box holes: on the side view, a leader | diameter 0.4
+hole-depth-side-view | depth on the side view | inch | box holes: depth on the side view | length 0.5 ; diameter 0.4
+hole-leader-middle | leader to the middle | inch | box holes: leader to the middle | diameter 0.453
+hole-leader-without-shoulder | leader without a shoulder | inch | box holes: leader without a shoulder | diameter 0.469
+hole-word-drill | the word DRILL | inch | box holes: the word DRILL | diameter 0.359
+hole-drill-ream-words | drill and ream in words | inch | box holes: drill and ream in words | diameter 0.5 ; diameter 0.515

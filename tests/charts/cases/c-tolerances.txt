@@ -1,0 +1,319 @@
+# name | what it shows | unit | how it is drawn | the right answer
+equal-plus-minus-space | ± with a space: 1.500 ±.005 | inch | tolerance a1/A | length 1.5, 1.495 to 1.505
+equal-plus-minus-without-space | ± without a space: 1.750±.005 | inch | tolerance a1/B | length 1.75, 1.745 to 1.755
+equal-plus-minus-space-sides | ± with a space on both sides: 1.625 ± .010 | inch | tolerance a1/C | length 1.625, 1.615 to 1.635
+equal-plus-slash-minus-without-space | +/- without a space: 1.500+/-.005 | inch | tolerance a1/D | length 1.5, 1.495 to 1.505
+equal-plus-slash-minus-spaces | +/- with spaces: 1.875 +/- .005 | inch | tolerance a1/E | length 1.875, 1.87 to 1.88
+equal-plus-minus-zero-before-point | ± with a zero before the point: 1.250 ±0.005 | inch | tolerance a1/F | length 1.25, 1.245 to 1.255
+equal-plus-minus-half-high | ± half as high: 1.500 (small) ±.005 | inch | tolerance a1/G | length 1.5, 1.495 to 1.505
+equal-plus-minus-second-line | ± on a second line: 1.750 (below) ±.005 | inch | tolerance a1/H | length 1.75, 1.745 to 1.755
+equal-plus-minus-standing-line | ± at a standing line: 1.000 ±.005 | inch | tolerance a1/I | length 1, 0.995 to 1.005
+equal-plus-minus-fraction | ± as a fraction: 1 1/2 ±1/64 | inch | tolerance a1/J | length 1.5, 1.48438 to 1.51562
+equal-plus-minus-inch-signs | ± with inch signs: 1.625" ±.005" | inch | tolerance a1/K | length 1.625, 1.62 to 1.63
+equal-plus-minus-outside-short-line | ± outside of a short line: .375 ±.003 | inch | tolerance a1/L | length 0.375, 0.372 to 0.378
+equal-mm-plus-minus-space | ± with a space: 40 ±0.1 | mm | tolerance a2/A | length 40, 39.9 to 40.1
+equal-mm-plus-minus-without-space | ± without a space: 45±0.2 | mm | tolerance a2/B | length 45, 44.8 to 45.2
+equal-mm-plus-minus-comma | ± with a comma: 42,5 ±0,1 | mm | tolerance a2/C | length 42.5, 42.4 to 42.6
+equal-mm-plus-slash-minus-without-space | +/- without a space: 40+/-0.1 | mm | tolerance a2/D | length 40, 39.9 to 40.1
+equal-mm-plus-slash-minus-spaces | +/- with spaces: 48 +/- 0.15 | mm | tolerance a2/E | length 48, 47.85 to 48.15
+equal-mm-plus-minus-whole-number | ± a whole number: 50 ±1 | mm | tolerance a2/F | length 50, 49 to 51
+equal-mm-plus-minus-half-high | ± half as high: 45 (small) ±0.05 | mm | tolerance a2/G | length 45, 44.95 to 45.05
+equal-mm-plus-minus-second-line | ± on a second line: 40 (below) ±0.1 | mm | tolerance a2/H | length 40, 39.9 to 40.1
+equal-mm-plus-minus-standing-line | ± at a standing line: 25 ±0.1 | mm | tolerance a2/I | length 25, 24.9 to 25.1
+equal-mm-plus-minus-unit-behind | ± with the unit behind: 45 ±0.1 mm | mm | tolerance a2/J | length 45, 44.9 to 45.1
+equal-mm-plus-minus-many-decimals | ± with as many decimals: 47.25 ±0.05 | mm | tolerance a2/K | length 47.25, 47.2 to 47.3
+equal-mm-plus-minus-outside-short-line | ± outside of a short line: 8 ±0.1 | mm | tolerance a2/L | length 8, 7.9 to 8.1
+unequal-line | unequal in line: 1.875 +.005 -.002 | inch | tolerance b1/A | length 1.875, 1.873 to 1.88
+unequal-line-slash | unequal in line with a slash: 1.875 +.005/-.002 | inch | tolerance b1/B | length 1.875, 1.873 to 1.88
+unequal-line-without-space | unequal in line without a space: 1.750+.005-.002 | inch | tolerance b1/C | length 1.75, 1.748 to 1.755
+unequal-line-minus-first | unequal in line, minus first: 1.875 -.002 +.005 | inch | tolerance b1/D | length 1.875, 1.873 to 1.88
+unequal-zero-000-below | zero as .000, below: 1.875 +.005 -.000 | inch | tolerance b1/E | length 1.875, 1.875 to 1.88
+unequal-zero-000-above | zero as .000, above: 1.875 +.000 -.005 | inch | tolerance b1/F | length 1.875, 1.87 to 1.875
+unequal-zero-0 | zero as -0: 1.750 +.005 -0 | inch | tolerance b1/G | length 1.75, 1.75 to 1.755
+unequal-zero-plus-0 | zero as +0: 1.750 +0 -.005 | inch | tolerance b1/H | length 1.75, 1.745 to 1.75
+unequal-zero-0-behind-slash | zero as 0 behind a slash: 1.750 +.005/0 | inch | tolerance b1/I | length 1.75, 1.75 to 1.755
+unequal-only-plus-space | only plus, with a space: 1.500 +.005 | inch | tolerance b1/J | length 1.5, 1.5 to 1.505
+unequal-only-minus-without-space | only minus, without a space: 1.500-.005 | inch | tolerance b1/K | length 1.5, 1.495 to 1.5
+unequal-plus-line | both plus in line: 1.875 +.006 +.002 | inch | tolerance b1/L | length 1.875, 1.877 to 1.881
+unequal-stacked | unequal stacked: 1.500 +.005 over -.002 | inch | tolerance b2/A | length 1.5, 1.498 to 1.505
+unequal-stacked-zero-000 | stacked, zero as -.000: 1.750 +.005 over -.000 | inch | tolerance b2/B | length 1.75, 1.75 to 1.755
+unequal-stacked-zero-000-2 | stacked, zero as .000: 1.750 +.005 over .000 | inch | tolerance b2/C | length 1.75, 1.75 to 1.755
+unequal-stacked-zero-0 | stacked, zero as 0: 1.625 +.005 over 0 | inch | tolerance b2/D | length 1.625, 1.625 to 1.63
+unequal-stacked-zero-0-above | stacked, zero as 0 above: 1.625 0 over -.005 | inch | tolerance b2/E | length 1.625, 1.62 to 1.625
+unequal-stacked-zero-0-2 | stacked, zero as -0: 1.500 +.005 over -0 | inch | tolerance b2/F | length 1.5, 1.5 to 1.505
+unequal-stacked-zero-plus-000 | stacked, zero as +.000: 1.500 +.000 over -.005 | inch | tolerance b2/G | length 1.5, 1.495 to 1.5
+unequal-stacked-nothing-below | stacked, nothing below: 1.750 +.005 over nothing | inch | tolerance b2/H | length 1.75, 1.75 to 1.755
+unequal-stacked-nothing-above | stacked, nothing above: 1.750 nothing over -.005 | inch | tolerance b2/I | length 1.75, 1.745 to 1.75
+unequal-stacked-plus | stacked, both plus: 1.625 +.006 over +.002 | inch | tolerance b2/J | length 1.625, 1.627 to 1.631
+unequal-stacked-minus | stacked, both minus: 1.625 -.002 over -.006 | inch | tolerance b2/K | length 1.625, 1.619 to 1.623
+unequal-stacked-standing-line | stacked at a standing line: 1.000 +.005 over -.002 | inch | tolerance b2/L | length 1, 0.998 to 1.005
+unequal-mm-stacked | unequal stacked: 45 +0.2 over -0.1 | mm | tolerance b3/A | length 45, 44.9 to 45.2
+unequal-mm-stacked-zero-0 | stacked, zero as 0: 40 +0.1 over 0 | mm | tolerance b3/B | length 40, 40 to 40.1
+unequal-mm-stacked-zero-0-above | stacked, zero as 0 above: 40 0 over -0.1 | mm | tolerance b3/C | length 40, 39.9 to 40
+unequal-mm-stacked-comma | stacked with a comma: 42,5 +0,2 over -0,1 | mm | tolerance b3/D | length 42.5, 42.4 to 42.7
+unequal-mm-stacked-nothing-below | stacked, nothing below: 45 +0.2 over nothing | mm | tolerance b3/E | length 45, 45 to 45.2
+unequal-mm-stacked-minus | stacked, both minus: 50 -0.1 over -0.3 | mm | tolerance b3/F | length 50, 49.7 to 49.9
+unequal-mm-line | unequal in line: 45 +0.2 -0.1 | mm | tolerance b3/G | length 45, 44.9 to 45.2
+unequal-mm-line-slash | unequal in line with a slash: 45 +0.2/-0.1 | mm | tolerance b3/H | length 45, 44.9 to 45.2
+unequal-mm-zero-0-behind-slash | zero as 0 behind a slash: 40 +0.1/0 | mm | tolerance b3/I | length 40, 40 to 40.1
+unequal-mm-zero-0-before-slash | zero as 0 before a slash: 48 0/-0.2 | mm | tolerance b3/J | length 48, 47.8 to 48
+unequal-mm-only-plus-space | only plus, with a space: 50 +0.5 | mm | tolerance b3/K | length 50, 50 to 50.5
+unequal-mm-only-minus-space | only minus, with a space: 50 -0.5 | mm | tolerance b3/L | length 50, 49.5 to 50
+limits-stacked-larger-over | limits stacked, larger over: 1.505 over 1.495 | inch | tolerance c1/A | length, 1.495 to 1.505
+limits-stacked-larger-under | limits stacked, larger under: 1.745 over 1.755 | inch | tolerance c1/B | length, 1.745 to 1.755
+limits-line-spaces-larger-first | limits in line with - and spaces, larger first: 1.755 - 1.745 | inch | tolerance c1/C | length, 1.745 to 1.755
+limits-line-smaller-first | limits in line with -, smaller first: 1.745-1.755 | inch | tolerance c1/D | length, 1.745 to 1.755
+limits-line-larger-first | limits in line with /, larger first: 1.755/1.745 | inch | tolerance c1/E | length, 1.745 to 1.755
+limits-line-spaces-smaller-first | limits in line with / and spaces, smaller first: 1.745 / 1.755 | inch | tolerance c1/F | length, 1.745 to 1.755
+limits-stacked-behind-dia | limits stacked behind Ø: Ø1.002 over 1.000 | inch | tolerance c1/G | diameter, 1 to 1.002
+limits-diameter-line | limits of a diameter in line with /: Ø.875/.873 | inch | tolerance c1/H | diameter, 0.873 to 0.875
+limits-diameter-line-2 | limits of a diameter in line with -: Ø.873-.875 | inch | tolerance c1/I | diameter, 0.873 to 0.875
+limits-stacked-each-dia | limits stacked, each with Ø: Ø.750 over Ø.748 | inch | tolerance c1/J | diameter, 0.748 to 0.75
+limits-stacked-standing-line | limits stacked at a standing line: 1.005 over 1.000 | inch | tolerance c1/K | length, 1 to 1.005
+limits-stacked-outside-short-line | limits stacked outside of a short line: .380 over .370 | inch | tolerance c1/L | length, 0.37 to 0.38
+limits-mm-stacked-larger-over | limits stacked, larger over: 40.1 over 39.9 | mm | tolerance c2/A | length, 39.9 to 40.1
+limits-mm-stacked-larger-under | limits stacked, larger under: 44.8 over 45.2 | mm | tolerance c2/B | length, 44.8 to 45.2
+limits-mm-line-spaces-larger-first | limits in line with - and spaces, larger first: 45.2 - 44.8 | mm | tolerance c2/C | length, 44.8 to 45.2
+limits-mm-line-smaller-first | limits in line with -, smaller first: 44.8-45.2 | mm | tolerance c2/D | length, 44.8 to 45.2
+limits-mm-line-larger-first | limits in line with /, larger first: 45.2/44.8 | mm | tolerance c2/E | length, 44.8 to 45.2
+limits-mm-stacked-comma | limits stacked with a comma: 45,2 over 44,8 | mm | tolerance c2/F | length, 44.8 to 45.2
+limits-mm-stacked-behind-dia | limits stacked behind Ø: Ø22.05 over 22.00 | mm | tolerance c2/G | diameter, 22 to 22.05
+limits-mm-diameter-line | limits of a diameter in line with /: Ø22.05/22.00 | mm | tolerance c2/H | diameter, 22 to 22.05
+limits-mm-stacked-standing-line-behind-dia | limits stacked at a standing line, behind Ø: Ø20.0 over 19.9 | mm | tolerance c2/I | diameter, 19.9 to 20
+fit-mm-hole | fit of a hole: Ø20 H7 | mm | tolerance d1/A | diameter 20, fit H7
+fit-mm-hole-without-space | fit of a hole without a space: Ø22H8 | mm | tolerance d1/B | diameter 22, fit H8
+fit-mm-shaft | fit of a shaft: Ø20 g6 | mm | tolerance d1/C | diameter 20, fit g6
+fit-mm-shaft-without-space | fit of a shaft without a space: Ø18h6 | mm | tolerance d1/D | diameter 18, fit h6
+fit-mm-hole-shaft-line | hole and shaft in line: Ø20 H7/g6 | mm | tolerance d1/E | diameter 20, fit H7/g6
+fit-mm-length | fit of a length: 40 H9 | mm | tolerance d1/F | length 40, fit H9
+fit-mm-limits-stacked-brackets | fit, limits stacked in brackets: Ø20 H7 (+0.021 over 0) | mm | tolerance d1/G | diameter 20, 20 to 20.021, fit H7
+fit-mm-limits-line-brackets | fit, limits in line in brackets: Ø20 H7 (+0.021/0) | mm | tolerance d1/H | diameter 20, 20 to 20.021, fit H7
+fit-mm-two-sizes-brackets | fit, the two sizes in brackets: Ø20 H7 (20.021/20.000) | mm | tolerance d1/I | diameter 20, 20 to 20.021, fit H7
+fit-mm-limits-stacked-without-brackets | fit, limits stacked without brackets: Ø20 H7 +0.021 over 0 | mm | tolerance d1/J | diameter 20, 20 to 20.021, fit H7
+fit-mm-four-holes | fit of four holes: 4X Ø6 H7 | mm | tolerance d1/K | diameter 6, 4 times, fit H7
+fit-mm-hole-over-shaft-stacked | hole over shaft, stacked: Ø20 H7 over g6 | mm | tolerance d1/L | diameter 20, fit H7/g6
+note-places-in-title-two-decimals | two decimals: 1.75 | inch | tolerance e01/A | length 1.75, 1.74 to 1.76, from the note
+note-places-in-title-three-decimals | three decimals: 1.625 | inch | tolerance e01/B | length 1.625, 1.62 to 1.63, from the note
+note-places-in-title-three-decimals-standing | three decimals, standing: 1.125 | inch | tolerance e01/C | length 1.125, 1.12 to 1.13, from the note
+note-places-in-title-a-diameter-three-decimals | a diameter, three decimals: Ø.875 | inch | tolerance e01/D | diameter 0.875, 0.87 to 0.88, from the note
+note-places-in-title-a-radius-two-decimals | a radius, two decimals: R.38 | inch | tolerance e01/E | radius 0.38, 0.37 to 0.39, from the note
+note-places-in-title-an-angle | an angle: 30° | inch | tolerance e01/F | angle 30, 29 to 31, from the note
+note-places-in-title-its-own-tolerance-wins | its own tolerance wins: 1.500 ±.002 | inch | tolerance e01/G | length 1.5, 1.498 to 1.502
+note-places-in-title-for-reference-to-no-tolerance | for reference: no tolerance: (1.875) | inch | tolerance e01/H | length 1.875, reference
+note-places-in-title-four-holes-three-decimals | four holes, three decimals: 4X Ø.156 | inch | tolerance e01/I | diameter 0.156, 0.151 to 0.161, 4 times, from the note
+note-places-as-two-decimals | two decimals: 1.75 | inch | tolerance e02/A | length 1.75, 1.74 to 1.76, from the note
+note-places-as-three-decimals | three decimals: 1.625 | inch | tolerance e02/B | length 1.625, 1.62 to 1.63, from the note
+note-places-as-three-decimals-standing | three decimals, standing: 1.125 | inch | tolerance e02/C | length 1.125, 1.12 to 1.13, from the note
+note-places-as-a-diameter-three-decimals | a diameter, three decimals: Ø.875 | inch | tolerance e02/D | diameter 0.875, 0.87 to 0.88, from the note
+note-places-as-a-radius-two-decimals | a radius, two decimals: R.38 | inch | tolerance e02/E | radius 0.38, 0.37 to 0.39, from the note
+note-places-as-an-angle | an angle: 30° | inch | tolerance e02/F | angle 30, 29 to 31, from the note
+note-places-as-its-own-tolerance-wins | its own tolerance wins: 1.500 ±.002 | inch | tolerance e02/G | length 1.5, 1.498 to 1.502
+note-places-as-for-reference-to-no-tolerance | for reference: no tolerance: (1.875) | inch | tolerance e02/H | length 1.875, reference
+note-places-as-four-holes-three-decimals | four holes, three decimals: 4X Ø.156 | inch | tolerance e02/I | diameter 0.156, 0.151 to 0.161, 4 times, from the note
+note-places-by-words-two-decimals | two decimals: 1.75 | inch | tolerance e03/A | length 1.75, 1.74 to 1.76, from the note
+note-places-by-words-three-decimals | three decimals: 1.625 | inch | tolerance e03/B | length 1.625, 1.62 to 1.63, from the note
+note-places-by-words-three-decimals-standing | three decimals, standing: 1.125 | inch | tolerance e03/C | length 1.125, 1.12 to 1.13, from the note
+note-places-by-words-a-diameter-three-decimals | a diameter, three decimals: Ø.875 | inch | tolerance e03/D | diameter 0.875, 0.87 to 0.88, from the note
+note-places-by-words-a-radius-two-decimals | a radius, two decimals: R.38 | inch | tolerance e03/E | radius 0.38, 0.37 to 0.39, from the note
+note-places-by-words-an-angle | an angle: 30° | inch | tolerance e03/F | angle 30, 29 to 31, from the note
+note-places-by-words-its-own-tolerance-wins | its own tolerance wins: 1.500 ±.002 | inch | tolerance e03/G | length 1.5, 1.498 to 1.502
+note-places-by-words-for-reference-to-no-tolerance | for reference: no tolerance: (1.875) | inch | tolerance e03/H | length 1.875, reference
+note-places-by-words-four-holes-three-decimals | four holes, three decimals: 4X Ø.156 | inch | tolerance e03/I | diameter 0.156, 0.151 to 0.161, 4 times, from the note
+note-fractions-a-fraction | a fraction: 1 3/4 | inch | tolerance e04/A | length 1.75, 1.73438 to 1.76562, from the note
+note-fractions-a-fraction-2 | a fraction: 1 5/8 | inch | tolerance e04/B | length 1.625, 1.60938 to 1.64062, from the note
+note-fractions-a-fraction-standing | a fraction, standing: 7/8 | inch | tolerance e04/C | length 0.875, 0.859375 to 0.890625, from the note
+note-fractions-a-diameter-as-a-fraction | a diameter as a fraction: Ø3/4 | inch | tolerance e04/D | diameter 0.75, 0.734375 to 0.765625, from the note
+note-fractions-two-decimals-beside-fractions | two decimals beside fractions: 1.75 | inch | tolerance e04/E | length 1.75, 1.74 to 1.76, from the note
+note-fractions-three-decimals-beside-fractions | three decimals beside fractions: 1.625 | inch | tolerance e04/F | length 1.625, 1.62 to 1.63, from the note
+note-fractions-an-angle | an angle: 30° | inch | tolerance e04/G | angle 30, 29.5 to 30.5, from the note
+note-fractions-its-own-tolerance-wins | its own tolerance wins: 1 1/2 ±1/32 | inch | tolerance e04/H | length 1.5, 1.46875 to 1.53125
+note-fractions-a-radius-as-a-fraction | a radius as a fraction: R3/8 | inch | tolerance e04/I | radius 0.375, 0.359375 to 0.390625, from the note
+note-one-for-all-two-decimals | two decimals: 1.75 | inch | tolerance e05/A | length 1.75, 1.745 to 1.755, from the note
+note-one-for-all-three-decimals | three decimals: 1.625 | inch | tolerance e05/B | length 1.625, 1.62 to 1.63, from the note
+note-one-for-all-three-decimals-standing | three decimals, standing: 1.125 | inch | tolerance e05/C | length 1.125, 1.12 to 1.13, from the note
+note-one-for-all-a-diameter-three-decimals | a diameter, three decimals: Ø.875 | inch | tolerance e05/D | diameter 0.875, 0.87 to 0.88, from the note
+note-one-for-all-a-radius-two-decimals | a radius, two decimals: R.38 | inch | tolerance e05/E | radius 0.38, 0.375 to 0.385, from the note
+note-one-for-all-an-angle | an angle: 30° | inch | tolerance e05/F | angle 30
+note-one-for-all-its-own-tolerance-wins | its own tolerance wins: 1.500 ±.002 | inch | tolerance e05/G | length 1.5, 1.498 to 1.502
+note-one-for-all-for-reference-to-no-tolerance | for reference: no tolerance: (1.875) | inch | tolerance e05/H | length 1.875, reference
+note-one-for-all-four-holes-three-decimals | four holes, three decimals: 4X Ø.156 | inch | tolerance e05/I | diameter 0.156, 0.151 to 0.161, 4 times, from the note
+note-one-place-one-decimal | one decimal: 1.8 | inch | tolerance e06/A | length 1.8, 1.77 to 1.83, from the note
+note-one-place-two-decimals | two decimals: 1.75 | inch | tolerance e06/B | length 1.75, 1.74 to 1.76, from the note
+note-one-place-three-decimals | three decimals: 1.625 | inch | tolerance e06/C | length 1.625, 1.62 to 1.63, from the note
+note-one-place-three-decimals-standing | three decimals, standing: 1.125 | inch | tolerance e06/D | length 1.125, 1.12 to 1.13, from the note
+note-one-place-a-diameter-three-decimals | a diameter, three decimals: Ø.875 | inch | tolerance e06/E | diameter 0.875, 0.87 to 0.88, from the note
+note-one-place-a-radius-two-decimals | a radius, two decimals: R.38 | inch | tolerance e06/F | radius 0.38, 0.37 to 0.39, from the note
+note-one-place-an-angle | an angle: 30° | inch | tolerance e06/G | angle 30, 29 to 31, from the note
+note-one-place-four-decimals-to-the-gives-none | four decimals: the note gives none: Ø.8750 | inch | tolerance e06/H | diameter 0.875
+note-one-place-four-holes-three-decimals | four holes, three decimals: 4X Ø.156 | inch | tolerance e06/I | diameter 0.156, 0.151 to 0.161, 4 times, from the note
+note-iso-in-title-a-length-over-30 | a length over 30: 45 | mm | tolerance e07/A | length 45, 44.7 to 45.3, from the note
+note-iso-in-title-a-length-of-just-30 | a length of just 30: 30 | mm | tolerance e07/B | length 30, 29.8 to 30.2, from the note
+note-iso-in-title-a-length-over-6 | a length over 6: 22 | mm | tolerance e07/C | length 22, 21.8 to 22.2, from the note
+note-iso-in-title-a-diameter-over-6 | a diameter over 6: Ø20 | mm | tolerance e07/D | diameter 20, 19.8 to 20.2, from the note
+note-iso-in-title-a-length-up-to-6 | a length up to 6: 5 | mm | tolerance e07/E | length 5, 4.9 to 5.1, from the note
+note-iso-in-title-four-holes-up-to-6 | four holes up to 6: 4X Ø4 | mm | tolerance e07/F | diameter 4, 3.9 to 4.1, 4 times, from the note
+note-iso-in-title-its-own-tolerance-wins | its own tolerance wins: 40 ±0.05 | mm | tolerance e07/G | length 40, 39.95 to 40.05
+note-iso-in-title-for-reference-to-no-tolerance | for reference: no tolerance: (48) | mm | tolerance e07/H | length 48, reference
+note-iso-in-title-a-length-over-30-with-a-decimal | a length over 30 with a decimal: 36.5 | mm | tolerance e07/I | length 36.5, 36.2 to 36.8, from the note
+note-iso-as-a-length-over-30 | a length over 30: 45 | mm | tolerance e08/A | length 45, 44.7 to 45.3, from the note
+note-iso-as-a-length-of-just-30 | a length of just 30: 30 | mm | tolerance e08/B | length 30, 29.8 to 30.2, from the note
+note-iso-as-a-length-over-6 | a length over 6: 22 | mm | tolerance e08/C | length 22, 21.8 to 22.2, from the note
+note-iso-as-a-diameter-over-6 | a diameter over 6: Ø20 | mm | tolerance e08/D | diameter 20, 19.8 to 20.2, from the note
+note-iso-as-a-length-up-to-6 | a length up to 6: 5 | mm | tolerance e08/E | length 5, 4.9 to 5.1, from the note
+note-iso-as-four-holes-up-to-6 | four holes up to 6: 4X Ø4 | mm | tolerance e08/F | diameter 4, 3.9 to 4.1, 4 times, from the note
+note-iso-as-its-own-tolerance-wins | its own tolerance wins: 40 ±0.05 | mm | tolerance e08/G | length 40, 39.95 to 40.05
+note-iso-as-for-reference-to-no-tolerance | for reference: no tolerance: (48) | mm | tolerance e08/H | length 48, reference
+note-iso-as-a-length-over-30-with-a-decimal | a length over 30 with a decimal: 36.5 | mm | tolerance e08/I | length 36.5, 36.2 to 36.8, from the note
+note-din-7168-a-length-over-30 | a length over 30: 45 | mm | tolerance e09/A | length 45, from the note
+note-din-7168-a-length-of-just-30 | a length of just 30: 30 | mm | tolerance e09/B | length 30, from the note
+note-din-7168-a-length-over-6 | a length over 6: 22 | mm | tolerance e09/C | length 22, from the note
+note-din-7168-a-diameter-over-6 | a diameter over 6: Ø20 | mm | tolerance e09/D | diameter 20, from the note
+note-din-7168-a-length-up-to-6 | a length up to 6: 5 | mm | tolerance e09/E | length 5, from the note
+note-din-7168-four-holes-up-to-6 | four holes up to 6: 4X Ø4 | mm | tolerance e09/F | diameter 4, 4 times, from the note
+note-din-7168-its-own-tolerance-wins | its own tolerance wins: 40 ±0.05 | mm | tolerance e09/G | length 40, 39.95 to 40.05
+note-din-7168-for-reference-to-no-tolerance | for reference: no tolerance: (48) | mm | tolerance e09/H | length 48, reference
+note-din-7168-a-length-over-30-with-a-decimal | a length over 30 with a decimal: 36.5 | mm | tolerance e09/I | length 36.5, from the note
+note-table-of-ranges-a-length-over-30 | a length over 30: 45 | mm | tolerance e10/A | length 45, 44.7 to 45.3, from the note
+note-table-of-ranges-a-length-of-just-30 | a length of just 30: 30 | mm | tolerance e10/B | length 30, 29.8 to 30.2, from the note
+note-table-of-ranges-a-length-over-6 | a length over 6: 22 | mm | tolerance e10/C | length 22, 21.8 to 22.2, from the note
+note-table-of-ranges-a-diameter-over-6 | a diameter over 6: Ø20 | mm | tolerance e10/D | diameter 20, 19.8 to 20.2, from the note
+note-table-of-ranges-a-length-up-to-6 | a length up to 6: 5 | mm | tolerance e10/E | length 5, 4.9 to 5.1, from the note
+note-table-of-ranges-four-holes-up-to-6 | four holes up to 6: 4X Ø4 | mm | tolerance e10/F | diameter 4, 3.9 to 4.1, 4 times, from the note
+note-table-of-ranges-its-own-tolerance-wins | its own tolerance wins: 40 ±0.05 | mm | tolerance e10/G | length 40, 39.95 to 40.05
+note-table-of-ranges-for-reference-to-no-tolerance | for reference: no tolerance: (48) | mm | tolerance e10/H | length 48, reference
+note-table-of-ranges-a-length-over-30-with-a-decimal | a length over 30 with a decimal: 36.5 | mm | tolerance e10/I | length 36.5, 36.2 to 36.8, from the note
+note-holes-and-rest-a-length-to-the-for-the-rest | a length: the note for the rest: 1.750 | inch | tolerance e11/A | length 1.75, 1.74 to 1.76, from the note
+note-holes-and-rest-a-disc-is-no-hole-to-the-for-the-rest | a disc is no hole: the note for the rest: Ø.875 | inch | tolerance e11/B | diameter 0.875, 0.865 to 0.885, from the note
+note-holes-and-rest-a-length-to-the-for-the-rest-2 | a length: the note for the rest: 1.625 | inch | tolerance e11/C | length 1.625, 1.615 to 1.635, from the note
+note-holes-and-rest-four-holes-to-the-for-holes | four holes: the note for holes: 4X Ø.156 | inch | tolerance e11/D | diameter 0.156, 0.155 to 0.159, 4 times, from the note
+note-holes-and-rest-a-length-to-the-for-the-rest-3 | a length: the note for the rest: 1.125 | inch | tolerance e11/E | length 1.125, 1.115 to 1.135, from the note
+note-holes-and-rest-a-hole-to-the-for-holes | a hole: the note for holes: Ø.375 THRU | inch | tolerance e11/F | diameter 0.375, 0.374 to 0.378, from the note
+note-all-in-mm-a-length-over-30 | a length over 30: 45 | mm | tolerance e12/A | length 45, 44.8 to 45.2, from the note
+note-all-in-mm-a-length-of-just-30 | a length of just 30: 30 | mm | tolerance e12/B | length 30, 29.8 to 30.2, from the note
+note-all-in-mm-a-length-over-6 | a length over 6: 22 | mm | tolerance e12/C | length 22, 21.8 to 22.2, from the note
+note-all-in-mm-a-diameter-over-6 | a diameter over 6: Ø20 | mm | tolerance e12/D | diameter 20, 19.8 to 20.2, from the note
+note-all-in-mm-a-length-up-to-6 | a length up to 6: 5 | mm | tolerance e12/E | length 5, 4.8 to 5.2, from the note
+note-all-in-mm-four-holes-up-to-6 | four holes up to 6: 4X Ø4 | mm | tolerance e12/F | diameter 4, 3.8 to 4.2, 4 times, from the note
+note-all-in-mm-its-own-tolerance-wins | its own tolerance wins: 40 ±0.05 | mm | tolerance e12/G | length 40, 39.95 to 40.05
+note-all-in-mm-for-reference-to-no-tolerance | for reference: no tolerance: (48) | mm | tolerance e12/H | length 48, reference
+note-all-in-mm-a-length-over-30-with-a-decimal | a length over 30 with a decimal: 36.5 | mm | tolerance e12/I | length 36.5, 36.3 to 36.7, from the note
+note-no-two-decimals | two decimals: 1.75 | inch | tolerance e13/A | length 1.75
+note-no-three-decimals | three decimals: 1.625 | inch | tolerance e13/B | length 1.625
+note-no-three-decimals-standing | three decimals, standing: 1.125 | inch | tolerance e13/C | length 1.125
+note-no-a-diameter-three-decimals | a diameter, three decimals: Ø.875 | inch | tolerance e13/D | diameter 0.875
+note-no-a-radius-two-decimals | a radius, two decimals: R.38 | inch | tolerance e13/E | radius 0.38
+note-no-an-angle | an angle: 30° | inch | tolerance e13/F | angle 30
+note-no-its-own-tolerance-wins | its own tolerance wins: 1.500 ±.002 | inch | tolerance e13/G | length 1.5, 1.498 to 1.502
+note-no-for-reference-to-no-tolerance | for reference: no tolerance: (1.875) | inch | tolerance e13/H | length 1.875, reference
+note-no-four-holes-three-decimals | four holes, three decimals: 4X Ø.156 | inch | tolerance e13/I | diameter 0.156, 4 times
+angle-tolerance-plus-minus-1-deg | ±1°: 30° ±1° | inch | tolerance f1/A | angle 30, 29 to 31
+angle-tolerance-plus-minus-1-deg-without-space | ±1° without a space: 35°±1° | inch | tolerance f1/B | angle 35, 34 to 36
+angle-tolerance-plus-minus-0-deg-30-min | ±0°30': 30° ±0°30' | inch | tolerance f1/C | angle 30, 29.5 to 30.5
+angle-tolerance-plus-minus-30-min | ±30': 40° ±30' | inch | tolerance f1/D | angle 40, 39.5 to 40.5
+angle-tolerance-plus-minus-5-deg | ±.5 DEG: 30° ±.5 DEG | inch | tolerance f1/E | angle 30, 29.5 to 30.5
+angle-tolerance-plus-minus-0-5-deg | ±0.5°: 45° ±0.5° | inch | tolerance f1/F | angle 45, 44.5 to 45.5
+angle-tolerance-unequal-stacked | unequal stacked: 30° +1° over 0° | inch | tolerance f1/G | angle 30, 30 to 31
+angle-tolerance-limits-stacked | limits stacked: 30.5° over 29.5° | inch | tolerance f1/H | angle, 29.5 to 30.5
+angle-tolerance-unequal-line | unequal in line: 35° +1° -2° | inch | tolerance f1/I | angle 35, 33 to 36
+angle-tolerance-plus-minus-1-deg-second-line | ±1° on a second line: 40° (below) ±1° | inch | tolerance f1/J | angle 40, 39 to 41
+angle-tolerance-minutes-size | with minutes in the size: 30°15' ±5' | inch | tolerance f1/K | angle 30.25, 30.1667 to 30.3333
+angle-tolerance-without | an angle without a tolerance: 30° | inch | tolerance f1/L | angle 30
+word-max | MAX: 1.750 MAX | inch | tolerance g1/A | length 1.75, max
+word-min | MIN: 1.750 MIN | inch | tolerance g1/B | length 1.75, min
+word-max-point | MAX with a point: 1.625 MAX. | inch | tolerance g1/C | length 1.625, max
+word-plus-005-max | +.005 MAX: 1.500 +.005 MAX | inch | tolerance g1/D | length 1.5, 1.5 to 1.505
+word-ref | REF: 1.750 REF | inch | tolerance g1/E | length 1.75, reference
+word-brackets | in brackets: (1.750) | inch | tolerance g1/F | length 1.75, reference
+word-basic-box | BASIC in a box: 1.625 in a box | inch | tolerance g1/G | length 1.625, basic
+word-bsc | BSC: 1.625 BSC | inch | tolerance g1/H | length 1.625, basic
+word-basic | BASIC as a word: 1.625 BASIC | inch | tolerance g1/I | length 1.625, basic
+word-max-radius | MAX on a radius: R.38 MAX | inch | tolerance g1/J | radius 0.38, max
+word-basic-box-diameter | BASIC in a box, a diameter: Ø.875 in a box | inch | tolerance g1/K | diameter 0.875, basic
+word-general-note-holds-only-here | the general note holds only here: 1.875 | inch | tolerance g1/L | length 1.875, 1.87 to 1.88, from the note
+word-mm-max | MAX: 45 MAX | mm | tolerance g2/A | length 45, max
+word-mm-min | MIN: 45 MIN | mm | tolerance g2/B | length 45, min
+word-mm-max-front | MAX in front: MAX 42 | mm | tolerance g2/C | length 42, max
+word-mm-ref | REF: 45 REF | mm | tolerance g2/D | length 45, reference
+word-mm-brackets | in brackets: (45) | mm | tolerance g2/E | length 45, reference
+word-mm-basic-box | BASIC in a box: 45 in a box | mm | tolerance g2/F | length 45, basic
+thread-class-2b | 2B: 1/4-20 UNC-2B | inch | tolerance h1/A | thread 1/4-20 UNC-2B
+thread-class-2b-spaces-thru | 2B with spaces, THRU: 3/8-16 UNC - 2B THRU | inch | tolerance h1/B | thread 3/8-16 UNC - 2B THRU
+thread-class-3b | 3B: 1/2-13 UNC-3B | inch | tolerance h1/C | thread 1/2-13 UNC-3B
+thread-class-2a | 2A: 1/2-13 UNC-2A | inch | tolerance h1/D | thread 1/2-13 UNC-2A
+thread-class-2b-size-decimals | 2B, the size with decimals: .250-20 UNC-2B | inch | tolerance h1/E | thread .250-20 UNC-2B
+thread-class-2b-four-times | 2B, four times: 4X 10-32 UNF-2B | inch | tolerance h1/F | thread 10-32 UNF-2B, 4 times
+thread-class-mm-6h | 6H: M6-6H | mm | tolerance h2/A | thread M6-6H
+thread-class-mm-6h-pitch | 6H with the pitch: M8 X 1.25 - 6H | mm | tolerance h2/B | thread M8 X 1.25 - 6H
+thread-class-mm-6g | 6g: M10 X 1.5-6g | mm | tolerance h2/C | thread M10 X 1.5-6g
+thread-class-mm-6h-four-times | 6H, four times: 4X M4-6H | mm | tolerance h2/D | thread M4-6H, 4 times
+thread-class-mm-6h-fine-pitch-no-spaces | 6H, a fine pitch, no spaces: M8X1-6H | mm | tolerance h2/E | thread M8X1-6H
+thread-class-mm-6h-spaces-thru | 6H with spaces, THRU: M6 - 6H THRU | mm | tolerance h2/F | thread M6 - 6H THRU
+two-units-mm-square-brackets-line | mm in square brackets, in line: 2.500 ±.005 [63.50 ±0.13] | inch | tolerance i1/A | length 2.5, 2.495 to 2.505
+two-units-mm-square-brackets-below | mm in square brackets, below: 1.750 ±.005 (below) [44.45 ±0.13] | inch | tolerance i1/B | length 1.75, 1.745 to 1.755
+two-units-mm-round-brackets-below | mm in round brackets, below: 1.500 ±.005 (below) (38.10 ±0.13) | inch | tolerance i1/C | length 1.5, 1.495 to 1.505
+two-units-unequal-mm-below | unequal, mm below: 1.750 +.005/-.002 (below) [44.45 +0.13/-0.05] | inch | tolerance i1/D | length 1.75, 1.748 to 1.755
+two-units-limits-mm-below | limits, mm below: 1.755/1.745 (below) [44.58/44.32] | inch | tolerance i1/E | length, 1.745 to 1.755
+two-units-diameter-mm-below | a diameter, mm below: Ø.875 ±.005 over [Ø22.23 ±0.13] | inch | tolerance i1/F | diameter 0.875, 0.87 to 0.88
+two-units-no-tolerance | no tolerance in both units: 1.750 (below) [44.45] | inch | tolerance i1/G | length 1.75
+two-units-standing-mm-below | standing, mm below: 1.000 ±.005 (below) [25.40 ±0.13] | inch | tolerance i1/H | length 1, 0.995 to 1.005
+two-units-tolerance-inches-only | a tolerance in inches only: 1.750 ±.005 [44.45] | inch | tolerance i1/I | length 1.75, 1.745 to 1.755
+two-units-mm-inches-square-brackets-line | inches in square brackets, in line: 45 ±0.1 [1.772 ±.004] | mm | tolerance i2/A | length 45, 44.9 to 45.1
+two-units-mm-inches-square-brackets-below | inches in square brackets, below: 45 ±0.1 (below) [1.772 ±.004] | mm | tolerance i2/B | length 45, 44.9 to 45.1
+two-units-mm-inches-round-brackets-below | inches in round brackets, below: 40 ±0.1 (below) (1.575 ±.004) | mm | tolerance i2/C | length 40, 39.9 to 40.1
+two-units-mm-limits-inches-below | limits, inches below: 45.2/44.8 (below) [1.780/1.764] | mm | tolerance i2/D | length, 44.8 to 45.2
+two-units-mm-diameter-inches-below | a diameter, inches below: Ø22 ±0.1 over [Ø.866 ±.004] | mm | tolerance i2/E | diameter 22, 21.9 to 22.1
+two-units-mm-no-tolerance | no tolerance in both units: 40 (below) [1.575] | mm | tolerance i2/F | length 40
+tolerance-diameter | on a diameter: Ø.875 ±.005 | inch | tolerance j1/A | diameter 0.875, 0.87 to 0.88
+tolerance-diameter-stacked-word-behind | on a diameter, stacked, a word behind: Ø.875 +.002 over -.000 THRU | inch | tolerance j1/B | diameter 0.875, 0.875 to 0.877
+tolerance-shaft | on a shaft: Ø.750 ±.002 | inch | tolerance j1/C | diameter 0.75, 0.748 to 0.752
+tolerance-radius | on a radius: R.375 ±.010 | inch | tolerance j1/D | radius 0.375, 0.365 to 0.385
+tolerance-four-holes-4x | on four holes, 4X: 4X Ø.156 ±.003 | inch | tolerance j1/E | diameter 0.156, 0.153 to 0.159, 4 times
+tolerance-four-holes-4-holes-below | on four holes, 4 HOLES below: Ø.156 ±.003 over 4 HOLES | inch | tolerance j1/F | diameter 0.156, 0.153 to 0.159, 4 times
+tolerance-hole-depth-line | on a hole and on its depth, in line: Ø.375 ±.002 ↧ .500 ±.010 | inch | tolerance j1/G | diameter 0.375, 0.373 to 0.377
+tolerance-depth-only-below | on the depth only, below: Ø.375 over ↧ .500 ±.010 | inch | tolerance j1/H | diameter 0.375
+tolerance-chamfer | on a chamfer: .125 ±.010 X 45° | inch | tolerance j1/I | length 0.125, 0.115 to 0.135
+limits-radius-stacked | limits of a radius: R.377 over R.373 | inch | tolerance j1/J | radius, 0.373 to 0.377
+tolerance-mm-diameter | on a diameter: Ø22 ±0.1 | mm | tolerance j2/A | diameter 22, 21.9 to 22.1
+tolerance-mm-diameter-stacked | on a diameter, stacked: Ø22 +0.2 over 0 | mm | tolerance j2/B | diameter 22, 22 to 22.2
+tolerance-mm-shaft | on a shaft: Ø18 0 over -0.1 | mm | tolerance j2/C | diameter 18, 17.9 to 18
+tolerance-mm-radius | on a radius: R10 ±0.5 | mm | tolerance j2/D | radius 10, 9.5 to 10.5
+tolerance-mm-four-holes-4x | on four holes, 4X: 4X Ø4 ±0.1 | mm | tolerance j2/E | diameter 4, 3.9 to 4.1, 4 times
+tolerance-mm-four-holes-stacked | on four holes, stacked: 4X Ø4 +0.1 over 0 | mm | tolerance j2/F | diameter 4, 4 to 4.1, 4 times
+tolerance-mm-hole-depth-line | on a hole and on its depth, in line: Ø10 ±0.1 ↧ 12 ±0.2 | mm | tolerance j2/G | diameter 10, 9.9 to 10.1
+tolerance-mm-chamfer | on a chamfer: 3 ±0.2 X 45° | mm | tolerance j2/H | length 3, 2.8 to 3.2
+tolerance-chain-line-1 | in a chain, in line, 1: 1.500 ±.005 | inch | tolerance j3/A1 | length 1.5, 1.495 to 1.505
+tolerance-chain-line-2 | in a chain, in line, 2: 2.000 ±.002 | inch | tolerance j3/A2 | length 2, 1.998 to 2.002
+tolerance-chain-line-3 | in a chain, in line, 3: 1.750 ±.010 | inch | tolerance j3/A3 | length 1.75, 1.74 to 1.76
+tolerance-chain-stacked-middle-without-1 | in a chain, stacked, the middle one without, 1: 1.500 +.005 over -.000 | inch | tolerance j3/B1 | length 1.5, 1.5 to 1.505
+tolerance-chain-stacked-middle-without-2 | in a chain, stacked, the middle one without, 2: 2.000 | inch | tolerance j3/B2 | length 2
+tolerance-chain-stacked-middle-without-3 | in a chain, stacked, the middle one without, 3: 1.750 +.000 over -.005 | inch | tolerance j3/B3 | length 1.75, 1.745 to 1.75
+tolerance-chain-limits-1 | in a chain, limits, 1: 1.505 over 1.495 | inch | tolerance j3/C1 | length, 1.495 to 1.505
+tolerance-chain-limits-2 | in a chain, limits, 2: 1.000 | inch | tolerance j3/C2 | length 1
+tolerance-chain-limits-3 | in a chain, limits, 3: 2.002 over 1.998 | inch | tolerance j3/C3 | length, 1.998 to 2.002
+tolerance-mm-chain-line-1 | in a chain, in line, 1: 40 ±0.1 | mm | tolerance j4/A1 | length 40, 39.9 to 40.1
+tolerance-mm-chain-line-2 | in a chain, in line, 2: 55 ±0.05 | mm | tolerance j4/A2 | length 55, 54.95 to 55.05
+tolerance-mm-chain-line-3 | in a chain, in line, 3: 45 ±0.2 | mm | tolerance j4/A3 | length 45, 44.8 to 45.2
+tolerance-mm-chain-stacked-middle-without-1 | in a chain, stacked, the middle one without, 1: 40 +0.1 over 0 | mm | tolerance j4/B1 | length 40, 40 to 40.1
+tolerance-mm-chain-stacked-middle-without-2 | in a chain, stacked, the middle one without, 2: 55 | mm | tolerance j4/B2 | length 55
+tolerance-mm-chain-stacked-middle-without-3 | in a chain, stacked, the middle one without, 3: 45 0 over -0.1 | mm | tolerance j4/B3 | length 45, 44.9 to 45
+tolerance-mm-chain-limits-1 | in a chain, limits, 1: 40.1 over 39.9 | mm | tolerance j4/C1 | length, 39.9 to 40.1
+tolerance-mm-chain-limits-2 | in a chain, limits, 2: 20 | mm | tolerance j4/C2 | length 20
+tolerance-mm-chain-limits-3 | in a chain, limits, 3: 45.0 over 44.8 | mm | tolerance j4/C3 | length, 44.8 to 45
+beside-plus-minus-sentence | a ± in a sentence: 1.750, with FLAT WITHIN ±.002 OVER FULL LENGTH | inch | tolerance k1/A | length 1.75
+beside-quantity-plus-minus | a quantity with a ±: 1.750, with QTY 100 ±5 | inch | tolerance k1/B | length 1.75
+beside-range-quantities | a range of quantities: 1.750, with QTY 10-25 | inch | tolerance k1/C | length 1.75
+beside-scale-slash | a scale with a slash: 1.750, with SCALE 1/1 | inch | tolerance k1/D | length 1.75
+beside-scale-colon | a scale with a colon: 1.750, with SCALE 1:1 | inch | tolerance k1/E | length 1.75
+beside-date-dashes | a date with dashes: 1.750, with DATE 12-05-26 | inch | tolerance k1/F | length 1.75
+beside-part-number-slash | a part number with a slash: 1.750, with P/N 1204/2 | inch | tolerance k1/G | length 1.75
+beside-part-number-begins-size | a part number that begins as the size: 1.750, with P/N 1.750-2 | inch | tolerance k1/H | length 1.75
+beside-range-hardness | a range of hardness: 1.750, with HRC 28-32 | inch | tolerance k1/I | length 1.75
+beside-temperature-plus-minus | a temperature with a ±: 1.750, with HEAT TO 350 ±25 DEG F | inch | tolerance k1/J | length 1.75
+beside-dash-number-right-over-size | a dash number right over the size: 1.750, with LOT 12-05 | inch | tolerance k1/K | length 1.75
+beside-part-number-right-over-size | a part number right over the size: 1.750, with P/N 1204/2 | inch | tolerance k1/L | length 1.75
+beside-mm-plus-minus-sentence | a ± in a sentence: 45, with PARALLEL WITHIN ±0.05 OVER 40 | mm | tolerance k2/A | length 45
+beside-mm-range-quantities-around-size | a range of quantities around the size: 45, with QTY 40-50 | mm | tolerance k2/B | length 45
+beside-mm-date-dashes | a date with dashes: 45, with 2026-12-05 | mm | tolerance k2/C | length 45
+beside-mm-part-number-slash-begins-size | a part number with a slash that begins as the size: 45, with P/N 45/2 | mm | tolerance k2/D | length 45
+beside-mm-scale-colon | a scale with a colon: 40, with SCALE 1:1 | mm | tolerance k2/E | length 40
+beside-mm-torque-plus-minus | a torque with a ±: 40, with TORQUE 12 ±2 NM | mm | tolerance k2/F | length 40

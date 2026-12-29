@@ -12,7 +12,7 @@ import unittest
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from judge import against, is_the_part, state, turns  # noqa: E402
-from parts import PARTS  # noqa: E402
+from more_parts import PARTS  # noqa: E402
 
 
 def measured(truth, turn=lambda p: list(p)):
@@ -45,7 +45,7 @@ class Judge(unittest.TestCase):
         """Only a part that is its own mirror image may pass."""
         for name, part in PARTS.items():
             truth = part().truth()
-            self.assertEqual(is_the_part(*measured(truth, mirrored), truth), name not in ("bracket", "block"), name)
+            self.assertEqual(is_the_part(*measured(truth, mirrored), truth), name not in ("bracket", "block", "step"), name)
 
     def test_one_thing_wrong(self):
         truth = PARTS["plate"]().truth()
@@ -76,6 +76,17 @@ class Judge(unittest.TestCase):
         self.assertEqual(state(*good, truth, [], errors=["a feature failed"]), "wrong")
         self.assertEqual(state({"bodies": []}, {"holes": []}, truth, []), "question")
 
+    def test_a_sheet_that_must_ask(self):
+        truth = PARTS["plate"]().truth() | {"must_ask": "a size is missing"}
+        good, bad = measured(truth), measured(truth | {"volume_mm3": 1})
+        self.assertEqual([state({"bodies": []}, {"holes": []}, truth, []), state(*good, truth, ["a"])], ["asked", "asked"])
+        self.assertEqual([state(*good, truth, []), state(*bad, truth, [])], ["wrong", "wrong"], "also the right part is a guess when nothing says so")
+        self.assertEqual(state(*bad, truth, ["a"]), "wrong, marked")
+        several = {"title": "X", "unit": "mm", "must_ask": "it shows several parts put together"}
+        self.assertEqual([state(*good, several, marks) for marks in ([], ["a"])], ["wrong", "wrong, marked"])
+        self.assertEqual([against(known, {"a/s": ("asked", "")}) for known in ({}, {"a/*": {"is": "question"}})], [[], []])
+        self.assertIn("take it out", against({"a/s": {"is": "wrong, marked"}}, {"a/s": ("asked", "")})[0])
+
     def test_a_guessed_unit(self):
         """A sheet that names no unit is only right with a mark at the unit, whatever else is marked."""
         truth = PARTS["block"]().truth()
@@ -83,13 +94,20 @@ class Judge(unittest.TestCase):
 
     def test_the_list(self):
         def said(now, listed=None):
-            return against({"a": {"is": listed, "why": "x"}} if listed else {}, {"a": (now, "")})
+            return against({"a/s": {"is": listed, "why": "x"}} if listed else {}, {"a/s": (now, "")})
         self.assertEqual([said("right"), said("question", "question")], [[], []])
         self.assertIn("worse", said("question")[0])
-        self.assertIn("better", said("right", "question")[0])
+        self.assertIn("take it out of tests/sheets/known.json", said("right", "question")[0])
+        self.assertIn("change it in tests/sheets/known.json", said("marked", "question")[0])
         self.assertIn("WRONG", said("wrong")[0])
         self.assertEqual(len(said("wrong", "wrong")), 2, "an unmarked wrong part is never known")
-        self.assertTrue(against({"b": {"is": "question"}}, {}))
+        self.assertTrue(against({"b/s": {"is": "question"}}, {}))
+
+    def test_a_row_for_a_whole_part(self):
+        """It goes last: a row of the sheet itself or of its style is nearer."""
+        known = {"a/*": {"is": "question"}, "a/s": {"is": "marked"}, "*/t": {"is": "right"}}
+        self.assertEqual(against(known, {"a/s": ("marked", ""), "a/t": ("right", ""), "a/u": ("question", ""), "b/u": ("right", "")}), [])
+        self.assertIn("better", against(known, {"a/s": ("marked", ""), "a/t": ("right", ""), "a/u": ("right", "")})[0])
 
     def test_a_row_for_a_whole_style(self):
         """Each part is held to it by itself, and a row of its own goes before it."""

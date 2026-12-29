@@ -1,0 +1,29 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Number without Ø on a plain circle or half view = std-circle-bare-number
+std-circle-bare-number | 32 across a circle, without a sign | mm | bare_round 32 say=32 | diameter 32
+#: CR = std-controlled-radius
+std-controlled-radius | CR5 at a corner | mm | corner 5 say=CR5 | radius 5
+#: Size to a moved middle, with a zigzag in its line = std-moved-middle
+std-moved-middle | R60 and 44, both with a zigzag | mm | moved_middle 60 44 say=R60 // 44 | radius 60 ; length 44
+#: TRUE R = std-true-radius
+std-true-radius | TRUE R9 at a round that is seen askew | mm | corner 6 say=TRUE R9 | radius 9
+#: FULL RADIUS in words = std-full-radius-words
+std-full-radius-words | FULL RADIUS at the end of a bar | mm | round_end 12 say=!FULL RADIUS | none
+#: R TO TWO R OF n MIN = std-one-or-two-radii
+std-one-or-two-radii | R TO TWO R OF 3 MIN: the maker may choose | mm | round_end 12 say=!R TO TWO R OF 3 MIN | none
+#: Chord = std-chord
+std-chord | 31 straight between the ends of a curved bar | mm | arc_piece 30 80.4537 form=chord say=31 | length 31
+#: Two arrows where one end is a datum triangle = std-triangle-for-arrow
+std-triangle-for-arrow | Ø16, one arrow and one datum triangle | mm | datum_for_arrow 16 say=Ø16 // A | diameter 16
+#: Arc length with a radius in brackets = std-arc-with-its-radius
+std-arc-with-its-radius | ⌒44 (R40) | mm | arc_piece 40 63.0254 form=arc say=⌒44 (R40) | length 44
+#: One note for all small rounds = std-all-fillets
+std-all-fillets | ALL FILLETS R6 under a plate | mm | rounded_block 44 28 6 note=yes say=44 // 28 // ALL FILLETS R6 | length 44 ; length 28 ; radius 6
+#: Rounded corners, whole sizes to the outside = std-rounded-corners
+std-rounded-corners | 44 x 28 with R8 | mm | rounded_block 44 28 8 say=44 // 28 // R8 | length 44 ; length 28 ; radius 8
+#: R with MAX = std-radius-max
+std-radius-max | R.06 MAX | inch | corner 0.06 say=R.06 MAX | radius 0.06
+#: R with MIN = std-radius-min
+std-radius-min | R.09 MIN | inch | corner 0.09 say=R.09 MIN | radius 0.09
+#: Angle of an arc = std-angle-of-arc
+std-angle-of-arc | 48° over a curved bar | mm | arc_piece 34 48 form=angle say=48° | angle 48

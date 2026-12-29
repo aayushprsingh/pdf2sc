@@ -1,0 +1,22 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Line under a boxed size = std-box-with-line-below
+std-box-with-line-below | 46 in a box, a line under the box: not to scale | mm | box_and_line 40 say={box 46} | length 46, basic
+#: SCALE NONE = std-scale-none
+std-scale-none | SCALE: NONE in the title block | mm | title 40 say=40 // SCALE ; NONE | length 40
+#: Not mandatory (MFG DATA) = std-not-mandatory
+std-not-mandatory | a stock size that is only help for the shop | mm | listed 40 say=40 // NONMANDATORY (MFG DATA): USE 45 STOCK | length 40
+#: Both sides, each end, each face = std-both-sides-*, std-each-end
+std-both-sides-radius | R3 BOTH SIDES | mm | corner 3 dx=-78 say=R3 BOTH SIDES | radius 3, 2 times
+std-both-sides-cbore | a counterbore on both faces | mm | plate 14 inner=8 dx=-60 say=Ø8 THRU // ⌴ Ø14 ~ ↧ 3 ~ !BOTH SIDES | diameter 8 ; diameter 14, 2 times ; depth 3
+std-each-end | 2 X 45° EACH END | mm | edges 2 dx=-66 say=2 X 45° EACH END | chamfer 2, 2 times
+#: Two short strokes across the ends of a middle line = std-half-with-strokes-*
+std-half-with-strokes-whole-size | one half is drawn, 56 is the whole width | mm | half_part 28 30 say=56 // 30 | length 56 ; length 30
+std-half-with-strokes-half-size | 28 from the edge to the middle line | mm | half_part 28 30 whole=no say=28 // 30 | length 28 ; length 30
+#: Shown and opposite = std-shown-and-opposite
+std-shown-and-opposite | -1 SHOWN, -2 OPPOSITE | mm | listed 40 say=40 // -1 SHOWN, -2 OPPOSITE | length 40
+#: Model rules the missing sizes = std-see-model
+std-see-model | SEE MODEL FOR ALL OTHER SIZES | mm | listed 40 say=40 // SEE MODEL FOR ALL OTHER SIZES | length 40
+#: Level mark on building sheets = std-level-mark
+std-level-mark | +12,400 at an open triangle | mm | beside level say=40 // +12,400 | length 40
+#: Half-filled arrow at a level line = std-level-zero
+std-level-zero | 0,000 at a half black triangle | mm | beside level form=half say=40 // 0,000 | length 40

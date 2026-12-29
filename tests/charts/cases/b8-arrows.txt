@@ -1,0 +1,19 @@
+# name | what it shows | unit | how it is drawn | the right answer
+arrow-filled-arrows | filled arrows | mm | box arrows, lines and habits: filled arrows | length 40
+arrow-open-arrows | open arrows | mm | box arrows, lines and habits: open arrows | length 40
+arrow-closed-empty-arrows | closed, empty arrows | mm | box arrows, lines and habits: closed, empty arrows | length 40
+arrow-slashes | slashes | mm | box arrows, lines and habits: slashes | length 40
+arrow-dots | dots | mm | box arrows, lines and habits: dots | length 40
+arrow-thick-ticks | thick ticks | mm | box arrows, lines and habits: thick ticks | length 40
+arrow-no-arrows | no arrows at all | mm | box arrows, lines and habits: no arrows at all | length 40
+arrow-circle-zero | a circle at the zero | mm | box arrows, lines and habits: a circle at the zero | length 40
+arrow-half-heads | half heads | mm | box arrows, lines and habits: half heads | length 40
+arrow-extension-lines-touch-part | extension lines touch the part | mm | box arrows, lines and habits: extension lines touch the part | length 40
+arrow-wide-gap-part | a wide gap at the part | mm | box arrows, lines and habits: a wide gap at the part | length 40
+arrow-extension-lines-end-arrows | extension lines end at the arrows | mm | box arrows, lines and habits: extension lines end at the arrows | length 40
+arrow-lines-equally-thick | all lines equally thick | mm | box arrows, lines and habits: all lines equally thick | length 40
+arrow-between-edges-part | between the edges of the part | mm | box arrows, lines and habits: between the edges of the part | length 40
+arrow-habit-ansi-level-gap | habit: ANSI, all level, in a gap | mm | box arrows, lines and habits: habit: ANSI, all level, in a gap | length 40 ; length 24
+arrow-habit-iso-along-over-line | habit: ISO, along and over the line | mm | box arrows, lines and habits: habit: ISO, along and over the line | length 40 ; length 24
+arrow-habit-jis-over-line-open-arrows | habit: JIS, over the line, open arrows | mm | box arrows, lines and habits: habit: JIS, over the line, open arrows | length 40 ; length 24
+arrow-habit-din-comma-point | habit: DIN, a comma for the point | mm | box arrows, lines and habits: habit: DIN, a comma for the point | length 40.5

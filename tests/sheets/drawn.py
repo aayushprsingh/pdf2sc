@@ -7,7 +7,7 @@ import math
 
 from paper import CAP, CBORE, DEEP, DIA
 from parts import Long
-from solid import VIEWS, dot, view
+from solid import VIEWS, dot, meets, view
 
 
 def number(value, unit, look):
@@ -18,13 +18,17 @@ def number(value, unit, look):
     return words[1:] if value < 1 and look["lead"] == "." else words
 
 
+def half_round(body):
+    return hasattr(body, "outline")
+
+
 class View:
     """`name`: front, above, right or left. `x`, `y`: where its lower left corner is on the page; `k`: points for one unit."""
 
-    def __init__(self, s, part, name, asked, k):
+    def __init__(self, s, part, name, asked, k, cut=None):
         self.s, self.part, self.name, self.asked, self.k, self.look = s, part, name, asked, k, s.look
-        self.lines, self.rounds = view(part, name)
-        ends = [p for a, b, _ in self.lines for p in (a, b)] + [(c[0] + w * r, c[1] + w * r) for c, r, _ in self.rounds for w in (1, -1)]
+        self.lines, self.rounds = view(part, name, cut)
+        ends = [p for a, b, _ in self.lines for p in (a, b)] + [(c[0] + w * r, c[1] + w * r) for c, r, _, *turns in self.rounds if not turns for w in (1, -1)]
         self.low = min(p[0] for p in ends), min(p[1] for p in ends)
         self.size = tuple(max(p[i] for p in ends) - self.low[i] for i in (0, 1))
         self.x = self.y = 0.0
@@ -41,18 +45,37 @@ class View:
     def box(self):
         return self.x, self.y, self.x + self.size[0] * self.k, self.y + self.size[1] * self.k
 
+    def pieces(self, a, b):
+        """What of a line is drawn."""
+        return [(a, b)]
+
+    def is_broken(self, one):
+        """Is this size longer than its line on the paper?"""
+        return False
+
+    def has(self, rod):
+        """Is something of this round still there?"""
+        return True
+
+    def label(self):
+        return {"name": self.name}
+
     def draw(self):
-        s, look = self.s, self.look
-        s.labels["views"].append({"name": self.name, "seen_from": {"front": "the front", "above": "above"}.get(self.name, f"the {self.name}"), "box": s.box_down(self.box())})
+        s, look = self.s.measure(), self.look
+        seen_from = {"front": "the front", "above": "above"}.get(self.name, f"the {self.name}")
+        s.labels["views"].append({**self.label(), "seen_from": seen_from, "box": s.box_down(self.box())})
+        if look["filled"]:
+            self.paint(look["filled"])
         for looks in (False, True):
             s.ink(look["ink"] if looks else look["ink_hidden"])
             width, dash = (look["thick"], "") if looks else (look["thin"], look["dash"])
             for a, b, there in self.lines:
                 if there == looks:
-                    s.line(*self.on(a), *self.on(b), width, dash)
-            for c, r, there in self.rounds:
+                    for p, q in self.pieces(a, b):
+                        s.line(*self.on(p), *self.on(q), width, dash)
+            for c, r, there, *turns in self.rounds:
                 if there == looks:
-                    s.ring(*self.on(c), r * self.k, width, dash)
+                    s.ring(*self.on(c), r * self.k, width, dash, *turns)
         s.ink(look["ink_centre"])
         self.centres()
         s.ink(look["ink_sizes"])
@@ -69,20 +92,46 @@ class View:
                 ways[one.way] += 1
         s.ink((0, 0, 0))
 
+    def paint(self, tint):
+        """The faces of the view in one light colour, and what goes through white again."""
+        s, (eye, right, up) = self.s, VIEWS[self.name]
+        facing = lambda body: hasattr(body, "axis") and abs(eye[body.axis]) > 0.5
+        flat = lambda p: self.on((dot(p, right), dot(p, up)))
+        rim = lambda rod: [flat(tuple(m + rod.d / 2 * (math.cos(a) * u + math.sin(a) * v) for m, u, v in zip(rod.point(rod.a), right, up))) for a in (math.pi * i / 36 for i in range(72))]
+        s.ink(tint)
+        for body in self.part.adds:
+            low, high = body.box()
+            (x1, y1), (x2, y2) = flat(low), flat(high)
+            corners = [flat((x, 0, z)) for x, z in body.corners] if self.name == "front" and hasattr(body, "corners") else [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+            s.path(rim(body) if facing(body) else corners, 0, close=True, fill=True)
+        s.ink((1, 1, 1))
+        through = lambda body: meets(self.part, tuple(m - 50 * e + 0.45 * body.d * u for m, e, u in zip(body.middle(), eye, right)), eye) is None
+        for body in self.part.cuts:
+            if hasattr(body, "outline"):
+                if self.name == "front":
+                    s.path([flat((x, 0, z)) for x, z in body.outline()], 0, close=True, fill=True)
+            elif facing(body) and through(body):
+                s.path(rim(body), 0, close=True, fill=True)
+
     def centres(self):
         """A cross over each round, and a line along each axis that is seen from the side."""
         s, thin, chain = self.s, self.look["thin"], self.look["chain"]
         eye, over = VIEWS[self.name][0], self.look["over"]
         crosses, axes = {}, set()
-        for rod in [a for a in self.part.adds + self.part.cuts if hasattr(a, "axis")]:
+        more = [rod for slot in self.part.cuts if hasattr(slot, "rods") for rod in slot.rods()]
+        for rod in [a for a in (*self.part.adds, *self.part.cuts, *more) if hasattr(a, "axis") and self.has(a)]:
             if abs(eye[rod.axis]) > 0.5:
                 at = tuple(round(n, 3) for n in self.flat(rod.point(rod.a)))
-                crosses[at] = max(crosses.get(at, 0), rod.d / 2 * self.k)
+                r = rod.d / 2 * self.k
+                crosses[at] = max(crosses.get(at, (0, 0)), (r, 0 if half_round(rod) else r))  # over a groove there is nothing
             else:
                 axes.add((self.flat(rod.point(rod.a)), self.flat(rod.point(rod.b))))
-        for (x, y), r in crosses.items():
+        for (x, y), (r, top) in crosses.items():
             s.line(x - r - over, y, x + r + over, y, thin, chain)
-            s.line(x, y - r - over, x, y + r + over, thin, chain)
+            s.line(x, y - r - over, x, y + top + over, thin, chain)
+        for circle in self.part.circles:
+            if abs(eye[circle.axis]) > 0.5:
+                s.ring(*self.flat(circle.point(circle.a)), circle.d / 2 * self.k, thin, chain)
         ways = {}
         for (x1, y1), (x2, y2) in axes:  # pieces of one axis are one line
             level = abs(y1 - y2) < 1e-6
@@ -95,7 +144,7 @@ class View:
     def start(self, p, at, way, level):
         """Where an extension line begins: at the corner, or for a middle at the end of its cross or at the edge of the view."""
         u, v = (p if level else p[::-1])
-        for rod in self.part.cuts:
+        for rod in [c for c in self.part.cuts if hasattr(c, "axis")]:
             if abs(VIEWS[self.name][0][rod.axis]) > 0.5 and math.dist(self.flat(rod.point(rod.a)), p) < 1e-6:
                 box = self.box()
                 edge = {"below": box[1], "above": box[3], "left": box[0], "right": box[2]}[at]
@@ -103,11 +152,11 @@ class View:
         return u, v + way * self.look["gap"]
 
     def value(self, one):
-        k = 0 if one.side in ("below", "above") else 1
-        return round(abs(self.flat(one.a)[k] - self.flat(one.b)[k]) / self.k, 6)
+        along = VIEWS[self.name][1 if one.side in ("below", "above") else 2]
+        return round(abs(dot(one.a, along) - dot(one.b, along)), 6)
 
     def words(self, one):
-        return (DIA if one.round else "") + number(self.value(one), self.part.unit, self.look)
+        return (DIA if one.round else "") + (one.letter or number(self.value(one) if one.said is None else one.said, self.part.unit, self.look))
 
     def long(self, one):
         """A dimension beside the view: two extension lines, a line with arrows, and the number."""
@@ -119,7 +168,7 @@ class View:
         edge = {"below": box[1], "above": box[3], "left": box[0], "right": box[2]}[one.side]
         # Level numbers at lines that stand need more room between the lines.
         most = 0 if level or not (look["words"] == "gap" and look["upright"]) else max(s.wide(self.words(o)) for o in self.asked if isinstance(o, Long) and o.side == one.side)
-        at = edge + way * (max(look["first"], most / 2 + 8) + one.row * max(look["step"], most + 5))
+        at = edge + way * (max(look["first"], most / 2 + 8 + look["clear"]) + one.row * max(look["step"], most + 5))
         p, q = sorted((self.flat(one.a), self.flat(one.b)), key=lambda p: p[0 if level else 1])
         a, b = (p[0], q[0]) if level else (p[1], q[1])
         value, words = self.value(one), self.words(one)
@@ -160,7 +209,7 @@ class View:
         else:
             x, y, turn = at - off + CAP / 2 * size, m - long / 2, 90
         put = s.put(x, y, words, turn=turn)
-        s.is_size(words, value, "diameter" if one.round else "length", put, {"points": [s.shown(*p), s.shown(*q)]}, [turned(a, at), turned(b, at)], turn=turn)
+        s.is_size(words, value, "diameter" if one.round else "length", put, {"points": [s.shown(*p), s.shown(*q)]}, [turned(a, at), turned(b, at)], turn=turn, broken=self.is_broken(one), said=one.said, letter=one.letter)
 
     def round(self, one, rows, nth):
         """A leader from the round to a place above the view, and its words there. `rows`: dimension lines above the view."""
@@ -169,17 +218,23 @@ class View:
         shown = one.wide or rod
         (x, y), r = self.flat(rod.point(rod.a)), shown.d / 2 * self.k
         sign = 1 if one.way == "right" else -1
-        lines = [[(f"{one.count}X " if one.count > 1 else "") + DIA + number(rod.d, unit, look) + (f" {look['through']}" if one.through else "")]]
+        half = half_round(rod)  # it has a radius
+        value = rod.d / 2 if half else rod.d
+        words = ("R" if half else DIA) + (one.letter or number(value, unit, look)) + (f" {look['through']}" if one.through else "") + (f" {one.note}" if one.note else "")
+        if one.count > 1:
+            words = f"{one.count}X {words}" if look["count"] == "4X" else f"{words} {look['count'].replace('4', str(one.count))}"
+        lines = [[words, *([f"{DEEP} {number(rod.b - rod.a, unit, look)}"] if one.deep else [])]]
         if one.wide:
             lines.append([f"{CBORE} {DIA}{number(one.wide.d, unit, look)}", f"{DEEP} {number(one.wide.b - one.wide.a, unit, look)}"])
         # The bend lies above the view, a little to the side of the round. A later one on the same side stands lower beside the view.
         up = box[3] + (look["first"] + (rows - 1) * look["step"] if rows else 0) + look["lift"] + (len(lines) - 1) * 1.5 * size
-        bend = (x + sign * max(0.55 * (up - y), r * 0.8), up)
+        bend = (x + sign * (0.55 * (up - y) if half else max(0.55 * (up - y), r * 0.8)), up)
         if nth:
             bend = ((box[2] if sign > 0 else box[0]) + sign * look["first"] / 2, box[3] - r * 0.4)
         far = math.dist(bend, (x, y))
         way = (bend[0] - x) / far, (bend[1] - y) / far
-        tip = x + r * way[0], y + r * way[1]
+        to = -r if half else r  # in a groove it runs through the middle to the far side
+        tip = x + to * way[0], y + to * way[1]
         end = bend[0] + sign * look["shoulder"], bend[1]
         s.line(*tip, *bend, look["thin"])
         s.line(*bend, *end, look["thin"])
@@ -193,8 +248,10 @@ class View:
             for j, words in enumerate(line):
                 put = s.put(u, v, words)
                 u += s.wide(words) + space
-                if i == 0:
-                    s.is_size(words, rod.d, "diameter", put, rounds, count=one.count)
+                if i == 0 and j:
+                    s.is_size(words, rod.b - rod.a, "depth", put, rounds)
+                elif i == 0:
+                    s.is_size(words, value, "radius" if half else "diameter", put, rounds, count=one.count, letter=one.letter)
                 else:
                     wider = {"circle": [*s.shown(x, y), round(one.wide.d / 2 * self.k, 2)]}
                     s.is_size(words, *((one.wide.d, "diameter") if j == 0 else (one.wide.b - one.wide.a, "depth")), put, wider)

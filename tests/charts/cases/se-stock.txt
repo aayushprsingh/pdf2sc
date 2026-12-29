@@ -1,0 +1,49 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Slot with partly round ends = std-slot-flat-ends
+std-slot-flat-ends | 40 x 12 with R9 | mm | flat_ends 40 12 9 say=40 // 12 // R9 | length 40 ; length 12 ; radius 9
+#: Thin crossed lines on a face = std-crossed-lines-*
+std-crossed-lines-shaft | a square end of a shaft | mm | square_end 12 14 say=12 // 14 | length 12 ; length 14
+std-crossed-lines-opening | a square opening | mm | square_end 14 14 form=opening say=14 | length 14
+#: FULL KNURL with a length = std-full-knurl
+std-full-knurl | 20 FULL KNURL | mm | knurled 20 say=20 FULL KNURL | length 20
+#: Bent rod or tube by crossing points = std-bent-rod
+std-bent-rod | sizes to the crossing of the middle lines, R12 at the bend | mm | bent_rod 48 30 12 say=48 // 30 // R12 | length 48 ; length 30 ; radius 12
+#: Tube bend table = std-bend-table
+std-bend-table | POINT, LENGTH, TURN, BEND | mm | with_table 40 say=40 ;; POINT ; LENGTH ; TURN ; BEND // 1 ; 62 ; 0° ; 90° // 2 ; 35 ; 90° ; 45° | length 40
+#: Tube as OD X WALL = std-tube-od-wall
+std-tube-od-wall | .50 OD X .049 WALL | inch | shaft 0.5 0.8 dx=-78 off=-32 text=shelf say=.50 OD X .049 WALL | diameter 0.5
+#: First outline before bending = std-blank-outline
+std-blank-outline | the flat sheet as a thin outline | mm | blank 36 22 say=36 // 22 | length 36 ; length 22
+#: Profile: letter or small sign, sizes, hyphen, length = std-profile-by-letter
+std-profile-by-letter | L 60 x 40 x 5 - 750 | mm | beside words say=40 // !L 60 x 40 x 5 - 750 | length 40
+#: Profile by trade name and length = std-profile-by-name
+std-profile-by-name | IPE 120 - 900 | mm | beside words say=40 // !IPE 120 - 900 | length 40
+#: Tube or hollow bar without words = std-tube-round, std-tube-square
+std-tube-round | Ø 48 x 3: outside, then wall | mm | beside words say=40 // Ø 48 x 3 | length 40 ; diameter 48
+std-tube-square | □ 40 x 3 | mm | beside words 50 say=50 // !□ 40 x 3 | length 50
+#: DN and a number = std-dn
+std-dn | DN 80 is the name of a pipe size | mm | beside words say=40 // !DN 80 | length 40
+#: Two DN with a stroke = std-dn-two
+std-dn-two | DN 150/DN 80 | mm | beside words say=40 // !DN 150/DN 80 | length 40
+#: Pipe drawn as one thick line = std-pipe-one-line
+std-pipe-one-line | 50 and 26 from middle to middle, Ø 8 x 1 | mm | thick_lines 50 26 say=50 // 26 // Ø 8 x 1 | length 50 ; length 26 ; diameter 8
+#: Sharp corner of a one-line pipe with R and an angle = std-pipe-bend
+std-pipe-bend | R25 and 50° at a sharp corner | mm | thick_lines 30 50 form=bend say=R25 // 50° | radius 25 ; angle 50
+#: Hatched triangle or thin box beside a pipe in a 3D view = std-pipe-triangle
+std-pipe-triangle | a thin triangle with 45 and 24 | mm | pipe_3d 45 24 say=45 // 24 | length 45 ; length 24
+#: Height of a pipe with an arrow = std-pipe-height
+std-pipe-height | +2 700 at a level mark | mm | beside level say=40 // +2 700 | length 40
+#: Knurl with pitch, kind, Ø before and least Ø after = std-knurl-before-and-after
+std-knurl-before-and-after | the pitch, Ø14 before and Ø14.4 MIN after | mm | knurled 20 form=words say=!0.8 DIAMOND KNURL // Ø14 BEFORE // Ø14.4 MIN AFTER | diameter 14 ; diameter 14.4
+#: Sheet by thickness, gauge in brackets = std-gauge-in-brackets
+std-gauge-in-brackets | .060 (16 GA) | inch | sheet_side 0.06 1.2 at=leader side=-1 say=.060 (16 GA) | length 0.06
+#: Sheet part: sizes in bent form = std-bent-form
+std-bent-form | 44 and 26 at the bent part, (66) at a flat pattern | mm | blank 44 26 form=pattern say=44 // 26 // (66) | length 44 ; length 26 ; length 66, reference
+#: Bar: sign of its section, sizes, hyphen, length = std-bar-by-sign
+std-bar-by-sign | □ 40 - 300 | mm | beside words 50 say=50 // !□ 40 - 300 | length 50
+#: Plate as three numbers = std-plate-three-numbers
+std-plate-three-numbers | 8 x 200 x 450 | mm | beside words say=40 // !8 x 200 x 450 | length 40
+#: Fall of a pipe: triangle with percent, ratio or degrees = std-fall-*
+std-fall-percent | 0.7 % at a flat triangle | mm | beside taper say=40 // 0.7 % | length 40
+std-fall-ratio | 1:150 | mm | beside taper say=40 // 1:150 | length 40
+std-fall-degrees | 2° | mm | beside taper say=40 // 2° | length 40

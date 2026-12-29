@@ -1,0 +1,57 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Count above a frame = std-frame-count-above
+std-frame-count-above | 5X over the frame | mm | beside frame over=5X say=40 // ⌖ ^ Ø0.2 ^ A | length 40
+#: Two frames stacked = std-frame-two-stacked
+std-frame-two-stacked | two frames, one over the other | mm | beside frame say=40 // ⌖ ^ Ø0.2 ^ A ;; ⟂ ^ 0.1 ^ B | length 40
+#: One sign, two rows = std-frame-one-sign-two-rows
+std-frame-one-sign-two-rows | one position sign for two rows | mm | odd_frame rows say=⌖ // Ø0.5 ^ A ^ B // Ø0.2 ^ A | none
+#: Value / length in a frame = std-frame-per-length
+std-frame-per-length | 0,02/50 | mm | beside frame say=40 // ⏥ ^ 0,02/50 | length 40
+#: Second value below for a short length = std-frame-two-lengths
+std-frame-two-lengths | 0,08 over 0,03/100 | mm | odd_frame rows say=⏥ // 0,08 // 0,03/100 | none
+#: Old frame: datum before the value = std-frame-old-order
+std-frame-old-order | the datum stands before the value | inch | beside frame say=1.500 // ⌖ ^ A Ⓜ ^ .010 DIA | length 1.5
+#: Old frame: DIA, TOTAL, TIR or R after the value = std-frame-old-total
+std-frame-old-total | .008 TOTAL | inch | beside frame say=1.500 // ⌖ ^ A ^ .008 TOTAL | length 1.5
+#: Ⓢ in a frame = std-frame-letter-s
+std-frame-letter-s | Ø.010 Ⓢ | inch | beside frame say=1.500 // ⌖ ^ Ø.010 Ⓢ ^ A | length 1.5
+#: Datum letter with dashes = std-datum-dashes
+std-datum-dashes | -B- at a face | mm | datum old=yes letter=B say=28 | length 28
+#: Datum sign on the dimension line = std-datum-on-size-line
+std-datum-on-size-line | the triangle in line with the arrow | mm | datum at=size letter=B say=28 | length 28
+#: Datum target circle = std-target-circle
+std-target-circle | Ø4 over A1 in a circle with a bar | mm | beside spots form=area say=40 // Ø4 // A1 | length 40
+#: Datum target point, line, area = std-target-point, std-target-line, std-target-circle
+std-target-point | a cross on the face | mm | beside spots say=40 // A1 | length 40
+std-target-line | two crosses with a thin line | mm | beside spots form=line say=40 // A2 | length 40
+#: Ⓟ with a height = std-frame-projected
+std-frame-projected | Ⓟ 20 behind the value | mm | beside frame say=40 // ⌖ ^ Ø0.1 Ⓟ 20 ^ A | length 40
+#: All around circle on a leader = std-frame-all-around
+std-frame-all-around | one small circle at the bend | mm | beside frame ring=1 say=40 // ⌓ ^ 0.1 ^ A | length 40
+#: Double circle on a leader = std-frame-all-over
+std-frame-all-over | two small circles at the bend | mm | beside frame ring=2 say=40 // ⌓ ^ 0.1 ^ A | length 40
+#: Between sign = std-frame-between
+std-frame-between | K, a two-way arrow and L under a frame | mm | beside frame under=K_↔_L say=40 // ⌓ ^ 0.1 ^ A | length 40
+#: Words "zona común" or CZ = std-frame-cz, std-frame-zona-comun
+std-frame-cz | 0,1 CZ | mm | beside frame say=40 // ⏥ ^ 0,1 CZ | length 40
+std-frame-zona-comun | zona común over the frame | mm | beside frame over=zona_común say=40 // ⏥ ^ 0,1 | length 40
+#: MAJOR DIA, MINOR DIA, LD, MD, PD = std-frame-minor-dia
+std-frame-minor-dia | MINOR DIA under a frame | mm | beside frame under=MINOR_DIA say=40 // ⌖ ^ Ø0.1 ^ A | length 40
+#: FIM, TIR, TIM in words = std-tir-in-words
+std-tir-in-words | .003 TIR at a leader | inch | beside words say=1.500 // !.003 TIR | length 1.5
+#: Letter at arrows and a count with the letter above the frame = std-frame-letter-above
+std-frame-letter-above | 4 x B over the frame | mm | beside frame over=4_x_B say=40 // ⏥ ^ 0,1 | length 40
+#: Words beside a frame = std-frame-words-beside
+std-frame-words-beside | not convex under a frame | mm | beside frame under=not_convex say=40 // ⏥ ^ 0,1 | length 40
+#: Frame joined to a datum triangle by a line, no letter = std-frame-with-triangle
+std-frame-with-triangle | a line from the frame to a triangle on the face | mm | beside frame hook=triangle say=40 // ∥ ^ 0,03 | length 40
+#: Two datum letters in one box without a dash = std-frame-two-letters
+std-frame-two-letters | AB in one box | mm | beside frame say=40 // ⌖ ^ 0,03 ^ AB | length 40
+#: Two frames at one hole, arrows in two directions = std-frame-two-directions
+std-frame-two-directions | 0,05 level and 0,15 upright at one hole | mm | two_ways 9 say=Ø9 // ⌖ ^ 0,05 ^ A // ⌖ ^ 0,15 ^ B | diameter 9
+#: Angle drawn at the arrow of a frame = std-frame-angle-at-arrow
+std-frame-angle-at-arrow | 53° between the face and the arrow | mm | beside frame hook=angle say=40 // ↗ ^ 0,1 ^ A // 53° | length 40
+#: Triangle or frame arrow straight on a middle line = std-datum-on-middle-line
+std-datum-on-middle-line | a triangle and an arrow on the axis | mm | on_axis 40 say=40 // A // ◎ ^ Ø0,1 ^ B | length 40
+#: Thick chain line with a datum triangle = std-datum-on-stretch
+std-datum-on-stretch | only 25 of the face is the datum | mm | beside stretch datum=A say=40 // 25 | length 40 ; length 25

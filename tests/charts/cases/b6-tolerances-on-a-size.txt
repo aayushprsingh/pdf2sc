@@ -1,0 +1,21 @@
+# name | what it shows | unit | how it is drawn | the right answer
+limits-plus-minus | plus and minus | mm | box tolerances on a size: plus and minus | length 40, +0.1/-0.1
+limits-two-rows | two rows of limits | mm | box tolerances on a size: two rows of limits | length 40, +0.2/-0.1
+limits-two-rows-0 | two rows, one is 0 | mm | box tolerances on a size: two rows, one is 0 | length 40, +0.1/0
+limits-two-line | two limits in line | mm | box tolerances on a size: two limits in line | length 40, +0.1/-0.05
+limits-limit-only | one limit only | mm | box tolerances on a size: one limit only | length 40, 0/-0.2
+limits-tolerance-under-line | tolerance under the line | mm | box tolerances on a size: tolerance under the line | length 40, +0.1/-0.1
+limits-upper-over-lower-size | upper over lower size | mm | box tolerances on a size: upper over lower size | length 40.1, 0/-0.2
+limits-sizes-line | both sizes in line | mm | box tolerances on a size: both sizes in line | length 40.1, 0/-0.2, or 39.9 +0.2/0
+limits-max | MAX | mm | box tolerances on a size: MAX | length 40
+limits-min | MIN | mm | box tolerances on a size: MIN | length 40
+limits-basic-size | basic size | mm | box tolerances on a size: basic size | length 40, basic
+limits-fit-hole | fit of a hole | mm | box tolerances on a size: fit of a hole | diameter 18
+limits-fit-shaft | fit of a shaft | mm | box tolerances on a size: fit of a shaft | diameter 22
+limits-fit | fit of both | mm | box tolerances on a size: fit of both | diameter 24
+limits-fit-2 | fit and its limits | mm | box tolerances on a size: fit and its limits | diameter 20, +0.021/0
+limits-plus-minus-hole | plus and minus at a hole | mm | box tolerances on a size: plus and minus at a hole | diameter 16, +0.05/-0.05
+limits-inches-square-brackets | inches in square brackets | mm | box tolerances on a size: inches in square brackets | length 50.8
+limits-inches-round-brackets | inches in round brackets | mm | box tolerances on a size: inches in round brackets | length 50.8
+limits-two-units-over-under | two units, over and under | mm | box tolerances on a size: two units, over and under | length 50.8
+limits-tolerance-frame-under | a tolerance frame under it | mm | box tolerances on a size: a tolerance frame under it | diameter 19, +0.05/-0.05

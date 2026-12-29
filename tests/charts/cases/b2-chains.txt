@@ -1,0 +1,17 @@
+# name | what it shows | unit | how it is drawn | the right answer
+chain-after-other | one after the other | mm | box chains: one after the other | length 12 ; length 20 ; length 15
+chain-after-other-whole | one after the other, and the whole | mm | box chains: one after the other, and the whole | length 12 ; length 20 ; length 15 ; length 47
+chain-whole-only-reference | the whole only for reference | mm | box chains: the whole only for reference | length 12 ; length 20 ; length 15 ; length 47, reference
+chain-base-line | from one base line | mm | box chains: from one base line | length 12 ; length 32 ; length 47
+chain-base-line-text-over | from one base line, text over | mm | box chains: from one base line, text over | length 12 ; length 32 ; length 47
+chain-base-line-staggered | from one base line, staggered | mm | box chains: from one base line, staggered | length 12 ; length 32 ; length 47
+chain-ordinates-zero-turned | ordinates from a zero, turned | mm | box chains: ordinates from a zero, turned | length 0 ; length 12 ; length 32 ; length 47
+chain-ordinates-level | ordinates, level | mm | box chains: ordinates, level | length 0 ; length 12 ; length 26 ; length 40
+chain-ordinates-bent-line | ordinates with a bent line | mm | box chains: ordinates with a bent line | length 0 ; length 18 ; length 21 ; length 47
+chain-running-sizes-over-line | running sizes, over the line | mm | box chains: running sizes, over the line | length 12 ; length 32 ; length 47
+chain-running-sizes-ends | running sizes, at the ends | mm | box chains: running sizes, at the ends | length 0 ; length 12 ; length 32 ; length 47
+chain-upright-after-other | upright, one after the other | mm | box chains: upright, one after the other | length 12 ; length 14 ; length 16
+chain-narrow-place | a narrow place in a chain | mm | box chains: a narrow place in a chain | length 21 ; length 22 ; length 4
+chain-equal-steps-count | equal steps with a count | mm | box chains: equal steps with a count | length 10, 4 times
+chain-same-sides | the same on both sides | mm | box chains: the same on both sides | length 15 ; length 15 ; length 48
+chain-above-below-part | above and below the part | mm | box chains: above and below the part | length 12 ; length 20 ; length 15 ; length 47

@@ -1,0 +1,8 @@
+# name | alone | on the sheet | why
+chamfer-word-three-ways | right | marked | 45° X 2 CHAMFER: Near it stands CHAMFER-WORD-THREE-WAYS. It is not known whether that belongs to it.
+angle-more-min | marked | marked | 45° MIN: Only a limit (MIN): at least this size.
+angle-more-minus-0 | asked | asked | 45°+3°/-0°: tolerance None
+angle-word-deg-at-leader | marked | marked | 15 DEG: Not joined to a line of the drawing.
+angle-word-sign-at-leader | marked | marked | 20°: Not joined to a line of the drawing.
+angle-groove-sentence | missed | missed | DEPTH 4: left out: a note; ANGLE 90°: left out: a note
+angle-nested-arcs | marked, not at its place | marked, not at its place | 25°: Not joined to a line of the drawing.

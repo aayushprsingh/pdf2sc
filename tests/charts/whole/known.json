@@ -1,0 +1,74 @@
+{
+ "mm-on-an-inch-sheet": {
+  "is": "question",
+  "comes out": "No part: the size of one circle was not found."
+ },
+ "inch-on-a-mm-sheet": {
+  "is": "question",
+  "comes out": "No part: the size of one circle was not found."
+ },
+ "point-at-half-height": {
+  "is": "question",
+  "comes out": "No part: the size of one circle was not found."
+ },
+ "untoleranced-is-basic": {
+  "is": "wrong",
+  "comes out": "a size has \"tolerance ±0.1\"; built [(18571.7, [60.0, 8.0, 40.0])], holes [10.0]; right 18571.7, [60.0, 8.0, 40.0], holes [10.0]; to check: nothing; To see the drawing: press its eye, then Top, and zoom out; Not in the part: 2 texts of the sheet. See Details"
+ },
+ "shown-and-opposite": {
+  "is": "wrong",
+  "comes out": "built [(18571.7, [60.0, 8.0, 40.0])], holes [10.0]; right 18571.7, [60.0, 8.0, 40.0], holes [10.0]; to check: nothing; To see the drawing: press its eye, then Top, and zoom out; Not in the part: 3 texts, 2 with a number: look at them"
+ },
+ "both-sides": {
+  "is": "question",
+  "comes out": "No part: a word beside a hole is not understood."
+ },
+ "far-side": {
+  "is": "question",
+  "comes out": "No part: no view shows what one of its sides looks like."
+ },
+ "table-with-x-and-y": {
+  "is": "question",
+  "comes out": "No part: the size of one circle was not found."
+ },
+ "thread-and-drill-with-a-stroke": {
+  "is": "question",
+  "comes out": "No part: the size of one circle was not found."
+ },
+ "thread-and-depth-with-a-stroke": {
+  "is": "question",
+  "comes out": "No part: the size of one circle was not found."
+ },
+ "left-hand-thread": {
+  "is": "wrong",
+  "comes out": "nothing says left-hand; built [(70297.6, [60.0, 30.0, 40.0])], holes [8.5]; right 70297.6, [60.0, 30.0, 40.0], holes [8.5]; to check: thread_m10x1_5_drill; To find the doubtful sizes: type check in Parameters' Filter; Check Ø8.50 mm: is it the right drill for M10x1.5?; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
+ },
+ "right-hand-thread": {
+  "is": "marked",
+  "comes out": "built [(70297.6, [60.0, 30.0, 40.0])], holes [8.5]; right 70297.6, [60.0, 30.0, 40.0], holes [8.5]; to check: thread_m10x1_5_drill; To find the doubtful sizes: type check in Parameters' Filter; Check Ø8.50 mm: is it the right drill for M10x1.5?; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
+ },
+ "broken-view-full-length": {
+  "is": "question",
+  "comes out": "No part: one length stands at no view of the part."
+ },
+ "crossed-lines-are-flat": {
+  "is": "question",
+  "comes out": "No part: a round was not found where its size is marked."
+ },
+ "half-with-strokes-whole-size": {
+  "is": "question",
+  "comes out": "No part: the outer edge of one view was not found."
+ },
+ "half-with-strokes-half-size": {
+  "is": "question",
+  "comes out": "No part: the outer edge of one view was not found."
+ },
+ "third-angle": {
+  "is": "marked",
+  "comes out": "built [(31456.3, [56.0, 30.0, 32.0])], holes [8.0]; right 31456.3, [56.0, 30.0, 32.0], holes [8.0]; to check: total_width, total_depth; 4 closed shapes beside the views: is one a view of the part?; 3 lines beside the views: are they edges of the part?; To find the doubtful sizes: type check in Parameters' Filter; Check 56 mm: which of two lines does it belong to?; Check 30 mm: which of two lines does it belong to?; Assumed: third-angle projection, from the symbol on the sheet; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
+ },
+ "first-angle": {
+  "is": "marked",
+  "comes out": "built [(31456.3, [56.0, 30.0, 32.0])], holes [8.0]; right 31456.3, [56.0, 30.0, 32.0], holes [8.0]; to check: total_width, total_depth; 4 closed shapes beside the views: is one a view of the part?; 3 lines beside the views: are they edges of the part?; To find the doubtful sizes: type check in Parameters' Filter; Check 56 mm: which of two lines does it belong to?; Check 30 mm: which of two lines does it belong to?; Assumed: first-angle projection, from the symbol on the sheet; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
+ }
+}

@@ -1,0 +1,79 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: 6. A datum letter in a box on a triangle = datum-new-*
+datum-new-at-face | at a face, the triangle filled | mm | datum say=28 | length 28
+datum-new-at-face-empty | at a face, the triangle empty | mm | datum filled=no say=28 | length 28
+datum-new-at-size | in line with the arrow of a size | mm | datum at=size say=28 | length 28
+datum-new-under-frame | under a frame | mm | datum at=frame letter=B say=28 | length 28
+#: 6. A frame at a leader or at an extension line = frame-leader-*, frame-*
+frame-leader-bent | flatness at a bent leader | mm | framed say=⏥ ^ 0.05 | none
+frame-leader-extension-line | a datum at an extension line | mm | datum at=line letter=C say=28 | length 28
+#: 6. A frame under a hole note, part of it = frame-under-*
+frame-under-hole-note | 4X Ø6, and a position frame under it | mm | frame_below 6 four=yes say=4X Ø6 // ⌖ ^ Ø0.1 ^ A ^ B | diameter 6, 4 times
+frame-under-hole-note-inch | .250 +.005 -.000, and a frame under it | inch | frame_below 0.25 say=Ø.250{stack +.005 ^ -.000} // ⌖ ^ Ø.010Ⓜ ^ A | diameter 0.25, +0.005/0
+#: 6. The old datum, -A- = datum-old-*
+datum-old-at-face | -A- at a face | mm | datum old=yes say=28 | length 28
+datum-old-at-line | -A- on an extension line | mm | datum at=line old=yes say=28 | length 28
+datum-old-under-frame | -B- under a frame | mm | datum at=frame old=yes letter=B say=28 | length 28
+#: 6. A letter in a circle behind a value or a datum = frame-circle-*
+frame-circle-letters-m | M in a circle behind the value and the last letter | mm | framed at=below dy=20 dx=-60 say=⌖ ^ Ø0.2Ⓜ ^ A ^ BⓂ | none
+frame-circle-letters-l | L and S in a circle | mm | framed dx=-50 say=⌖ ^ Ø0.2Ⓛ ^ AⓈ | none
+#: 6. MAX or MIN = limits-max-*, word-max, word-min, limits-max, limits-min
+limits-max-at-corner | R5 MAX at a corner | mm | corner 5 say=R5 MAX | radius 5
+limits-max-at-length | 30 MAX | mm | bar 30 say=30 MAX | length 30
+#: 6. Both units in one row of a hole note = units-row-*
+units-row-hole-note | 4 x Ø0.30in [7.6mm] THRU ALL | inch | many 4 0.3 across=2 dx=-48 say=4 x Ø0.30in [7.6mm] // !THRU ALL | diameter 0.3, 4 times
+#: 6. A datum letter hanging under a size and its frame = datum-hanging-*
+datum-hanging-under-frame | a size, its frame, and -B- under it without a line | mm | frame_of_size 40 datum_=-B- say=40 // ⟂ ^ 0.1 ^ A | length 40
+#: 6. The bracketed unit above the main one = units-above-*, limits-two-units-over-under
+units-above-with-letters | [45.7mm] above 1.80in, in one gap | inch | two_rows 1.8 say=[45.7mm] // 1.80in | length 1.8
+#: 6. The old order: sign, letters, value = frame-order-*
+frame-order-letters-first | position, A, B and then .012 | inch | framed say=⌖ ^ A ^ B ^ .012 | none
+#: 6. A frame without inner lines = frame-open-*
+frame-open-one-cell | parallel, A .006 TIR in one box | inch | odd_frame open say=∥ A .006 TIR | none
+#: 6. Sign and count at half height before a stack = units-stack-*
+units-stack-sign-half-high | 6X Ø, and beside it 4.5 over [.177] | mm | half_high 4.5 say=6X Ø // 4.5 // [.177] | diameter 4.5, 6 times
+#: 6. One tolerance only, close behind the size = limits-single-*, unequal-only-minus-without-space
+limits-single-minus | .750-.010 | inch | bar 0.75 text=over say=.750-.010 | length 0.75, 0/-0.01
+limits-single-plus | 1.250+.005 | inch | bar 1.25 text=over say=1.250+.005 | length 1.25, +0.005/0
+#: 6. A frame that meets the arrow of a size means the axis = frame-axis-*
+frame-axis-in-line-with-size | the arrow of the frame in line with that of the size | mm | frame_to 14 say=Ø14 // ◎ ^ Ø0.1 ^ A | diameter 14
+frame-axis-beside-size | the arrow of the frame beside it | mm | frame_to 14 to=face say=Ø14 // ↗ ^ 0.1 ^ A | diameter 14
+#: 6. Both limits on one side = limits-same-*, unequal-stacked-plus, unequal-stacked-minus
+limits-same-side-plus | a bore 12 with +0.06 over +0.02 | mm | plate 12 say=Ø12{stack +0.06 ^ +0.02} | diameter 12, +0.06/+0.02
+limits-same-side-minus | a shaft 12 with -0.02 over -0.05 | mm | shaft 12 text=gap off=46 say=Ø12{stack -0.02 ^ -0.05} | diameter 12, -0.02/-0.05
+#: 6. Two limits with a level line between them = limits-line-*
+limits-line-is-size-line | 34.10 and 34.00, the size line between them | mm | on_the_line 34.1 say=34.10 // 34.00 | length 34.1, 0/-0.1
+limits-line-at-shoulder | 8.05 and 8.00, the shoulder of the leader between them | mm | on_the_line 8.05 at=leader d=8.05 say=Ø8.05 // Ø8.00 | diameter 8.05, 0/-0.05
+#: 6. Two frames over each other, one sign for both = frame-rows-*
+frame-rows-one-sign | two rows with one position sign | mm | odd_frame rows say=⌖ // Ø0.2 ^ A ^ B // Ø0.1 ^ A | none
+frame-rows-under-note | two whole frames under a hole note | mm | frame_below 6 say=Ø6 // ⌖ ^ Ø0.2 ^ A ;; ⟂ ^ 0.1 ^ B | diameter 6
+#: 6. A-B in one cell, or CZ behind the value = frame-pair-*
+frame-pair-of-datums | runout with A-B in its last cell | mm | framed say=↗ ^ 0.05 ^ A-B | none
+frame-pair-common-zone | 0.1 CZ | mm | framed say=⏥ ^ 0.1 CZ | none
+#: 6. A frame that leans on a pictorial view = frame-leaning-*
+frame-leaning-pictorial | a frame as a slanted parallelogram | mm | leaning_frame say=⌖ ^ 0.2 ^ A | none
+#: 6. The tolerance in a second row, as large as the size = tolerance-row-*, equal-plus-minus-second-line
+tolerance-row-below | 35.40, and ±0.02 under it | mm | two_rows 35.4 say=35.40 // ±0.02 | length 35.4, +0.02/-0.02
+#: 6. A tolerance much smaller than the size = tolerance-small-*, equal-plus-minus-half-high
+tolerance-small-below | ±0.02 at 45 % of the height, under the size | mm | two_rows 35.4 small=0.45 say=35.40 // ±0.02 | length 35.4, +0.02/-0.02
+#: 6. Two limits in one row = limits-row-*, limits-line-smaller-first
+limits-row-with-dash | Ø8.0 - 8.2 at a hole | mm | plate 8.2 say=Ø8.0 - 8.2 | diameter 8.2, 0/-0.2, or 8 +0.2/0
+limits-row-with-to | 34.0 TO 34.3 | mm | bar 34.3 text=over say=34.0 TO 34.3 | length 34.3, 0/-0.3, or 34 +0.3/0
+#: 6. Words under a frame, or an arrow between two letters = frame-words-*
+frame-words-below | 2 SURFACES under a frame | mm | odd_frame words say=⏥ ^ 0.05 // 2 SURFACES | none
+frame-words-between-points | A and B with a two-way arrow under a profile frame | mm | odd_frame arrow say=⌓ ^ 0.1 ^ C | none
+#: 6. A tolerance in both units, each beside its own value = units-both-*, two-units-diameter-mm-below
+units-both-with-limits | Ø14.00 with two limits, and [.551] with its own | mm | told_twice 14 say=Ø14.00{stack +0.04 ^ +0.02} // [.551{stack +.0016 ^ +.0008}] | diameter 14, +0.04/+0.02
+#: 6. A fraction with a fraction as its tolerance = tolerance-fraction-*, equal-plus-minus-fraction
+tolerance-fraction-level-bars | 2 1/8 ± 1/64 with level bars | inch | bar 2.125 text=over say=2{bar 1 ^ 8} ±{bar 1 ^ 64} | length 2.125, +0.015625/-0.015625
+#: 6. More flags at a frame = frame-flag-*
+frame-flag-pointed | a pointed box behind the frame | mm | odd_frame flag say=∥ ^ 0.02 ^ A // ⟂ B | none
+frame-flag-all-around | a small circle at the corner of the leader | mm | odd_frame around say=⌓ ^ 0.1 | none
+#: 6. A tolerance in the middle of a hole note = tolerance-middle-*, tolerance-hole-depth-line
+tolerance-middle-of-hole-note | 2X Ø6 +0.02 over 0, and then the depth | mm | many 2 6 say=2X Ø6{stack +0.02 ^ 0} ~ ↧ 9 | diameter 6, +0.02/0, 2 times ; depth 9
+#: 6. Two signs in one frame with one value = frame-signs-*
+frame-signs-one-value | concentric to A and square to B, one value .003 | inch | odd_frame pair say=◎ A // ⟂ B // .003 | none
+#: 6. Zero with M in a circle = frame-zero-*
+frame-zero-at-m | 0 with M in a circle | mm | framed say=⟂ ^ Ø0Ⓜ ^ A | none
+#: 6. The smaller limit above = limits-smaller-*, limits-stacked-larger-under
+limits-smaller-above-keyway | a keyway with .187 above .190 | inch | keyway 0.19 say={stack .187 ^ .190} | length 0.187, +0.003/0

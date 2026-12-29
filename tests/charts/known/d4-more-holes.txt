@@ -1,0 +1,31 @@
+# name | alone | on the sheet | why
+count-word-dia-holes | right | marked | 5 DIA 4 HOLES: The drawing says 12 of this size, but 16 circles of it are drawn.
+count-word-dash-before | asked | asked | 2-6 DIA: value 2.0
+count-word-off | asked | asked | 4 OFF 5 DIA: value 4.0
+count-word-places | right | marked | Ø5 3 PLACES: The drawing says 12 of this size, but 16 circles of it are drawn.
+count-word-plcs | right | marked | Ø5 4 PLCS: The drawing says 12 of this size, but 16 circles of it are drawn.
+hole-words-cbore | missed | missed | X 6 DEEP: not found; 14 C'BORE: not found; 8 DRILL: It is read as a diameter, because of the word beside it: DRILL.; A whole number at this word can also be the number of a drill, or how many holes there are.; Near it stands 14 C'BORE X 6 DEEP. It is not known whether that belongs to it.
+hole-words-csk | missed | missed | CSK 82° TO 12 DIA: not found; 6 DRILL: It is read as a diameter, because of the word beside it: DRILL.; A whole number at this word can also be the number of a drill, or how many holes there are.; Near it stands CSK 82° TO 12 DIA. It is not known whether that belongs to it.
+hole-words-sf | marked, not at its place | marked | Ø7 THRU: Near it stands SF Ø15. It is not known whether that belongs to it.; SF Ø15: Other words stand beside it: SF.
+hole-one-of-four-sized | marked | marked | Ø6: The drawing says 1 of this size, but 4 circles of it are drawn.
+hole-work-drill-number | asked | asked | DR NO. 30 (.128): value 30.0
+hole-work-drill | marked | marked | DRILL 6: It is read as a diameter, because of the word beside it: DRILL.; A whole number at this word can also be the number of a drill, or how many holes there are.
+hole-work-ream | marked | marked | 10 REAM: It is read as a diameter, because of the word beside it: REAM.; A whole number at this word can also be the number of a drill, or how many holes there are.
+hole-screw-below-surface | asked | asked | made up: diameter FOR M5 SOCKET SCREW
+hole-far-leader | marked, not at its place | marked, not at its place | Ø6: Not joined to a line of the drawing.
+thread-title-only | missed | missed | SCREW, M6 X 30, FULLY THREADED: not found
+count-bracket-behind | right | marked | Ø6 (2x): The drawing says 2 of this size, but 9 circles of it are drawn.
+count-bracket-before | asked | asked | (3x) Ø7: its number has no value
+hole-curved-leader | marked, not at its place | marked, not at its place | Ø7: Not joined to a line of the drawing.
+hole-shared-note | marked, not at its place | marked, not at its place | 3X Ø5: Another dimension line is as near to this number.
+hole-wrong-sign-for-depth | missed | missed | M5: not found; ↓ 12: its number has no value
+hole-wrong-sign-for-diameter | marked | marked | □9: A square: this size counts both ways.; The line leads to a circle, but no Ø or R stands before the number.
+hole-notes-letter-a | missed | missed | HOLES A: 6 DIA THRU: not found
+thread-insert-note | marked | marked | Ø4.2: Near it stands TAP FOR M4 INSERT. It is not known whether that belongs to it.; 2 X DIA LONG stands beside it, and as near to another size: nobody can tell to which one it belongs.
+hole-code-before-size | asked | asked | 2X BP12 Ø8.0 THRU: its number has no value
+hole-sides-near-and-far | marked, not at its place | marked | ⌵ Ø10 X 90° NEAR SIDE: Other words stand beside it: X 90° NEAR SIDE.; Near it stands ⌵ Ø10 X 90° FAR SIDE. It is not known whether that belongs to it.; ⌵ Ø10 X 90° FAR SIDE: Other words stand beside it: X 90° FAR SIDE.; Near it stands ⌵ Ø10 X 90° NEAR SIDE. It is not known whether that belongs to it.; Ø5 THRU: Near it stands ⌵ Ø10 X 90° NEAR SIDE. It is not known whether that belongs to it.; Near it stands ⌵ Ø10 X 90° FAR SIDE. It is not known whether that belongs to it.
+thread-letter-in-table | asked | asked | made up: length 1; 1/4 NPT: Near it stands T. It is not known whether that belongs to it.
+hole-table-with-notes | missed | missed | Ø6 THRU: left out: in the title block; Ø5 THRU: left out: in the title block; TAP M6: left out: in the title block
+count-split-near-and-far | asked | asked | made up: diameter Ø4; 8X M6: Near it stands 4 NEAR SIDE. It is not known whether that belongs to it.
+hole-colour-groups | missed | missed | Ø6 THRU: left out: in the title block; Ø5 THRU: left out: in the title block
+hole-nominal-dia | marked | marked | 19 NOM DIA: Other words stand beside it: NOM DIA.; The line leads to a circle, but no Ø or R stands before the number.

@@ -1,0 +1,36 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Running sizes in two directions from one zero = std-running-two-ways
+std-running-two-ways | 15 . 0 . 22: left and right of one zero | mm | ordinates -15 0 22 say=15 // 0 // 22 | length 15 ; length 0 ; length 22
+#: Table of holes with X, Y (and Z) = std-hole-table-x-y, std-hole-table-z
+std-hole-table-x-y | letters at two holes, X, Y and Ø in the table | mm | xy_table say=NO ; X ; Y ; SIZE // B1 ; 6 ; 8 ; Ø5 // B2 ; 26 ; 18 ; Ø5 | length 6 ; length 8 ; diameter 5 ; length 26 ; length 18 ; diameter 5
+std-hole-table-z | the same with Z, which is the depth | mm | xy_table say=NO ; X ; Y ; Z ; SIZE // B1 ; 6 ; 8 ; THRU ; Ø5 // B2 ; 26 ; 18 ; THRU ; Ø5 | length 6 ; length 8 ; diameter 5 ; length 26 ; length 18 ; diameter 5
+#: Table with columns +X -X +Y -Y = std-hole-table-sides
+std-hole-table-sides | the column gives the side of the zero | mm | xy_table say=NO ; +X ; -X ; +Y ; -Y ; SIZE // A ; 10 ; - ; 7 ; - ; Ø4 // B ; - ; 8 ; - ; 6 ; Ø4 | length 10 ; length 7 ; diameter 4 ; length 8 ; length 6 ; diameter 4
+#: X and Y written beside each point = std-x-and-y-at-points
+std-x-and-y-at-points | X=14 Y=8 beside each hole | mm | points say=X=-20 Y=12 // X=20 Y=12 // X=20 Y=-12 | none
+#: Station table for a curved outline = std-curve-stations
+std-curve-stations | five stations of a free curve, their heights in a table | mm | free_curve 8 form=table say=ST ; 1 ; 2 ; 3 ; 4 ; 5 // HIGH ; 10.8 ; 12.4 ; 13.0 ; 12.5 ; 11.0 | none
+#: Offsets along a curve = std-curve-offsets
+std-curve-offsets | upright sizes at steps of 8 | mm | free_curve 8 form=offsets say=10.8 // 12.4 // 13 // 12.5 // 11 | length 10.8 ; length 12.4 ; length 13 ; length 12.5 ; length 11
+#: Grid over an outline = std-curve-grid
+std-curve-grid | thin squares over a free curve | mm | free_curve 8 form=grid say=GRID 8 X 8 | none
+#: Table of variants (same view, letters for sizes) = std-variants
+std-variants | A and B at a bolt, a row for each part | mm | sizes_table form=bolt say=PART ; A ; B // -1 ; 12 ; 28 // -2 ; 12 ; 36 // -3 ; 16 ; 40 | none
+#: One step in brackets beside the equal-steps note = std-step-in-brackets
+std-step-in-brackets | 3 X 14 (=42), and (14) at one step | mm | equal_steps 3 14 say=3 X 14 (=42) // (14) | length 14, 3 times ; length 14, reference
+#: Holes on a full circle with no angles = std-circle-without-angles
+std-circle-without-angles | 8 holes, only the Ø of their circle | mm | hole_circle 34 d=4 count=8 say=8 X Ø4 // Ø34 | diameter 4, 8 times ; diameter 34
+#: Chain of angles round a circle = std-angle-chain
+std-angle-chain | 50°, 130°, 50°, 130° from hole to hole | mm | hole_circle 42 d=4 form=chain angles=50,130,50,130 say=50° // 130° // 50° // 130° | angle 50 ; angle 130 ; angle 50 ; angle 130
+#: Equal steps along a curve: count X arc length = std-arc-steps
+std-arc-steps | 3 x ⌒15 along a curve | mm | arc_piece 40 64.4578 form=arc say=3 x ⌒15 | length 15, 3 times
+#: Length written on a thick line of a frame, no dimension line = std-length-on-bar
+std-length-on-bar | 54 at a thick line, without arrows | mm | thick_lines 54 30 form=frame say=54 | length 54
+#: Polar place: radius and angle = std-polar-place
+std-polar-place | a hole at R30 and 35° | mm | hole_circle 60 d=5 form=polar angles=35, say=R30 // 35° // Ø5 | radius 30 ; angle 35 ; diameter 5
+#: Equal angles: count X angle (= whole) = std-equal-angles
+std-equal-angles | 3 X 20° (=60°) | mm | hole_circle 40 d=4 form=count count=3 angles=20, say=3 X 20° (=60°) | angle 20, 3 times
+#: Holes: count X size inside a chain = std-count-in-chain
+std-count-in-chain | 5 x Ø7 on a size line | mm | one_of_all 5 7 step=10 say=5 x Ø7 | diameter 7, 5 times
+#: Two parallel chains, one skipped size = std-skipped-size
+std-skipped-size | 10, an open space, 12, and the whole 40 | mm | skipped 0 10 28 40 say=10 // 12 // 40 | length 10 ; length 12 ; length 40

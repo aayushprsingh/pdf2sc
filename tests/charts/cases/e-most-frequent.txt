@@ -1,0 +1,95 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: Frequent 1. A narrow place: arrows from outside, the number beside one tail = narrow-*, length-arrows-outside-text-beside
+narrow-right | right of it, a plain sans | mm | bar 5 text=outside arrows=out say=5 | length 5
+narrow-left | left of it, a typewriter | mm | bar 6 text=outside arrows=out out=-1 dx=20 font=Courier_Prime say=6 | length 6
+narrow-above-the-part | above the part, a narrow sans | mm | bar 8.5 off=26 dy=-8 text=outside arrows=out font=Pathway_Gothic_One say=8.5 | length 8.5
+narrow-upright-above | upright, the number above, lettering by hand | mm | post 7 text=outside arrows=out turn=0 font=Architects_Daughter say=7 | length 7
+narrow-upright-below-right | upright, right of the part, the number below, a serif | inch | post 0.25 off=-30 dx=-14 text=outside arrows=out out=-1 turn=0 font=Old_Standard say=.250 | length 0.25
+narrow-inch-round-letters | in inches, a round sans, a longer tail | inch | bar 0.188 text=outside arrows=out tail=30 font=Questrial say=.188 | length 0.188
+#: Frequent 2. A level length, the number in a gap = level-gap-*, length-text-gap-line
+level-gap-serif | under the part, a serif | mm | bar 42 font=Old_Standard say=42 | length 42
+level-gap-above-stencil | above the part, a stencil | mm | bar 38 off=30 dy=-8 font=Stardos_Stencil say=38 | length 38
+level-gap-mono-decimals | 47.25, a monospace | mm | bar 47.25 font=Cousine say=47.25 | length 47.25
+level-gap-near-part-round | close to the part, a round sans, in inches | inch | bar 1.75 off=-18 font=Questrial say=1.75 | length 1.75
+level-gap-far-hand | far from the part, writing by hand | mm | bar 44 off=-52 dy=20 font=Reenie_Beanie say=44 | length 44
+level-gap-left-in-the-box | left in the box, letters of a template | inch | bar 1.125 dx=-36 font=Routed_Gothic say=1.125 | length 1.125
+#: Frequent 3. An upright length, the number level in its gap = upright-gap-*, length-upright-text-level
+upright-gap-left-typewriter | left of the part, a typewriter | mm | post 32 font=Courier_Prime say=32 | length 32
+upright-gap-right-narrow | right of the part, a narrow sans | mm | post 28.5 off=-32 dx=-12 font=Pathway_Gothic_One say=28.5 | length 28.5
+upright-gap-inch-serif | in inches, a serif | inch | post 1.125 off=36 font=Old_Standard say=1.125 | length 1.125
+upright-gap-far-template | far from the part, letters of a template | mm | post 36 off=54 dx=24 font=Routed_Gothic say=36 | length 36
+upright-gap-right-hand | right of the part, lettering by hand | mm | post 24 off=-28 dx=-12 font=Architects_Daughter say=24 | length 24
+#: Frequent 4. A level length, the number over the line = level-over-*, length-text-over-line
+level-over-round | under the part, a round sans | mm | bar 41 text=over font=Questrial say=41 | length 41
+level-over-above-serif | above the part, a serif | mm | bar 39.5 off=24 dy=-8 text=over font=Old_Standard say=39.5 | length 39.5
+level-over-stencil-inch | in inches, a stencil | inch | bar 1.625 text=over font=Stardos_Stencil say=1.625 | length 1.625
+level-over-far-narrow | far from the part, a narrow sans | mm | bar 46 off=-50 dy=20 text=over font=Pathway_Gothic_One say=46 | length 46
+level-over-hand | writing by hand | mm | bar 37 text=over font=Reenie_Beanie say=37 | length 37
+#: Frequent 5. An upright length, the number turned = upright-turned-*, length-upright-text-turned
+upright-turned-left-round | left of the part, a round sans | mm | post 34 text=over font=Questrial say=34 | length 34
+upright-turned-right-serif | right of the part, a serif | mm | post 31.5 off=-34 dx=-12 text=over font=Old_Standard say=31.5 | length 31.5
+upright-turned-inch-mono | in inches, a monospace | inch | post 1.25 text=over off=34 font=Cousine say=1.250 | length 1.25
+upright-turned-stencil | a stencil | mm | post 26 text=over font=Stardos_Stencil say=26 | length 26
+upright-turned-hand | lettering by hand, far from the part | mm | post 38 text=over off=50 dx=22 font=Architects_Daughter say=38 | length 38
+#: Frequent 6. A diameter at a leader with a shoulder = leader-dia-*, round-diameter-leader, hole-through
+leader-dia-serif | a serif | mm | plate 9 font=Old_Standard say=Ø9 | diameter 9
+leader-dia-left-round | to the left, a round sans | mm | plate 11 angle=122 side=-1 dx=36 font=Questrial say=Ø11 | diameter 11
+leader-dia-flat-narrow | a flat leader, a narrow sans, in inches | inch | plate 0.375 angle=40 out=60 font=Pathway_Gothic_One say=Ø.375 | diameter 0.375
+leader-dia-below-template | below the part, letters of a template | mm | plate 7 angle=-58 out=44 dy=26 font=Routed_Gothic say=Ø7 | diameter 7
+leader-dia-hand | writing by hand | mm | plate 12.5 font=Reenie_Beanie say=Ø12.5 | diameter 12.5
+#: Frequent 7. A radius at a leader = leader-r-*, round-radius-without-middle
+leader-r-outside-serif | from outside, a serif | mm | corner 6 font=Old_Standard say=R6 | radius 6
+leader-r-inside-round | from inside, a round sans | mm | corner 10 inside=yes font=Questrial say=R10 | radius 10
+leader-r-flat-typewriter | a flat leader, a typewriter, in inches | inch | corner 0.25 angle=25 out=30 font=Courier_Prime say=R.25 | radius 0.25
+leader-r-steep-stencil | a steep leader, a stencil | mm | corner 8 angle=70 out=34 font=Stardos_Stencil say=R8 | radius 8
+leader-r-hand | lettering by hand | mm | corner 12.5 inside=yes font=Architects_Daughter say=R12.5 | radius 12.5
+#: Frequent 8. The count before the size = count-front-*, text-count-*, hole-four-holes-note
+count-front-4x-serif | 4X Ø5, a serif | mm | many 4 5 across=2 font=Old_Standard say=4X Ø5 | diameter 5, 4 times
+count-front-small-x-close | 3xØ6 without a space, a round sans | mm | many 3 6 font=Questrial say=3xØ6 | diameter 6, 3 times
+count-front-small-x-space | 6 x Ø4, a narrow sans | mm | many 6 4 across=3 step=9 font=Pathway_Gothic_One say=6 x Ø4 | diameter 4, 6 times
+count-front-radius | 2X R5, letters of a template | mm | corner 5 font=Routed_Gothic say=2X R5 | radius 5, 2 times
+count-front-inch-typewriter | 2X Ø.250, a typewriter | inch | many 2 0.25 font=Courier_Prime say=2X Ø.250 | diameter 0.25, 2 times
+#: Frequent 9. Several lengths from one edge = from-edge-*, chain-base-line*
+from-edge-three-serif | three under each other, a serif | mm | base 12 28 46 font=Old_Standard say=12 // 28 // 46 | length 12 ; length 28 ; length 46
+from-edge-over-line-round | the numbers over the lines, a round sans | mm | base 14 30 44 text=over font=Questrial say=14 // 30 // 44 | length 14 ; length 30 ; length 44
+from-edge-right-side-narrow | from the right edge, a narrow sans | mm | base 11 27 48 side=-1 font=Pathway_Gothic_One say=11 // 27 // 48 | length 11 ; length 27 ; length 48
+from-edge-upright-template | upright, letters of a template | mm | base 12 24 40 way=upright first=22 step=24 font=Routed_Gothic say=12 // 24 // 40 | length 12 ; length 24 ; length 40
+from-edge-inch-hand | in inches, lettering by hand | inch | base 0.625 1.25 1.875 font=Architects_Daughter say=.625 // 1.250 // 1.875 | length 0.625 ; length 1.25 ; length 1.875
+#: Frequent 10. No zero before the point = no-zero-*, text-decimal-point-5
+no-zero-875-serif | .875, a serif | inch | bar 0.875 text=over font=Old_Standard say=.875 | length 0.875
+no-zero-5-narrow | .5, a narrow sans | inch | bar 0.5 text=over font=Pathway_Gothic_One say=.5 | length 0.5
+no-zero-upright-round | .750 upright, a round sans | inch | post 0.75 font=Questrial say=.750 | length 0.75
+no-zero-hole-stencil | Ø.312, a stencil | inch | plate 0.312 font=Stardos_Stencil say=Ø.312 | diameter 0.312
+no-zero-radius-hand | R.38, writing by hand | inch | corner 0.38 font=Reenie_Beanie say=R.38 | radius 0.38
+no-zero-four-decimals | .8125, a monospace | inch | bar 0.8125 text=over font=Cousine say=.8125 | length 0.8125
+#: Frequent 11. A diameter across the side view = side-dia-*, round-diameter-side-view
+side-dia-left-serif | left, the number along the line, a serif | mm | shaft 22 font=Old_Standard say=Ø22 | diameter 22
+side-dia-right-level-round | right, the number level in the gap, a round sans | mm | shaft 25 off=-34 dx=-14 text=gap font=Questrial say=Ø25 | diameter 25
+side-dia-dashed-narrow | between dashed lines, a narrow sans | mm | shaft 14 dash=yes font=Pathway_Gothic_One say=Ø14 | diameter 14
+side-dia-inch-typewriter | in inches, a typewriter | inch | shaft 1 off=38 dx=18 text=gap font=Courier_Prime say=Ø1.000 | diameter 1
+side-dia-hand | lettering by hand | mm | shaft 28 text=gap font=Architects_Daughter say=Ø28 | diameter 28
+#: Frequent 12. Lengths one after another = in-a-row-*, chain-after-other
+in-a-row-three-serif | three in a row, a serif | mm | chain 0 14 34 50 font=Old_Standard say=14 // 20 // 16 | length 14 ; length 20 ; length 16
+in-a-row-over-round | the numbers over the line, a round sans | mm | chain 0 13 30 48 text=over font=Questrial say=13 // 17 // 18 | length 13 ; length 17 ; length 18
+in-a-row-with-whole-narrow | with the whole under them, a narrow sans | mm | chain 0 15 27 45 total=yes font=Pathway_Gothic_One say=15 // 12 // 18 // 45 | length 15 ; length 12 ; length 18 ; length 45
+in-a-row-upright-template | upright, letters of a template | mm | chain 0 12 26 42 way=upright font=Routed_Gothic say=12 // 14 // 16 | length 12 ; length 14 ; length 16
+in-a-row-inch-hand | in inches, writing by hand | inch | chain 0 0.625 1.375 2 font=Reenie_Beanie say=.625 // .750 // .625 | length 0.625 ; length 0.75 ; length 0.625
+#: Frequent 13. A frame with a sign, a value and letters = frame-cells-*, text-frame-*
+frame-cells-position-serif | position with three letters, a serif | inch | framed font=Old_Standard say=⌖ ^ Ø.010 ^ A ^ B ^ C | none
+frame-cells-flat-round | flatness, a round sans | mm | framed at=side dx=-50 font=Questrial say=⏥ ^ 0.05 | none
+frame-cells-square-typewriter | square to A, a typewriter | mm | framed font=Courier_Prime say=⟂ ^ 0.1 ^ A | none
+frame-cells-runout-below-narrow | runout, below the part, a narrow sans | mm | framed at=below dy=22 font=Pathway_Gothic_One say=↗ ^ 0.02 ^ A | none
+frame-cells-profile-hand | profile, lettering by hand | inch | framed angle=70 font=Architects_Daughter say=⌓ ^ .015 ^ A ^ B | none
+#: Frequent 14. An angle with its arc = arc-angle-*, angle-arrows-inside-text-arc
+arc-angle-30-serif | 30°, a serif | mm | wedge 30 r=100 long=40 font=Old_Standard say=30° | angle 30
+arc-angle-45-round | 45° near the corner, a round sans | mm | wedge 45 r=66 font=Questrial say=45° | angle 45
+arc-angle-60-beside | 60°, the number beside the arc, a narrow sans | mm | wedge 60 r=58 text=outside out=-17 font=Pathway_Gothic_One say=60° | angle 60
+arc-angle-12-outside-hand | 12°, arrows from outside, lettering by hand | mm | wedge 12 r=66 long=44 arrows=out text=outside out=36 font=Architects_Daughter say=12° | angle 12
+arc-angle-22-5-typewriter | 22.5°, the number beside the arc, a typewriter | mm | wedge 22.5 r=60 long=44 text=outside out=36 font=Courier_Prime say=22.5° | angle 22.5
+#: Frequent 15. The number at the end of a bent line = pulled-*, length-text-shoulder
+pulled-down-right | down and to the right, a plain sans | mm | pulled 4 say=4 | length 4
+pulled-down-left-serif | down and to the left, a serif | mm | pulled 5 side=-1 font=Old_Standard say=5 | length 5
+pulled-up-round | up, a round sans | mm | pulled 3.5 drop=18 off=-34 font=Questrial say=3.5 | length 3.5
+pulled-from-upright-narrow | from an upright size, a narrow sans | mm | pulled 4.5 way=upright off=30 font=Pathway_Gothic_One say=4.5 | length 4.5
+pulled-inch-typewriter | in inches, a typewriter | inch | pulled 0.156 font=Courier_Prime say=.156 | length 0.156
+pulled-far-hand | far away, writing by hand | mm | pulled 4 run=28 drop=-26 shelf=16 font=Reenie_Beanie say=4 | length 4

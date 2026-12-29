@@ -1,0 +1,20 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Number behind the weld sign = std-weld-length
+std-weld-length | a4, the triangle, 120 | mm | beside weld say=40 // a4 // 120 | length 40
+#: s before a butt weld = std-weld-s
+std-weld-s | s5 before the sign of a butt weld | mm | beside weld kind=butt say=40 // s5 | length 40
+#: Weld sign on the dashed line = std-weld-far-side
+std-weld-far-side | the sign hangs on the dashed line | mm | beside weld far=yes say=40 // a4 | length 40
+#: Circle at the bend of a weld leader = std-weld-all-round
+std-weld-all-round | a small circle at the bend | mm | beside weld ring=yes say=40 // a4 | length 40
+#: Flag at the bend of a weld leader = std-weld-on-site
+std-weld-on-site | a flag at the bend | mm | beside weld flag=yes say=40 // a4 | length 40
+#: Number in a fork at the end of a weld line = std-weld-process
+std-weld-process | 141 in a fork | mm | beside weld fork=141 say=40 // a4 | length 40
+#: Spot, plug and slot welds = std-weld-spots
+std-weld-spots | 6, a circle, 5 (40) | mm | beside weld kind=spot say=40 // 6 // 5 (40) | length 40
+#: a or z before the weld triangle = std-weld-a, std-weld-z
+std-weld-a | a4: the height of the weld | mm | beside weld say=40 // a4 | length 40
+std-weld-z | z6: its leg | mm | beside weld say=40 // z6 | length 40
+#: Broken weld: count x length (gap) = std-weld-broken
+std-weld-broken | 4 x 30 (50) behind the sign | mm | beside weld say=40 // a4 // 4 x 30 (50) | length 40

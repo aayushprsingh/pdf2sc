@@ -1,0 +1,21 @@
+# name | what it shows | unit | how it is drawn | the right answer
+length-text-over-line | text over the line | inch | box lengths: text over the line | length 1.5
+length-text-gap-line | text in a gap of the line | inch | box lengths: text in a gap of the line | length 1.5
+length-text-under-line | text under the line | inch | box lengths: text under the line | length 1.5
+length-arrows-outside-text-beside | arrows from outside, text beside | inch | box lengths: arrows from outside, text beside | length 0.3
+length-arrows-outside-text-between | arrows from outside, text between | inch | box lengths: arrows from outside, text between | length 0.65
+length-narrow-places-dots | narrow places with dots | inch | box lengths: narrow places with dots | length 0.5 ; length 0.4 ; length 0.4 ; length 0.5
+length-narrow-places-slashes | narrow places with slashes | inch | box lengths: narrow places with slashes | length 0.5 ; length 0.4 ; length 0.4 ; length 0.5
+length-text-shoulder | text on a shoulder | inch | box lengths: text on a shoulder | length 0.2
+length-slanted-extension-lines | slanted extension lines | inch | box lengths: slanted extension lines | length 1.5
+length-along-slope-text-along | along a slope, text along | inch | box lengths: along a slope, text along | length 1.57
+length-along-slope-text-level | along a slope, text level | inch | box lengths: along a slope, text level | length 1.57
+length-upright-text-turned | upright, text turned | inch | box lengths: upright, text turned | length 1
+length-upright-text-level | upright, text level | inch | box lengths: upright, text level | length 1
+length-half-dimension-arrow | half a dimension, one arrow | inch | box lengths: half a dimension, one arrow | length 2
+length-not-scale-underlined | not to scale, underlined | inch | box lengths: not to scale, underlined | length 2
+length-not-scale-words | not to scale, in words | inch | box lengths: not to scale, in words | length 2
+length-reference-brackets | reference, in brackets | inch | box lengths: reference, in brackets | length 1.5, reference
+length-reference-words | reference, in words | inch | box lengths: reference, in words | length 1.5, reference
+length-basic-size-box | basic size in a box | inch | box lengths: basic size in a box | length 1.5, basic
+length-between-two-hole-middles | between two hole middles | inch | box lengths: between two hole middles | length 1

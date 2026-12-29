@@ -1,0 +1,42 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Roughness class N = std-rough-class
+std-rough-class | N8 | mm | beside rough say=40 // N8 | length 40
+#: Two roughness values stacked = std-rough-stacked
+std-rough-stacked | 6,3 over 1,6 | mm | beside rough say=40 // 6,3 // 1,6 | length 40
+#: Extra stock on the roughness sign = std-rough-stock
+std-rough-stock | 2 at the left of the sign | mm | beside rough left=2 say=40 // Ra 3.2 | length 40
+#: Roughness set on a size = std-rough-on-size
+std-rough-on-size | the sign with 1.6 behind Ø14 | mm | rough_size 14 say=Ø14 // 1.6 | diameter 14
+#: FAO, F1S, F2S = std-fao, std-f1s, std-f2s
+std-fao | FAO | inch | beside words say=1.500 // !FAO | length 1.5
+std-f1s | F1S | inch | beside words say=1.500 // !F1S | length 1.5
+std-f2s | F2S | inch | beside words say=1.500 // !F2S | length 1.5
+#: Case depth = std-case-depth
+std-case-depth | CASE .010 MIN | inch | beside words say=1.500 // !CASE .010 MIN | length 1.5
+#: Coating thickness = std-coating
+std-coating | .0004 +.0001 THK PLATE | inch | beside words say=1.500 // !.0004 +.0001 THK PLATE | length 1.5
+#: Roughness sign with a second sign in brackets = std-rough-second-sign
+std-rough-second-sign | Ra 3.2, and a sign in brackets | mm | beside rough second=yes say=40 // Ra 3.2 | length 40
+#: Roughness sign that stands for one with a value = std-rough-key
+std-rough-key | the short sign means Ra 1.6 | mm | beside rough key=yes say=40 // Ra 1.6 | length 40
+#: Numbers and a stroke before the roughness letters = std-rough-measuring-lengths
+std-rough-measuring-lengths | 0.008-2.5 / Ra 1.6 | mm | beside rough say=40 // 0.008-2.5 / Ra 1.6 | length 40
+#: U and L before roughness = std-rough-u-and-l
+std-rough-u-and-l | U Ra 3.2 over L Ra 0.8 | mm | beside rough say=40 // U Ra 3.2 // L Ra 0.8 | length 40
+#: Letter or sign at the right of the roughness sign = std-rough-direction-*
+std-rough-direction-square | ⟂ behind the sign | mm | beside rough right=⟂ say=40 // Ra 1.6 | length 40
+std-rough-direction-c | C behind the sign | mm | beside rough right=C say=40 // Ra 1.6 | length 40
+std-rough-direction-r | R behind the sign | mm | beside rough right=R say=40 // Ra 1.6 | length 40
+#: Roughness sign on a helper line or on a frame = std-rough-on-line, std-rough-on-frame
+std-rough-on-line | the sign on an extension line | mm | beside rough 34 at=line say=34 // Ra 1.6 | length 34
+std-rough-on-frame | the sign on a frame | mm | beside rough at=frame say=40 // Ra 1.6 // ⏥ ^ 0.02 | length 40
+#: Coating code at the roughness sign = std-coating-code
+std-coating-code | Fe/Zn 8 c | mm | beside rough say=40 // Fe/Zn 8 c | length 40
+#: AS CAST EXCEPT WHERE SPECIFIED = std-as-cast
+std-as-cast | AS CAST EXCEPT WHERE SPECIFIED | mm | listed 40 say=40 // AS CAST EXCEPT WHERE SPECIFIED | length 40
+#: Thick dashed line or thick dash-dot line beside a face = std-treated-*
+std-treated-allowed | thick and dashed: treatment is allowed here | mm | beside stretch form=allowed say=40 // 25 | length 40 ; length 25
+std-treated-wanted | thick, long and short: treatment is wanted here | mm | beside stretch say=40 // 22 | length 40 ; length 22
+#: Rz, Rp and other letters = std-rough-rz, std-rough-rp
+std-rough-rz | Rz 12 | mm | beside rough say=40 // Rz 12 | length 40
+std-rough-rp | Rp 4 | mm | beside rough say=40 // Rp 4 | length 40

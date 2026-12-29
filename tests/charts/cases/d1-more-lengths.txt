@@ -1,0 +1,93 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: 1. The number is pulled away on a bent line, no arrow at it = pulled-*
+#: 1. A length that starts at a centre line = length-to-*
+length-to-axis-of-hole | from an edge to the centre line of a hole | mm | to_axis 14 48 say=14 | length 14
+length-to-axis-long | the same, farther | mm | to_axis 32 50 hole=8 say=32 | length 32
+#: 1. The number stands on another line = length-on-*
+length-on-centre-line | a centre line runs through a digit | mm | on_a_line 48.75 say=48.75 | length 48.75
+length-on-arrow | the last digit touches the arrow | mm | on_a_line 48.75 at=arrow say=48.75 | length 48.75
+length-on-edge | the number stands across an edge of the part | mm | on_a_line 48.75 at=edge say=48.75 | length 48.75
+#: 1. A letter in place of the number, its value in a table = length-letters-*
+length-letters-in-table | letters, and a table with one row | mm | lettered say=12 // 18 // 12 | length 12 ; length 18 ; length 12
+#: 1. A detail in a circle at another scale = length-detail-*
+length-detail-larger | a groove in a circle, four times larger beside it | mm | detail 2 times=4 say=2 | length 2
+length-detail-larger-5 | the same, five times larger | mm | detail 1.6 times=5 say=1.6 | length 1.6
+#: 1. The thickness of a sheet from its side = sheet-side-*
+sheet-side-tail | thickness from the side, the number beside the tail | mm | sheet_side 1.5 say=1.5 | length 1.5
+sheet-side-above | thickness from the side, the number over the tail | mm | sheet_side 2 at=above side=-1 say=2 | length 2
+sheet-side-inch | thickness from the side, in inches | inch | sheet_side 0.06 1.5 say=.060 | length 0.06
+#: 1. Different numbers of decimals, each with its tolerance in a table = length-decimals-*
+length-decimals-with-table | 20, 12.5, 16.35 and 10.175, and a table of tolerances | mm | with_table 20 12.5 16.35 10.175 say=20 // 12.5 // 16.35 // 10.175 ;; .X ; .XX ; .XXX // ±0.5 ; ±0.25 ; ±0.1 | length 20 ; length 12.5 ; length 16.35 ; length 10.175
+#: 1. Words with the number on the line = length-word-*
+length-word-both-ends | 18 BOTH ENDS, in the gap | mm | bar 36 nts=yes say=18 BOTH ENDS | length 18, 2 times
+length-word-nominal | 32 NOMINAL, in the gap | mm | bar 45 nts=yes say=32 NOMINAL | length 32
+length-word-width-before | WIDTH 45 | mm | bar 45 say=WIDTH 45 | length 45
+length-word-slot-center | 48 SLOT CENTER | mm | bar 48 say=48 SLOT CENTER | length 48
+#: 1. The unit directly behind the number = length-unit-*
+length-unit-mm-space | 37 mm | mm | bar 37 text=over say=37 mm | length 37
+length-unit-mm-close | 37mm | mm | bar 37 text=over say=37mm | length 37
+length-unit-in-close | 1.46in | inch | bar 1.46 text=over say=1.46in | length 1.46
+length-unit-cm | 3.7 cm on a sheet in mm | mm | bar 37 text=over say=3.7 cm | length 37
+#: 1. The line and the number lie inside the outline = length-inside-*
+length-inside-square | the line runs across the middle of a square | mm | across_inside 48 44 say=48 | length 48
+length-inside-upright | the same, upright | mm | across_inside 40 46 way=upright say=46 | length 46
+#: 1. Several parts on one sheet = parts-*
+parts-four-on-a-sheet | four parts, each with its name | mm | sheets_on_a_page 20 16 24 18 names=yes say=20 // 16 // 24 // 18 | length 20 ; length 16 ; length 24 ; length 18
+#: 1. Sizes on a pictorial view = length-pictorial-*
+length-pictorial-leaning | a pictorial view, the numbers lean with its axes | mm | isometric 26 18 16 say=26 // 18 // 16 | length 26 ; length 18 ; length 16
+length-pictorial-level | a pictorial view, the numbers stay level | mm | isometric 26 18 16 skew=no say=26 // 18 // 16 | length 26 ; length 18 ; length 16
+#: 1. An inch size with a double tick = length-tick-*
+length-tick-decimal | 1.5" | inch | bar 1.5 text=over say=1.5" | length 1.5
+length-tick-fraction | 3/4" | inch | bar 0.75 text=over say=3/4" | length 0.75
+length-tick-whole-and-fraction | 2 1/8" | inch | bar 2.125 text=over say=2 1/8" | length 2.125
+#: 1. REF after or under the number = length-ref-*, word-ref, word-mm-ref, length-reference-words
+length-ref-last-in-chain | a chain whose last size has REF behind it | mm | chain 0 16 32 54 say=16 // 16 // 22 REF | length 16 ; length 16 ; length 22, reference
+length-ref-under | REF in a second row under the number | mm | two_rows 40 say=40 // REF | length 40, reference
+#: 1. The size line is cut off, or has one arrow = length-cut-*, length-half-dimension-arrow
+length-cut-by-break | half a part; the size line has a zigzag for its second arrow | mm | broken 44 say=90 | length 90
+#: 1. Few sizes, much without any = length-few-*
+length-few-sizes | a plate with holes and notches, only its width and height | mm | few 44 28 say=44 // 28 | length 44 ; length 28
+#: 1. Another line crosses the number = length-crossed-*
+length-crossed-by-extension-line | a thin line runs through the first digit | mm | two_crossing 40 26 say=40 // 26 | length 40 ; length 26
+#: 1. BSC or BASIC after or under the number = length-basic-*, word-bsc, word-basic
+length-basic-bsc-behind | 37.30 BSC | mm | bar 37.3 say=37.30 BSC | length 37.3, basic
+length-basic-bsc-under | BSC in the row under the number | mm | two_rows 37.3 say=37.30 // BSC | length 37.3, basic
+#: 1. A view square to a slanted face, turned on the sheet = length-true-*
+length-true-shape-of-slanted-face | a slanted face, and beside it its true shape with a size | mm | true_face 26 35 say=26 // 14 | length 26 ; length 14
+#: 1. Some sizes are numbers and others letters = length-mixed-*
+length-mixed-numbers-and-letters | one number and two letters, with a table | mm | lettered mixed say=18 // 12 | length 12 ; length 18 ; length 12
+#: 1. The number is near one arrow = length-near-*
+length-near-right-arrow | the number near the right arrow | mm | bar 56 text=over slide=62 say=56 | length 56
+length-near-left-arrow | the number near the left arrow | mm | bar 56 text=over slide=-62 say=56 | length 56
+#: 1. BOTH ENDS at one end only = chamfer-both-ends
+#: 1. An extension line that passes other sizes = length-far-*
+length-far-extension-line | the line of a step passes two other sizes | mm | long_extension say=40 // 14 // 12 | length 40 ; length 14 ; length 12
+#: 1. A point that is nearly lost, or stands at half height = length-point-*
+length-point-half-high | the point stands at half height: 1·62 | inch | bar 1.62 text=over say=1·62 | length 1.62
+#: 1. Fractions and decimals on one drawing = length-fraction-*
+length-fraction-and-decimal | 1 1/4 beside .625 | inch | chain 0 1.25 1.875 say=1 1/4 // .625 | length 1.25 ; length 0.625
+#: 1. No extension lines; the arrows float or end on the part = length-float-*, arrow-between-edges-part
+length-float-inside | the line lies inside the outline, its arrows end 1 mm before the edges | mm | across_inside 50 24 gap=1 inset=5 form=open say=50 | length 50
+#: 1. The same size twice, or a sign and a word for the same = length-twice-*, hole-dia-twice
+length-twice-in-two-views | the same width in two views | mm | both_views say=30 // 30 | length 30 ; length 30
+#: 1. Odd decimals that come out of a model = length-odd-*
+length-odd-decimals | 31.07 | mm | bar 31.07 say=31.07 | length 31.07
+length-odd-decimals-chain | 18.46 and 32.91 | mm | chain 0 18.46 51.37 say=18.46 // 32.91 | length 18.46 ; length 32.91
+#: 1. A formula or a word as a size = length-formula-*
+length-formula-radius | R with S over 2 | mm | corner 6 say=!R{bar S ^ 2} | none
+length-formula-bend | BEND RADIUS + 1/2 t | mm | corner 6 dx=-70 say=!BEND RADIUS // !+ 1/2 t | none
+#: 1. About so long = length-about-*
+length-about-sign | ~35 | mm | bar 35 text=over say=~35 | length 35
+length-about-word | APPROX 32 | mm | bar 32 text=over say=APPROX 32 | length 32
+#: 1. NOMINAL or NOM = length-word-nominal, hole-nominal-dia
+#: 1. Feet and inches = length-feet-*
+length-feet-and-inches | 4'-2 3/8" | inch | bar 1.6 nts=yes text=over say=4'-2 3/8" | length 50.375
+length-feet-and-whole-inches | 2'-6" | inch | bar 1.4 nts=yes text=over say=2'-6" | length 30
+#: 1. One extension line and a word at the tail = length-one-*
+length-one-extension-line | A REFERENCE at the tail of one arrow | mm | one_end say=A REFERENCE | none
+#: 1. Comma and point on one sheet = length-comma-*
+length-comma-and-point | 40,5, and a table that says 0.2 | mm | title 40.5 say=40,5 // GENERAL TOLERANCE ; 0.2 | length 40.5
+#: 1. To a sharp corner that is not there = length-sharp-*
+length-sharp-corner | to the crossing of two thin lines outside of a round | mm | sharp 40 r=6 say=40 | length 40
+#: 1. The size line has a zigzag = length-zigzag-*
+length-zigzag-in-line | a zigzag in the size line, the part is drawn shorter | mm | broken 50 kind=line say=180 | length 180

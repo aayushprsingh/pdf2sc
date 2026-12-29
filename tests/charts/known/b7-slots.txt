@@ -1,0 +1,9 @@
+# name | alone | on the sheet | why
+form-slot-note | asked | asked | .40 X 1.00 SLOT: a note: .40 X 1.00 SLOT
+form-square-sign | marked | marked | □.80: A square: this size counts both ways.
+form-square-words | marked | marked | .80 SQ: Other words stand beside it: SQ.
+form-hexagon-note | missed | missed | 1.00 HEX: left out: a note
+form-keyway-note | asked | asked | .25 X .12 KEYWAY: a note: .25 X .12 KEYWAY
+form-thickness-thk | missed | missed | .125 THK: left out: a note
+form-thickness-t | missed | missed | t=.125: left out: a note
+form-bend-note | missed | missed | UP 90° R.12: left out: a note

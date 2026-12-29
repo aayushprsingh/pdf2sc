@@ -1,0 +1,20 @@
+# name | alone | on the sheet | why
+frame-under-hole-note | marked | marked | 4X Ø6: A tolerance frame stands at it, and is not read.
+frame-under-hole-note-inch | marked | marked | Ø.250+.005/-.000: A tolerance frame stands at it, and is not read.
+limits-max-at-corner | marked | marked | R5 MAX: Only a limit (MAX): at most this size.
+limits-max-at-length | marked | marked | 30 MAX: Only a limit (MAX): at most this size.
+units-row-hole-note | marked | marked | 4 x Ø0.30in [7.6mm]: Near it stands THRU ALL. It is not known whether that belongs to it.
+datum-hanging-under-frame | marked | marked | 40: A tolerance frame stands at it, and is not read.
+units-stack-sign-half-high | asked | asked | made up: diameter 6X Ø; 6X Ø4.5 [.177]: a length of 4.5
+limits-single-minus | marked | right | .750-.010: Only one limit is written: .750-.010. 0 is taken for the other one. Look whether that is meant.
+limits-single-plus | marked | right | 1.250+.005: Only one limit is written: 1.250+.005. 0 is taken for the other one. Look whether that is meant.
+limits-line-is-size-line | marked | marked | 34.10 34.00: Two limits stand here, 34.10 and 34.00. The size is 34.10, and the other one is its tolerance.
+limits-line-at-shoulder | wrong | wrong | Ø8.05 Ø8.00: tolerance None; made up: diameter Ø8.00
+frame-rows-under-note | marked | marked | Ø6: A tolerance frame stands at it, and is not read.
+frame-leaning-pictorial | asked | asked | made up: length 0.2
+tolerance-row-below | marked | marked | 35.40 ±0.02: ±0.02 stands a little away from the number, and is taken as its tolerance.
+tolerance-small-below | marked | marked | 35.40 ±0.02: ±0.02 stands a little away from the number, and is taken as its tolerance.
+limits-row-with-dash | asked | asked | Ø8.0 - 8.2: tolerance None
+limits-row-with-to | asked | asked | 34.0 TO 34.3: tolerance None
+tolerance-fraction-level-bars | asked | asked | made up: length 1/64; 21/8 ±1/64: tolerance None
+limits-smaller-above-keyway | marked | marked | .187/.190: Two limits stand here, .187 and .190. The size is .187, and the other one is its tolerance.

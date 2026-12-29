@@ -1,0 +1,32 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: 3. DIA, RAD or R after the number = round-after-*, round-word-dia
+round-after-dia | 12.5 DIA at a leader | mm | plate 12.5 say=12.5 DIA | diameter 12.5
+round-after-r | 6 R at a leader | mm | corner 6 say=6 R | radius 6
+round-after-rad | .25 RAD at a leader | inch | corner 0.25 say=.25 RAD | radius 0.25
+round-after-dia-side-view | .75 DIA across the side view | inch | shaft 0.75 off=36 text=gap say=.75 DIA | diameter 0.75
+#: 3. Words that lean along their line, at any angle = round-leaning-*
+round-leaning-30-and-120 | R6 along lines at 30 and 120 degrees | mm | along 6 30 120 say=R6 // R6 | radius 6 ; radius 6
+round-leaning-60-and-150 | R6 along lines at 60 and 150 degrees | mm | along 6 60 150 say=R6 // R6 | radius 6 ; radius 6
+#: 3. No sign at all = round-bare-*
+round-bare-number-at-circle | 18 at a leader to a circle | mm | plate 18 44 26 say=18 | diameter 18
+round-bare-number-at-arc | 7 at a leader to a round corner | mm | corner 7 say=7 | radius 7
+#: 3. A diameter at an arc that is no whole circle = round-arc-*, round-half-shown-arrow
+round-arc-with-diameter | an arc of 120 degrees, one arrow, the diameter 44 | mm | arc_across 44 say=Ø44 | diameter 44
+round-arc-with-diameter-200 | an arc of 200 degrees, one arrow, the diameter 30 | mm | arc_across 30 arc=200 lean=50 say=Ø30 | diameter 30
+#: 3. A hole that is given by its radius = round-hole-*
+round-hole-by-radius | a whole circle with R16, the arrow from its middle | mm | by_radius 16 say=R16 | radius 16
+round-hole-by-radius-outside | the same, the number outside | mm | by_radius 11 inside=no say=R11 | radius 11
+#: 3. An arc that is continued by a thin line = round-continued-*
+round-continued-by-thin-line | the arrow ends on the thin piece | mm | thin_on 24 say=R24 | radius 24
+#: 3. A round corner in words = round-word-*
+round-word-fillet | R4 FILLET at an inside corner | mm | inside_corner 4 say=R4 FILLET | radius 4
+round-word-fillet-count | 2 x R4 FILLET | mm | inside_corner 4 dx=-72 say=2 x R4 FILLET | radius 4, 2 times
+round-word-round | 5 ROUND | mm | corner 5 say=5 ROUND | radius 5
+round-word-radius | 5 RADIUS | mm | corner 5 say=5 RADIUS | radius 5
+#: 3. A diameter on the side view, pulled away on a bent line = round-pulled-*
+round-pulled-from-small-step | the smallest step of a shaft, its number at the end of a bent line | mm | steps 18 12 5 say=Ø18 // Ø12 // Ø5 | diameter 18 ; diameter 12 ; diameter 5
+#: 3. A curve that is no circle = round-curve-*
+round-curve-of-a-cam | a cam with one radius and one width | mm | cam 9 40 say=R9 // 40 | radius 9 ; length 40
+#: 3. TYP in brackets, in a second row, or before a count = round-typ-*
+round-typ-in-brackets-below | R5 and under it (TYP) | mm | corner 5 say=R5 // !(TYP) | radius 5
+round-typ-four-places | R5 and under it TYP 4 PLACES | mm | corner 5 dx=-72 say=R5 // !TYP 4 PLACES | radius 5, 4 times

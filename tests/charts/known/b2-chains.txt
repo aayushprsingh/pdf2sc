@@ -1,0 +1,8 @@
+# name | alone | on the sheet | why
+chain-ordinates-zero-turned | asked | asked | 0: its number has no value; 47: Not joined to a line of the drawing.; 32: Not joined to a line of the drawing.
+chain-ordinates-level | asked | asked | 0: its number has no value; 40: Not joined to a line of the drawing.; 26: Not joined to a line of the drawing.
+chain-ordinates-bent-line | asked | asked | 0: its number has no value; 47: Not joined to a line of the drawing.; 21: Near it stands 18. It is not known whether that belongs to it.; Not joined to a line of the drawing.
+chain-running-sizes-over-line | marked, not at its place | marked, not at its place | 47: Not joined to a line of the drawing.; 32: Not joined to a line of the drawing.; 12: Not joined to a line of the drawing.
+chain-running-sizes-ends | asked | asked | 0: its number has no value; 47: Not joined to a line of the drawing.; 32: Not joined to a line of the drawing.
+chain-narrow-place | marked, not at its place | marked, not at its place | 4: Not joined to a line of the drawing.; 22: Near it stands 4. It is not known whether that belongs to it.
+chain-equal-steps-count | marked | marked | 4X 10 (=40): Other words stand beside it: (=40).; It is read as 4 times 10, but it can also be 4 by 10, as of a slot.

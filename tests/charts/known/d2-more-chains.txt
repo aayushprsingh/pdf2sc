@@ -1,0 +1,7 @@
+# name | alone | on the sheet | why
+chain-bent-ordinates | asked | asked | 0: its number has no value; 8: Near it stands 0. It is not known whether that belongs to it.; Near it stands 3. It is not known whether that belongs to it.; Near it stands 5. It is not known whether that belongs to it.; Not joined to a line of the drawing.; 5: Near it stands 0. It is not known whether that belongs to it.; Near it stands 3. It is not known whether that belongs to it.; Near it stands 8. It is not known whether that belongs to it.; Not joined to a line of the drawing.
+chain-both-sides-of-zero | asked | asked | 0: its number has no value; 7: Near it stands 15. It is not known whether that belongs to it.; Near it stands 7. It is not known whether that belongs to it.; Near it stands 0. It is not known whether that belongs to it.; Not joined to a line of the drawing.; 7: Near it stands 15. It is not known whether that belongs to it.; Near it stands 0. It is not known whether that belongs to it.; Near it stands 7. It is not known whether that belongs to it.; Not joined to a line of the drawing.
+chain-both-boxed-and-counted | asked | asked | 0: its number has no value; 2X 40: It is read as 2 times 40, but it can also be 2 by 40, as of a slot.; Not joined to a line of the drawing.; 25: Not joined to a line of the drawing.
+chain-equal-steps-at-line | asked | asked | 5 EQ SP @ 10 = 50: value 5.0
+chain-equal-spaces-at-line | asked | asked | 4 SPACES AT 12 = 48: value 4.0
+chain-equal-steps-in-words | missed | missed | HOLES SPACED 10 APART: left out: a note
