@@ -1,22 +1,16 @@
 //! What speaks for mm or for inches on a sheet that does not name its unit: how its numbers and tolerances are written, its threads
 //! and drills, a unit at a few of its sizes, and the scale at which its lines are drawn. One sign alone can mislead, and a wrong
-//! unit makes a part 25.4 times too large or too small.
+//! unit makes a part 25.4 times too large or too small: so it is never more than a guess.
 //! Provenance: original code; the signs are those of https://github.com/mkinney/pdf2sc/issues/187, and the rules are in
 //! docs/decisions/187-unit-from-the-sheet.md.
 
 use super::letters::{tidy, upper};
 use super::pattern::{Pattern, patterns};
 use super::reading::About;
+use super::unit_scale::{is_clear, usual};
 use super::{Doubt, Kind, Sizes, State, Unit};
 use crate::Page;
 
-/// The true length for one on the paper, of 1:1, 1:2 and so on; the other way round for 2:1. No two of them are 25.4 times
-/// apart, by far.
-const USUAL: [f64; 11] = [
-    1.0, 2.0, 4.0, 5.0, 8.0, 10.0, 16.0, 20.0, 50.0, 100.0, 200.0,
-];
-/// So near is the scale of a CAD drawing. 25 and 25.4 are three times as far apart.
-const NEAR: f64 = 0.005;
 /// Lengths that have to say the same scale, when no title block names it.
 const LENGTHS: usize = 3;
 /// Examples in a sentence.
@@ -60,6 +54,10 @@ pub struct UnitSigns {
     inch: Side,
     /// The scale of the title block and the lines fit each other in one unit only.
     by_title: bool,
+    /// The unit in which the numbers are written, and whether that is more than a weak sign.
+    numbers: Option<(Unit, bool)>,
+    /// The same, when it is clear by itself.
+    written: Option<Unit>,
 }
 
 /// All signs together.
@@ -69,6 +67,8 @@ pub enum Says {
     Likely(Unit),
     /// They say different things.
     Differ,
+    /// Too few to be likely, but the way in which the numbers are written points clearly to one unit: that is a guess (#188).
+    Written(Unit),
     TooFew,
 }
 
@@ -127,7 +127,7 @@ impl UnitSigns {
             (false, false) => Says::Differ,
             (false, true) if is_enough(&self.mm) => Says::Likely(Unit::Mm),
             (true, false) if is_enough(&self.inch) => Says::Likely(Unit::Inch),
-            _ => Says::TooFew,
+            _ => self.written.map_or(Says::TooFew, Says::Written),
         }
     }
 
@@ -166,11 +166,13 @@ impl UnitSigns {
         if as_inch || both {
             let text = format!("numbers are written as inches are {}", shown(&inch));
             self.add(Unit::Inch, text, is_strong || (both && only > 0));
+            self.numbers = Some((Unit::Inch, is_strong));
             out[1] = inch;
         }
         if as_mm || both {
             let text = format!("numbers are written as mm are {}", shown(&mm));
             self.add(Unit::Mm, text, are_mm(bare) || (both && bare > 0));
+            self.numbers = Some((Unit::Mm, are_mm(bare)));
             out[0] = mm;
         }
         out
@@ -223,19 +225,8 @@ impl UnitSigns {
         else {
             return;
         };
-        let usual = |unit: Unit| {
-            let to = by * 72.0 / if unit == Unit::Inch { 1.0 } else { 25.4 };
-            let near = |a: f64, b: f64| (a / b - 1.0).abs() < NEAR;
-            USUAL.iter().find_map(|n| match () {
-                () if near(to, *n) => Some(format!("1:{n}")),
-                () if near(1.0 / to, *n) => Some(format!("{n}:1")),
-                () => None,
-            })
-        };
-        let (unit, at) = match (usual(Unit::Mm), usual(Unit::Inch)) {
-            (Some(at), None) => (Unit::Mm, at),
-            (None, Some(at)) => (Unit::Inch, at),
-            _ => return,
+        let Some((unit, at)) = usual(by) else {
+            return;
         };
         let text = format!(
             "the lines are drawn at a usual scale only in {} ({at})",
@@ -276,6 +267,8 @@ impl Page {
             }
         }
         out.scale(sizes);
+        let clear = |(unit, is_strong): &(Unit, bool)| is_clear(*unit, *is_strong, &sizes.scale);
+        out.written = out.numbers.filter(clear).map(|n| n.0);
         out
     }
 }

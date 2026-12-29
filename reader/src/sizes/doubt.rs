@@ -96,6 +96,8 @@ pub enum Doubt {
     NoSign,
     /// The letter n is read as Ø, and no circle shows that it is.
     LetterN,
+    /// The file does not name this sign: only its shape tells it, and nothing on the sheet confirms it.
+    ByShape(char),
     OtherCircle,
     /// Another number of circles is drawn than the callouts of this size say.
     Circles {
@@ -274,6 +276,10 @@ impl fmt::Display for Doubt {
             Self::MaybeCount(t) => write!(
                 f,
                 "Beside it stands {t}. It can be a count, or the same size in another unit."
+            ),
+            Self::ByShape(sign) => write!(
+                f,
+                "The file does not name the sign {sign} here. It is read by its shape, and nothing else on the sheet confirms it: compare it with the drawing."
             ),
             Self::Circles { said, found } => write!(
                 f,

@@ -8,6 +8,7 @@ mod comments;
 mod enlarge;
 mod numbered;
 mod opaque;
+mod own_letters;
 mod packed;
 mod page;
 mod pen;
@@ -15,6 +16,7 @@ mod pen;
 pub mod picture;
 pub mod shapes;
 mod sight;
+mod sign_shape;
 pub mod sizes;
 mod unpack;
 mod upright;
@@ -171,6 +173,10 @@ impl Drawing {
         let (width, height) = (f64::from(width), f64::from(height));
         let font_missing = Arc::new(AtomicBool::new(false));
         let seen = Arc::clone(&font_missing);
+        let mut out = Page::new(width, height, self.has_expressions());
+        let substitutes = out.own_letters.substitutes.clone();
+        let usual = InterpreterSettings::default();
+        let resolver = Arc::clone(&usual.font_resolver);
         let settings = InterpreterSettings {
             render_content: RenderContent::PAGE,
             warning_sink: Arc::new(move |warning| {
@@ -178,9 +184,13 @@ impl Drawing {
                     seen.store(true, Ordering::Relaxed);
                 }
             }),
-            ..InterpreterSettings::default()
+            font_resolver: Arc::new(move |asked| {
+                let found = resolver(asked)?;
+                substitutes.add(&found.0);
+                Some(found)
+            }),
+            ..usual
         };
-        let mut out = Page::new(width, height, self.has_expressions());
         let start = page.initial_transform(true).to_kurbo();
         let area = Rect::new(0.0, 0.0, width, height);
         let cache = InterpreterCache::new();

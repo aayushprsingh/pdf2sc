@@ -18,6 +18,11 @@ A wrong unit makes a part 25.4 times too large or too small. So when a drawing d
 - **Two kinds of signs or more, and none for the other unit:** the unit is taken. Each size of the part begins with "check this:" and the signs. The report asks it in one row for all sizes, "Check the unit: ...", which is never cut off.
 - **The scale of the title block is enough alone,** as before: it says the same as the word would. But when another sign is against it, there is no part. Before, that sign was not looked at.
 - **Signs for both units, or too few:** no part. The first row says so, the next ones list the signs and why they are too few, and the first line sends the person to the option **Unit**.
+- **One clear sign is a guess** ([#188](https://github.com/mkinney/pdf2sc/issues/188)). When the way in which the numbers are written is the only sign, and nothing speaks for the other unit, the part is built in that unit with [every guess marked](188-asked-in-solidcraft.md#one-drop-one-part), as the owner has [decided for all guesses](https://github.com/mkinney/pdf2sc/issues/188#issuecomment-8187397863). Which sign is clear enough is proposed in the pull request that adds this line:
+  - `12`, `130` and `12,5`, or `.250` and `3/8`, in the numbers that the table asks for, unless the lines fit a scale only in the other unit. There 1:2.5, 1:12, 1:24, 1:25 and 1:48 count as a doubt too;
+  - `0.250` and `1.375` only when all lengths with a line, two or more, are drawn at one usual scale in inches and in inches only. This counts also when the title block names another scale: the report says that too.
+  - One tolerance, one thread or one size with a unit is never enough: a sheet in mm can name a thread of inches.
+  - With "Stop and tell me" there is no part, as before.
 - One kind of sign counts once, however often it is there. Numbers written in both ways speak for both units.
 - **One text is one sign.** The three rows about tolerances and the unit at a size are one kind together, because `±.005 IN` and `4.00" ±.005` are both at once. A size, a tolerance or a thread in a text that is a sign already does not count again.
 - **`1.375` is only a weak sign.** The issue names it for inches, but a program can write mm with three decimals too, as `7.000`. It counts for inches only beside two sizes such as `.250` or `3/8`. Alone it is still against mm: then there is no part.
@@ -26,6 +31,8 @@ A wrong unit makes a part 25.4 times too large or too small. So when a drawing d
 **The size of the paper is no sign.** A sheet of A4 or Letter says where it was printed, not in which unit it was drawn. It is used only as the true length of the lines, for the scale. A sheet that was printed smaller has no usual scale and gives no such sign.
 
 **The person's choice wins.** The importer has the option **Unit**: From the drawing (default), Inches, Millimeters. SolidCraft remembers options, so a choice can be left over from the drawing before. When the drawing names the other unit, alone or too, or a sign speaks for it, the part is built in the chosen one, and the first line of the report and each size say what is against it. For this the sheet is read once more without the choice, because the choice hides signs: in the wrong unit the scale of the title block fits nothing. When there is no part, the first line says it too. It sends the person back to the **Unit** alone only when the sheet, read without the choice, does not stop at the same reason. Else it names the Unit beside the other answer, when the PDF has to be opened again for that one. When the drawing names no unit and no strong sign speaks for the chosen one, the first line of a report with a part says so, "You chose inches; the drawing does not say its unit.", and a point of the report, which is there without a part too, names a weak sign for the other unit. A drawing in centimeters, meters or feet stays refused.
+
+**Measured for the one clear sign** on the sheets of this repository that name their unit, with that word taken away: it says the right unit on each sheet where it says one. The made-up sheets that can mislead, a sheet in inches with whole numbers at 1:25 among them, stay a question.
 
 **Measured** on the sheets of this repository that name one unit, with that word taken away: of 32 sheets the signs say the right unit for 10 and leave 22 open, and of the 266 of `tests/drawings/make.py --styles` they say it for 35 and leave 231 open. None says the wrong one. Real sheets of strangers were not measured.
 
@@ -46,6 +53,6 @@ A page without any text keeps the old words.
 
 ## Dropped
 
-- **One sign is enough.** Whole numbers alone stand on sheets in inches too.
+- **One sign is enough without a mark.** Whole numbers alone stand on sheets in inches too. So it is a guess, and the name of the part begins with "CHECK:".
 - **Asking the person at the import.** An importer has no question after its options.
 - **A unit by vote,** three signs against one: the one can be the right one.

@@ -11,6 +11,7 @@ The part of a version is also the text of its release. Before a version is tagge
 - Repaired: a thin three-cornered bar was built as a full square bar, without a word ([#78](https://github.com/mkinney/pdf2sc/issues/78)). A side that no view shows is a question now, so a plain plate in two views is refused too: it needs a third view, a step or a hole that goes through.
 - What is on the drawing is used, named, or a question, also small views, closed shapes and lines beside the views.
 - Works out what a shop sheet says without a number: `2X` at one of two equal places, `CENTERED`, the middle of a round at the outer end, a small round in several pieces, and a sheet without hidden lines. It says so under "Assumed".
+- Takes two arcs of one circle, such as both ends of a flange, for one round when only one of them has a size. When the file rounds its places so that their radii or middles differ, the size is marked "check this:". Only for arcs in full lines ([#188](https://github.com/mkinney/pdf2sc/issues/188)).
 - Works out the outer round of a bent wall from the wall and the inner radius, when both rounds have one middle ([#108](https://github.com/mkinney/pdf2sc/issues/108)).
 - A word or a count that the drawing contradicts is a question, also when every place has its size.
 - Several parts on one sheet: the panel lists the views with their numbers, and you type those of one part into the new field **Which views**. What you did not choose is named.

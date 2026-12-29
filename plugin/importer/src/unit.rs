@@ -1,8 +1,10 @@
 //! In which unit the part is built: the one that the person chose, the one that the drawing names, or the likely one, and then each
-//! number says "?? check this:". When the signs of the sheet disagree or are too few, there is no part.
+//! number says "?? check this:". When the way of writing numbers is the only sign, the unit is a guess, for who wants a part with
+//! guesses (tried.rs). When the signs of the sheet disagree or are too few, there is no part.
 //! Provenance: original code; the rules are in docs/decisions/187-unit-from-the-sheet.md. What the signs are stands in `reader/`.
 
 use crate::part::Why;
+use crate::tried::Doubt;
 use pdf2sc_plugin::measure::tidy;
 use pdf2sc_reader::sizes::{Both, Says, Sizes, Unit, UnitSigns};
 use pdf2sc_reader::{Page, Refusal};
@@ -15,6 +17,8 @@ pub struct Taken {
     pub doubt: Option<String>,
     /// The row of the report for all sizes, and the reason behind it.
     pub told: Option<[String; 2]>,
+    /// One sign alone says it.
+    pub is_guess: bool,
 }
 
 /// The unit that the person chose. It can be left over from the drawing before.
@@ -189,11 +193,18 @@ impl Choice {
             from: "person",
             told,
             doubt,
+            is_guess: false,
         }
     }
 }
 
-pub fn taken(page: &Page, sizes: &Sizes, choice: Option<&Choice>) -> Result<Taken, Why> {
+/// `on_doubt`: what the person wants when something is missing.
+pub fn taken(
+    page: &Page,
+    sizes: &Sizes,
+    choice: Option<&Choice>,
+    on_doubt: Doubt,
+) -> Result<Taken, Why> {
     if let Some(unit) = sizes.foreign {
         return Err(Why::new(format!(
             "it is in {unit}, and only mm and inches are read"
@@ -212,19 +223,21 @@ pub fn taken(page: &Page, sizes: &Sizes, choice: Option<&Choice>) -> Result<Take
             from: "drawing",
             doubt: None,
             told: sizes.both.as_ref().map(|b| both_row(b, unit, from)),
+            is_guess: false,
         });
     }
     if sizes.units.len() > 1 {
         return Err(refused("it names more than one unit", None));
     }
     let signs = page.unit_signs(sizes);
-    let unit = match signs.says() {
-        Says::Likely(unit) => unit,
+    let (unit, is_guess) = match signs.says() {
+        Says::Likely(unit) => (unit, false),
+        Says::Written(unit) if on_doubt == Doubt::Build => (unit, true),
         Says::Differ => {
             let line = "its signs for mm and for inches do not agree";
             return Err(refused(line, Some(&signs)));
         }
-        Says::TooFew => {
+        Says::TooFew | Says::Written(_) => {
             let line = "it does not say whether it is in mm or in inches";
             let mut why = refused(line, Some(&signs));
             if let Some(few) = too_few(&signs) {
@@ -238,11 +251,16 @@ pub fn taken(page: &Page, sizes: &Sizes, choice: Option<&Choice>) -> Result<Take
         "The drawing does not name its unit. It was taken as {its}: {}.",
         signs.of(unit).join("; ")
     );
-    let row = format!("Check the unit: the drawing does not name it. It was taken as {its}");
+    let row = if is_guess {
+        format!("Guess: the unit is {its}, by the way its numbers are written")
+    } else {
+        format!("Check the unit: the drawing does not name it. It was taken as {its}")
+    };
     Ok(Taken {
         unit,
         from: "default",
         doubt: Some(text.clone()),
         told: Some([row, text]),
+        is_guess,
     })
 }

@@ -124,6 +124,15 @@ impl Run {
         self.text.chars().any(|c| c.is_ascii_digit())
     }
 
+    /// The signs in `said`, a part of this run, that the file does not name: only their shape tells them.
+    pub fn by_shape(&self, said: &str, ground: &Ground) -> Vec<char> {
+        let is_one = |c: &char| {
+            let mut texts = self.from.iter().map(|t| &ground.texts[*t]);
+            said.contains(*c) && texts.any(|t| t.by_shape.contains(c))
+        };
+        ['Ø', '⌴', '⌵', '↧'].into_iter().filter(is_one).collect()
+    }
+
     /// `away`: how much farther before the number the sign stands than usual, in heights of the letters.
     pub fn put(&mut self, before: char, away: f64) {
         self.text.insert(0, before);

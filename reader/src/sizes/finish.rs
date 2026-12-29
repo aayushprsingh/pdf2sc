@@ -151,6 +151,15 @@ impl Whole<'_> {
     }
 }
 
+/// The first sign of a size that only its shape tells and that nothing on the sheet confirms: the size does not fit a known scale,
+/// and for a Ø no whole round is there either. What a note of the same text says is asked at the note.
+fn unproved(item: &Item, fits: Option<bool>, at_round: bool, ground: &Ground) -> Option<char> {
+    let in_note = |c: char| item.more.iter().any(|n| n.text.contains(c));
+    let mut signs = item.run.by_shape(&item.run.text, ground).into_iter();
+    let sign = signs.find(|c| !in_note(*c) && !(*c == 'Ø' && at_round));
+    sign.filter(|_| fits != Some(true))
+}
+
 /// The size of an item, and the circle that it stands at.
 pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(Point, f64)>) {
     let Item { run: r, main, .. } = item;
@@ -163,6 +172,7 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
     };
     whole.times(&mut main, got);
     let (mut points, mut fits, mut round_at) = (Vec::new(), None, None);
+    let mut at_round = false;
     if let Some(got) = got {
         let mut place = got.place;
         if got.next.is_some_and(|next| next - got.score < 0.25) {
@@ -184,6 +194,8 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
             }
         }
         fits = whole.fits(&mut main, &mut place);
+        let circle = place.circle.map(|c| &whole.drawn.circles[c]);
+        at_round = circle.is_some_and(|c| c.sweep > WHOLE);
         points = points_of(kind, &place, whole.drawn, whole.ground);
         if kind == Kind::Diameter && !points.is_empty() {
             round_at = circle_of(&place, whole.drawn).map(|(c, _)| (c.centre, c.radius));
@@ -197,6 +209,8 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
         main.doubt(Doubt::NotJoined);
     } else if fits == Some(false) {
         main.doubt(Doubt::DoesNotFit);
+    } else if let Some(sign) = unproved(item, fits, at_round, whole.ground) {
+        main.doubt(Doubt::ByShape(sign));
     }
     if r.odd && r.frame.is_none() {
         main.doubt(Doubt::OddSign);
