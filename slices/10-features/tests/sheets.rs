@@ -27,7 +27,7 @@ fn all(found: &Features<Any>) -> Vec<&Raised<Any>> {
 fn has(found: &Features<Any>, doubt: &Doubt) -> bool {
     all(found)
         .iter()
-        .any(|d| d.what == Any::Features(doubt.clone()))
+        .any(|d| d.what == pdf2sc_sheet::What::Doubt(Any::Features(doubt.clone())))
 }
 
 fn close(a: f64, b: f64) -> bool {
@@ -103,7 +103,12 @@ fn a_doubt_that_comes_in_goes_out_at_the_feature_that_was_made_of_it() {
     let out = features(&owned.sheet());
     assert!(lost(&open(&owned.sheet()), &open(&out), &[]).is_empty());
     let came = Any::Before("a 3 or an 8".into());
-    assert!(out.features[0].doubts().iter().any(|d| d.what == came));
+    assert!(
+        out.features[0]
+            .doubts()
+            .iter()
+            .any(|d| d.what == pdf2sc_sheet::What::Doubt(came.clone()))
+    );
 }
 
 #[test]

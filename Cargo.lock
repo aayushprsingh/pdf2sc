@@ -464,6 +464,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
+name = "pdf2sc-depth"
+version = "0.1.0"
+dependencies = [
+ "pdf2sc-features",
+ "pdf2sc-sheet",
+ "serde_json",
+]
+
+[[package]]
+name = "pdf2sc-features"
+version = "0.1.0"
+dependencies = [
+ "pdf2sc-sheet",
+ "serde_json",
+]
+
+[[package]]
 name = "pdf2sc-importer"
 version = "0.1.0"
 dependencies = [
@@ -497,6 +514,13 @@ dependencies = [
 [[package]]
 name = "pdf2sc-sheet"
 version = "0.1.0"
+
+[[package]]
+name = "pdf2sc-ties"
+version = "0.1.0"
+dependencies = [
+ "pdf2sc-sheet",
+]
 
 [[package]]
 name = "peniko"

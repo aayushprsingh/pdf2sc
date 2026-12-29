@@ -18,7 +18,15 @@ fn margin<T>(claim: &Claim<T, Doubt>) -> &'static str {
 }
 
 fn doubts<T>(claim: &Claim<T, Doubt>) -> String {
-    let names: Vec<&str> = claim.doubts().iter().map(|d| d.what.name()).collect();
+    let names: Vec<&str> = claim
+        .doubts()
+        .iter()
+        .filter_map(|d| match &d.what {
+            pdf2sc_sheet::What::Doubt(d) => Some(d.name()),
+            // A narrow margin is told by `margin()`.
+            pdf2sc_sheet::What::Narrow => None,
+        })
+        .collect();
     if names.is_empty() {
         "-".into()
     } else {

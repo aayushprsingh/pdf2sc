@@ -39,7 +39,10 @@ fn found(key: &Value) -> (Depths<Any>, usize) {
 
 fn has(out: &Depths<Any>, feature: usize, doubt: &Doubt) -> bool {
     let what = Any::from(doubt.clone());
-    out.depths[feature].doubts().iter().any(|d| d.what == what)
+    out.depths[feature]
+        .doubts()
+        .iter()
+        .any(|d| d.what == pdf2sc_sheet::What::Doubt(what.clone()))
 }
 
 fn close(a: Option<f64>, b: f64) -> bool {
@@ -85,7 +88,7 @@ fn words_and_view_that_differ_leave_it_open() {
     let differ = out.depths[1]
         .doubts()
         .iter()
-        .any(|d| matches!(&d.what, Any::Depth(what) if what.starts_with("WordsAndView")));
+        .any(|d| matches!(&d.what, pdf2sc_sheet::What::Doubt(Any::Depth(what)) if what.starts_with("WordsAndView")));
     assert!(differ, "{:?}", out.depths[1].doubts());
 }
 
@@ -120,7 +123,12 @@ fn a_depth_is_no_surer_than_its_feature() {
     let (out, gone) = found(&key);
     assert_eq!(gone, 0);
     let came = Any::Before("a 3 or an 8".into());
-    assert!(out.depths[0].doubts().iter().any(|d| d.what == came));
+    assert!(
+        out.depths[0]
+            .doubts()
+            .iter()
+            .any(|d| d.what == pdf2sc_sheet::What::Doubt(came.clone()))
+    );
 }
 
 #[test]

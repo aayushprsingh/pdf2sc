@@ -191,5 +191,13 @@ impl Pad {
 
 /// The names of the doubts of a claim.
 pub fn doubts<T>(claim: &Claim<T, Doubt>) -> Vec<&'static str> {
-    claim.doubts().iter().map(|d| d.what.name()).collect()
+    claim
+        .doubts()
+        .iter()
+        .filter_map(|d| match &d.what {
+            pdf2sc_sheet::What::Doubt(d) => Some(d.name()),
+            // A narrow margin is told by `margin()`.
+            pdf2sc_sheet::What::Narrow => None,
+        })
+        .collect()
 }

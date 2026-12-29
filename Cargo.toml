@@ -1,7 +1,7 @@
 # The reader and the importer (#166). `plugin/` is a package of its own, with its own lock file and its own release.
 [workspace]
 resolver = "3"
-members = ["reader", "plugin/importer", "sheet"]
+members = ["reader", "plugin/importer", "sheet", "slices/07-ties", "slices/10-features", "slices/10b-depth"]
 exclude = ["plugin"]
 
 [workspace.package]

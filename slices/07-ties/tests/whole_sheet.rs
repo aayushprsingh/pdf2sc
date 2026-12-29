@@ -51,7 +51,7 @@ fn a_number_that_is_not_as_long_as_its_line_is_marked_with_what_the_line_says() 
     assert_eq!(tie.value().fits, Some(false));
     assert_eq!(doubts(tie), ["not-as-long"]);
     let says = match &tie.doubts()[0].what {
-        pdf2sc_ties::Doubt::NotAsLong { line_says } => *line_says,
+        pdf2sc_sheet::What::Doubt(pdf2sc_ties::Doubt::NotAsLong { line_says }) => *line_says,
         _ => 0.0,
     };
     assert!((says - 40.0).abs() < 0.2);

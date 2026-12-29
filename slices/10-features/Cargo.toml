@@ -16,6 +16,3 @@ pdf2sc-sheet = { path = "../../sheet" }
 # The reader and the importer have it already. Only the example and the tests use it.
 [dev-dependencies]
 serde_json = "1"
-
-# Nobody uses the crate yet (#317), so it is a workspace of its own, as `sheet` is, and the Cargo.toml above stays as it is.
-[workspace]

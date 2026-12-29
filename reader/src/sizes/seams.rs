@@ -143,7 +143,12 @@ fn reading_of(run: usize, read: &Reading) -> Claim<pdf2sc_sheet::Reading, Doubt>
         holds: Holds::Here,
     };
     let others = read.others.iter().map(|o| one(o, None)).collect();
-    let mut claim = Claim::among(one(&read.text, read.value), others, Margin::Narrow);
+    let mut claim = Claim::among(
+        Slice::Statements,
+        one(&read.text, read.value),
+        others,
+        Margin::Narrow,
+    );
     for doubt in &read.doubts {
         claim.doubt(Slice::Statements, doubt.clone());
     }

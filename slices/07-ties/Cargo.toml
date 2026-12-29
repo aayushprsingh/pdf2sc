@@ -11,8 +11,3 @@ publish = false
 # One dependency: the seam types. Nothing from outside of this repository.
 [dependencies]
 pdf2sc-sheet = { path = "../../sheet" }
-
-# Nobody uses the crate yet (#314), so it is a workspace of its own, as `sheet` is, and the list of members in the Cargo.toml
-# above stays as it is. The pull request that gives it its first user makes it a member there and takes this table and
-# slices/07-ties/Cargo.lock away.
-[workspace]

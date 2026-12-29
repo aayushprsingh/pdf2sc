@@ -78,7 +78,7 @@ fn tied<D: Clone + From<Doubt>>(n: usize, f: &Found, is_drawn: bool) -> Claim<Ti
                 (None, false) => vec![at(None, false, None)],
                 (None, true) => Vec::new(),
             };
-            Claim::among(value, others, margin)
+            Claim::among(Slice::Ties, value, others, margin)
         }
         None => Claim::only(value),
     };
@@ -171,7 +171,7 @@ pub fn solve<D: Clone + From<Doubt>>(sheet: &Sheet<D>, steps: u64) -> Result<Sol
         let units = |points: Option<f64>| points.map(|p| 1.0 / p);
         let others: Vec<Option<f64>> = s.others.iter().map(|o| units(*o)).collect();
         let is_open = !others.is_empty();
-        let mut claim = Claim::among(units(s.scale), others, Margin::Narrow);
+        let mut claim = Claim::among(Slice::Settle, units(s.scale), others, Margin::Narrow);
         if s.scale.is_none() {
             claim.doubt(Slice::Settle, Doubt::NoScale.into());
         }
