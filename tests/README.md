@@ -4,6 +4,8 @@ Each drawing in this repository has a row here. No row, no drawing.
 
 Untidy made-up sheets, each with its known part, are made by one command and not kept here: [sheets/README.md](sheets/README.md).
 
+[ties/score.py](ties/score.py) scores on them which number belongs to which place, by the reader, by a second witness and by both together ([#301](https://github.com/mkinney/pdf2sc/issues/301)). First `cargo build --release --package pdf2sc-reader --example ties`, then `python3 -I tests/ties/score.py target/release/examples/ties`. It keeps no drawing.
+
 | File | What it shows | Source, figure and page | Licence |
 |---|---|---|---|
 | [../docs/page.png](../docs/page.png) | the web page with its example, a mounting plate in two views | made up, drawn by [web/example.py](../web/example.py); no real part | Apache-2.0, as this repository |
