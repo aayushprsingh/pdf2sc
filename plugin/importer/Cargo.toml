@@ -18,6 +18,11 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 pdf2sc-plugin = { path = "..", default-features = false }
 pdf2sc-reader = { path = "../../reader", features = ["picture"] }
+# The seam types and the crates of the slices that the new way joins (join/, #301): our own, and they depend on nothing else.
+pdf2sc-sheet = { path = "../../sheet" }
+pdf2sc-ties = { path = "../../slices/07-ties" }
+pdf2sc-features = { path = "../../slices/10-features" }
+pdf2sc-depth = { path = "../../slices/10b-depth" }
 serde_json = "1"
 png = "0.18"
 

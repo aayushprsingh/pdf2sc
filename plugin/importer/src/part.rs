@@ -85,6 +85,19 @@ pub struct Params {
     pub asked: BTreeMap<usize, Vec<String>>,
 }
 
+impl Params {
+    /// No size is a parameter: the part of the new way (join/) has its lengths as plain numbers.
+    pub fn none() -> Self {
+        Params {
+            all: Vec::new(),
+            names: Vec::new(),
+            values: Vec::new(),
+            checks: Vec::new(),
+            asked: BTreeMap::new(),
+        }
+    }
+}
+
 pub struct Built {
     pub params: Params,
     pub features: Vec<Feature>,

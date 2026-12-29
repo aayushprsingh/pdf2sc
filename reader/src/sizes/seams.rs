@@ -200,7 +200,29 @@ fn span_at(drawn: &Drawn, place: &Place) -> Option<usize> {
     place.pair.or(round.map(|c| pairs + c)).or(fan)
 }
 
+/// A mark at the end of a dimension line or of a leader, as slice 6 gets it: found from its shape alone, before any number is read.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EndMark {
+    pub tip: Point,
+    /// Out of the mark over its tip, one long.
+    pub way: Point,
+    pub long: f64,
+    /// A slash and no arrow: it points nowhere.
+    pub slash: bool,
+}
+
 impl Texts<'_> {
+    /// The end marks of the page. They belong to slice 1: no text has a say in them.
+    pub fn end_marks(&self) -> Vec<EndMark> {
+        let one = |a: &super::arrows::Arrow| EndMark {
+            tip: a.tip,
+            way: a.way,
+            long: a.long,
+            slash: a.slash,
+        };
+        self.arrows.all.iter().map(one).collect()
+    }
+
     /// Slice 3 in the seam types: each text with its box and its kind, in the order of the reader. Before the pieces of a
     /// callout are put together.
     pub fn runs(&self) -> Vec<pdf2sc_sheet::Run> {

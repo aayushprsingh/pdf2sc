@@ -49,6 +49,7 @@ pub const MODEL: Want = Want {
         thickness: None,
         doubt: AT_FIRST,
     },
+    way: crate::join::Way::Old,
 };
 pub const REVIEW: Want = Want {
     then: Then::Review,

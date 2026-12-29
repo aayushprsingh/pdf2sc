@@ -90,6 +90,26 @@ pub struct Tried {
     measures: String,
 }
 
+impl Tried {
+    /// A part that was not made by `part`: that of the new way (join/). `its`: the unit of the drawing.
+    pub fn of(said: Said, unit: Named, built: Built, guesses: Guesses, its: Unit) -> Self {
+        let [low, high] = built.solid.ends;
+        let long = [0, 1, 2].map(|k| tidy((high[k] - low[k]) / its.factor(), 3).to_string());
+        Tried {
+            said,
+            unit,
+            built,
+            guesses,
+            measures: format!("{} {}", long.join(" x "), its.sign()),
+        }
+    }
+
+    /// Its box: `100 x 10 x 60 mm`.
+    pub fn measures(&self) -> &str {
+        &self.measures
+    }
+}
+
 fn made(read: Read, asides: &[Aside]) -> Result<Tried, Why> {
     let (said, unit) = (Said::new(&read), read.unit_named());
     let mut guesses = read.guesses.clone();

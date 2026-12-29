@@ -59,6 +59,11 @@ impl Named {
         Named { word, note }
     }
 
+    /// Does it say "check this"?
+    pub fn is_marked(&self) -> bool {
+        self.note.starts_with(CHECK)
+    }
+
     /// Puts it into a design, before all other parameters.
     pub fn put(&self, design: &mut Value) {
         let all = design["params"].as_array().into_iter().flatten();

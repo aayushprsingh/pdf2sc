@@ -106,7 +106,7 @@ pub use no_sizes::NoSizes;
 pub use read::{places_of, sizes_of, statements_of, texts_of, ties_of};
 pub use reading::About;
 pub use scale::{Scale, State};
-pub use seams::{Places, Statements, Texts, Ties};
+pub use seams::{EndMark, Places, Statements, Texts, Ties};
 pub use speaks::{asks_for_shape, speaks_of_shape};
 pub use statement::{For, Rule};
 pub use title::{Field, Title};

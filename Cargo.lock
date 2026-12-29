@@ -484,8 +484,12 @@ dependencies = [
 name = "pdf2sc-importer"
 version = "0.1.0"
 dependencies = [
+ "pdf2sc-depth",
+ "pdf2sc-features",
  "pdf2sc-plugin",
  "pdf2sc-reader",
+ "pdf2sc-sheet",
+ "pdf2sc-ties",
  "png",
  "serde_json",
  "wit-bindgen",

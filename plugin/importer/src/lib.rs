@@ -41,6 +41,7 @@ mod holes;
 mod holes_tests;
 #[cfg(test)]
 mod in_line_tests;
+pub mod join;
 mod kept;
 #[cfg(test)]
 mod let_pass_tests;
@@ -115,6 +116,8 @@ pub struct Want {
     /// None: from the drawing.
     pub unit: Option<Unit>,
     pub answers: Answers,
+    /// Which way the drawing goes (join/). The form of plugin.json has no field for it: a person gets the old way.
+    pub way: join::Way,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -146,6 +149,7 @@ impl Want {
                 _ => None,
             },
             answers: Answers::new(&options),
+            way: join::Way::new(word("way")),
         }
     }
 }
@@ -274,6 +278,23 @@ pub fn open(
         (Ok(read), Then::Model) => {
             let before = report::Said::new(&read);
             let (typed, made) = tried(read, want.answers, &report.asides);
+            let made = match (want.way, &sizes) {
+                (join::Way::Old, _) | (_, Err(_)) => made,
+                (way, Ok(sizes)) => {
+                    let on_doubt = want.answers.doubt;
+                    let choice = choice.as_ref().ok().and_then(Option::as_ref);
+                    let new =
+                        join::new_way(&page, sizes, &source, choice, on_doubt, &report.asides);
+                    if way == join::Way::New {
+                        new.part.map_err(|stop| Why {
+                            about: format!("It stops at slice {}: {}.", stop.slice, stop.why),
+                            ..Why::new("the new way of reading gives no part")
+                        })
+                    } else {
+                        join::both::both(made, new).0
+                    }
+                }
+            };
             report.typed = typed;
             let made = made.and_then(|tried| {
                 let with = built(&tried, Some(name), &|more| whole(more, None), host)?;

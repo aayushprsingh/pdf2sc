@@ -4,10 +4,11 @@
 
 use crate::odd_size::LeftOut;
 use crate::part::{Built, Why};
-use crate::points::{LEFT, LOOK, Points};
+use crate::points::{LEFT, LOOK, Points, ROW};
 use crate::rows::assumed;
 use crate::thoughts::large;
 use crate::words::plain;
+use pdf2sc_plugin::short;
 use pdf2sc_plugin::sketches::check_title;
 
 /// The reason of the builder that is about lines in one view, which it names.
@@ -40,6 +41,8 @@ pub struct Guesses {
     pub of_the_sheet: bool,
     /// A text of the sheet asks for a hole or another shape that is not in the part (texts.rs).
     pub lacks: bool,
+    /// What the slices of the new way doubt (join/), each as one sentence. Each has its row, and the part says CHECK.
+    pub join: Vec<String>,
 }
 
 /// Why the views alone make no part, behind "Built as one flat plate".
@@ -127,6 +130,9 @@ impl Guesses {
     /// The rows that come before all others, each short enough to be read whole.
     pub fn rows(&self, odd: Option<&str>) -> Points {
         let mut out = Points::default();
+        for doubt in &self.join {
+            out.add(LOOK, "check", &short(doubt, ROW), doubt);
+        }
         if let Some(its) = &self.left_out {
             let more = its.whole();
             let row = format!(
@@ -196,6 +202,7 @@ impl Guesses {
         let is_sure = self.all(built.odd.as_deref()).is_empty()
             && !self.of_the_sheet
             && !self.lacks
+            && self.join.is_empty()
             && built.params.asked.is_empty()
             && !built.assumed.iter().any(is_assumed);
         if is_sure {
