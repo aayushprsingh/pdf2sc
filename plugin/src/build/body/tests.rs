@@ -277,3 +277,28 @@ fn a_size_that_fits_no_scale_is_named_and_the_others_still_say_it() {
     assert_eq!(fit.by, 0.5);
     assert_eq!(fit.against, [4]);
 }
+
+#[test]
+fn a_view_with_a_circle_around_it_is_as_wide_as_it_is_high() {
+    // A flange from its side, and its end with holes beside the axis: only the side view has the diameter.
+    let side = View::new(rectangle(100.0, 100.0, 60.0, 80.0), &[]);
+    let holes = [[400.0, 110.0], [400.0, 170.0]].map(|at| circle_at(at, 5.0));
+    let end = View::new(
+        Vec::new(),
+        &[circle_at([400.0, 140.0], 40.0), holes[0], holes[1]],
+    );
+    let long = length(0, 30.0, [100.0, 80.0], [160.0, 80.0]);
+    let body = body_of(
+        &[side, end],
+        &[long, diameter(1, 40.0, [80.0, 140.0], 40.0)],
+        None,
+    );
+    assert_eq!(body.kind, Some(Kind::Turned));
+    assert_eq!(body.state(), State::Sure);
+    assert_eq!(body.mm(), Some([30.0, 40.0, 40.0]));
+    let block = body.candidates.iter().find(|c| c.kind == Kind::Prismatic);
+    assert_eq!(
+        block.and_then(Candidate::sorted),
+        Some(vec![30.0, 40.0, 40.0])
+    );
+}

@@ -5,7 +5,7 @@
 
 use super::super::Given;
 use super::super::outer::outer_loop;
-use super::super::page::{View, dist};
+use super::super::page::{Arc, View, near};
 use super::axes::Axes;
 use super::extent::{Claim, How, SAME, long};
 use crate::file::Unit;
@@ -73,13 +73,18 @@ impl Candidate {
     }
 }
 
-/// A view of nothing but whole circles about one middle.
-pub fn is_round(v: &View) -> bool {
-    let Some(first) = v.arcs.first() else {
-        return false;
+/// The whole circle that goes around a view: such a view is as wide as it is high, whatever stands inside.
+pub fn rim(v: &View) -> Option<&Arc> {
+    let around = |c: &&Arc| {
+        let at = |end: f64, k: usize, sign: f64| near(c.centre[k] + sign * c.radius, end, 1.0);
+        c.whole() && at(v.x0, 0, -1.0) && at(v.x1, 0, 1.0) && at(v.y0, 1, -1.0) && at(v.y1, 1, 1.0)
     };
-    let about = |c: &super::super::page::Arc| c.whole() && dist(c.centre, first.centre) < 0.6;
-    v.lines.is_empty() && v.arcs.iter().all(about)
+    v.arcs.iter().find(around)
+}
+
+/// A view of nothing but whole circles inside one: the end of a turned part, also of one with holes beside its axis.
+pub fn is_round(v: &View) -> bool {
+    rim(v).is_some() && v.lines.is_empty() && v.arcs.iter().all(Arc::whole)
 }
 
 /// A view that shows no more than an edge: one plain rectangle.

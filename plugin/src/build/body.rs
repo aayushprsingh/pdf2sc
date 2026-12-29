@@ -22,7 +22,7 @@ use super::{Given, Res};
 use crate::file::{File, Unit};
 use axes::{Axes, axes, ends};
 use extent::{Claim, How, Lines, Number, claim, numbers};
-use kinds::{Candidate, Kind, Seen, candidates, chosen};
+use kinds::{Candidate, Kind, Seen, candidates, chosen, rim};
 use scale::{Fit, fit};
 
 /// How sure the outer body is.
@@ -123,9 +123,16 @@ pub fn of_views(views: &[View], sizes: &[&Given], thick: Option<&Given>, unit: U
     let mut claims = Vec::new();
     for axis in 0..axes.count {
         let (mut said, mut drawn): (Vec<Number>, Vec<Lines>) = (Vec::new(), Vec::new());
-        for (v, k) in axes.ways(axis) {
+        // A view with a circle around it is as wide as it is high: what says one of its two lengths says the other.
+        let equal = views.iter().zip(&axes.of);
+        let equal = equal.filter(|(v, of)| rim(v).is_some() && of.contains(&axis));
+        let mut same: Vec<usize> = equal.flat_map(|(_, of)| *of).collect();
+        same.push(axis);
+        same.sort_unstable();
+        same.dedup();
+        for (v, k) in same.iter().flat_map(|a| axes.ways(*a)) {
             let its = numbers(&views[v], k, sizes);
-            across[v][k] = its.iter().any(|n| n.round);
+            across[v][k] |= its.iter().any(|n| n.round);
             said.extend(its);
             let [low, high] = ends(&views[v], k);
             let lines = scales[v].as_ref().filter(|f| f.sure);

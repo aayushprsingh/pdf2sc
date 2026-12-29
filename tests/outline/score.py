@@ -63,8 +63,10 @@ def main():
         truth = json.loads(pathlib.Path(m["sheet"]).with_suffix(".truth.json").read_text(encoding="utf-8"))
         body = g.get("body")
         part = "part" in g
+        # What the builder makes today, to see how often the body would speak against it.
+        built = sorted(b - a for a, b in zip(*g["part"]["box"])) if part else None
         rows.append({**{k: m[k] for k in ("name", "part", "style", "seed")}, "state": state(body, truth), "body": body,
-                     "builds": part, "why": g.get("no_part", {}).get("rule", g.get("refused", ""))})
+                     "builds": part, "built": built, "truth": truth.get("box_mm"), "why": g.get("no_part", {}).get("rule", g.get("refused", ""))})
     (out / f"given-{said.given}.json").write_text(json.dumps(rows), encoding="utf-8")
     count = collections.Counter(r["state"] for r in rows)
     print(f"the outer body of {len(rows)} sheets, told {('nothing', 'texts', 'views', 'ties')[said.given]}:")
@@ -72,6 +74,12 @@ def main():
     # Where the builder gives no part today, and the outer size is known all the same.
     alone = collections.Counter(r["state"] for r in rows if not r["builds"])
     print(f"\nof {sum(alone.values())} sheets without a part:", ", ".join(f"{s} {alone[s]}" for s in STATES if alone[s]))
+    # The body as a second witness of the part that the builder makes: where both are there, do their boxes agree?
+    both = [r for r in rows if r["built"] and r["body"] and r["body"].get("mm")]
+    differ = [r for r in both if any(abs(a - b) > NEAR for a, b in zip(sorted(r["body"]["mm"]), r["built"]))]
+    print(f"\nthe part of the builder and the body: {len(both)} sheets have both, {len(differ)} differ")
+    for r in differ:
+        print(f"  {r['name']}: built {r['built']}, body {sorted(r['body']['mm'])} ({r['body']['state']}), truth {r['truth']}")
     by_style = collections.defaultdict(collections.Counter)
     for r in rows:
         by_style[r["style"]][r["state"]] += 1
