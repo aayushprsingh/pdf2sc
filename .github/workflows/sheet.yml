@@ -1,14 +1,13 @@
-# The crate `sheet` (#301): the types between the slices; the list that says which file of today is in which slice; and the
-# script that gathers one file for each change.
-# The crate is a workspace of its own until it has its first user. Then its steps go into ci.yml, and this file goes.
+# The list that says which file of today is in which slice (#301), and the script that gathers one file for each change.
+# The crate `sheet` is a member of the workspace since the reader uses it: the job `open` of ci.yml builds and tests it.
 # No required check: it starts only for a change of these files.
 name: Sheet
 on:
   push:
     branches: [main]
-    paths: ["sheet/**", "slices/**", "scripts/*one_slice.py", "scripts/*gather.py", ".github/workflows/sheet.yml"]
+    paths: ["slices/**", "scripts/*one_slice.py", "scripts/*gather.py", ".github/workflows/sheet.yml"]
   pull_request:
-    paths: ["sheet/**", "slices/**", "scripts/*one_slice.py", "scripts/*gather.py", ".github/workflows/sheet.yml"]
+    paths: ["slices/**", "scripts/*one_slice.py", "scripts/*gather.py", ".github/workflows/sheet.yml"]
 permissions: {contents: read}
 jobs:
   sheet:
@@ -19,13 +18,3 @@ jobs:
         with: {persist-credentials: false}
       - run: python3 scripts/test_one_slice.py
       - run: python3 scripts/test_gather.py
-      - name: Install Rust
-        run: |
-          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
-          rustup default 1.99.1
-      - run: cargo fmt --check
-        working-directory: sheet
-      - run: cargo clippy --locked --all-targets -- -D warnings
-        working-directory: sheet
-      - run: cargo test --locked
-        working-directory: sheet

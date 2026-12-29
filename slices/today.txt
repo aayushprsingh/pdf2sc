@@ -45,4 +45,5 @@
 
 road plugin/importer/src: component.rs lib.rs part.rs saved.rs sheet.rs sizes.rs tried.rs
 road plugin/src/build: given.rs mod.rs plan.rs
-road reader/src/sizes: doubt.rs geometry.rs ground.rs mod.rs near.rs read.rs
+road reader/src/sizes: doubt.rs geometry.rs ground.rs mod.rs near.rs read.rs read_steps.rs seams.rs
+road reader/tests: seams.rs

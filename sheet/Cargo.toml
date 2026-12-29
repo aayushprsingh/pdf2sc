@@ -1,15 +1,11 @@
 [package]
 name = "pdf2sc-sheet"
 description = "The types that go from slice to slice on the way from a drawing to a part, and the claim that carries each doubt"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.95"
-license = "Apache-2.0"
-repository = "https://github.com/mkinney/pdf2sc"
-publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
 
 # No dependency, and none is wanted: every slice depends on this crate.
-
-# Nobody uses the crate yet (#301), so it is a workspace of its own and the list of members in the Cargo.toml above stays as it
-# is. The pull request that gives it its first user makes it a member there and takes this table and sheet/Cargo.lock away.
-[workspace]

@@ -489,9 +489,14 @@ dependencies = [
  "flate2",
  "hayro",
  "hayro-interpret",
+ "pdf2sc-sheet",
  "serde_json",
  "skrifa 0.50.0",
 ]
+
+[[package]]
+name = "pdf2sc-sheet"
+version = "0.1.0"
 
 [[package]]
 name = "peniko"
