@@ -127,7 +127,10 @@ pub fn goes_on(s: &Given, c: &Arc) -> bool {
 
 /// Whether an arc is the outside of a thread, which is drawn thin around its hole; or a line its leader.
 fn round_thread(t: &Threaded, c: &Arc) -> bool {
-    dist(t.middle, c.centre) < 1.0 && t.drawn - 0.6 < c.radius && c.radius < t.outside + 0.6
+    t.side.is_none()
+        && dist(t.middle, c.centre) < 1.0
+        && t.drawn - 0.6 < c.radius
+        && c.radius < t.outside + 0.6
 }
 
 pub fn leads_to_thread(t: &Threaded, (a, b): Line) -> bool {

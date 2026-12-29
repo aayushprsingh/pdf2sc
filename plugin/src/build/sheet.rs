@@ -102,6 +102,8 @@ pub enum Marked {
     Round(usize, f64, P, f64),
     /// Which size, and how thick the part is towards the eye, in mm: no view shows it.
     Thick(usize, f64),
+    /// A hole seen only from the side: which size, its radius in mm, and `(view, across_k, middle)`.
+    Side(usize, f64, Vec<(usize, usize, f64)>),
 }
 
 /// The view that is a section: what stands on the side of the eye, from `at` on along the axis, is cut away in it.
@@ -130,7 +132,10 @@ pub struct Sheet {
 impl Marked {
     pub fn size(&self) -> usize {
         match self {
-            Marked::Length(size, ..) | Marked::Round(size, ..) | Marked::Thick(size, _) => *size,
+            Marked::Length(size, ..)
+            | Marked::Round(size, ..)
+            | Marked::Thick(size, _)
+            | Marked::Side(size, ..) => *size,
         }
     }
 }
@@ -182,6 +187,33 @@ impl Sheet {
             section,
             asked: Vec::new(),
         }
+    }
+
+    pub(super) fn with_side_holes(
+        &mut self,
+        holes: &[super::side_holes::SideHole],
+        sizes: &[Given],
+    ) {
+        if holes.is_empty() {
+            return;
+        }
+        let mut by_size: Vec<usize> = holes.iter().map(|h| h.size).collect();
+        by_size.sort_unstable();
+        by_size.dedup();
+        self.sizes.retain(|m| !by_size.contains(&m.size()));
+        for size in by_size {
+            let Some(s) = sizes.iter().find(|s| s.size == size) else {
+                continue;
+            };
+            let sides: Vec<(usize, usize, f64)> = holes
+                .iter()
+                .filter(|h| h.size == size)
+                .flat_map(|h| h.sides.iter().map(|sw| (sw.view, sw.across_k, sw.middle)))
+                .collect();
+            self.sizes.push(Marked::Side(size, s.value * 0.5, sides));
+        }
+        self.threads
+            .extend(super::side_drill::threaded(holes, sizes));
     }
 }
 

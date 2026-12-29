@@ -157,7 +157,9 @@ pub fn sheet(kept: &Kept, plan: &Plan, design: &[crate::design::Parameter]) -> S
             found::Found::Ours(p) | found::Found::Maybe(p) => p.value,
             _ => None,
         };
-        if let (Marked::Round(_, radius, ..), Some(value)) = (mark, value) {
+        if let (Marked::Round(_, radius, ..) | Marked::Side(_, radius, _), Some(value)) =
+            (mark, value)
+        {
             *radius = value / 2.0;
         }
     }

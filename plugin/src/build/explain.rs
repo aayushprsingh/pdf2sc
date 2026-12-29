@@ -7,6 +7,8 @@ use super::look_thread::Threaded;
 use super::outer::Loop;
 use super::page::{Line, P, dist, near};
 use super::places::Solver;
+use super::side_drill::explains;
+use super::side_holes::SideHole;
 use super::sides::{runs, toward};
 use super::{Res, stop};
 
@@ -92,6 +94,7 @@ pub fn hidden_too(
     floors: &[Floor],
     windows: &[(usize, Vec<P>)],
     threads: &[Threaded],
+    side_holes: &[SideHole],
 ) -> Res<()> {
     let views = solver.views;
     for (n, view) in views.iter().enumerate() {
@@ -118,13 +121,23 @@ pub fn hidden_too(
             }
             places.extend(floors.iter().filter_map(|f| floor_at(solver, f, n, k)));
             let in_thread = |t: &Threaded| {
+                if let Some(side_k) = t.side {
+                    let off = (t.middle[side_k] - a[k]).abs();
+                    return t.view == n
+                        && k == side_k
+                        && t.drawn - 0.6 < off
+                        && off < t.outside + 0.6;
+                }
                 let ways = runs(views[t.view].role);
                 (0..2).filter(|j| ways[*j].0 == axis).any(|j| {
                     let off = (solver.on(t.view, j, t.middle[j]).1 - at).abs();
                     t.drawn - 0.6 < off && off < t.outside + 0.6
                 })
             };
-            if !places.iter().any(|p| near(*p, at, 0.6)) && !threads.iter().any(in_thread) {
+            if !places.iter().any(|p| near(*p, at, 0.6))
+                && !threads.iter().any(in_thread)
+                && !explains(side_holes, n, k, a[k])
+            {
                 return Err(stop(
                     "dashed lines that no round and no outline explains",
                     view.called(),

@@ -153,3 +153,26 @@ fn one_size_for_equal_rounds_is_one_question_and_the_answer_builds_the_part() {
     let text = told(&d.file());
     assert!(text.starts_with("Will be built: "), "{text}");
 }
+
+fn at_walls(r: f64, text: &'static str) -> Drawing {
+    let mut d = plate(r, 0.0, 1.0);
+    d.notes.push((text, "thread", [470.0, Y + 60.0]));
+    d
+}
+
+#[test]
+fn a_note_at_the_dashed_walls_is_the_one_of_the_circle_that_another_view_shows() {
+    let text = told(&at_walls(3.75, "M3 THRU").file());
+    assert!(text.starts_with("Will be built: "), "{text}");
+    assert!(text.contains("for the thread M3x0.5, drilled"), "{text}");
+}
+
+#[test]
+fn a_thread_with_a_depth_at_the_dashed_walls_of_a_hole_with_its_size_stays_a_note() {
+    let mut d = at_walls(7.5, "M6 12 DEEP");
+    let c = [X + 90.0, Y + 60.0];
+    d.sizes
+        .push(round("diameter", 5.0, c, 7.5, ALL).words("THRU"));
+    let text = told(&d.file());
+    assert!(text.starts_with("Will be built: "), "{text}");
+}

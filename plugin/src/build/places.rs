@@ -187,18 +187,17 @@ impl<'a> Solver<'a> {
     pub fn view_of(&self, p: P, q: P, k: usize) -> Option<usize> {
         let has = |v: &View, value: f64| {
             let straight = |(a, b): &(P, P)| near(a[k], b[k], 0.05) && near(a[k], value, 0.4);
+            let arc = |c: &Arc| near(c.centre[k], value, 0.4);
             v.lines
                 .iter()
                 .chain(&v.dashed)
                 .chain(&v.middles)
                 .any(straight)
-                || v.arcs
-                    .iter()
-                    .chain(&v.dashed_arcs)
-                    .any(|c| near(c.centre[k], value, 0.4))
+                || v.arcs.iter().chain(&v.dashed_arcs).any(arc)
                 || v.lines
                     .iter()
                     .any(|(a, b)| near(a[k], value, 0.4) || near(b[k], value, 0.4))
+                || super::side_drill::between_dashed(v, k, value)
         };
         let away = |v: &View| {
             let (low, high, at) = if k == 0 {
@@ -209,7 +208,7 @@ impl<'a> Solver<'a> {
             (low - at).max(at - high).max(0.0)
         };
         let fits = (0..self.views.len())
-            .filter(|i| has(&self.views[*i], p[k]) && has(&self.views[*i], q[k]));
+            .filter(|&i| has(&self.views[i], p[k]) && has(&self.views[i], q[k]));
         fits.min_by(|a, b| away(&self.views[*a]).total_cmp(&away(&self.views[*b])))
     }
 

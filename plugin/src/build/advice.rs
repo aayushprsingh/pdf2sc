@@ -107,6 +107,9 @@ pub fn advice(rule: &str) -> &'static str {
         "a thread that fits no group of equal holes" => {
             "How many holes have it? Write it into the note on the web page, such as 4X, or mark one of the holes there as a diameter, with its drill."
         }
+        "a hole that is seen only from the side" => {
+            "No view shows its circle, and the dashed lines in the views do not give one clear through hole. Add a view that shows it as a circle, or mark it clearly in two views."
+        }
         PIECES => {
             "The file has this hole with a gap or as pieces that do not meet, and the builder takes only a whole circle for a hole. A size on the web page does not help here: it needs a PDF that has the circle whole. Or draw the part with the sizes as parameters."
         }

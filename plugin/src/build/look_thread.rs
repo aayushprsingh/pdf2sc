@@ -44,6 +44,9 @@ pub struct Threaded {
     pub outside: f64,
     /// The least and the greatest radius in mm that a drawing may give it.
     pub radius: [f64; 2],
+    /// When the hole is seen only from the side in `view`, the paper axis across its walls.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<usize>,
 }
 
 impl Threaded {
@@ -69,6 +72,7 @@ pub fn threaded(views: &[View], sizes: &[Given]) -> Vec<Threaded> {
                 drawn: arc.radius,
                 outside: 1.1 * arc.radius * tap.major / s.value,
                 radius: shown_as(tap),
+                side: None,
             };
             out.extend(equal(v, arc, |_| true).into_iter().map(one));
         }
@@ -104,7 +108,7 @@ pub fn in_place(sheet: &Sheet, scale: f64) -> Result<(), String> {
 
 /// How far the thread at this place of a view goes from its middle, in points; 0 where none is.
 pub fn reach(sheet: &Sheet, view: usize, middle: P, scale: f64) -> f64 {
-    let here = |t: &&Threaded| t.view == view && dist(t.middle, middle) < 1.5;
+    let here = |t: &&Threaded| t.side.is_none() && t.view == view && dist(t.middle, middle) < 1.5;
     let all = sheet.threads.iter().filter(here);
     all.map(|t| t.radius[1] * scale).fold(0.0, f64::max)
 }
@@ -117,7 +121,7 @@ pub fn walls(sheet: &Sheet, view: usize, scale: f64, seen: &Lines) -> Lines {
             _ => None,
         })
     };
-    let here = |t: &&Threaded| t.view == view;
+    let here = |t: &&Threaded| t.side.is_none() && t.view == view;
     let mut arcs = Vec::new();
     for t in sheet.threads.iter().filter(here) {
         let is = |c: &&super::page::Arc| {
@@ -138,6 +142,17 @@ impl Hole<'_> {
     /// The line at the wall of the built hole; None when it is no line of this thread.
     fn moved(&self, line: &Line, view: &View) -> Option<Line> {
         let k = (0..2).find(|k| near(line.0[*k], line.1[*k], 0.05))?;
+        if let Some(side_k) = self.thread.side {
+            if k != side_k {
+                return None;
+            }
+            let off = line.0[k] - self.thread.middle[k];
+            let by = self.built * off.signum() - off;
+            let mut out = *line;
+            out.0[k] += by;
+            out.1[k] += by;
+            return self.has(off.abs()).then_some(out);
+        }
         let (axis, at) = place_on(view, k, line.0[k]);
         let from = self.from.view();
         let j = (0..2).find(|j| runs(from.role)[*j].0 == axis)?;
@@ -154,6 +169,7 @@ impl Hole<'_> {
 /// this line as it is drawn; then it stays. `scale`: points for a mm.
 pub fn as_built(
     on: &Lines,
+    view_idx: usize,
     view: &View,
     sheet: &Sheet,
     scale: f64,
@@ -161,7 +177,9 @@ pub fn as_built(
 ) -> Lines {
     let hole = |thread: &'_ Threaded| {
         let radius = sheet.sizes.iter().find_map(|m| match m {
-            Marked::Round(size, r, ..) if *size == thread.size => Some(r * scale),
+            Marked::Round(size, r, ..) | Marked::Side(size, r, _) if *size == thread.size => {
+                Some(r * scale)
+            }
             _ => None,
         });
         Some((thread.view, radius?))
@@ -184,7 +202,8 @@ pub fn as_built(
     let look = |v: &View| toward(v.role).0;
     let (above, beside): (Vec<&Hole>, Vec<&Hole>) = holes
         .iter()
-        .partition(|h| look(&h.from.view()) == look(view));
+        .filter(|h| h.thread.side.is_none() || h.thread.view == view_idx)
+        .partition(|h| h.thread.side.is_none() && look(&h.from.view()) == look(view));
     for c in &mut out.arcs {
         let at = |h: &&&Hole| dist(c.centre, h.thread.middle) < 1.0 && h.has(c.radius);
         if let Some(h) = above.iter().find(at) {
