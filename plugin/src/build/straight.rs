@@ -237,4 +237,30 @@ mod tests {
         assert!(!with([sketch("XY"), solid("solid.revolve", json!({}))]));
         assert!(plane_of(&[]).is_none());
     }
+
+    /// A view of 90 x 60 points with one edge, hidden from this side only, 30 points from its left.
+    #[test]
+    fn a_view_has_the_line_of_each_edge_and_no_other() {
+        let is = |seen: &[i64], hidden: &[i64], bare: bool| {
+            let at = |all: &[i64]| -> Vec<[i64; 4]> {
+                let all = all.iter().map(|x| x * 100);
+                all.map(|x| [x, 0, x, 6000]).collect()
+            };
+            let view = json!({"side": 0, "bounds": [0.0, 0.0, 90.0, 60.0], "seen": [at(seen), []],
+                "hidden": [at(hidden), []], "middles": [[], []]});
+            let shown: Shown = serde_json::from_value(view).unwrap();
+            let edge = Edge {
+                at: 30.0,
+                seen: None,
+                hidden: Some(true),
+                inside: false,
+            };
+            fits(&shown, 0, &[edge], bare)
+        };
+        assert!(is(&[0, 90], &[30], false));
+        assert!(!is(&[0, 90], &[], true));
+        assert!(!is(&[0, 90], &[30, 50], false));
+        assert!(!is(&[0, 50, 90], &[30], false));
+        assert!(!is(&[0, 30, 90], &[], false));
+    }
 }

@@ -40,9 +40,12 @@ fn is_built(d: &Drawing, right: &str, only: bool, volume: f64) {
     }
 }
 
+/// A question, not a part that is refused because it does not look like its sheet.
 fn is_asked(d: &Drawing) {
     let (summary, got) = made(d, Value::Null, json!({}));
-    assert!(got.is_none(), "{summary}");
+    let asks = ["first or third angle", "is it a flat plate?"];
+    let asks = asks.iter().any(|words| summary.contains(words));
+    assert!(got.is_none() && asks, "{summary}");
 }
 
 #[test]
@@ -69,12 +72,15 @@ fn without_these_lines_the_plate_is_asked_about_and_a_yes_makes_the_part() {
 }
 
 #[test]
-fn views_that_fit_no_projection_stay_a_question() {
+fn views_that_fit_no_projection_make_no_part() {
     // From above as in third angle, from the side as in first.
-    is_asked(&dashed(angle(true, &[6.0], &[]), &[], &[34.0]));
+    let d = dashed(angle(true, &[6.0], &[]), &[], &[34.0]);
+    assert!(made(&d, Value::Null, json!({})).1.is_none());
     // One more line than the part has: a full one, and a dashed one.
     is_asked(&angle(true, &[6.0, 30.0], &[34.0]));
-    is_asked(&dashed(angle(true, &[6.0], &[34.0]), &[30.0], &[]));
+    let mut d = plate(true);
+    d.dashed.push([400.0, 100.0, 400.0, 130.0]);
+    is_asked(&d);
 }
 
 /// A plate of 80 x 40 x 10 mm in three views, 3 points for a mm. `long`: with a long hole of 20 x 8 mm, whose round ends run into its
