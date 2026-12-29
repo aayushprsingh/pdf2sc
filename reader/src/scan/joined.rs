@@ -7,7 +7,7 @@ use crate::shapes::Point;
 use std::f64::consts::TAU;
 
 /// Under another line the gap can be so many times as wide as elsewhere. Next to an edge a line for a size leaves a gap of paper on purpose.
-const OVER: f64 = 2.5;
+const OVER: f64 = 4.5;
 
 /// Where a line begins and ends along the way of its own fit.
 struct Reach {

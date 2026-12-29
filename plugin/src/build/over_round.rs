@@ -17,6 +17,12 @@ pub fn outermost(c: &Arc, k: usize) -> impl Iterator<Item = f64> + use<> {
     })
 }
 
+/// Whether a round of this view goes farthest to a side here.
+pub fn ends_at(v: &View, k: usize, value: f64) -> bool {
+    let is = |c: &Arc| outermost(c, k).any(|at| near(at, value, 0.4));
+    v.arcs.iter().any(is)
+}
+
 /// Along which way of the paper a length runs, and from where to where.
 fn along(s: &Given) -> Option<(usize, P)> {
     let (Kind::Length, &[p, q]) = (s.kind, s.points.as_slice()) else {

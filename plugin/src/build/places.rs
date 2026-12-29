@@ -5,7 +5,7 @@
 
 use super::lack::Open;
 use super::num::{Num, sizes_in};
-use super::over_round::outermost;
+use super::over_round::ends_at;
 use super::page::{Arc, P, View, dist, near};
 use super::sides::{place_on, runs};
 use super::{Gap, Given, Res, Stop, measured, stop};
@@ -184,7 +184,8 @@ impl<'a> Solver<'a> {
         place_on(&self.views[view], k, value)
     }
 
-    /// The view that a length belongs to: both of its ends stand at a line, a middle or the outermost point of a round of it.
+    /// The view that a length belongs to: both of its ends stand at a line or a middle of it, or, where no view
+    /// has that, at the outermost point of a round.
     pub fn view_of(&self, p: P, q: P, k: usize) -> Option<usize> {
         let has = |v: &View, value: f64| {
             let straight = |(a, b): &(P, P)| near(a[k], b[k], 0.05) && near(a[k], value, 0.4);
@@ -198,9 +199,6 @@ impl<'a> Solver<'a> {
                 || v.lines
                     .iter()
                     .any(|(a, b)| near(a[k], value, 0.4) || near(b[k], value, 0.4))
-                || v.arcs
-                    .iter()
-                    .any(|c| outermost(c, k).any(|at| near(at, value, 0.4)))
                 || super::side_drill::between_dashed(v, k, value)
         };
         let away = |v: &View| {
@@ -211,9 +209,13 @@ impl<'a> Solver<'a> {
             };
             (low - at).max(at - high).max(0.0)
         };
-        let fits = (0..self.views.len())
-            .filter(|&i| has(&self.views[i], p[k]) && has(&self.views[i], q[k]));
-        fits.min_by(|a, b| away(&self.views[*a]).total_cmp(&away(&self.views[*b])))
+        let over = |v: &View, value: f64| has(v, value) || ends_at(v, k, value);
+        let nearest = |has: &dyn Fn(&View, f64) -> bool| {
+            (0..self.views.len())
+                .filter(|&i| has(&self.views[i], p[k]) && has(&self.views[i], q[k]))
+                .min_by(|a, b| away(&self.views[*a]).total_cmp(&away(&self.views[*b])))
+        };
+        nearest(&has).or_else(|| nearest(&over))
     }
 
     /// The straight sides of a view that an arc runs into smoothly: along which way of the paper, and where.
