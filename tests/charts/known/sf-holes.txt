@@ -9,7 +9,7 @@ std-count-spanish | asked | asked | 4 agujeros Ø6: value 4.0
 std-other-side | missed | missed | X 82°: not found; Ø.25 THRU: Near it stands CSKO Ø.50 X 82°. It is not known whether that belongs to it.; CSKO Ø.50: Other words stand beside it: CSKO ... X 82°.
 std-far-side | missed | missed | ↧ .20: not found; Ø.25 THRU: Near it stands CBORE Ø.50 ↧ .20 FS. It is not known whether that belongs to it.; CBORE Ø.50: Other words stand beside it: CBORE ... ↧ .20 FS.
 std-crs | marked | marked | 45 CRS: Other words stand beside it: CRS.
-std-count-alone | wrong | wrong | Ø7: count 1
+std-count-alone | right, not at its place | marked, not at its place | Ø7: at other points
 std-steel-cross | marked, not at its place | marked, not at its place | Ø15: Not joined to a line of the drawing.
 std-steel-cross-v-near | marked, not at its place | marked, not at its place | Ø9: Not joined to a line of the drawing.
 std-steel-cross-v-far | marked, not at its place | marked, not at its place | Ø9: Not joined to a line of the drawing.

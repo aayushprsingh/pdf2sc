@@ -127,7 +127,9 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::Near(s) => format!("does \"{}\" belong to it?", t(s)),
         Doubt::NearBoth(s) => format!("does \"{}\" belong to it?", t(s)),
         Doubt::Taken(s, Taken::Tolerance) => format!("is \"{}\" its tolerance?", t(s)),
-        Doubt::Taken(s, Taken::Count) => format!("does \"{}\" count it?", t(s)),
+        Doubt::Taken(s, Taken::Count) | Doubt::CountElsewhere(s) => {
+            format!("does \"{}\" count it?", t(s))
+        }
         Doubt::TimesToo(_, n) => format!("is it there {n} times?"),
         Doubt::MoreTexts(n) => format!("do {n} more texts near it belong to it?"),
         Doubt::Comment(s) => format!("does the comment \"{}\" change it?", t(s)),

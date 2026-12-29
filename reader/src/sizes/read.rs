@@ -2,6 +2,7 @@
 //! which line.
 //! Provenance: port of `readPage` in `web/page/read.js`, of this repository.
 
+use super::across::across_circles;
 use super::areas::{Sheet, Why, sheet_of};
 use super::arrows::arrows_of;
 use super::assign::{Done, assign, key};
@@ -10,6 +11,7 @@ use super::beside::{Texts, beside};
 use super::budget::Budget;
 use super::by_note::by_notes;
 use super::callouts::{callouts, is_harmless};
+use super::count_alone::counts_alone;
 use super::depth::depths_at_lines;
 use super::doubt::Doubt;
 use super::drawn_words::drawn_beside;
@@ -264,7 +266,7 @@ pub fn read_page(
     } = join(items, &crowded, &runs, &mut sheet, &drawn, &ground, unit);
     let bare = bare_lines(&runs, &items, &drawn, &ground, &done);
     let per_point = lines.map(|l| l.per_point);
-    let Placed { mut items, got } = place(items, &done, &head, &mut sheet);
+    let Placed { mut items, mut got } = place(items, &done, &head, &mut sheet);
     // Only now, with each size at its line, it is known which texts are left: none of them near a size is passed over.
     let stray = items.iter().zip(&got).map(|(i, got)| {
         i.main.is_size() && is_stray(&i.main, got.as_ref().map(|g| &g.place), &drawn, per_point)
@@ -288,6 +290,7 @@ pub fn read_page(
         reads.for_each(|read| read.doubt(Doubt::CrossedBar));
     }
     let strokes = drawn_beside(page, &mut items);
+    across_circles(&items, &mut got, &drawn, &ground);
     let counts = Counts::new(
         &ground,
         &drawn.pairs,
@@ -319,6 +322,7 @@ pub fn read_page(
         sizes.push(size);
         at.push(round_at);
     }
+    counts_alone(&mut sizes, &at, &runs, &mut sheet.others, &drawn);
     count_circles(&mut sizes, &at, &drawn.circles);
     order(&mut sizes);
     let mut general = general_of(&runs, &sheet.others, &units, &sizes, &notes);

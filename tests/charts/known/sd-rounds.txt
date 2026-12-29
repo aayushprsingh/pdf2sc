@@ -1,5 +1,5 @@
 # name | alone | on the sheet | why
-std-circle-bare-number | wrong | wrong | 32: a length of 32.0
+std-circle-bare-number | marked | marked | 32: The line leads to a circle, but no Ø or R stands before the number.
 std-controlled-radius | missed | missed | CR5: left out: a note
 std-moved-middle | marked, not at its place | marked, not at its place | R60: Not joined to a line of the drawing.; 44: Not joined to a line of the drawing.
 std-true-radius | marked | marked | TRUE R9: Other words stand beside it: TRUE.

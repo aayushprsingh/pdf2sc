@@ -18,9 +18,9 @@ use crate::Page;
 use crate::shapes::{Point, distance};
 
 /// Points: a CAD program draws equal holes equally large.
-const LIKE: f64 = 0.12;
+pub const LIKE: f64 = 0.12;
 /// Of the 6.28 of a full circle.
-const WHOLE: f64 = 6.2;
+pub const WHOLE: f64 = 6.2;
 
 /// A number that is no certain size: among words, without a line, at a circle without its sign, or not as long as its line.
 pub fn is_stray(

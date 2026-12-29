@@ -2,6 +2,7 @@
 //! and depths, the unit and the scale. Each size says what is doubtful about it. All of it is a proposal: only a person confirms.
 //! Provenance: port of `web/page/read.js` and what it uses, of this repository.
 
+mod across;
 mod agree;
 mod alone;
 mod angles;
@@ -19,6 +20,7 @@ mod brackets;
 mod budget;
 mod by_note;
 mod callouts;
+mod count_alone;
 mod depth;
 mod doubt;
 mod drawn;

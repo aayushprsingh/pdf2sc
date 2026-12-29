@@ -113,6 +113,8 @@ pub enum Doubt {
     Near(String),
     /// As near to another size as to this one.
     NearBoth(String),
+    /// A count alone, at a leader to a hole of this size.
+    CountElsewhere(String),
     Taken(String, Taken),
     /// Words in its own text that no part of the size says.
     Left(String),
@@ -308,6 +310,10 @@ impl fmt::Display for Doubt {
             Self::NearBoth(t) => write!(
                 f,
                 "{t} stands beside it, and as near to another size: nobody can tell to which one it belongs."
+            ),
+            Self::CountElsewhere(t) => write!(
+                f,
+                "{t} stands alone at a line that leads to a circle of this size. Look which size it counts."
             ),
             Self::Taken(t, Taken::Tolerance) => write!(
                 f,

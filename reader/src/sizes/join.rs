@@ -178,7 +178,7 @@ fn gap_to(r: &Run, p: Point) -> f64 {
 }
 
 /// The same for a line with an arrow that leads to the number: how far its end, or its last piece, is away.
-fn at_leader(r: &Run, path: &[Point]) -> Option<f64> {
+pub fn at_leader(r: &Run, path: &[Point]) -> Option<f64> {
     let [.., before, end] = path else {
         return None;
     };
