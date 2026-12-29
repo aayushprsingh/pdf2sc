@@ -176,8 +176,15 @@ fn of_blunt(p: &Profile, b: &Blunt, line: f64) -> Arrow {
     }
 }
 
+/// The ink that arrows are looked for in, and the lines of the part, when those have a tone of their own.
+#[derive(Clone, Copy)]
+pub struct Layers<'a> {
+    pub ink: &'a Ink,
+    pub edges: Option<&'a Ink>,
+}
+
 /// The arrows of one line.
-fn on_line(ink: &Ink, ends: [Point; 2], cap: f64) -> Vec<Arrow> {
+fn on_line(Layers { ink, edges }: Layers, ends: [Point; 2], cap: f64) -> Vec<Arrow> {
     let p = profile(ink, ends, (0.3 * cap).round(), 1.65 * cap);
     let mut thin: Vec<f64> = p.out.iter().map(|v| v.abs()).collect();
     thin.retain(|v| *v > 0.0 && *v < 0.5 * cap);
@@ -199,6 +206,17 @@ fn on_line(ink: &Ink, ends: [Point; 2], cap: f64) -> Vec<Arrow> {
             run.get_or_insert(i);
         } else if let Some(from) = run.take() {
             heaps.push([from, i - 1]);
+        }
+    }
+    if let Some(edges) = edges {
+        let mut from = None;
+        for i in 0..=p.out.len() {
+            let [x, y] = [0, 1].map(|k| p.a[k] + p.way[k] * (i as f64 - p.over));
+            if i < p.out.len() && edges.is(x, y) {
+                from.get_or_insert(i);
+            } else if let Some(from) = from.take() {
+                crossings.push((from + i - 1) as f64 / 2.0);
+            }
         }
     }
     let mut look = Look {
@@ -241,7 +259,7 @@ fn on_line(ink: &Ink, ends: [Point; 2], cap: f64) -> Vec<Arrow> {
 }
 
 /// The arrows of all lines. A tip near to a circle is put on it; a line that ends short of its tip is drawn up to it.
-pub fn arrows_on(ink: &Ink, lines: &mut [Stroke], bows: &[Bow], cap: f64) -> Vec<Arrow> {
+pub fn arrows_on(ink: Layers, lines: &mut [Stroke], bows: &[Bow], cap: f64) -> Vec<Arrow> {
     let mut out: Vec<Arrow> = Vec::new();
     for line in lines {
         if line.long() < 0.6 * cap {
@@ -276,47 +294,8 @@ pub fn arrows_on(ink: &Ink, lines: &mut [Stroke], bows: &[Bow], cap: f64) -> Vec
     out
 }
 
-/// Beside a black arrow the ink of a pale line is lost: a line that ends right behind an arrow, and points along it, goes to its tip. The
-/// stroke within the arrow goes then.
-pub fn reached(lines: &mut Vec<Stroke>, arrows: &[Arrow], cap: f64) {
-    for a in arrows {
-        // How far a place is behind the tip, and how far beside the arrow.
-        let from = |p: Point| {
-            let [x, y] = minus(a.tip, p);
-            let side = x * a.way[1] - y * a.way[0];
-            (dot([x, y], a.way), side.abs())
-        };
-        let inside = |l: &Stroke| {
-            [l.a, l.b].map(from).iter().all(|(back, side)| {
-                (-0.2 * cap..a.long + 0.2 * cap).contains(back) && *side < 0.12 * cap
-            })
-        };
-        let behind = |l: &Stroke| {
-            let (p, q) = (from(l.a), from(l.b));
-            let near = p.0.min(q.0);
-            let gap = near - a.long;
-            (-0.3 * cap..0.4 * cap).contains(&gap)
-                && p.0.max(q.0) - near > 0.6 * cap
-                && p.1.max(q.1) < 0.12 * cap + 0.05 * p.0.max(q.0)
-                && p.1.min(q.1) < 0.12 * cap
-        };
-        let Some(own) = lines.iter().position(inside) else {
-            continue;
-        };
-        let Some(line) = lines.iter_mut().find(|l| behind(l)) else {
-            continue;
-        };
-        if from(line.a).0 < from(line.b).0 {
-            line.a = a.tip;
-        } else {
-            line.b = a.tip;
-        }
-        lines.remove(own);
-    }
-}
-
 /// The arrows at the ends of arcs: the round lines of angles. Near its end an arc is as good as straight.
-pub fn arrows_on_bows(ink: &Ink, bows: &mut [Bow], cap: f64) -> Vec<Arrow> {
+pub fn arrows_on_bows(ink: Layers, bows: &mut [Bow], cap: f64) -> Vec<Arrow> {
     let mut out = Vec::new();
     for c in bows {
         let r = c.circle.radius;

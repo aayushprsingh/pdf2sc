@@ -10,6 +10,7 @@ mod closed;
 mod fit;
 mod grey;
 mod joined;
+mod leader;
 mod lines;
 mod meet;
 mod net;
@@ -29,6 +30,7 @@ mod text;
 mod thin;
 mod through;
 mod tidy;
+mod tones;
 mod ways;
 mod words;
 
@@ -96,10 +98,32 @@ impl Shot {
     }
 }
 
+#[derive(Clone, Copy)]
+struct Look<'a> {
+    pic: &'a Grey,
+    paper: u8,
+    cap: f64,
+}
+
+impl<'a> Look<'a> {
+    fn at(self, ink: &'a Ink) -> lines::Sight<'a> {
+        lines::Sight {
+            pic: self.pic,
+            ink,
+            paper: f64::from(self.paper),
+            cap: self.cap,
+        }
+    }
+}
+
 fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet::Trace, Refusal> {
     let cap = words::letter_height(&all.list).ok_or(Refusal::NoNumbers)?;
     let shaded = shade::unshaded(pic, &mut ink, &mut all, cap);
-    let all = letters(&ink, all, cap).ok_or(Refusal::TooMuch)?;
+    let tones = tones::Tones::of(pic, &ink, paper, cap);
+    let mut all = letters(&ink, all, cap).ok_or(Refusal::TooMuch)?;
+    if let Some(t) = &tones {
+        t.without_mixed(&mut all);
+    }
     let mut words = words::words_of(&all.list, cap);
     if words.taken.len() > MOST_LETTERS {
         return Err(Refusal::TooMuch);
@@ -122,18 +146,28 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
         said.extend(own);
     }
     beside::doubted(&mut said, &all.list);
-    let thin = thin::thinned(&ink, |i| !words.taken.contains(&all.id[i]));
-    drop(all);
-    let sight = lines::Sight {
-        pic,
-        ink: &ink,
-        paper: f64::from(paper),
-        cap,
+    let is_line = |i: usize| !words.taken.contains(&all.id[i]);
+    let look = Look { pic, paper, cap };
+    let follow = |ink: &Ink| {
+        let chains = thin::thinned(ink, is_line).chains();
+        look.at(ink).lines_of(chains).ok_or(Refusal::TooMuch)
     };
-    let mut found = sight.lines_of(thin.chains()).ok_or(Refusal::TooMuch)?;
-    let mut arrows = arrows::arrows_on(&ink, &mut found.strokes, &found.bows, cap);
-    arrows::reached(&mut found.strokes, &arrows, cap);
-    arrows.extend(arrows::arrows_on_bows(&ink, &mut found.bows, cap));
+    // Arrows belong to the sizes, so they are in their tone.
+    let (mut found, part, ink) = match &tones {
+        Some(t) => (follow(&t.pale)?, Some(follow(&t.black)?), &t.pale),
+        None => (follow(&ink)?, None, &ink),
+    };
+    let edges = tones.as_ref().map(|t| &t.black);
+    let ink = arrows::Layers { ink, edges };
+    let round = part.iter().flat_map(|p| &p.bows).chain(&found.bows);
+    let round: Vec<lines::Bow> = round.cloned().collect();
+    let mut arrows = arrows::arrows_on(ink, &mut found.strokes, &round, cap);
+    leader::reached(&mut found.strokes, &arrows, &look.at(ink.ink));
+    arrows.extend(arrows::arrows_on_bows(ink, &mut found.bows, cap));
+    if let Some(p) = part {
+        found.strokes.extend(p.strokes);
+        found.bows.extend(p.bows);
+    }
     let slack = tidy::Slack::of(cap);
     tidy::levelled(&mut found, &slack);
     tidy::cornered(&mut found.strokes, &slack);

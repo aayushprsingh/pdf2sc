@@ -15,6 +15,8 @@ use std::f64::consts::TAU;
 
 /// Two weights are of one kind of line when they differ by less than this.
 pub const ALIKE: f64 = 1.45;
+/// What is not so dark, as a part of the paper, is a gap.
+const FAINT: f64 = 0.12;
 /// More lines than this are no drawing of a part, and to put them together would take minutes.
 const MOST: usize = 6000;
 
@@ -127,6 +129,15 @@ impl Sight<'_> {
         0.9 + 0.03 * self.cap
     }
 
+    /// Is the picture dark all the way between two places? Where a line lies over another one, or its ink is lost beside a darker one, it is.
+    pub fn is_dark(&self, [a, b]: [Point; 2]) -> bool {
+        let n = distance(a, b).ceil().max(1.0);
+        (0..=n as usize).all(|k| {
+            let [x, y] = [0, 1].map(|i| a[i] + (b[i] - a[i]) * k as f64 / n);
+            self.paper - self.pic.between(x, y) > FAINT * self.paper
+        })
+    }
+
     pub fn weigh_line(&self, a: Point, b: Point) -> Option<f64> {
         let long = distance(a, b);
         let way = minus(b, a).map(|v| v / long.max(1e-9));
@@ -201,7 +212,7 @@ impl Sight<'_> {
         // A piece can come before what it touches has grown up to it, so it is done until nothing changes.
         for _ in 0..5 {
             let before = strokes.len();
-            strokes = joined(strokes, slip, 0.24 * cap);
+            strokes = joined(strokes, slip, 0.24 * cap, self);
             if strokes.len() == before {
                 break;
             }

@@ -13,6 +13,8 @@ pub struct Slack {
     pub row: f64,
     /// Ends this near to a line or an arc are on it.
     pub end: f64,
+    /// The same for a tip that stands square on a line: its ink can smear over it.
+    pub tip: f64,
 }
 
 impl Slack {
@@ -20,6 +22,7 @@ impl Slack {
         Self {
             row: (0.045 * cap).max(1.0),
             end: 1.5 + 0.1 * cap,
+            tip: (0.25 * cap).max(1.5 + 0.1 * cap),
         }
     }
 }
@@ -202,9 +205,12 @@ pub fn tipped(arrows: &mut [Arrow], strokes: &[Stroke], slack: &Slack) {
         let mine = [line.a, line.b];
         let met = strokes
             .iter()
-            .filter(|s| off([s.a, s.b], a.tip) < slack.end)
+            .filter(|s| {
+                let square = dot(s.way(), a.way).abs() < 0.1;
+                off([s.a, s.b], a.tip) < if square { slack.tip } else { slack.end }
+            })
             .filter_map(|s| crossing(mine, [s.a, s.b]))
-            .filter(|q| distance(*q, a.tip) < 1.6 * slack.end)
+            .filter(|q| distance(*q, a.tip) < slack.tip.max(1.6 * slack.end))
             .min_by(|q, r| distance(*q, a.tip).total_cmp(&distance(*r, a.tip)));
         let way = line.way();
         let same = if dot(way, a.way) < 0.0 { -1.0 } else { 1.0 };

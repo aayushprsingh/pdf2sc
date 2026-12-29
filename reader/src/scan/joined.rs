@@ -2,11 +2,11 @@
 //! Provenance: port of `joined` in `web/page/scan-lines.js`, of this repository; the arcs are original code.
 
 use super::fit::{cross, dot, minus};
-use super::lines::{Bow, Stroke, alike};
+use super::lines::{Bow, Sight, Stroke, alike};
 use crate::shapes::Point;
 use std::f64::consts::TAU;
 
-/// Over an edge the gap in a slanted line can be so many times as wide as elsewhere.
+/// Under another line the gap can be so many times as wide as elsewhere. Next to an edge a line for a size leaves a gap of paper on purpose.
 const OVER: f64 = 2.5;
 
 /// Where a line begins and ends along the way of its own fit.
@@ -37,25 +37,9 @@ impl Reach {
     }
 }
 
-/// Beside a black edge the ink of a pale line is lost. A slanted line, so a leader, goes on over an edge that lies in its gap. A level
-/// line does not: next to an edge a line for a size leaves a gap on purpose.
-fn goes_over(r: &Reach, [from, to]: [f64; 2], edges: &[[Point; 2]]) -> bool {
-    let slanted = r.way.iter().all(|v| v.abs() > 0.1);
-    slanted
-        && edges.iter().any(|e| {
-            let [p, q] = e.map(|p| (dot(minus(p, r.at), r.way), cross(r.way, minus(p, r.at))));
-            if p.1 * q.1 >= 0.0 {
-                return false;
-            }
-            let on = p.0 + (q.0 - p.0) * p.1 / (p.1 - q.1);
-            (from - 1.0..=to + 1.0).contains(&on)
-        })
-}
-
 /// Pieces that lie in one straight line, and are as heavy, become one line.
-pub fn joined(mut all: Vec<Stroke>, slip: f64, gap: f64) -> Vec<Stroke> {
+pub fn joined(mut all: Vec<Stroke>, slip: f64, gap: f64, sight: &Sight) -> Vec<Stroke> {
     all.sort_by(|a, b| b.long().total_cmp(&a.long()));
-    let edges: Vec<[Point; 2]> = all.iter().map(|l| [l.a, l.b]).collect();
     let mut out: Vec<(Stroke, Reach)> = Vec::new();
     for p in all {
         let mine = (p.long() > 12.0 * slip).then(|| p.sums.line().1);
@@ -74,7 +58,7 @@ pub fn joined(mut all: Vec<Stroke>, slip: f64, gap: f64) -> Vec<Stroke> {
                 continue;
             }
             let between = [r.s[1].min(t[1]), r.s[0].max(t[0])];
-            if free > gap && !goes_over(r, between, &edges) {
+            if free > gap && !sight.is_dark(between.map(|s| r.end(s))) {
                 continue;
             }
             if best.is_none_or(|b| off < b.0) {
