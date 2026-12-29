@@ -74,6 +74,7 @@ class Long:
     side: str
     row: int = 0
     round: bool = False  # a diameter that is seen from the side
+    sign: bool = True  # a diameter without its sign, as many sheets of turned parts have it
 
 
 @dataclass(frozen=True)
@@ -180,4 +181,16 @@ def block():
                 "a block with a counterbored hole beside its middle")
 
 
-PARTS = {"washer": washer, "bushing": bushing, "pin": pin, "plate": plate, "bracket": bracket, "block": block}
+def post():
+    foot, shank, top = Rod(2, (20, 20), 40, 0, 11), Rod(2, (20, 20), 23, 11, 52), Rod(2, (20, 20), 15, 52, 67)
+    bore = Rod(2, (20, 20), 6, 0, 67)
+    return Part("STANDING POST", "mm", "STEEL", ("front", "above"), (foot, shank, top), (bore,), (
+        Long("front", (0, 0, 0), (40, 0, 0), "below", round=True, sign=False),
+        Long("front", (12.5, 0, 67), (27.5, 0, 67), "above", round=True, sign=False),
+        Long("front", (8.5, 0, 52), (31.5, 0, 52), "above", 1, round=True, sign=False),
+        Long("front", (40, 0, 0), (40, 0, 11), "right"), Long("front", (40, 0, 11), (31.5, 0, 52), "right"),
+        Long("front", (40, 0, 0), (27.5, 0, 67), "right", 1), Round("above", bore, "right", through=True)),
+                "a turned part that stands, its diameters without their sign")
+
+
+PARTS = {"washer": washer, "bushing": bushing, "pin": pin, "plate": plate, "bracket": bracket, "block": block, "post": post}

@@ -36,12 +36,13 @@ def placed(views, reach, space, angle):
     lower left corner of each goes."""
     at = {"front": (0.0, 0.0)}
     front = reach["front"]
-    side = next(n for n in views if n in ("left", "right"))
-    at[side] = front[2] + space - reach[side][0], 0.0
+    side = next((n for n in views if n in ("left", "right")), None)
+    if side:
+        at[side] = front[2] + space - reach[side][0], 0.0
     if "above" in views:
         way = 1 if angle == "third" else -1
         y = front[3] + space - reach["above"][1] if way > 0 else front[1] - space - reach["above"][3]
-        while not apart(moved(reach["above"], 0, y), moved(reach[side], *at[side]), space / 2):
+        while side and not apart(moved(reach["above"], 0, y), moved(reach[side], *at[side]), space / 2):
             y += way * 4
         at["above"] = 0.0, y
     return at

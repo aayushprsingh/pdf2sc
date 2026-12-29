@@ -7,6 +7,7 @@ use crate::thick::is_thickness;
 use crate::thoughts::large;
 use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::frame::of_the_sheet;
+use pdf2sc_plugin::build::turned_reading::NO_SIGN;
 use pdf2sc_reader::sizes::{Aside, Topic};
 
 /// The code of a topic, and what stands behind its rows.
@@ -191,10 +192,15 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
             return None;
         }
     }
-    // The hole itself asks whether it is in the middle, and a slanted length whether it is at 45 degrees.
-    if [", and no text says where it is", ", and no text says so"]
-        .iter()
-        .any(|end| text.ends_with(end))
+    // The hole itself asks whether it is in the middle, a slanted length whether it is at 45 degrees, and one across a round part
+    // whether it is a diameter.
+    if [
+        ", and no text says where it is",
+        ", and no text says so",
+        NO_SIGN,
+    ]
+    .iter()
+    .any(|end| text.ends_with(end))
     {
         return None;
     }

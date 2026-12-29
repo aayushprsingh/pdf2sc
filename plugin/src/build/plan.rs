@@ -34,12 +34,13 @@ use super::sides::toward;
 use super::steps::Step;
 use super::threads::Tap;
 use super::turned::{hatching, turned_roles, without_marks};
+use super::turned_reading::{LIES, NOT_SO, another_way, reading};
 use super::unseen::no_word_against;
 use super::unused::{Left, each_depth_used, left_out};
-use super::views::{Chosen, NO_PROJECTION};
-use super::which_end::{Ends, the_one_that_fits};
+use super::views::Chosen;
+use super::which_end::Ends;
 use super::{Given, Res, Stop, stop};
-use crate::file::{File, Kind, Projection, Unit};
+use crate::file::{File, Kind, Unit};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -57,6 +58,9 @@ pub struct Plan {
     pub otherwise: Vec<usize>,
     /// The one closed shape in other lines is the frame of the sheet.
     pub framed: bool,
+    /// A turned part that the drawing shows standing. The steps have it lying.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stands: bool,
     pub steps: Vec<Step>,
     /// The sizes of the drawing that the builder went by.
     pub sizes: Vec<usize>,
@@ -96,7 +100,7 @@ pub enum Which {
 }
 
 /// `first`: in first-angle projection.
-fn drawn(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
+pub(super) fn drawn(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
     let plan = with(file, chosen, first, which)?;
     if plan.steps.len() <= MANY || plan.tolerated.is_empty() {
         return Ok(plan);
@@ -112,7 +116,7 @@ fn drawn(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
 fn with(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
     let d = &file.drawing;
     let turn = Turn::new(d.turn)?;
-    let is_flat = is_flat(file, &chosen.groups);
+    let is_flat = chosen.reading.is_none() && is_flat(file, &chosen.groups);
     let mut all = sizes_of(file, &turn, &chosen.skip, is_flat)?;
     for s in all
         .used
@@ -127,7 +131,9 @@ fn with(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
         let per_mm = scale(d).map(|by| 1.0 / by);
         return flat_plan(file, chosen, &all, per_mm);
     }
-    no_thickness(file, &chosen.groups, &all)?;
+    let other = chosen.reading.is_some();
+    no_thickness(file, &chosen.groups, &all)
+        .or_else(|why| if other { Ok(()) } else { Err(why) })?;
     let made = |all| made(file, chosen, first, &turn, all);
     match either(&all, made) {
         // Without any size for reference it would be the same again, and a list of missing sizes asks many times.
@@ -151,17 +157,25 @@ fn with(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
 
 fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) -> Res<Plan> {
     let d = &file.drawing;
-    let groups = chosen.groups.as_slice();
+    let mut groups = chosen.groups.as_slice();
     let by = if chosen.by_person {
         all.scale()
     } else {
         scale(d)
     };
     let corner: P = turn.at([d.page.width, d.page.height]);
-    let page = bounds(&[[0.0, 0.0], corner]);
+    let mut page = bounds(&[[0.0, 0.0], corner]);
     let (views, mut left) = views_of(groups, &all.used, page)?;
     let (mut views, marks): (Vec<_>, Vec<_>) = views.into_iter().map(without_marks).unzip();
     left.small += marks.iter().sum::<usize>();
+    let read = chosen.reading;
+    let read = read.map(|n| reading(n, (groups, &left.loose), &views, page, &mut all));
+    let read = read.transpose()?;
+    let (mut assumed, mut stands) = (Vec::new(), false);
+    if let Some(r) = &read {
+        (groups, page, stands) = (&r.groups, r.page, r.stands);
+        (views, left.loose, assumed) = (r.views.clone(), r.loose.clone(), r.told.clone());
+    }
     // What the person calls a flat plate is no turned part, though one without holes looks like it.
     let side = side_of(&views, all.beside_axis)?.filter(|_| file.plate.is_none());
     // Only a part from one view needs the thickness said: elsewhere a view shows it, and it belongs to a place there.
@@ -172,7 +186,10 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     {
         return Err(stop("a size without a place on the drawing", &s.name()));
     }
-    let mut assumed = only_for_reference(&mut all, side.is_some())?;
+    if read.is_some() && side.is_none() {
+        return Err(stop(NOT_SO, ""));
+    }
+    assumed.extend(only_for_reference(&mut all, side.is_some())?);
     let mut sizes = all.used.clone();
     // What is for reference only is not used, but it may be what the person looks for.
     let hint = |why: Stop| {
@@ -293,6 +310,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         assumed.push(ASSUMED.into());
     }
     Ok(Plan {
+        stands,
         framed,
         not,
         texts,
@@ -327,26 +345,11 @@ pub fn plan_with(file: &File, which: Which) -> Res<Plan> {
         return Err(stop("no lines of the drawing in the file", ""));
     }
     let chosen = Turn::new(file.drawing.turn).and_then(|turn| Chosen::new(file, &turn));
-    let out = chosen.and_then(|c| of_chosen(file, &c, which).map_err(|why| c.question(why)));
+    let out = chosen.and_then(|c| another_way(file, c, which));
     out.map_err(|why| Stop {
         about: on_part(&why.about, &file.drawing),
         ..why
     })
-}
-
-fn of_chosen(file: &File, chosen: &Chosen, which: Which) -> Res<Plan> {
-    let not_named = || stop(NO_PROJECTION, "");
-    let ways = || [false, true].map(|first| drawn(file, chosen, first, which));
-    match *file.drawing.projection {
-        Some(p) => drawn(file, chosen, p == Projection::First, which),
-        // Only when the answer makes a difference has somebody to give it.
-        None => match ways() {
-            [Ok(one), Ok(other)] if one.same(&other) => Ok(one),
-            [Err(one), Err(other)] if one == other || one.lacks_as(&other) => Err(one),
-            [Ok(one), Ok(other)] => the_one_that_fits([one, other]).ok_or_else(not_named),
-            _ => Err(not_named()),
-        },
-    }
 }
 
 impl Plan {
@@ -356,7 +359,7 @@ impl Plan {
         self.left_off = all.filter(|i| !self.tolerated.contains(i)).collect();
     }
 
-    fn same(&self, other: &Plan) -> bool {
+    pub(super) fn same(&self, other: &Plan) -> bool {
         let text = |p: &Plan| serde_json::to_string(p).ok();
         text(self).is_some() && text(self) == text(other)
     }
@@ -370,10 +373,12 @@ impl Plan {
         } else {
             format!("Not built: {}.", list(&not))
         };
-        let assumed = if self.assumed.is_empty() {
+        let lies = self.stands.then(|| LIES.to_string());
+        let assumed: Vec<String> = self.assumed.iter().cloned().chain(lies).collect();
+        let assumed = if assumed.is_empty() {
             String::new()
         } else {
-            let all = list(&self.assumed);
+            let all = list(&assumed);
             format!(
                 "Assumed: {all}. If this is not so, change it on the web page, or the size in the design."
             )

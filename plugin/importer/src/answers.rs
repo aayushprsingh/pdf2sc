@@ -21,6 +21,7 @@ use pdf2sc_plugin::build::num::sizes_in;
 use pdf2sc_plugin::build::places::AGREE;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
+use pdf2sc_plugin::build::turned_reading::{ANYWHERE, NO_SIGN};
 use pdf2sc_plugin::build::unseen::ONLY_END;
 use pdf2sc_plugin::file::{File, Kind, Unit};
 use pdf2sc_plugin::measure::tidy;
@@ -28,6 +29,7 @@ use pdf2sc_plugin::short;
 use pdf2sc_reader::sizes::Aside;
 
 /// The reasons of the importer itself (reasons.txt).
+const SIGNS: &str = "lengths across a round part, and no sign for a diameter";
 const MIDDLE: &str = "places that are only drawn in the middle";
 pub const BELOW: &str = "a thickness below zero";
 pub const NOTHING: &str = "a thickness of next to nothing";
@@ -116,6 +118,8 @@ fn through(read: &mut Read) {
     let Ok(plan) = plan_with(&read.file, Which::None) else {
         return;
     };
+    let is_guess = |t: &String| t.ends_with(NO_SIGN) || t == ANYWHERE;
+    read.guesses.steps += usize::from(plan.assumed.iter().any(is_guess));
     for text in &plan.assumed {
         if text.ends_with(CAN_BE_DEEPER) {
             // The hole and its depth, which is a size of its own.
@@ -135,6 +139,10 @@ fn through(read: &mut Read) {
             "Its depth is the thickness of the part. Compare both with the drawing."
         } else if text.contains(HAS_FLOOR) {
             "The drawing shows its floor, and the note ALL HOLES THROUGH says that it goes through."
+        } else if text.ends_with(NO_SIGN) {
+            ask = "is it a diameter?";
+            read.guesses.signs += 1;
+            "No sign for a diameter was read beside it. It goes across the middle of the part from edge to edge."
         } else if text.ends_with(AS_THE_EDGE) {
             ask = "is it as deep as its edge?";
             "No text says how deep this round is. It was cut as deep as the edge that it lies in."
@@ -255,6 +263,9 @@ pub fn answered(
                 }
             }
             through(&mut read);
+            if way == Way::Ask && read.guesses.signs > 0 {
+                return (rows, Err(Why::new(SIGNS)));
+            }
             if read.guesses.plate.is_some() {
                 read.guesses.plate = as_thick(&mut read);
             }
