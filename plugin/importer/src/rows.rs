@@ -68,10 +68,8 @@ pub fn of_topic(aside: &Aside) -> Vec<String> {
         Topic::Plan => {
             format!("The numbers 1 to {text} in circles were taken as an inspection plan")
         }
-        Topic::Notes => format!("Not in the part: the note \"{text}\""),
-        Topic::Marks => format!("\"{text}\" {why}"),
-        Topic::TitleBlock => format!("Not in the part: \"{text}\" in the title block"),
-        Topic::Scales => String::new(),
+        // They stand in one row behind all others (texts.rs).
+        Topic::Scales | Topic::Notes | Topic::Marks | Topic::TitleBlock => String::new(),
     };
     aside.each.iter().map(row).collect()
 }
@@ -112,7 +110,7 @@ fn is_like_a_number(text: &str, plain: bool) -> bool {
 /// What the other views show and a flat plate does not have: a row for each view, and one for their sizes.
 fn other_views(text: &str) -> Option<Vec<String>> {
     let (what, all) = text.split_once(": ")?;
-    if !what.ends_with("because you said that it is one flat plate") {
+    if !what.ends_with("because it was made as one flat plate") {
         return None;
     }
     let row = |one: &str| match one.strip_prefix("the sizes ") {
@@ -275,7 +273,7 @@ mod tests {
     /// The text is that of the builder (one_plate.rs).
     #[test]
     fn each_view_that_a_plate_does_not_have_is_a_row() {
-        let what = "what the other views show, because you said that it is one flat plate";
+        let what = "what the other views show, because it was made as one flat plate";
         let view = "view 3 at the right, about 10 mm wide and about 60 mm high";
         let rows = left(&format!("{what}: {view}; the sizes 4 mm"));
         let is = [

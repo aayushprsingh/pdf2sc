@@ -24,6 +24,7 @@ class Sheet:
         self.size, self.digits = size, digits
         self.x0 = self.y0 = 0
         self.out, self.sizes, self.others = [], [], []
+        self.fonts = {}  # more fonts beside F1: name -> (number of its first object -> its objects)
 
     # Places: the part's own units from the corner of its view -> points of the sheet.
     def view(self, x, y, scale=None):
@@ -337,6 +338,9 @@ class Sheet:
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
             f"<< /Type /XObject /Subtype /Form /BBox [0 0 {self.width} {self.height}] /Resources << /Font << /F1 5 0 R >> >> /Length {len(body.encode('cp1252'))} >>\nstream\n{body}\nendstream",
         ]
+        for name, made in self.fonts.items():
+            objects[5] = objects[5].replace("/F1 5 0 R", f"/F1 5 0 R /{name} {len(objects) + 1} 0 R")
+            objects += made(len(objects) + 1)
         data, places = b"%PDF-1.4\n", []
         for i, o in enumerate(objects, 1):
             places.append(len(data))

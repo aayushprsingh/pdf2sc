@@ -37,7 +37,7 @@ async function plate(h, finger) {
   await p.press("#make-take");
   assert.equal(await settled(h, now), "can");
   assert.equal(await h.text("make-said"), "The part: 100 x 60 x 10 mm");
-  assert.match(await h.text("make-unused-list"), /Not in the part: what the other views show, because you said that it is one flat plate/);
+  assert.match(await h.text("make-unused-list"), /Not in the part: what the other views show, because it was made as one flat plate/);
   await look(h, "2-part");
   // Back: the answer still stands there, and another one counts.
   await p.press("#make-back");

@@ -50,9 +50,10 @@ def both_units(host, scratch, measure):
     path, volume = scratch / "both-units.pdf", PLATE.truth()["volume_mm3"]
     path.write_bytes(sheet(IN_MM))
     for options in (dict(), dict(unit="Inches")):
-        reply, (measured,) = host.open(path, measure, **options)
+        reply, (measured, tree) = host.open(path, measure, ("component.list", {}), **options)
         rows = [i["title"] for i in reply["loss_report"]["items"] if i["code"] == "unit"]
         assert rows == ["The sheet gives mm and inches: inches taken, up to 0.094 mm apart"], (options, reply)
+        assert tree["components"][0]["name"].startswith("CHECK: "), (options, tree)
         (body,) = measured["bodies"]
         assert math.isclose(body["volume_mm3"], volume, rel_tol=1e-6), (options, body, volume)
     path.write_bytes(sheet(IN_MM | FAR))

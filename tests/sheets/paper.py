@@ -7,12 +7,15 @@ import importlib.util
 import math
 import pathlib
 
+import letters
+from font import code, objects
+from letters import CBORE, DEEP, DEG, DIA, PM
+
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("pen", HERE.parent / "drawings/pen.py")
 pen = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pen)
 
-DIA, DEEP, CBORE, PM, DEG = "\u00d8", "\u21a7", "\u2334", "\u00b1", "\u00b0"
 # Helvetica's letters from the space to the tilde, in thousandths of their size: Adobe's public metrics of the 14 fonts that each PDF
 # program has. pen.py knows the capitals only.
 LETTERS = dict(zip(map(chr, range(32, 127)), (
@@ -37,6 +40,7 @@ class Paper(pen.Sheet):
     def __init__(self, width, height, look):
         super().__init__(width, height, unit=1.0, signs=look["signs"], size=look["size"], digits=look["digits"])
         self.look, self.colour = look, BLACK
+        self.letters = look["letters"]  # one of the forms in styles.py
         self.reach = None  # the box around what was drawn since `measure`
         self.labels = {"views": [], "sizes": [], "others": []}
 
@@ -89,15 +93,39 @@ class Paper(pen.Sheet):
 
     # Letters
     def wide(self, words, size=None):
+        if self.letters != "helvetica":
+            return letters.wide(words, self.look["hand"]) * (size or self.size)
         drawn = lambda c: c in pen.DRAWN and (self.signs != "text" or c in (DEEP, CBORE))
         return sum(pen.DRAWN[c] if drawn(c) else LETTERS[c] / 1000 for c in words) * (size or self.size)
+
+    def text(self, x, y, words, size=None, turn=0):
+        """The words as the sheet has its letters: Helvetica, a font of our own, or lines and filled shapes that no program can copy."""
+        if self.letters == "helvetica":
+            super().text(x, y, words, size, turn)
+            return
+        look, size, co, si = self.look, size or self.size, math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        if self.letters == "font":
+            self.fonts["F2"] = lambda first: objects(first, look["hand"], look["pen"], look["named"], look["own_table"])
+            shown = "".join(f"{code(c):04X}" for c in words)
+            self.out.append(f"BT /F2 {size} Tf {co:.5f} {si:.5f} {-si:.5f} {co:.5f} {x:.3f} {y:.3f} Tm <{shown}> Tj ET")
+            return
+        u = 0
+        for c in words:
+            on = lambda p: (x + (u + p[0]) * size * co - p[1] * size * si, y + (u + p[0]) * size * si + p[1] * size * co)
+            if self.letters == "lines":
+                for stroke in letters.strokes(c, look["hand"])[1]:
+                    self.path([on(p) for p in stroke], look["pen"] * size)
+            elif c != " ":  # each letter is one filled shape
+                ways = [" ".join(f"{a:.3f} {b:.3f} {'l' if i else 'm'}" for i, (a, b) in enumerate(map(on, shape))) + " h" for shape in letters.shapes(c, look["hand"], look["pen"])]
+                self.out.append(" ".join(ways) + " f")
+            u += letters.strokes(c, look["hand"])[0]
 
     def put(self, x, y, words, size=None, turn=0):
         """Words from (x, y) on; gives the box around them, on the page."""
         size = size or self.size
         self.text(x, y, words, round(size, 2), turn)
         co, si, long = math.cos(math.radians(turn)), math.sin(math.radians(turn)), self.wide(words, size)
-        low, high = -0.13 * size, 0.8 * size  # signs reach a little under the line and above the capitals
+        low, high = (-0.13 if self.letters == "helvetica" else -0.17) * size, (0.8 if self.letters == "helvetica" else 0.92) * size  # signs reach a little under the line and above the capitals
         corners = [(x + u * co - v * si, y + u * si + v * co) for u in (0, long) for v in (low, high)]
         self.reaches(*corners)
         xs, ys = zip(*corners)
@@ -110,6 +138,6 @@ class Paper(pen.Sheet):
             "text": words, "value": value, "kind": kind, "count": count, "view": len(self.labels["views"]) - 1, "box": self.box_down(box),
             "turn": turn, "line": line and [self.shown(*p) for p in line], "measures": measures})
 
-    def is_other(self, kind, box, words=None):
-        """All that is no view and no size."""
-        self.labels["others"].append({"kind": kind, "box": self.box_down(box), **({"text": words} if words else {})})
+    def is_other(self, kind, box, words=None, form=None):
+        """All that is no view and no size. `form`: which one of its kind it is."""
+        self.labels["others"].append({"kind": kind, "box": self.box_down(box), **({"form": form} if form else {}), **({"text": words} if words else {})})

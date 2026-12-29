@@ -10,6 +10,7 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from asked import STOP  # noqa: E402
 from sheets import DIA, box, dashed, example, in_the_block, rod, sheet  # noqa: E402
 
 HOLE = f"{DIA}7 THRU"
@@ -83,7 +84,7 @@ def assumes(host, scratch, measure):
     for name, (volume, draw) in SHEETS.items():
         path = scratch / f"assumed-{name}.pdf"
         path.write_bytes(draw().pdf())
-        reply, (measured,) = host.open(path, measure)
+        reply, (measured,) = host.open(path, measure, **STOP)
         bodies, rows = measured["bodies"], [i["title"] for i in reply["loss_report"]["items"]]
         if volume is None:
             assert not bodies and rows[0].startswith("No part: "), (name, rows)

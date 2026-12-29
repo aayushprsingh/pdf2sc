@@ -54,6 +54,18 @@ fn thickness_is_enough(file: &mut File, middle: bool) -> bool {
     stop.is_none()
 }
 
+/// The reason itself is the question: another view can show that the hole ends, and a number that stands there is better than any
+/// answer.
+fn is_the_question(file: &File, why: &Stop) -> bool {
+    let is_hole = why.rule == NO_DEPTH_AT_ALL && sizes_in(&why.about).next().is_some();
+    is_hole || why.rule == NO_SIZE && !file.unusable.is_empty()
+}
+
+/// Whether a plate would hide what a person can say. How the views stand is no loss when all others show only its edge.
+pub fn hides_a_question(file: &File, why: &Stop, edges_only: bool) -> bool {
+    is_the_question(file, why) || why.rule == NO_PROJECTION && !edges_only
+}
+
 /// `why`: what stops `assume` on this file. The file is as it was then.
 pub fn first(file: &mut File, why: &Stop, open: &Open) -> First {
     let rule = why.rule.as_str();
@@ -61,9 +73,7 @@ pub fn first(file: &mut File, why: &Stop, open: &Open) -> First {
     if is_open && (!open.plate || thickness_is_enough(file, open.middle)) {
         return First::Thickness;
     }
-    // Another view can show that the hole ends, and a number that stands there is better than any answer.
-    let is_hole = rule == NO_DEPTH_AT_ALL && sizes_in(&why.about).next().is_some();
-    if is_hole || rule == NO_SIZE && !file.unusable.is_empty() {
+    if is_the_question(file, why) {
         return First::Reason;
     }
     let plate = open.plate.then(|| plate_of(file, open.middle)).flatten();

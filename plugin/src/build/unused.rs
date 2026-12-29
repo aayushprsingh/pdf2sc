@@ -37,20 +37,30 @@ pub fn each_depth_used(sizes: &[Given], steps: &[Step]) -> Res<()> {
 }
 
 /// What stands in the file and is not built.
-/// `aside`: what is said about the sizes for reference (aside.rs). `taken`: what was taken for the holes.
+pub struct Left {
+    /// One line for each. A long text is cut there.
+    pub rows: Vec<String>,
+    /// The texts of the sheet that the rows name, whole: `1/8" X 45° CHAMFER`.
+    pub texts: Vec<String>,
+}
+
+/// `aside`: the sizes for reference, and what is said about them (aside.rs). `taken`: what was taken for the holes.
 pub fn left_out(
     file: &File,
     chosen: &Chosen,
     sizes: &[Given],
-    aside: Vec<String>,
+    aside: (&[&Given], Vec<String>),
     steps: &[Step],
     taken: &[String],
-) -> Vec<String> {
-    let mut out = chosen.told.clone();
+) -> Left {
+    let (mut out, mut texts) = (chosen.told.clone(), Vec::new());
     // The text why ALL HOLES THROUGH does not count is named here, and nowhere else.
     let doubt = doubt(file, taken);
     let named = doubt.as_ref().and_then(|d| d.at);
-    out.extend(doubt.map(|d| d.row));
+    if let Some(doubt) = doubt {
+        out.push(doubt.row);
+        texts.push(doubt.text);
+    }
     for (i, d) in file.dimensions.iter().enumerate() {
         if sizes.iter().any(|s| s.size == i) || chosen.skip.contains(&i) || named == Some(i) {
             continue;
@@ -60,6 +70,7 @@ pub fn left_out(
         let is_used = says_all_through(&text) && sizes.iter().any(|s| s.noted);
         if d.kind == Kind::Note && d.about != Some(About::Depth) && !is_used {
             out.push(format!("the note \"{text}\""));
+            texts.extend(d.text.clone());
         }
     }
     // Only at a hole THRU says something that the builder goes by. The thickness of a flat plate has it from the person.
@@ -69,13 +80,20 @@ pub fn left_out(
         .filter(|s| s.through && s.kind != Kind::Diameter && !is_plate(s))
     {
         out.push(format!("\"THRU\" beside {}", s.name()));
+        texts.push("THRU".into());
     }
     for s in sizes.iter().filter(|s| named != Some(s.size)) {
         if let Some(words) = &s.other {
             out.push(format!("\"{}\" beside {}", short(words, 60), s.name()));
+            texts.push(words.clone());
         }
     }
-    out.extend(aside);
+    let (for_reference, said) = aside;
+    out.extend(said);
+    for s in for_reference {
+        texts.extend(s.centered.iter().chain(&s.other).cloned());
+        texts.extend(s.through.then(|| "THRU".into()));
+    }
     let used = used_in(steps);
     let all = sizes
         .iter()
@@ -91,5 +109,5 @@ pub fn left_out(
             idle.join(", ")
         ));
     }
-    out
+    Left { rows: out, texts }
 }

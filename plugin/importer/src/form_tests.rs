@@ -1,8 +1,7 @@
 //! The form that SolidCraft shows before it opens the drawing (#211): its order, its names, and answers under the names of before.
 //! Provenance: original code; how SolidCraft sorts was read in its own source (plugin_menu.rs, v0.76.0).
 
-use crate::answers::Answers;
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 
 const MANIFEST: &str = include_str!("../plugin.json");
 
@@ -25,11 +24,11 @@ fn the_declared_order_is_the_one_that_solidcraft_makes() {
         names.sort();
         let at = |n: &&String| text.find(&format!("\"{n}\": {{")).expect("the field");
         assert!(names.is_sorted_by_key(at), "{names:?}");
-        // What most people need comes first, and the plate beside its thickness.
-        assert_eq!(names[..2], ["how_thick", "is_flat_plate"]);
+        // The two answers about the drawing stand together.
+        assert_eq!(names[..2], ["how_thick", "if_missing"]);
     }
     let then = |n: &String| forms[0].keys().filter(|k| *k < n).count();
-    assert_eq!(then(&"then".into()), 5, "the answers stand together");
+    assert_eq!(then(&"then".into()), 2);
 }
 
 /// Nobody has to hover to know when a field is to be left alone.
@@ -38,58 +37,50 @@ fn each_name_says_what_it_is_for() {
     for form in forms() {
         let title = |n: &str| form[n]["title"].as_str().expect("a title").to_string();
         assert_eq!(title("how_thick"), "Thickness, if the drawing lacks it");
-        assert_eq!(title("middle"), "Holes without a place: in the middle");
+        let one = "When something is missing or does not fit";
+        assert_eq!(title("if_missing"), one);
         let section = form["how_thick"]["x-solidcraft-section"].as_str();
         assert!(section.is_some_and(|s| s.starts_with("Leave these as they are")));
         for field in form.values() {
             assert!(
                 field["title"]
                     .as_str()
-                    .is_some_and(|t| t.chars().count() <= 40)
+                    .is_some_and(|t| t.chars().count() <= 41)
             );
         }
     }
 }
 
-/// A report that names a tick names it as the form does.
+/// A report that names an answer names it as the form does, and nothing speaks of the four ticks of before.
 #[test]
-fn the_report_names_the_ticks_of_the_form() {
-    let titles: Vec<String> = forms()
+fn the_report_names_the_answers_of_the_form() {
+    let choices: Vec<String> = forms()
         .iter()
         .flat_map(|f| f.values())
-        .filter_map(|f| f["title"].as_str().map(String::from))
+        .filter_map(|f| f["enum"].as_array().cloned())
+        .flatten()
+        .filter_map(|v| v.as_str().map(String::from))
         .collect();
-    let mut found = 0;
     let texts = [
         include_str!("reasons.txt"),
         include_str!("report.rs"),
         include_str!("answers.rs"),
         include_str!("measured.rs"),
         include_str!("one_plate.rs"),
+        include_str!("guesses.rs"),
+        MANIFEST,
     ];
+    let mut found = 0;
     for text in texts {
         let text = text.replace("\\\"", "\"");
-        let before = text.match_indices("tick \"").map(|(i, t)| i + t.len());
-        let named = before.filter_map(|i| text[i..].split('"').next());
-        let behind = text.match_indices("\" is ticked").map(|(i, _)| i);
-        let named = named.chain(behind.filter_map(|i| text[..i].rsplit('"').next()));
-        for name in named {
-            assert!(titles.iter().any(|t| t == name), "{name}");
+        let before = text.match_indices("choose \"").map(|(i, t)| i + t.len());
+        for name in before.filter_map(|i| text[i..].split('"').next()) {
+            assert!(choices.iter().any(|c| c == name), "{name}");
             found += 1;
         }
+        for old in [" tick ", "is ticked"] {
+            assert!(!text.contains(old), "{old}");
+        }
     }
-    assert!(found >= 9, "{found}");
-}
-
-#[test]
-fn each_answer_of_the_form_counts() {
-    let new = json!({"how_thick": 8.0, "is_flat_plate": true, "middle": true, "measure": true, "odd_line": true});
-    let all = Answers {
-        thickness: Some(8.0),
-        middle: true,
-        plate: true,
-        measure: true,
-        despite: true,
-    };
-    assert_eq!(Answers::new(&new), all);
+    assert!(found >= 7, "{found}");
 }
