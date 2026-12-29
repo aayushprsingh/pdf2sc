@@ -335,7 +335,10 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
     let hatched = row.frame.way[0] == 0 && !digit && known < 3;
     // One stroke or letter alone, and not sure, is more often the end of a line than a text.
     let stray = matches!(signs, [s] if s.sure < SURE && !('2'..='9').contains(&s.c));
-    if stray || known == 0 || 2 * read.count() <= signs.len() || ring || hatched {
+    // The center cross of a small hole is a stroke between two dashes. A letter there is the old mark of a datum.
+    let letter = signs.iter().any(|s| s.c.is_alphabetic());
+    let cross = matches!(signs, [a, _, .., b] if a.c == '-' && b.c == '-') && !letter;
+    if cross || stray || known == 0 || 2 * read.count() <= signs.len() || ring || hatched {
         return None;
     }
     let mut text = String::new();

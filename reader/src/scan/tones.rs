@@ -130,7 +130,7 @@ impl Tones {
         }
         all.list.retain(|p| {
             let [a, b] = seen[usize::from(p.id)];
-            6 * a.min(b) < a.max(b)
+            20 * a.min(b) < a.max(b)
         });
     }
 }
