@@ -11,7 +11,7 @@ use crate::shapes::Point;
 const OUT: f64 = 1.6;
 const OFF: f64 = 0.12;
 
-/// The dashes on each axis of each whole circle become one center line, when they go past the circle at both sides.
+/// The dashes on each axis of each whole circle become one center line, when they reach the circle at both sides.
 pub fn centered(lines: &mut Vec<Drawn>, bows: &[Bow], cap: f64) {
     for c in bows.iter().filter(|b| b.is_whole()).map(|b| b.circle) {
         for way in [[1.0, 0.0], [0.0, 1.0]] {
@@ -26,10 +26,12 @@ pub fn centered(lines: &mut Vec<Drawn>, bows: &[Bow], cap: f64) {
             let mine = lines.iter().filter(|l| is_dash(l));
             let count = mine.clone().count();
             let all: Vec<f64> = mine.flat_map(|l| l.ends).map(on).collect();
+            let dashed = lines.iter().any(|l| is_dash(l) && l.dash != "none");
+            let least = c.radius - OFF * cap;
             let low = all.iter().copied().fold(0.0, f64::min);
             let high = all.iter().copied().fold(0.0, f64::max);
             // One line through all of it can be a line of the part.
-            if count < 2 || low > -c.radius || high < c.radius {
+            if count < 2 && !dashed || low > -least || high < least {
                 continue;
             }
             let width = lines.iter().filter(|l| is_dash(l)).map(|l| l.width);
@@ -78,6 +80,13 @@ mod tests {
             line([100.0, 50.0], [100.0, 150.0]),
             edge,
         ];
+        // One line with dashes is one, also when it ends at the circle.
+        let mut dashed = vec![Drawn {
+            dash: "dash",
+            ..line([100.0, 61.0], [100.0, 150.0])
+        }];
+        centered(&mut dashed, std::slice::from_ref(&hole), 24.0);
+        assert_eq!((dashed.len(), dashed[0].dash), (1, "chain"));
         centered(&mut all, &[hole], 24.0);
         let said: Vec<_> = all.iter().map(|l| (l.ends, l.dash)).collect();
         assert_eq!(

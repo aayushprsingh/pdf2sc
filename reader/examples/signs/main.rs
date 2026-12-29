@@ -1,6 +1,7 @@
 //! Teaches the net that reads signs on pictures, and writes `reader/src/scan/signs.bin`.
-//! Usage: cargo run --release --example signs -- <out.bin> <rounds> <font.ttf>...
-//! One round is 16 384 painted signs; 400 rounds were used. The fonts are free (SIL Open Font License) and are not in this
+//! Usage: cargo run --release --example signs -- <out.bin> <rounds> [<old.bin> <signs>] <font.ttf>...
+//! With an old net the last so many signs of `SIGNS` are added to it, and all else in it stays as it was.
+//! One round is 16 384 painted signs; 400 rounds were used for 79 signs, and then 100 for the two square brackets. The fonts are free (SIL Open Font License) and are not in this
 //! repository: docs/decisions names them. Provenance: original code.
 
 mod learn;
@@ -80,6 +81,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let out = args.next().ok_or("where to write the net?")?;
     let rounds: usize = args.next().ok_or("how many rounds?")?.parse()?;
+    let mut args = args.peekable();
+    let mut old = None;
+    if let Some(path) = args.next_if(|a| a.ends_with(".bin")) {
+        let more: usize = args.next().ok_or("how many signs are new?")?.parse()?;
+        let net = Numbers::with_more(&std::fs::read(path)?, more).ok_or("that is no old net")?;
+        old = Some((net, more));
+    }
     let mut faces = Vec::new();
     for path in args {
         faces.extend(faces_of(&std::fs::read(&path)?));
@@ -89,7 +97,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     println!("{} faces", faces.len());
     let paths = Paths::new();
-    let mut numbers = Numbers::start(&mut Lot(4242));
+    let mut numbers = match &old {
+        Some((net, _)) => net.clone(),
+        None => Numbers::start(&mut Lot(4242)),
+    };
     let mut steps = Steps::new();
     let mut seed = 1;
     for round in 0..rounds {
@@ -99,6 +110,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let (mut g, w, r) = heap(&numbers, &paths, &faces, seed);
             seed += 1;
             steps.take(&mut numbers, &mut g, HEAP as f32, 2.0e-3 * left + 2.0e-5);
+            if let Some((net, more)) = &old {
+                numbers.only_more(net, *more);
+            }
             (wrong, right) = (wrong + w, right + r);
         }
         if round % 10 == 0 || round + 1 == rounds {

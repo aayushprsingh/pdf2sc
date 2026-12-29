@@ -132,6 +132,7 @@ mod tests {
             long: 10.0,
             cap: 10.0,
             ids: Vec::new(),
+            ends: Vec::new(),
         };
         Some((said, sure))
     }

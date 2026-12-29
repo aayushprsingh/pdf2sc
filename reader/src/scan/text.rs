@@ -54,6 +54,8 @@ pub struct Said {
     pub cap: f64,
     /// The numbers of its pieces.
     pub ids: Vec<u16>,
+    /// Where each letter of the text ends, from the start of the row.
+    pub ends: Vec<f64>,
 }
 
 impl Said {
@@ -331,6 +333,8 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
     }
     let mut text = String::new();
     let mut unsure = Vec::new();
+    let start = signs.iter().map(|s| s.span.u0).min()?;
+    let mut ends = Vec::new();
     let mut before: Option<&Sign> = None;
     for (k, s) in signs.iter().enumerate() {
         if let Some(b) = before {
@@ -351,10 +355,12 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
             let fraction = digits && small && signs[k..].iter().any(|s| s.c == '/');
             if fraction || s.span.u0 as f64 - b.span.u1 as f64 - 1.0 > least * row.cap {
                 text.push(' ');
+                ends.push((s.span.u0 - start) as f64);
             }
         }
         let c = if s.sure < LEAST { NONE } else { s.c };
         text.push(c);
+        ends.push((s.span.u1 + 1 - start) as f64);
         if s.sure < SURE && c != NONE {
             let u = s.span.u0 as f64 + s.span.wide() as f64 / 2.0;
             let v = (row.line[0] + row.line[1]) / 2.0;
@@ -375,5 +381,6 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
         long: whole.wide() as f64,
         cap: row.cap,
         ids: signs.iter().flat_map(|s| s.ids.iter().copied()).collect(),
+        ends,
     })
 }

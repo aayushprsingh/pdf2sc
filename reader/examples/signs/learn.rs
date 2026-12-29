@@ -28,6 +28,59 @@ impl Numbers {
         out
     }
 
+    /// The numbers of a net that knows all signs but the last `more` before "no sign". Those begin with nothing.
+    pub fn with_more(bytes: &[u8], more: usize) -> Option<Self> {
+        let mut out = Self::zero();
+        let mut rest = bytes;
+        let last = out.0.len() - 1;
+        for (layer, (w, b)) in out.0.iter_mut().enumerate() {
+            let more = if layer == last { more } else { 0 };
+            let row = w.len() / b.len();
+            let known = b.len() - more;
+            let (step, after) = rest.split_first_chunk::<4>()?;
+            let (weights, after) = after.split_at_checked(row * known)?;
+            let (sums, after) = after.split_at_checked(4 * known)?;
+            rest = after;
+            let step = f32::from_le_bytes(*step);
+            for k in 0..known {
+                // "No sign" stays the last one.
+                let to = if k + 1 == known { b.len() - 1 } else { k };
+                for i in 0..row {
+                    w[to * row + i] = f32::from(weights[k * row + i].cast_signed()) * step;
+                }
+                b[to] = f32::from_le_bytes(sums[4 * k..4 * k + 4].try_into().ok()?);
+            }
+        }
+        rest.is_empty().then_some(out)
+    }
+
+    /// Only the rows of the added signs keep what they learned, and no weight in them is larger than the old ones: so each old one is
+    /// written down as it was.
+    pub fn only_more(&mut self, old: &Self, more: usize) {
+        let last = self.0.len() - 1;
+        for (layer, ((w, b), (w0, b0))) in self.0.iter_mut().zip(&old.0).enumerate() {
+            let row = w.len() / b.len();
+            let end = b.len() - 1;
+            let start = if layer == last { end - more } else { end };
+            let new = start * row..end * row;
+            let most = w0.iter().fold(0.0_f32, |m, v| m.max(v.abs()));
+            for (i, v) in w.iter_mut().enumerate() {
+                *v = if new.contains(&i) {
+                    v.clamp(-most, most)
+                } else {
+                    w0[i]
+                };
+            }
+            for (k, v) in b
+                .iter_mut()
+                .enumerate()
+                .filter(|(k, _)| !(start..end).contains(k))
+            {
+                *v = b0[k];
+            }
+        }
+    }
+
     fn lists(&mut self) -> impl Iterator<Item = &mut Vec<f32>> {
         self.0.iter_mut().flat_map(|(w, b)| [w, b])
     }

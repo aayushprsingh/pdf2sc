@@ -10,7 +10,7 @@ pub const INPUT: usize = SIDE * SIDE + EXTRA;
 
 /// What it can say. `|` is one plain upright stroke: an l, an I or a 1. The last one is no sign.
 pub const SIGNS: &str =
-    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz|/.,-+±=°'\"Ø():#&%\u{fffd}";
+    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz|/.,-+±=°'\"Ø():#&%[]\u{fffd}";
 pub const NONE: char = '\u{fffd}';
 
 const FIRST: usize = 12;

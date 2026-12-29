@@ -38,6 +38,8 @@ mod thin;
 mod through;
 mod tidy;
 mod tones;
+mod twofold;
+mod walls;
 mod ways;
 mod words;
 
@@ -47,6 +49,8 @@ pub use sheet::Doubtful;
 use crate::{Page, Refusal};
 use grey::{Grey, Ink, Pieces};
 
+/// So many pieces like a square bracket stand on a sheet whose sizes have a second unit in brackets.
+const BRACKETS: usize = 8;
 /// Pixels: letters are made at least this high before they are looked at.
 const CAP: f64 = 24.0;
 /// Pixels of the picture as it came: so far a pale line is seen beside a black one.
@@ -152,6 +156,7 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
         }
         said.extend(own);
     }
+    twofold::told(&mut said, &all.list, &mut words.taken);
     beside::doubted(&mut said, &all.list);
     let is_line = |i: usize| !words.taken.contains(&all.id[i]);
     let look = Look { pic, paper, cap };
@@ -187,6 +192,7 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
     let pens = pens::Pens::of(&found);
     let mut lines = pens::drawn(&found.strokes, &pens, cap);
     axes::centered(&mut lines, &found.bows, cap);
+    walls::walls(&mut lines, cap);
     Ok(sheet::Trace {
         size: [pic.w, pic.h],
         cap,
@@ -208,18 +214,33 @@ fn letters(ink: &Ink, whole: Pieces, cap: f64) -> Option<Pieces> {
         from[usize::from(*own)] = *old;
     }
     let id = &cut.id;
+    // 40 [1.575in] stands on its line with the brackets. There an n is a letter too, and so is a bracket.
+    let brackets = cut.list.iter().filter(|p| is_bracket(p, cap)).count();
+    let sizes = if brackets >= BRACKETS {
+        0.65..1.45
+    } else {
+        0.8..1.25
+    };
     cut.list.retain(|p| {
         let old = usize::from(from[usize::from(p.id)]).checked_sub(1);
         let same = old
             .and_then(|k| whole.list.get(k))
             .is_some_and(|o| o.n == p.n);
         let [w, h] = [p.wide(), p.high()].map(|n| n as f64 / cap);
-        let is_letter = |v: f64| (0.8..1.25).contains(&v);
+        let is_letter = |v: f64| sizes.contains(&v);
         // A point is small.
         same || w.max(h) < 0.3
             || (is_letter(w.max(h)) || is_letter(w.min(h))) && !is_barb(ink, id, p)
     });
     Some(cut)
+}
+
+/// Higher than a capital, slim, and not one plain stroke.
+fn is_bracket(p: &grey::Piece, cap: f64) -> bool {
+    let (w, h) = (p.wide() as f64, p.high() as f64);
+    let (long, short) = (w.max(h) / cap, w.min(h) / cap);
+    let share = p.n as f64 / (w * h);
+    (1.22..1.5).contains(&long) && (0.15..0.42).contains(&short) && (0.25..0.75).contains(&share)
 }
 
 /// Is this left of an arrow or of a thick line that was taken out? It lies along that line, and it is one pixel thin

@@ -10,7 +10,7 @@ const GAP: f64 = 0.6;
 const OUT: f64 = 0.15;
 
 /// Where the piece lies as the row is read: along it from its first letter, and up from its foot, in heights of a capital.
-fn on_row(s: &Said, p: &Piece) -> ([f64; 2], [f64; 2]) {
+pub fn on_row(s: &Said, p: &Piece) -> ([f64; 2], [f64; 2]) {
     let [a, b] = s.way.map(|n| n as f64);
     let on = |x: usize, y: usize| {
         let (x, y) = (x as f64 - 0.5 - s.at[0], y as f64 - 0.5 - s.at[1]);
@@ -55,6 +55,7 @@ mod tests {
             long: 14.0,
             cap: 20.0,
             ids: vec![1],
+            ends: vec![14.0],
         }
     }
 
