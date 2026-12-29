@@ -36,7 +36,7 @@ The page reads clean pictures in a new way since then ([163-pictures.md](163-pic
 - **The unit has to be named or chosen.** A picture does not know how large its paper was, so the scale proves nothing. What the sheet says in words counts.
 - **A sheet that lies on its side or stands on its head is refused** in one sentence. 60 on its head is a clean 09. The page asks the person which way is up; the plugin can only say it.
 - **Refused in one sentence:** a photo or a shaded picture, a picture without numbers, one with far too much on it, one with more than 4000 x 3000 pixels, a broken one.
-- **Limits.** 12 million pixels, known from the header before anything is unpacked. A drawing of 4000 x 3000 took 2.5 to 3.3 seconds within SolidCraft's 128 MB and 30 seconds. Noise, dust, grids and hatching over the whole picture were refused within 2 seconds.
+- **Limits.** 12 million pixels, known from the header before anything is unpacked. A drawing of 4000 x 3000 took 2.4 to 3.7 seconds within SolidCraft's 128 MB and 30 seconds. Noise, dust, grids and hatching over the whole picture were refused within 2 seconds.
 - `png`, `zune-jpeg` and `image-webp` (MIT or Apache-2.0) unpack the files. The first two are in the plugin already, for the pictures inside of PDFs.
 
 ## From lines to a part
