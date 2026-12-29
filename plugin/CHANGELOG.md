@@ -51,6 +51,8 @@ The part of a version is also the text of its release. Before a version is tagge
 - Needs SolidCraft 0.76.0 or newer.
 - An angle that the lengths of the drawing say too stops no part any more ([#148](https://github.com/mkinney/pdf2sc/issues/148)). It is compared with them: when it says something else there is no part, and the angle is named.
 - A word inside of a view that is drawn as lines, as thick as the edges, stops no part any more ([#148](https://github.com/mkinney/pdf2sc/issues/148)). It is not built, and its lines are named.
+- A PDF that is opened in SolidCraft: what a drawing standard allows is right, or it asks ([#301](https://github.com/mkinney/pdf2sc/issues/301)). `UNTOLERANCED DIMENSIONS ARE BASIC` keeps the general tolerance away from such sizes. Of `-1 SHOWN, -2 OPPOSITE` the shown part is built, and its name and the first line say that its mirror image was not made. `5x` alone at a leader counts the holes of that size, and a plain number across a whole circle is its diameter, marked "check this:". A size that names its unit asks when the sheet names none.
+- A left-hand thread (`LH`, `L.H.`, `LEFT HAND`) of a PDF that is opened in SolidCraft is left-hand in the design too, where SolidCraft can make it ([#301](https://github.com/mkinney/pdf2sc/issues/301)). Else its hole or its shaft is marked "left-hand thread: check this", as it always is in the design that the page saves. Before, nothing said it.
 
 ## 0.1.0 - 2026-12-27
 

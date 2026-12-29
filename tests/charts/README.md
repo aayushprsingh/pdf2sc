@@ -45,6 +45,8 @@ What is right where people could differ: BOTH ENDS is 2 times. One note with lea
 
 **The words of the report.** **right**: as the table says, and nothing asks. **marked**: the same, with a "check this". **asked**: not right, but the reader asks, so a person looks. **missed**: nothing came out, or only a note that repeats the words, and nothing asks. **wrong**: another size, or one that is not there, and nothing asks; that is the worst. `not at its place`: the value is right, but it is not joined to the points that it measures.
 
+A size is compared in the unit that the reader names. When it names none, its number has to be the one of the table.
+
 What is not right today stands in the folder [known](known), a line for a case, with what comes out alone, what comes out on the large sheet, and why. A case that comes out otherwise makes the run red, also when it is better: then `--write`.
 
 The lines `#: way = names` in the table say which way of writing a size each case shows. The fifteen most frequent ways have five cases or more, in other typefaces and at other places.
