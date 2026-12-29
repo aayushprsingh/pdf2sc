@@ -45,7 +45,7 @@ If the part is not the same, it is built once more from the sizes as they were s
 
 ## The same way with the plugin
 
-`pagefile.mjs` writes for each sheet the file that the page saves when a person has confirmed all that fits. `by_plugin.py` lets the [plugin](../../docs/plugin.md) build from it, compares the part with its STEP file as `bodies.py` does, and changes one size to see whether the part follows. `test_drawings.py` does it with the 14 [test drawings](../../tests/README.md).
+`pagefile.mjs` writes for each sheet the file that the page saves when a person has confirmed all that fits. `by_plugin.py` lets the [plugin](../../docs/plugin.md) build from it, compares the part with its STEP file as `bodies.py` does, and changes one size to see whether the part follows. `test_drawings.py` does it with the 14 [test drawings](../../tests/README.md). `test_models.py` goes the whole way with the [models of other people](../../tests/README.md#models-that-are-not-ours): each has its outcome of today and an issue in the test, and any other outcome makes it fail.
 
 ```sh
 node tools/roundtrip/pagefile.mjs target/web-page <pdf.min.mjs> target/files target/run/*.pdf
