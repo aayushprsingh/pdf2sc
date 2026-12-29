@@ -17,6 +17,8 @@ const LONG: f64 = 1.2;
 const SLIP: f64 = 0.3;
 const SLASH: [f64; 2] = [0.3, 1.25];
 const DOT: [f64; 2] = [0.15, 0.45];
+/// How square a dimension line meets the lines that it goes to, as the sine between them.
+const SQUARE: f64 = 0.99;
 /// More of them are no ends of dimension lines.
 const MOST: usize = 2000;
 
@@ -156,7 +158,8 @@ fn places(lines: &[Drawn], ink: &Ink, cap: f64) -> Vec<Place> {
         let way = way_of(one);
         for j in &long[k + 1..] {
             let two = lines[*j].ends;
-            if cross(way, way_of(two)).abs() < 0.85 {
+            // A leader that runs aslant over a thick edge looks like a slash.
+            if cross(way, way_of(two)).abs() < SQUARE {
                 continue;
             }
             let Some(at) = crossing(one, two) else {
@@ -299,5 +302,34 @@ mod tests {
         assert_eq!(seen(|u, v| v.abs() < 0.6 * u && u < 14.0), [None; 2]);
         // A line of the part goes on.
         assert_eq!(seen(|u, v| (u + v).abs() < 2.2), [None; 2]);
+    }
+
+    /// The leader of a hole runs over the edge of the part.
+    #[test]
+    fn a_line_that_crosses_an_edge_aslant_ends_nowhere() {
+        let (w, h) = (200, 200);
+        let ink = Ink {
+            w,
+            h,
+            b: (0..w * h)
+                .map(|i| {
+                    let (u, v) = ((i % w) as f64 - 100.0, (i / w) as f64 - 100.0);
+                    u8::from(
+                        u.abs() < 3.0
+                            || (v + 0.36 * u).abs() < 1.6
+                            || (u + v).abs() < 1.6 && u.abs() < 9.0,
+                    )
+                })
+                .collect(),
+        };
+        let line = |a, b| Drawn {
+            ends: [a, b],
+            width: 2.0,
+            dash: "none",
+        };
+        let edge = line([100.0, 0.0], [100.0, 199.0]);
+        let of = |other: Drawn| places(&[edge, other], &ink, 24.0).len();
+        assert_eq!(of(line([20.0, 128.8], [180.0, 71.2])), 0);
+        assert_eq!(of(line([20.0, 100.0], [180.0, 100.0])), 1);
     }
 }
