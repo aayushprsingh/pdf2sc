@@ -69,6 +69,8 @@ mod side_holes_tests;
 mod sizes;
 mod solid;
 mod some_views;
+#[cfg(test)]
+mod some_views_tests;
 mod stands;
 #[cfg(test)]
 mod stands_tests;

@@ -177,7 +177,7 @@ def a_view_more(s, part, k, luck):
 
 
 def two_parts(s, part, k, luck):
-    return [Whole(s, PARTS[luck.pick(["washer", "bracket"])](), k)]
+    return [Whole(s, PARTS[luck.pick(["washer", "bracket"])](), k * luck.pick([1, 1, 0.6]))]
 
 
 # For each cause: what it is, its parts, what else stands on the sheet, and what has to come out of it.
@@ -190,7 +190,7 @@ CAUSES = {
     "moved": ("a view stands a few mm out of line", ["bracket"], none, "part"),
     "far-off": ("a view stands far out of line", ["bracket"], none, "question"),
     "a-view-more": ("one view of another part beside the views, with its own sizes", ["bracket", "slotted"], a_view_more, "question"),
-    "two-parts": ("two whole parts on one sheet", ["pin", "slotted"], two_parts, "question"),
+    "two-parts": ("two whole parts on one sheet, in one scale or in two", ["pin", "slotted"], two_parts, "question"),
 }
 # The slot of this part has its sizes at the views themselves when there is no detail.
 ALL = {**PARTS, "slotted": slotted}

@@ -44,6 +44,29 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 
 Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`.
 
+## Sheets on which not each shape is a view
+
+[causes.py](causes.py) makes sheets with one trouble each ([#301](https://github.com/mkinney/pdf2sc/issues/301)), with the same three files:
+
+```sh
+python3 -I tests/sheets/causes.py --list                   # the causes, and what has to come out
+python3 -I tests/sheets/causes.py detail --seed 3          # detail-3.pdf and its two files, in target/sheets
+```
+
+| Cause | Its trouble | What has to come out |
+|---|---|---|
+| `detail` | a slot whose sizes stand only at an enlarged view of it | the part |
+| `other-scale` | a view that stands there once more, twice as large | the part |
+| `table` | a ruled table beside the views | the part |
+| `one-width` | all lines have one width, and the arrow heads are drawn as lines | the part |
+| `broken` | a turned part that is drawn broken | the part |
+| `moved` | a view a few mm out of line | the part |
+| `far-off` | a view far out of line | a question |
+| `a-view-more` | one view of another part | a question |
+| `two-parts` | two whole parts, in one scale or in two | a question |
+
+[test_causes.py](../../plugin/importer/ci/test_causes.py) opens four of each with SolidCraft.
+
 ## What the importer makes of them
 
 [test_styles.py](../../plugin/importer/ci/test_styles.py) opens each part in each style once with SolidCraft, in each pull request that changes more than text, and prints a table. A sheet gives
@@ -67,6 +90,7 @@ A mark counts wherever it stands. The test does not know if it is at the size th
 | [drawn.py](drawn.py), [title.py](title.py), [paper.py](paper.py) | a view with its sizes; the frame, title block and notes; the pen and the labels |
 | [letters.py](letters.py), [font.py](font.py) | letters of our own as strokes of a pen, plain or by hand; the TrueType font that is made of them |
 | [asides.py](asides.py) | what is no view: logos, stamps, symbols, pictures, aslant notes |
+| [causes.py](causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 6 of a pull request |
 
 What was decided, and why: [266-made-up-sheets.md](../../docs/decisions/266-made-up-sheets.md).

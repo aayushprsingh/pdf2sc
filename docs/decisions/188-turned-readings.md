@@ -28,7 +28,7 @@ The builder of turned parts took one arrangement only: the part lies, the view o
 
 **What can go wrong.** A sheet with the side of one round part and the circles of another one, equally wide, is read as one part. Both rows in the report name what was taken.
 
-**Not covered.** A part that is broken off in the middle of its view. A diameter that no text gives: [measuring it](201-assumed.md) goes by the first way only. A standing part with a hole beside its axis is built lying, and the report says so. A dome or another round in the side view.
+**Not covered.** A part that is drawn broken, in this file: [301](301-some-views.md) puts it together first. A diameter that no text gives: [measuring it](201-assumed.md) goes by the first way only. A standing part with a hole beside its axis is built lying, and the report says so. A dome or another round in the side view.
 
 **Dropped.** A rule for each arrangement: each would need its own checks. To draw the ways as solids and compare pictures: the builder's own look does that already.
 

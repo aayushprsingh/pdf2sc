@@ -10,7 +10,7 @@ use crate::guesses::{Guesses, misfit};
 use crate::part::{Built, Why, part};
 use crate::report::Said;
 use crate::sizes::Read;
-use crate::some_views::{against_the_plate, some_views};
+use crate::some_views::{or_the_plate, some_views};
 use crate::texts::asks_for_more;
 use crate::thoughts::large;
 use crate::words::plain;
@@ -78,7 +78,7 @@ pub enum Way {
 
 /// The reasons of the importer itself (reasons.txt).
 pub const TWO: &str = "two different parts that fit equally well";
-const NO_THICKNESS: &str = "views that make no part, and a flat plate without a thickness";
+pub const NO_THICKNESS: &str = "views that make no part, and a flat plate without a thickness";
 
 /// A part that looks like its drawing, before SolidCraft has built it.
 pub struct Tried {
@@ -172,8 +172,11 @@ pub fn tried(
     };
     match (first, views) {
         (Ok(plate), Some(why)) if why.rule == NO_LINE_UP => {
-            let better = against_the_plate(&plate, &why, some());
-            (rows, better.map_or(Ok(plate), Err))
+            match or_the_plate(&plate, why, some()) {
+                Some(Ok((rows, made))) => (rows, Ok(made)),
+                Some(Err(why)) => (rows, Err(why)),
+                None => (rows, Ok(plate)),
+            }
         }
         (Err(why), _) if typed.doubt == Doubt::Build => match some() {
             Some(Ok((rows, made))) => (rows, Ok(made)),

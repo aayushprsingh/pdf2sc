@@ -23,7 +23,7 @@ fn bytes(d: &Drawing) -> Vec<u8> {
     file.to_string().into_bytes()
 }
 
-fn made(d: &Drawing, thickness: Option<f64>, doubt: Doubt) -> Result<Tried, Why> {
+pub fn made(d: &Drawing, thickness: Option<f64>, doubt: Doubt) -> Result<Tried, Why> {
     let mut file = pdf2sc_plugin::file::read(&bytes(d)).expect("a file");
     file.unread = Some(Vec::new());
     let read = Read {
@@ -38,14 +38,14 @@ fn made(d: &Drawing, thickness: Option<f64>, doubt: Doubt) -> Result<Tried, Why>
 }
 
 /// The design, the first line and the rows. SolidCraft's part is that of `d` itself.
-fn opened(d: &Drawing, options: Value) -> (Value, String, Vec<String>) {
+pub fn opened(d: &Drawing, options: Value) -> (Value, String, Vec<String>) {
     let solid = made(d, None, Doubt::Build).ok().map(|t| t.built.solid);
     let mut host = solid.as_ref().map(StandIn::new).unwrap_or_default();
     let out = crate::saved::open(&bytes(d), &options.to_string(), &mut host).expect("opened");
     said(&out.design, &out.report)
 }
 
-fn is_about(got: f64, right: f64) {
+pub fn is_about(got: f64, right: f64) {
     assert!((got / right - 1.0).abs() < 1e-3, "{got}, not {right}");
 }
 

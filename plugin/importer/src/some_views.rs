@@ -7,13 +7,14 @@ use crate::ask::Question;
 use crate::compare::are_alike;
 use crate::part::Why;
 use crate::sizes::Read;
-use crate::tried::{TWO, Tried, two as or_plate};
+use crate::tried::{NO_THICKNESS, TWO, Tried, two as or_plate};
 use pdf2sc_plugin::build::readings::{Misfit, Reading, readings};
 use pdf2sc_plugin::build::views::{NO_LINE_UP, NOT_CHOSEN};
 
 /// The rows of the report about a part that was read so. Each begins as those about what was assumed.
 pub const SOME: &str = "Assumed: not every shape on the sheet is a view of the part";
 pub const ENLARGED: &str = "Assumed: the sizes at an enlarged view are for the view beside it";
+pub const BROKEN: &str = "Assumed: the part is drawn broken, and is as long as its size says";
 /// How the text about what was left out begins. The person has chosen nothing.
 const LEFT_OUT: &str = "what was taken for no view of this part: ";
 
@@ -54,6 +55,10 @@ impl Against {
                 about: format!("{}; {}", in_a_row(&all), first.about),
                 ..first
             },
+            Against::Misfits(all) if first.rule == NO_THICKNESS && !all.is_empty() => Why {
+                more: format!("{}; {}", in_a_row(&all), first.more),
+                ..first
+            },
             Against::Lacks(_) | Against::Misfits(_) => first,
         }
     }
@@ -64,20 +69,20 @@ fn in_a_row(all: &[Misfit]) -> String {
     texts.join("; ")
 }
 
-/// Whether the one flat plate that was made of a sheet can stand although the views do not line up. `why`: what they lack. Not when some
-/// of the views make another part, and not when a view has sizes that are not those of the plate: then two parts are on the sheet.
-pub fn against_the_plate(
+/// What comes of a sheet that made one flat plate, though its views do not line up. `why`: what they lack. When some of the views make the
+/// same part, it is theirs: they show more than one outline does. When they make another one, or when a view has sizes that are not
+/// those of the plate, two parts are on the sheet. None: the plate stands.
+pub fn or_the_plate(
     plate: &Tried,
-    why: &Why,
+    why: Why,
     by_views: Option<Result<Made, Against>>,
-) -> Option<Why> {
+) -> Option<Result<Made, Why>> {
     match by_views? {
-        Ok((_, made)) => {
-            (!are_alike(&made.built.solid, &plate.built.solid)).then(|| or_plate(&made, plate))
-        }
-        Err(Against::Two(two)) => Some(two),
+        Ok(made) if are_alike(&made.1.built.solid, &plate.built.solid) => Some(Ok(made)),
+        Ok((_, made)) => Some(Err(or_plate(&made, plate))),
+        Err(Against::Two(two)) => Some(Err(two)),
         Err(Against::Misfits(all)) if all.iter().any(|m| m.of_another) => {
-            Some(Against::Misfits(all).or(why.clone()))
+            Some(Err(Against::Misfits(all).or(why)))
         }
         Err(_) => None,
     }
@@ -91,7 +96,11 @@ fn read_so(read: &Read, way: Reading) -> Read {
         "{}. If this is not so, the part is wrong.",
         way.told.join(". ")
     );
-    let row = if way.moved.is_empty() { SOME } else { ENLARGED };
+    let row = match way.moved.as_slice() {
+        _ if way.is_broken => BROKEN,
+        [] => SOME,
+        _ => ENLARGED,
+    };
     out.about.push([row.into(), more]);
     out.guesses.of_the_sheet = true;
     out.guesses.steps += 1;

@@ -206,18 +206,30 @@ impl<'a> Sheet<'a> {
     fn against(&self, i: usize, way: &[usize], scale: Option<f64>) -> Option<Misfit> {
         let at = self.at(i);
         let its = &self.shapes()[i];
-        // Those of a second part line up with each other.
+        // It is a view of this part, however its sizes disagree: one of them is wrong, or read wrong.
+        if way.iter().any(|v| belong(&self.shapes()[*v], its)) {
+            let text =
+                format!("the view {at} lines up with another one, and its sizes do not fit it");
+            return Some(Misfit::new(text, false));
+        }
+        let own = self.scale(&[i]);
+        // Those of a second part line up with each other, and nobody but the person chooses between two parts, whatever their scales.
         let mut others = self.views().into_iter();
-        let has_own = others.any(|k| k != i && !way.contains(&k) && belong(&self.shapes()[k], its));
+        let has_own = others.any(|k| {
+            let same = match (own, self.scale(&[k])) {
+                (Some(a), Some(b)) => near(a / b, 1.0, 2.0 * SAME),
+                _ => true,
+            };
+            k != i && !way.contains(&k) && same && belong(&self.shapes()[k], its)
+        });
         if !has_own && way.iter().any(|v| may_be_moved(&self.shapes()[*v], its)) {
             let text = format!(
                 "the view {at} is as wide or as high as another one and stands out of line with it"
             );
             return Some(Misfit::new(text, false));
         }
-        let own = self.scale(&[i]);
         let is_other = matches!((own, scale), (Some(a), Some(b)) if !near(a / b, 1.0, SAME));
-        (self.has_size(i) && !is_other).then(|| {
+        (self.has_size(i) && (has_own || !is_other)).then(|| {
             let text =
                 format!("the view {at} has sizes of its own and lines up with none of the others");
             Misfit::new(text, true)
