@@ -4,7 +4,7 @@
 
 mod common;
 
-use common::post::{ABOVE, ALL, AT, standing, with_signs, without_signs};
+use common::post::{ABOVE, ALL, AT, shaft_with_end, standing, with_signs, without_signs};
 use common::sheet::{Drawing, across, box_of, down, round};
 use common::{after, asked, built, told};
 use pdf2sc_plugin::build::Res;
@@ -56,6 +56,17 @@ fn a_length_across_the_middle_is_a_diameter_and_it_is_told() {
         .collect();
     assert_eq!(taken.len(), 2, "{:?}", plan.assumed);
     assert!(taken[0].starts_with("{2} ") && taken[1].starts_with("{3} "));
+}
+
+/// A square end looks the same from the side. The sign for it is read as a word beside the length, and so is any other word.
+#[test]
+fn a_length_with_words_that_are_not_known_is_no_diameter() {
+    let plain = plan(&shaft_with_end(None)).ok().unwrap();
+    assert!(plain.assumed.iter().any(|t| t.ends_with(NO_SIGN)));
+    for words in ["square", "SQ", "ACROSS FLATS"] {
+        let d = shaft_with_end(Some(words));
+        assert!(plan(&d).is_err(), "{words}: {}", told(&d.file()));
+    }
 }
 
 /// A shank that is drawn as 12 and says 14 or 21. A wrong length is found by the look at the finished part (importer/ci/test_import.py).

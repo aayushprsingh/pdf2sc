@@ -1,10 +1,13 @@
 //! A turned part that the drawing shows standing, from the sizes to the design (#188). The sheet is made up. Original code.
 
-use crate::answers_tests::common::post::{ABOVE, AT, standing, with_signs, without_signs};
+use crate::answers_tests::common::post::{
+    ABOVE, AT, shaft_with_end, standing, with_signs, without_signs,
+};
 use crate::answers_tests::common::sheet::Drawing;
 use crate::compare::compare;
 use crate::features::written;
 use crate::part::{Built, Why};
+use crate::points::ROW;
 use crate::rows::assumed;
 use crate::sizes::Read;
 use crate::tests::StandIn;
@@ -90,6 +93,61 @@ fn a_diameter_without_its_sign_is_a_guess() {
         why,
         "lengths across a round part, and no sign for a diameter"
     );
+}
+
+/// The circles can be the end of another part (#299): the first line and the first rows say it, and "Stop and tell me" asks.
+#[test]
+fn an_end_out_of_line_is_a_guess() {
+    let beside = [400.0, 90.0];
+    let d = with_signs(standing(AT, beside), AT);
+    let made = tried_with(&d, Doubt::Build)
+        .map_err(|w| w.rule)
+        .expect("a part");
+    assert!(
+        made.guesses
+            .title(&made.built, Some("a.pdf"))
+            .starts_with("CHECK: ")
+    );
+    let line = made.guesses.line(None, 400);
+    let says = "Built, but its end is taken from circles that are not in line with it.";
+    assert_eq!(line.as_deref(), Some(says));
+    let rows = made.guesses.rows(None).items();
+    assert_eq!(rows.len(), 1);
+    let row = rows[0]["title"].as_str().expect("a row");
+    assert_eq!(
+        row,
+        "Guess: its end is taken from circles that are not in line with it"
+    );
+    assert!(row.chars().count() <= ROW);
+    let again = |t: &String| assumed(t, &made.built.params);
+    assert_eq!(made.built.assumed.iter().find_map(again), None);
+    let why = tried_with(&d, Doubt::Stop).err().expect("no part");
+    assert_eq!(
+        why.rule,
+        "circles out of line with the side of a round part"
+    );
+    // Both at once: both are named.
+    let d = without_signs(standing(AT, beside), AT);
+    let line = tried_with(&d, Doubt::Build)
+        .ok()
+        .and_then(|t| t.guesses.line(None, 400));
+    let says = "Built, but 2 sizes without a sign are taken as diameters. Its end is taken from circles that are not in line with it.";
+    assert_eq!(line.as_deref(), Some(says));
+    let why = tried_with(&d, Doubt::Stop).err().expect("no part");
+    assert_eq!(
+        why.about,
+        "No sign for a diameter at 20, 12. The circles do not stand in line with the side of the part."
+    );
+}
+
+/// The sheet says that the end is square. Nothing measures it as a round one either.
+#[test]
+fn a_square_end_is_never_built_round() {
+    assert!(made(&shaft_with_end(None)).is_ok());
+    for doubt in [Doubt::Build, Doubt::Stop] {
+        let d = shaft_with_end(Some("square"));
+        assert!(tried_with(&d, doubt).is_err(), "{doubt:?}");
+    }
 }
 
 #[test]

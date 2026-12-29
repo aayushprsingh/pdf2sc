@@ -74,6 +74,7 @@ pub mod page;
 pub mod pictures;
 pub mod places;
 pub mod plan;
+mod plan_words;
 mod plate_side;
 pub mod prism;
 pub mod reference;

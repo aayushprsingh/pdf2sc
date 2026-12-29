@@ -1,7 +1,7 @@
 //! A made-up bolt that stands on its sheet (#188).
 //! Provenance: original code.
 
-use super::sheet::{Drawing, P, across, down, round};
+use super::sheet::{Drawing, P, Said, across, down, round};
 use std::f64::consts::TAU;
 
 pub const ALL: [f64; 3] = [0.3, 2.4, 4.5];
@@ -31,6 +31,38 @@ pub fn standing(at: P, end: P) -> Drawing {
     d.sizes.extend([
         down(30.0, y - 90.0, y, x - 40.0),
         down(6.0, y - 90.0, y - 72.0, x + 80.0),
+    ]);
+    d
+}
+
+/// A shaft from its side, 3 points for a mm, and no other view: 30 mm thick and 40 long, and then an end of 12 mm that is 20 long.
+/// `words`: what stands beside the 12, which has no sign for a diameter. It is the last size.
+pub fn shaft_with_end(words: Option<&'static str>) -> Drawing {
+    let (x, m) = (100.0, 200.0);
+    let mut d = Drawing::new();
+    let corners = [
+        [x, m - 45.0],
+        [x + 120.0, m - 45.0],
+        [x + 120.0, m - 18.0],
+        [x + 180.0, m - 18.0],
+        [x + 180.0, m + 18.0],
+        [x + 120.0, m + 18.0],
+        [x + 120.0, m + 45.0],
+        [x, m + 45.0],
+        [x, m - 45.0],
+    ];
+    let sides = corners.windows(2);
+    d.solid
+        .extend(sides.map(|p| [p[0][0], p[0][1], p[1][0], p[1][1]]));
+    d.solid.push([x + 120.0, m - 18.0, x + 120.0, m + 18.0]);
+    d.sizes.extend([
+        across(60.0, x, x + 180.0, 300.0),
+        across(40.0, x, x + 120.0, 280.0),
+        round("diameter", 30.0, [x - 20.0, m], 45.0, ALL),
+        Said {
+            words,
+            ..down(12.0, m - 18.0, m + 18.0, x + 200.0)
+        },
     ]);
     d
 }

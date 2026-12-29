@@ -14,13 +14,12 @@ use super::diameters::threads_inside;
 use super::flat::{is_flat, no_thickness};
 use super::flat_plan::flat_plan;
 use super::follows::{COUNT, EITHER, MIDDLE, WHICH};
-use super::frame::with_frame;
 use super::given::{Sizes, Turn, sizes_of};
 use super::lack::with_lack;
 use super::look_hidden::{ASSUMED, bare};
 use super::lost::no_shared_width;
 use super::mouths::restored;
-use super::num::{named, sizes_in};
+use super::num::sizes_in;
 use super::over::{HATCH, hidden_in_face, passed_over};
 use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
@@ -35,7 +34,7 @@ use super::sides::toward;
 use super::steps::Step;
 use super::threads::Tap;
 use super::turned::{hatching, turned_roles, without_marks};
-use super::turned_reading::{LIES, NOT_SO, another_way, reading};
+use super::turned_reading::{NOT_SO, another_way, reading};
 use super::unseen::no_word_against;
 use super::unused::{Left, each_depth_used, left_out};
 use super::views::Chosen;
@@ -369,32 +368,6 @@ impl Plan {
     pub(super) fn same(&self, other: &Plan) -> bool {
         let text = |p: &Plan| serde_json::to_string(p).ok();
         text(self).is_some() && text(self) == text(other)
-    }
-
-    /// What will be built, what was assumed for it, and what not. `name`: how a size is called.
-    pub fn told(&self, name: &dyn Fn(usize) -> String) -> [String; 3] {
-        let list = |all: &[String]| named(&all.join("; "), name);
-        let not = [self.not.as_slice(), &self.over].concat();
-        let not = if not.is_empty() {
-            String::new()
-        } else {
-            format!("Not built: {}.", list(&not))
-        };
-        let lies = self.stands.then(|| LIES.to_string());
-        let assumed: Vec<String> = self.assumed.iter().cloned().chain(lies).collect();
-        let assumed = if assumed.is_empty() {
-            String::new()
-        } else {
-            let all = list(&assumed);
-            format!(
-                "Assumed: {all}. If this is not so, change it on the web page, or the size in the design."
-            )
-        };
-        [
-            format!("Will be built: {}.", list(&self.will)),
-            assumed,
-            with_frame(not, self.framed),
-        ]
     }
 
     /// The sizes that a step needs.

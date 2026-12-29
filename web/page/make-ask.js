@@ -58,7 +58,7 @@ function button(text, press, main) {
   return Object.assign(document.createElement("button"), { type: "button", textContent: text, onclick: press, className: main ? "main" : "" });
 }
 
-const NO = { plate: "No, or I do not know", lengths: "No, I give them myself", line: "No", middle: "No", through: "No" };
+const NO = { plate: "No, or I do not know", lengths: "No, I give them myself", line: "No", round: "No", middle: "No", through: "No" };
 // What the page has put into the field: for which question, what the rules offered then, and whether it is the person's own
 // number, from before "Back".
 let filled = { text: "", put: "", offer: "", typed: false };

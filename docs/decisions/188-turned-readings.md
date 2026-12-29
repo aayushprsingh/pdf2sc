@@ -14,11 +14,13 @@ The builder of turned parts took one arrangement only: the part lies, the view o
 
 | What | When | What the person sees |
 |---|---|---|
-| A length is a diameter | Both of its marks lie evenly about the middle, at edges of the side view or at a circle of the end | A row in the report, and the size says "?? check this:" |
-| The circles are the end of the part | They stand anywhere on the sheet | A row in the report |
+| A length is a diameter | Both of its marks lie evenly about the middle, at edges of the side view or at a circle of the end. Never when words stand beside it that the builder does not know: `□12` is read as 12 with the word "square", and stays a question | The first line and a row in the report, and the size says "?? check this:" |
+| The circles are the end of the part | They stand anywhere on the sheet | The first line and a row in the report |
 | The part stands | The drawing shows it so | Nothing in the importer: [up on the drawing is up in the design](7-build.md). The plugin's own builder still has it lying along X, and says so |
 
-**It counts as one guess** in [one drop, one part](188-asked-in-solidcraft.md#one-drop-one-part), as soon as a diameter without its sign or an end that stands anywhere was taken: the name of the design begins with `CHECK: `, and the first line of the report counts the sizes without a sign. With "Stop and tell me" such a size is a question. That a part stands is no guess: the drawing shows it.
+**It counts as one guess** in [one drop, one part](188-asked-in-solidcraft.md#one-drop-one-part), as soon as a diameter without its sign or an end that stands anywhere was taken: the name of the design begins with `CHECK: `, and the first line of the report counts the sizes without a sign and names the end. With "Stop and tell me" each of the two is a question. That a part stands is no guess: the drawing shows it.
+
+**The web page asks first,** as [it does with every such doubt](201-asked.md): "Is this one round part?", with the sizes that have no sign and with the circles that are out of line. No part can be saved before the yes. The yes holds for just these sizes and circles, and the sizes keep their mark. After a no the sheet is read only as before, and its first question comes.
 
 **Two ways that make two parts are a question.** A pin that is as long as it is wide, whose circles line up with nothing, can lie or stand, and its two sizes change places. Then the first question stays. The same holds when no way makes a part.
 
@@ -26,7 +28,7 @@ The builder of turned parts took one arrangement only: the part lies, the view o
 
 **The size of the whole part** is what comes out of the outline and its sizes. No rule looks for the largest number.
 
-**What can go wrong.** A sheet with the side of one round part and the circles of another one, equally wide, is read as one part. Both rows in the report name what was taken.
+**What can go wrong.** A sheet with the side of one round part and the circles of another one, equally wide, is read as one part. The first line of the report says that the circles are out of line, and the page asks.
 
 **Not covered.** A part that is broken off in the middle of its view. A diameter that no text gives: [measuring it](201-assumed.md) goes by the first way only. A standing part with a hole beside its axis is built lying, and the report says so. A dome or another round in the side view.
 

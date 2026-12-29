@@ -6,6 +6,7 @@
 
 use super::axis_holes::about_the_axis;
 use super::given::{Sizes, Turn};
+use super::num::sizes_in;
 use super::page::{Arc, Bounds, Group, Line, P, TOUCH, View, bounds, dist, near};
 use super::plan::{Plan, Which};
 use super::unplaced::marks;
@@ -20,7 +21,7 @@ pub const NO_SIGN: &str = "is taken as a diameter: it goes across the middle fro
 pub const ANYWHERE: &str =
     "the view with the circles shows the end of the part, though it does not stand in line with it";
 /// The builder of the panel has every turned part lying. The importer stands it up.
-pub const LIES: &str = "the part lies along X in the design, and the drawing shows it standing";
+pub const LIES: &str = "it lies along X in the design, and is drawn standing";
 /// A way to read the sheet that is none. Nobody sees it: the first question stays.
 pub const NOT_SO: &str = "the sheet is not to be read so";
 /// Views of a turned part: from its side, and from its two ends.
@@ -40,6 +41,25 @@ pub struct Reading {
     pub told: Vec<String>,
     /// The drawing shows the part standing.
     pub stands: bool,
+}
+
+/// What was taken for a round part that its sheet does not say.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Round {
+    /// The lengths that are taken as diameters.
+    pub signs: Vec<usize>,
+    /// The circles stand out of line with the side, and are taken as its end.
+    pub end: bool,
+}
+
+impl Round {
+    /// From the texts of `assumed`. None when nothing was taken.
+    pub fn taken(assumed: &[String]) -> Option<Round> {
+        let signs = assumed.iter().filter(|t| t.ends_with(NO_SIGN));
+        let signs: Vec<usize> = signs.filter_map(|t| sizes_in(t).next()).collect();
+        let end = assumed.iter().any(|t| t == ANYWHERE);
+        (end || !signs.is_empty()).then_some(Round { signs, end })
+    }
 }
 
 /// Where a piece of the sheet goes: a turn, and then so far.
@@ -151,7 +171,8 @@ fn whose(points: &[P], views: &[View], side: usize) -> usize {
     (0..views.len()).find(is).unwrap_or(near_by)
 }
 
-/// A length across the part from edge to edge is a diameter of it.
+/// A length across the part from edge to edge is a diameter of it. With words beside it that the builder does not know, such as
+/// "square", it can be something else.
 fn as_diameter(s: &mut Given, views: &[View], side: usize) -> bool {
     let (Kind::Length, &[p, q]) = (s.kind, s.points.as_slice()) else {
         return false;
@@ -160,7 +181,7 @@ fn as_diameter(s: &mut Given, views: &[View], side: usize) -> bool {
     let Some(at) = all
         .filter_map(|(i, v)| across(p, q, v, i == side))
         .next()
-        .filter(|_| s.count == 1 && s.centered.is_none())
+        .filter(|_| s.count == 1 && s.centered.is_none() && s.other.is_none())
     else {
         return false;
     };
@@ -272,8 +293,8 @@ pub fn another_way(file: &File, mut chosen: Chosen, which: Which) -> Res<Plan> {
         Ok(plan) => return Ok(plan),
         Err(why) => chosen.question(why),
     };
-    // What the person calls a flat plate is no turned part.
-    if file.plate.is_some() {
+    // What the person calls a flat plate is no turned part, and a no to this question is one to each other way.
+    if file.plate.is_some() || file.not_round {
         return Err(why);
     }
     let steps = |p: &Plan| serde_json::to_string(&p.steps).ok();

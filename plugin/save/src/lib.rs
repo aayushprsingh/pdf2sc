@@ -83,7 +83,7 @@ use pdf2sc_plugin::build::page::Line;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::build::sides::READ;
 use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
-use pdf2sc_plugin::build::turned_reading::NO_SIGN;
+use pdf2sc_plugin::build::turned_reading::{NO_SIGN, Round};
 use pdf2sc_plugin::file::{File, Unit};
 use pdf2sc_plugin::measure::tidy;
 use pdf2sc_plugin::sketches::{Sketches, title};
@@ -110,6 +110,8 @@ pub struct Ready {
     pub measured: Vec<String>,
     /// How many sizes the file has.
     pub given: usize,
+    /// What was taken for a round part. The page asks before it saves.
+    pub round: Option<Round>,
     /// Those that begin with "?? check this:", and why.
     pub check: BTreeMap<usize, Vec<String>>,
 }
@@ -232,7 +234,9 @@ pub fn ready(
         }
         doubts.entry(t.size).or_default().push(t.whole);
     }
+    let mut round = None;
     if let Ok(plan) = plan_with(&file, Which::None) {
+        round = Round::taken(&plan.assumed);
         let text = |i: usize| file.dimensions[i].text.clone().unwrap_or_default();
         let is_taken = |t: &&String| {
             let ends = [AS_THE_EDGE, NO_SIGN].iter().any(|end| t.ends_with(end));
@@ -283,6 +287,7 @@ pub fn ready(
         open,
         measured,
         given,
+        round,
         check,
     })
 }

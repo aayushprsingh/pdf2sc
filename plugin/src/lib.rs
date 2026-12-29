@@ -15,6 +15,7 @@ pub mod design;
 pub mod doubts;
 pub mod fields;
 pub mod file;
+mod file_views;
 pub mod first;
 pub mod found;
 pub mod general;
