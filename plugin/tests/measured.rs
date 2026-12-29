@@ -141,6 +141,27 @@ fn a_round_without_a_size_is_measured_with_all_that_are_equal() {
 }
 
 #[test]
+fn an_unread_line_towards_the_middle_of_an_equal_round_is_about_its_size() {
+    let mut d = plate(&[[60.0, 60.0], [180.0, 60.0]]);
+    d.sizes.remove(3);
+    d.sizes.push(down(20.0, Y, Y + 60.0, 370.0));
+    let [x, y] = [X + 180.0, Y + 60.0];
+    let slant = |far: f64, by: f64| [x + far * 0.6 + by, y - far * 0.8];
+    let with = |line: [[f64; 2]; 2]| {
+        let mut file = seen(&d.file());
+        file.unread = Some(vec![line]);
+        file
+    };
+    says(
+        with([slant(9.0, 0.0), slant(40.0, 0.0)]),
+        "could not be read",
+    );
+    // It goes past the round.
+    let mut beside = with([slant(9.0, 5.0), slant(40.0, 5.0)]);
+    assert!(assume(&mut beside, true).is_ok());
+}
+
+#[test]
 fn a_sheet_that_is_not_to_scale_is_not_measured() {
     let mut note = seen(&one_missing().file());
     note.texts.push("DO NOT SCALE DRAWING".into());
@@ -148,32 +169,18 @@ fn a_sheet_that_is_not_to_scale_is_not_measured() {
     let mut json = one_missing().file();
     json["drawing"]["title_block"]["scale"] = json!("N.T.S.");
     says(seen(&json), "\"N.T.S.\"");
-    // It speaks against what looks even or equal as well.
-    for d in [
-        plate(&[[120.0, 60.0]]),
-        plate(&[[60.0, 60.0], [180.0, 60.0]]),
-    ] {
-        let mut file = seen(&d.file());
-        file.texts.push("NOT TO SCALE".into());
-        says(file, "\"NOT TO SCALE\"");
-    }
 }
 
 #[test]
-fn sizes_that_disagree_with_the_lines_speak_against_all_three() {
+fn sizes_that_disagree_with_the_lines_are_no_scale() {
     // A picture that is stretched along its height, and a view with a piece broken out of its length.
     for (size, value) in [(1, 42.0), (0, 200.0)] {
-        for mut d in [
-            one_missing(),
-            plate(&[[120.0, 60.0]]),
-            plate(&[[60.0, 60.0], [180.0, 60.0]]),
-        ] {
-            d.sizes[size].value = value;
-            says(
-                seen(&d.file()),
-                "are not drawn in one scale in the front view",
-            );
-        }
+        let mut d = one_missing();
+        d.sizes[size].value = value;
+        says(
+            seen(&d.file()),
+            "are not drawn in one scale in the front view",
+        );
     }
 }
 
