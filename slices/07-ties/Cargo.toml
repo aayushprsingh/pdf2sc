@@ -1,0 +1,18 @@
+[package]
+name = "pdf2sc-ties"
+description = "Slices 6 to 8: which size belongs to which two places of the part, and which scale of each view makes the most of them fit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+repository = "https://github.com/mkinney/pdf2sc"
+publish = false
+
+# One dependency: the seam types. Nothing from outside of this repository.
+[dependencies]
+pdf2sc-sheet = { path = "../../sheet" }
+
+# Nobody uses the crate yet (#314), so it is a workspace of its own, as `sheet` is, and the list of members in the Cargo.toml
+# above stays as it is. The pull request that gives it its first user makes it a member there and takes this table and
+# slices/07-ties/Cargo.lock away.
+[workspace]

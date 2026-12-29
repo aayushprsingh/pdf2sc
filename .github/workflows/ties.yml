@@ -1,0 +1,32 @@
+# The crate of slices 6 to 8 (#314): which size belongs to which two places, and which scale makes the most of them fit.
+# A workspace of its own until it is connected. Then its steps go into ci.yml, and this file goes.
+# No required check: it starts only for a change of these files.
+name: Ties
+on:
+  push:
+    branches: [main]
+    paths: ["slices/07-ties/**", "sheet/**", ".github/workflows/ties.yml"]
+  pull_request:
+    paths: ["slices/07-ties/**", "sheet/**", ".github/workflows/ties.yml"]
+permissions: {contents: read}
+jobs:
+  ties:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt
+          rustup default 1.99.1
+      - run: cargo fmt --check
+        working-directory: slices/07-ties
+      - run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: slices/07-ties
+      - run: cargo test --locked
+        working-directory: slices/07-ties
+      - name: The lists of this slice can be gathered
+        run: |
+          python3 -I scripts/gather.py changes slices/07-ties/changes
+          python3 -I scripts/gather.py known slices/07-ties/sheets/known

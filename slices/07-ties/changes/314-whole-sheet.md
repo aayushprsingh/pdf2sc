@@ -1,0 +1,1 @@
+- New, not connected yet: the sizes of a sheet get their places all at once. Each number has a few places where it can stand, each row of views one scale, and the answer is the one with the most witnesses. A size that fits two ways is asked with both ([#314](https://github.com/mkinney/pdf2sc/issues/314)).
