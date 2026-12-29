@@ -10,6 +10,7 @@ use crate::guesses::{Guesses, misfit};
 use crate::part::{Built, Why, part};
 use crate::report::Said;
 use crate::sizes::Read;
+use crate::some_views::some_views;
 use crate::texts::asks_for_more;
 use crate::thoughts::large;
 use crate::words::plain;
@@ -75,7 +76,7 @@ pub enum Way {
 }
 
 /// The reasons of the importer itself (reasons.txt).
-const TWO: &str = "two different parts that fit equally well";
+pub const TWO: &str = "two different parts that fit equally well";
 const NO_THICKNESS: &str = "views that make no part, and a flat plate without a thickness";
 
 /// A part that looks like its drawing, before SolidCraft has built it.
@@ -85,7 +86,7 @@ pub struct Tried {
     pub built: Built,
     pub guesses: Guesses,
     /// Its box: `100 x 10 x 60 mm`.
-    measures: String,
+    pub measures: String,
 }
 
 fn made(read: Read, asides: &[Aside]) -> Result<Tried, Why> {
@@ -155,7 +156,29 @@ fn or_a_plate(views: &Why, plate: Why) -> Why {
 
 /// The part that these sizes make, or why there is none. `asides`: what stands on the sheet and is in no size.
 /// First the rows of the report about the thickness that was typed: it has them with a part and without.
+/// When all shapes of the sheet together make none, only some of them may be its views (some_views.rs).
 pub fn tried(
+    read: Read,
+    typed: Answers,
+    asides: &[Aside],
+) -> (Vec<[String; 2]>, Result<Tried, Why>) {
+    let (rows, first) = by_all_shapes(read.clone(), typed, asides);
+    let why = match first {
+        Err(why) if typed.doubt == Doubt::Build => why,
+        _ => return (rows, first),
+    };
+    let go = |read: Read| {
+        let (rows, read) = answered(read, typed.thickness, Way::Views, asides);
+        (rows, read.and_then(|read| made(read, asides)))
+    };
+    match some_views(&read, &go) {
+        Some(Ok((rows, made))) => (rows, Ok(made)),
+        Some(Err(more)) => (rows, Err(more.or(why))),
+        None => (rows, Err(why)),
+    }
+}
+
+fn by_all_shapes(
     read: Read,
     typed: Answers,
     asides: &[Aside],

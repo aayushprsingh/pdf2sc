@@ -4,10 +4,12 @@
 
 use super::closed::closed_shapes;
 use super::frame::without_frame;
+use super::heads;
 use super::heaps::{Heap, heaps, line_up};
 use super::over::{drawn_for, goes_on};
 use super::page::{Arc, Bounds, Group, Line, MOST, TOO_MANY};
 use super::places::NO_SIZE;
+use super::twice::apart;
 use super::views::{Chosen, NO_LINE_UP, SMALL_SHAPE};
 use super::{Given, Stop};
 use crate::file::Kind;
@@ -71,19 +73,22 @@ pub fn split(groups: &mut Vec<Group>, sizes: &[Given], page: Bounds) -> bool {
     let of_an_angle =
         |c: &Arc| !c.whole() && sizes.iter().any(|s| s.kind == Kind::Angle && goes_on(s, c));
     let (angles, arcs): (Vec<Arc>, _) = all.arcs.iter().copied().partition(of_an_angle);
-    let rest = Group {
+    let mut rest = Group {
         lines: all.lines.clone(),
         arcs,
         ..*all
     };
+    let heads = heads::take(&mut rest);
+    rest.lines = apart(&rest.lines);
     // Too many of them, or too many close to each other.
     let Some(found) = few.then(|| closed_shapes(&[&rest])).flatten() else {
         return all.lines.iter().any(of_a_size);
     };
     let mut taken = found.others;
-    if angles.is_empty() && !taken.lines.iter().any(of_a_size) {
+    if angles.is_empty() && heads.is_empty() && !taken.lines.iter().any(of_a_size) {
         return found.edges.lines.iter().any(of_a_size);
     }
+    taken.lines.extend(heads);
     let marks = small_ones(&without_frame(&found.edges, groups, sizes, page).0);
     let (lines, arcs) = (found.edges.lines.into_iter(), found.edges.arcs.into_iter());
     // Each in its order, which gives the holes their numbers.
