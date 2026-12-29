@@ -1,0 +1,28 @@
+{
+ "about": "two holes with the same numbers from opposite corners",
+ "volume_mm3": 47195.752280681016,
+ "box_mm": [
+  100.0,
+  8.0,
+  60.0
+ ],
+ "needs_a_mark": false,
+ "holes": [
+  [
+   [
+    20.0,
+    8.0,
+    15.0
+   ],
+   8.0
+  ],
+  [
+   [
+    80.0,
+    8.0,
+    45.0
+   ],
+   8.0
+  ]
+ ]
+}

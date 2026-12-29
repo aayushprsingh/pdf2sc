@@ -1,0 +1,10 @@
+{
+ "about": "80 is crossed out and nothing stands for it: the part is not 80 long for sure",
+ "volume_mm3": 22000.0,
+ "box_mm": [
+  80.0,
+  20.0,
+  40.0
+ ],
+ "needs_a_mark": true
+}

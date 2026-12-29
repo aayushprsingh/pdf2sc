@@ -1,0 +1,10 @@
+{
+ "about": "the length is 79.8 to 80.2",
+ "volume_mm3": 22000.0,
+ "box_mm": [
+  80.0,
+  20.0,
+  40.0
+ ],
+ "needs_a_mark": false
+}

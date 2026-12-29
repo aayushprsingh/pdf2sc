@@ -1,0 +1,10 @@
+{
+ "about": "the window of 30 x 20 goes through",
+ "volume_mm3": 40800.0,
+ "box_mm": [
+  80.0,
+  12.0,
+  50.0
+ ],
+ "needs_a_mark": false
+}

@@ -1,0 +1,10 @@
+{
+ "about": "a form for inches, the scale 1:1, and lines that are 80 mm long for the number 80: one of the three is wrong",
+ "volume_mm3": 22000.0,
+ "box_mm": [
+  80.0,
+  20.0,
+  40.0
+ ],
+ "needs_a_mark": true
+}

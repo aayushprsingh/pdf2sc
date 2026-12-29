@@ -1,0 +1,10 @@
+{
+ "about": "the shank is square, 16 across: SQ and the crossed lines say so",
+ "volume_mm3": 41074.333882308136,
+ "box_mm": [
+  90.0,
+  30.0,
+  30.0
+ ],
+ "needs_a_mark": false
+}

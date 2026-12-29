@@ -1,0 +1,10 @@
+{
+ "about": "a second hole of 6 goes through the plate and the boss: 15 long",
+ "volume_mm3": 32298.451302091027,
+ "box_mm": [
+  80.0,
+  15.0,
+  40.0
+ ],
+ "needs_a_mark": false
+}

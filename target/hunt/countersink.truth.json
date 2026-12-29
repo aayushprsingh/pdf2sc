@@ -1,0 +1,10 @@
+{
+ "about": "the hole has a countersink of 12 at 90 degrees",
+ "volume_mm3": 32609.468974796415,
+ "box_mm": [
+  80.0,
+  15.0,
+  40.0
+ ],
+ "needs_a_mark": false
+}

@@ -1,0 +1,10 @@
+{
+ "about": "the stock of 85 x 45 is drawn around the part in a thin chain line: the part is 80 x 40",
+ "volume_mm3": 22000.0,
+ "box_mm": [
+  80.0,
+  20.0,
+  40.0
+ ],
+ "needs_a_mark": false
+}

@@ -1,0 +1,10 @@
+{
+ "about": "the bore begins at the far end of the boss and is 8 deep",
+ "volume_mm3": 32653.451271946673,
+ "box_mm": [
+  80.0,
+  15.0,
+  40.0
+ ],
+ "needs_a_mark": false
+}

@@ -1,0 +1,10 @@
+{
+ "about": "the hole is in the right wall only",
+ "volume_mm3": 76498.40710525538,
+ "box_mm": [
+  60.0,
+  100.0,
+  40.0
+ ],
+ "needs_a_mark": false
+}

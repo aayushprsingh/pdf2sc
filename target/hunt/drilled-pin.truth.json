@@ -1,0 +1,10 @@
+{
+ "about": "the pin has a hole of 6 in its end, 12 deep",
+ "volume_mm3": 43525.719017935386,
+ "box_mm": [
+  90.0,
+  30.0,
+  30.0
+ ],
+ "needs_a_mark": false
+}

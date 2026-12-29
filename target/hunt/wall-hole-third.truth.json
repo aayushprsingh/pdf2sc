@@ -1,0 +1,20 @@
+{
+ "about": "third angle and no word says so: the hole is 6 from the front",
+ "volume_mm3": 21717.256661176918,
+ "box_mm": [
+  80.0,
+  20.0,
+  40.0
+ ],
+ "needs_a_mark": false,
+ "holes": [
+  [
+   [
+    5.0,
+    6.0,
+    28.0
+   ],
+   6.0
+  ]
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "about": "a section instead of the side view",
+ "volume_mm3": 31246.01776313845,
+ "box_mm": [
+  80.0,
+  10.0,
+  40.0
+ ],
+ "needs_a_mark": false
+}

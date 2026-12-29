@@ -1,0 +1,20 @@
+{
+ "about": "the hole is in the low step, 12 deep from that face",
+ "volume_mm3": 83057.52220392306,
+ "box_mm": [
+  90.0,
+  40.0,
+  30.0
+ ],
+ "needs_a_mark": false,
+ "holes": [
+  [
+   [
+    25.0,
+    20.0,
+    18.0
+   ],
+   10.0
+  ]
+ ]
+}

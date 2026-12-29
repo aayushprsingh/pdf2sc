@@ -1,0 +1,28 @@
+{
+ "about": "sizes from one corner, without arrows",
+ "volume_mm3": 47384.2478398964,
+ "box_mm": [
+  100.0,
+  8.0,
+  60.0
+ ],
+ "needs_a_mark": false,
+ "holes": [
+  [
+   [
+    15.0,
+    8.0,
+    30.0
+   ],
+   7.0
+  ],
+  [
+   [
+    85.0,
+    8.0,
+    30.0
+   ],
+   7.0
+  ]
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "about": "a 1/4-20 thread on a mm sheet: its drill is .201 inch",
+ "volume_mm3": 32800.59476051855,
+ "box_mm": [
+  80.0,
+  15.0,
+  40.0
+ ],
+ "needs_a_mark": false
+}

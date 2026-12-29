@@ -1,0 +1,10 @@
+{
+ "about": "an M6 thread on an inch sheet: its drill is 5 mm",
+ "volume_mm3": 45963.93554156065,
+ "box_mm": [
+  114.3,
+  6.35,
+  63.5
+ ],
+ "needs_a_mark": false
+}

@@ -1,0 +1,10 @@
+{
+ "about": "a form for inches with the stamp METRIC: the sizes are mm",
+ "volume_mm3": 22000.0,
+ "box_mm": [
+  80.0,
+  20.0,
+  40.0
+ ],
+ "needs_a_mark": false
+}

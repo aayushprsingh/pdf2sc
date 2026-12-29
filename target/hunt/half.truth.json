@@ -1,0 +1,10 @@
+{
+ "about": "drawn half: the part is 120 long, with two holes",
+ "volume_mm3": 56795.752280681016,
+ "box_mm": [
+  120.0,
+  8.0,
+  60.0
+ ],
+ "needs_a_mark": false
+}

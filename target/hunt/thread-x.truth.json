@@ -1,0 +1,10 @@
+{
+ "about": "a thread of 7/16-14, 12 deep: its drill is .368 inch",
+ "volume_mm3": 83176.5557562084,
+ "box_mm": [
+  90.0,
+  40.0,
+  30.0
+ ],
+ "needs_a_mark": false
+}
