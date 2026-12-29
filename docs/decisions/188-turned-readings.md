@@ -20,6 +20,8 @@ The builder of turned parts took one arrangement only: the part lies, the view o
 
 **Two ways that make two parts are a question.** A pin that is as long as it is wide, whose circles line up with nothing, can lie or stand, and its two sizes change places. Then the first question stays. The same holds when no way makes a part.
 
+**A view that is a little out of line** is set in line before any of this, by [its own rule](102-one-part-of-a-sheet.md), and has its own row.
+
 **The size of the whole part** is what comes out of the outline and its sizes. No rule looks for the largest number.
 
 **What can go wrong.** A sheet with the side of one round part and the circles of another one, equally wide, is read as one part. Both rows in the report name what was taken.

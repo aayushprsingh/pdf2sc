@@ -26,7 +26,7 @@ WORKERS = 4
 KNOWN = ROOT / "tests/sheets/known.json"
 # Which projection each part has in the style "angle", and whether the symbol for it is there: all four are in the test.
 ANGLES = {"washer": ("third", True), "bushing": ("first", True), "pin": ("third", False), "plate": ("first", False), "bracket": ("first", True),
-          "block": ("first", False)}
+          "block": ("first", False), "post": ("third", False)}
 
 
 def seed_of(part, style):

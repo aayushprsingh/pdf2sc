@@ -107,7 +107,7 @@ class View:
         return round(abs(self.flat(one.a)[k] - self.flat(one.b)[k]) / self.k, 6)
 
     def words(self, one):
-        return (DIA if one.round else "") + number(self.value(one), self.part.unit, self.look)
+        return (DIA if one.round and one.sign else "") + number(self.value(one), self.part.unit, self.look)
 
     def long(self, one):
         """A dimension beside the view: two extension lines, a line with arrows, and the number."""
