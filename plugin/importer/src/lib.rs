@@ -5,6 +5,8 @@
 mod answers;
 #[cfg(test)]
 mod answers_tests;
+#[cfg(test)]
+mod arcs_tests;
 mod ask;
 #[cfg(test)]
 mod bite_tests;
@@ -12,6 +14,8 @@ mod bite_tests;
 mod boss_tests;
 #[cfg(test)]
 mod both_tests;
+#[cfg(test)]
+mod by_shape_tests;
 #[cfg(test)]
 mod choice_tests;
 pub mod compare;

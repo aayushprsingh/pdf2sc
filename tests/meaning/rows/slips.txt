@@ -1,0 +1,69 @@
+# What a scan or a hand mixes up. It must never become a value in silence: a question is wanted, also where a person would guess it.
+# text | unit | what | means | answer | why
+
+# --- letters for digits
+.5OO | inch | size | len 0.5 | asked | letters O for the digits 0
+.50O | inch | size | len 0.5 | asked | letter O for the digit 0
+O.500 | inch | size | len 0.5 | asked | letter O for the digit 0
+O.5 | mm | size | len 0.5 | asked | letter O for the digit 0
+1O | mm | size | len 10 | asked | letter O for the digit 0
+1O.5 | mm | size | len 10.5 | asked | letter O for the digit 0
+2O ±O.1 | mm | size | len 20 | asked | letters O for the digits 0
+l.250 | inch | size | len 1.25 | asked | letter l for the digit 1
+I.250 | inch | size | len 1.25 | asked | letter I for the digit 1
+.l25 | inch | size | len 0.125 | asked | letter l for the digit 1
+1l | mm | size | len 11 | asked | letter l for the digit 1
+.S00 | inch | size | len 0.5 | asked | letter S for the digit 5
+S.500 | inch | size | ? | asked | letter S for the digit 5, or a ball
+1.2S | inch | size | len 1.25 | asked | letter S for the digit 5
+.B75 | inch | size | len 0.875 | asked | letter B for the digit 8
+Z.50 | inch | size | len 2.5 | asked | letter Z for the digit 2
+1/Z | inch | size | len 0.5 | asked | letter Z for the digit 2
+l/2 | inch | size | len 0.5 | asked | letter l for the digit 1
+I/4 DRILL | inch | size | dia 0.25 | asked | letter I for the digit 1
+3/B | inch | size | len 0.375 | asked | letter B for the digit 8
+1/4-2O UNC | inch | thread | thread 1/4-20 | asked | letter O for the digit 0
+l/4-20 UNC | inch | thread | thread 1/4-20 | asked | letter l for the digit 1
+Ml0 | mm | thread | thread M10 | asked | letter l for the digit 1
+M1O | mm | thread | thread M10 | asked | letter O for the digit 0
+4S° | inch | angle | ang 45 | asked | letter S for the digit 5
+9O° | inch | angle | ang 90 | asked | letter O for the digit 0
+
+# --- letters for signs
+O12 | mm | size | dia 12 | asked | letter O for the sign of a diameter
+0 12 | mm | size | dia 12 | asked | a 0 for the sign of a diameter
+Q12 | mm | size | dia 12 | asked | letter Q for the sign of a diameter
+@12 | mm | size | dia 12 | asked | another sign for a diameter
+ø.25O | inch | size | dia 0.25 | asked | letter O for the digit 0
+P.25 | inch | size | rad 0.25 | asked | letter P for the letter R
+.500 t.005 | inch | size | len 0.5 | asked | letter t for the sign ±
+.500 *.005 | inch | size | len 0.5 | asked | a star for the sign ±
+2>< .500 | inch | size | len 0.5 x2 | asked | two signs for the letter X
+2* .500 | inch | size | len 0.5 x2 | asked | a star for the letter X
+2+ .500 | inch | size | len 0.5 | asked | a plus for the letter X
+2K .500 | inch | size | len 0.5 x2 | asked | letter K for the letter X
+.06 >< 45° | inch | size | chamfer 0.06 45 | asked | two signs for the letter X
+
+# --- a point that is lost or stands wrong
+1 250 | inch | size | len 1.25 or 1250 | asked | the point is a blank
+1. 250 | inch | size | len 1.25 | asked | a blank behind the point
+. 500 | inch | size | len 0.5 | asked | a blank behind the point
+1 .250 | inch | size | len 1.25 | asked | a blank before the point
+.5 00 | inch | size | len 0.5 | asked | a blank between its digits
+1.250. | inch | size | len 1.25 | asked | a second point behind it
+1;250 | inch | size | len 1.25 | asked | another sign for the point
+1:250 | inch | size | len 1.25 | asked | another sign for the point, or a scale
+1'250 | inch | size | len 1.25 or 1250 | asked | a sign for thousands, or a slip
+12-5 | mm | size | len 12.5 | asked | a line for the point
+.500 ±005 | inch | size | len 0.5 | asked | the point of the tolerance is lost
+.500 +.005 -000 | inch | size | len 0.5 | asked | the point of one limit is lost
+.500 .005 | inch | size | len 0.5 | asked | the sign ± is lost
+Ø.250.75 DEEP | inch | size | dia 0.25 deep 0.75 | asked | the blank between two numbers is lost
+.2501.000 | inch | size | ? | asked | two numbers in one
+2X.500 | inch | size | len 0.5 x2 | taken | only the blank is missing
+? .500 | inch | size | len 0.5 | asked | something is before it that nobody could read
+.5?0 | inch | size | ? | asked | a digit that nobody could read
+.500 ? | inch | size | len 0.5 | asked | something is behind it that nobody could read
+#.500 | inch | size | dia 0.5 | asked | another sign for the sign of a diameter
+~.500 | inch | size | len 0.5 | asked | about, or a line of dirt
+APPROX .500 | inch | size | len 0.5 | marked | about

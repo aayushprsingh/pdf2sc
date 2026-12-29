@@ -2,6 +2,7 @@
 #![allow(dead_code)] // each test file uses a part of it
 
 pub mod drawn;
+pub mod font;
 
 use pdf2sc_reader::{Drawing, Page, Refusal};
 
@@ -13,6 +14,8 @@ pub struct Sheet {
     pub page: &'static str,
     pub catalog: &'static str,
     pub resources: &'static str,
+    /// More fonts, each a name with its object.
+    pub fonts: &'static str,
     pub trailer: &'static str,
     pub box_: &'static str,
     pub pages: usize,
@@ -28,6 +31,7 @@ impl Default for Sheet {
             page: "",
             catalog: "/OCProperties << /OCGs [5 0 R 6 0 R] /D << /ON [5 0 R] /OFF [6 0 R] >> >>",
             resources: "/Properties << /On 5 0 R /Off 6 0 R >>",
+            fonts: "",
             trailer: "",
             box_: "0 0 600 400",
             pages: 1,
@@ -71,8 +75,8 @@ impl Sheet {
         };
         for _ in 0..self.pages {
             objects.push(format!(
-                "<< /Type /Page /Parent 2 0 R /MediaBox [{}] {content} {} /Resources << /Font << /F1 4 0 R >> {} >> >>",
-                self.box_, self.page, self.resources
+                "<< /Type /Page /Parent 2 0 R /MediaBox [{}] {content} {} /Resources << /Font << /F1 4 0 R {} >> {} >> >>",
+                self.box_, self.page, self.fonts, self.resources
             ));
         }
         let mut out = String::from("%PDF-1.7\n");

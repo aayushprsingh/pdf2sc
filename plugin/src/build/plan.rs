@@ -235,7 +235,8 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             (draft.map_err(lacks)?, section)
         }
         None => {
-            assumed.extend(level(&mut views, &all));
+            let told = level(&mut views, &all);
+            assumed.extend(told.iter().map(|t| on_part(t, &file.drawing)));
             across(&views, groups, &mut all.used);
             let found = side_holes::place(&mut views, groups, &all, first, by, &mut assumed);
             let lacks = |why| with_lack(why, file, turn, &views, &all, None);

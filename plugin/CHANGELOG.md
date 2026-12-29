@@ -13,6 +13,7 @@ The part of a version is also the text of its release. Before a version is tagge
 - Works out what a shop sheet says without a number: `2X` at one of two equal places, `CENTERED`, the middle of a round at the outer end, a small round in several pieces, and a sheet without hidden lines. It says so under "Assumed".
 - Takes a length that is printed rounded, such as 12.7 to a corner at 12.679 on a round, and marks it. Takes one view that is drawn without its hidden lines, when another view shows each of those edges, and names it ([#188](https://github.com/mkinney/pdf2sc/issues/188)).
 - Does not ask for the projection when the part is the same in both and its views fit one of them, such as a pin, a plate with holes that go through or an angle bar ([#188](https://github.com/mkinney/pdf2sc/issues/188)).
+- Takes two arcs of one circle, such as both ends of a flange, for one round when only one of them has a size. When the file rounds its places so that their radii or middles differ, the size is marked "check this:". Only for arcs in full lines ([#188](https://github.com/mkinney/pdf2sc/issues/188)).
 - Works out the outer round of a bent wall from the wall and the inner radius, when both rounds have one middle ([#108](https://github.com/mkinney/pdf2sc/issues/108)).
 - A word or a count that the drawing contradicts is a question, also when every place has its size.
 - Several parts on one sheet: the panel lists the views with their numbers, and you type those of one part into the new field **Which views**. What you did not choose is named.

@@ -4,6 +4,7 @@
 #[path = "../../tests/common/mod.rs"]
 mod common;
 
+use common::key::key;
 use common::sheet::{Drawing, across, box_of, clamp, down, round, tapped_plate};
 use pdf2sc_page::make::{look, save};
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
@@ -149,4 +150,18 @@ fn a_round_that_was_cut_as_deep_as_its_edge_is_marked_in_the_design() {
     let marked: Vec<&str> = saved.split("?? check this: ").skip(1).collect();
     assert_eq!(marked.len(), 1, "{marked:?}");
     assert!(marked[0].starts_with("Taken so: the round "));
+}
+
+/// One size for two arcs that the file draws with two radii (#188): the page marks it as the importer does.
+#[test]
+fn a_size_for_two_radii_is_marked_in_the_design() {
+    for (off, marks) in [([0.0, 0.0], 0), ([0.01, 0.05], 1)] {
+        let file = key(off, 0.0).file();
+        let can = said(&file, json!({}));
+        assert_eq!(can["state"], "can", "{can}");
+        assert_eq!(can["check"].as_array().unwrap().len(), marks, "{can}");
+        let saved = save(json!({"file": file}).to_string().as_bytes(), &[]);
+        let saved = String::from_utf8_lossy(&saved);
+        assert_eq!(saved.matches("?? check this: ").count(), marks);
+    }
 }

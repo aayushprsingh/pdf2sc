@@ -152,7 +152,7 @@ def test_workflows(_):
     ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     before, tested = ci.split("\n  tested:\n")
     assert all(f"system: {name}-latest" in before for name in ("windows", "macos")) and "name: plugin-release\n" not in before
-    assert "    needs: [changes, rules, pack, plugin, open, systems]\n" in tested and "name: plugin-release\n" in tested
+    assert "    needs: [changes, rules, pack, plugin, rust, compare, open, systems]\n" in tested and "name: plugin-release\n" in tested
     assert "--draft" in jobs["draft"] and "--verify-tag" in jobs["draft"]
     assert not re.search(r"secrets\.|gh release (edit|delete|upload)|git (tag|push)", text)
     for file in ("plugin-release.yml", "ci.yml", "changes.yml", "page-tests.yml"):

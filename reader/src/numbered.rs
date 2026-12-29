@@ -117,6 +117,7 @@ mod tests {
             height: 10.0,
             unsure: false,
             parts: Vec::new(),
+            by_shape: Vec::new(),
         };
         texts.iter().map(one).collect()
     }

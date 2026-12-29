@@ -74,6 +74,7 @@ mod sizes {
 }
 
 use pdf2sc_plugin::assume::assume;
+use pdf2sc_plugin::build::alike::ONE_MIDDLE;
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
 use pdf2sc_plugin::build::chamfer_note::TWO_SIZES;
 use pdf2sc_plugin::build::frame::of_the_sheet;
@@ -234,7 +235,8 @@ pub fn ready(
     if let Ok(plan) = plan_with(&file, Which::None) {
         let text = |i: usize| file.dimensions[i].text.clone().unwrap_or_default();
         let is_taken = |t: &&String| {
-            t.starts_with(HOLE) || [AS_THE_EDGE, NO_SIGN].iter().any(|end| t.ends_with(end))
+            let ends = [AS_THE_EDGE, NO_SIGN].iter().any(|end| t.ends_with(end));
+            ends || t.starts_with(HOLE) || t.contains(ONE_MIDDLE)
         };
         for told in plan.assumed.iter().filter(is_taken) {
             let many = if told.ends_with(CAN_BE_DEEPER) { 2 } else { 1 };
