@@ -41,7 +41,7 @@ The page reads clean pictures in a new way since then ([163-pictures.md](163-pic
 
 ## From lines to a part
 
-- **What was measured.** Of the 21 made-up sheets that give a part as a PDF, 13 give one as a picture of 100 dpi, 17 at 150 and 16 at 200. In SolidCraft each of these parts had the volume and the box of the one from the PDF. Of the 21 pictures of a user one gives its part, with the unit chosen and the thickness typed; two of its sizes are measured from the lines, and say so.
+- **What was measured.** Of the 21 made-up sheets that give a part as a PDF, 13 give one as a picture of 100 dpi, 17 at 150 and 16 at 200. In SolidCraft each of these parts had the volume and the box of the one from the PDF. Of the 21 pictures of a user two give their part, each with the unit chosen and the thickness typed; sizes that are missing on them are measured from the lines, and say so.
 - **What most often stands in the way:** a letter that was not read is taken for a small view, one length or round is not found, or the part is of a kind that the builder does not make.
 - **Hidden walls and center lines** are told by where they end: a wall goes from edge to edge, a center line past the edges. A wall that begins at an edge and stops one gap before the next one reaches it, unless its floor is drawn there. Where other lines cross one wall of a hole and its dashes are lost, the other wall shows that it goes on.
 - **Sharp or round.** A corner of wide lines that is sharp in the drawing is a little round in the picture. It is taken as sharp when there is ink where its two sides cross. A true round of a size close to the width of the line can become a sharp corner by that: a round of 0.7 mm at 100 dpi sometimes did, one of 1 mm did not.

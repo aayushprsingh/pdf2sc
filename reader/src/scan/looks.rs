@@ -2,11 +2,12 @@
 //! Original code. Whole sheets are in tests/looks.
 
 use super::arrows::Arrow;
-use super::continued::continued;
+use super::continued::{completed, continued};
 use super::fit::{Circle, Sums};
 use super::grey::{Grey, Ink};
 use super::joined::flattened;
 use super::lines::{Bow, Found, Sight, Stroke};
+use super::meet::joined;
 use super::pens::{Pens, drawn};
 use super::thin::thinned;
 use super::tidy::{Slack, cornered, levelled, tipped};
@@ -326,4 +327,48 @@ fn a_picture_with_a_thin_line_along_an_edge_has_it_as_an_arc() {
     let trace = super::traced(&pic, ink, pieces, 255).unwrap();
     let is_thin = |b: &&Bow| b.weight.is_none_or(|w| w < 3.0) && (b.sweep - 0.3).abs() < 0.02;
     assert_eq!(trace.bows.iter().filter(is_thin).count(), 1);
+}
+
+/// A side touches a round. Where a leader crosses that place, both stop before it.
+#[test]
+fn a_side_and_the_round_that_it_touches_meet_across_a_small_gap() {
+    let left = |height: f64| {
+        let side = (Line([208.0, height], [350.0, height]), 3.0);
+        let mut all = found(&[
+            (round([200.0, 150.0], 60.0, FRAC_PI_2, PI - 0.05), 3.0),
+            side,
+        ]);
+        joined(&mut all, &Slack::of(CAP));
+        let ends = [all.strokes[0].a, all.strokes[0].b, all.bows[0].at(1.0)];
+        ends.map(|p| distance(p, [200.0, 90.0]))
+    };
+    let near = left(90.0);
+    assert!(near[0].min(near[1]) < 1.0 && near[2] < 1.0, "{near:?}");
+    // It passes beside the round, and stays as it is.
+    let past = left(94.0);
+    assert!((past[0].min(past[1]) - 8.9).abs() < 1.0, "{past:?}");
+}
+
+/// Two short pieces on the circle of an arc belong to it. One straight side that begins at its end does not.
+#[test]
+fn an_arc_takes_the_pieces_on_its_circle_and_no_side() {
+    let on = |t: f64| [200.0 + 300.0 * t.sin(), 400.0 - 300.0 * t.cos()];
+    let after = |pieces: &[[Point; 2]]| {
+        let lines: Vec<_> = pieces.iter().map(|[a, b]| (Line(*a, *b), 3.0)).collect();
+        let mut all = found(&lines);
+        all.bows = vec![Bow {
+            circle: Circle {
+                centre: [200.0, 400.0],
+                radius: 300.0,
+            },
+            from: -FRAC_PI_2 - 0.4,
+            sweep: 0.4,
+            weight: Some(3.0),
+        }];
+        completed(&mut all, 1.6);
+        (all.strokes.len(), all.bows[0].sweep)
+    };
+    let (left, sweep) = after(&[[on(0.0), on(0.12)], [on(0.12), on(0.24)]]);
+    assert!(left == 0 && (sweep - 0.64).abs() < 0.02, "{left} {sweep}");
+    assert_eq!(after(&[[[200.0, 100.0], [225.0, 100.0]]]), (1, 0.4));
 }

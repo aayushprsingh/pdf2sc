@@ -27,16 +27,18 @@ def grey(wide, high, pixel, says=None):
 
 
 def of_looks(host):
-    """The part in black and its sizes in grey over it, as a screenshot: one view, so the thickness is typed too."""
-    right = LOOKS["two-tones"]
-    reply, (measured,) = host.open(ROOT / "tests/pictures/two-tones.png", MEASURE, **MM, how_thick=10)
-    [body] = measured["bodies"]
-    box = sorted(body["bbox"]["max"][k] - body["bbox"]["min"][k] for k in range(3))
-    assert abs(body["volume_mm3"] / right["volume_mm3"] - 1) < 1e-6, (body, right)
-    assert all(abs(a - b) < 1e-6 for a, b in zip(box, sorted(right["box_mm"]))), (body, right)
-    summary = reply["loss_report"]["summary"]
-    assert summary.startswith("Built, but ") and "measured from the lines" in summary, reply
-    print("two-tones.png: built with its volume and box", flush=True)
+    """The looks of screenshots, one also as a picture: one view each, so the thickness is typed too."""
+    for path in (ROOT / "tests/pictures/two-tones.png", *(ROOT / f"tests/looks/{name}.pdf" for name in LOOKS)):
+        right = LOOKS[path.stem]
+        reply, (measured,) = host.open(path, MEASURE, **MM, how_thick=10)
+        assert measured["bodies"], (path.name, reply)
+        [body] = measured["bodies"]
+        box = sorted(body["bbox"]["max"][k] - body["bbox"]["min"][k] for k in range(3))
+        assert abs(body["volume_mm3"] / right["volume_mm3"] - 1) < 1e-6, (path.name, body, right)
+        assert all(abs(a - b) < 1e-6 for a, b in zip(box, sorted(right["box_mm"]))), (path.name, body, right)
+        summary = reply["loss_report"]["summary"]
+        assert path.suffix == ".pdf" or summary.startswith("Built, but ") and "measured from the lines" in summary, reply
+        print(f"{path.name}: built with its volume and box", flush=True)
 
 
 def of_shots(host):

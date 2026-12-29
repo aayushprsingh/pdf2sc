@@ -164,7 +164,9 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
     let look = Look { pic, paper, cap };
     let follow = |ink: &Ink| {
         let chains = thin::thinned(ink, is_line).chains();
-        look.at(ink).lines_of(chains).ok_or(Refusal::TooMuch)
+        let mut found = look.at(ink).lines_of(chains).ok_or(Refusal::TooMuch)?;
+        continued::completed(&mut found, look.at(ink).slip());
+        Ok::<_, Refusal>(found)
     };
     // Arrows belong to the sizes, so they are in their tone.
     let (mut found, part, ink) = match &tones {
@@ -185,6 +187,7 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
         found.strokes.extend(p.strokes);
         found.bows.extend(p.bows);
     }
+    leader::unweighed(&mut found.strokes, &arrows);
     let slack = tidy::Slack::of(cap);
     tidy::levelled(&mut found, &slack);
     tidy::cornered(&mut found.strokes, &slack);

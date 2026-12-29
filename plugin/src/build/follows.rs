@@ -14,6 +14,7 @@ use super::page::{Arc, View, near};
 use super::places::Solver;
 use super::sides::runs;
 use super::{Given, Res, Stop, stop};
+use crate::assume::AS_DRAWN;
 use crate::file::Kind;
 use std::collections::BTreeMap;
 
@@ -198,10 +199,16 @@ fn in_the_middle(
         let v = &solver.views[view];
         let whole = reach(v, k);
         let place = |at: f64| solver.place(view, k, at).map(|p| p.1);
-        let (Ok(low), Ok(high)) = (place(whole[0]), place(whole[1])) else {
-            let why = off_middle(v, s);
-            doubt(solver, view, k, [at; 2], &why);
-            continue;
+        let ends = place(whole[0]).and_then(|low| Ok([low, place(whole[1])?]));
+        let [low, high] = match ends {
+            Ok(ends) => ends,
+            Err(lacks) => {
+                // Without a word on the drawing nothing is unclear about the middle: a size for the whole view is missing.
+                let taken = s.centered.as_deref() == Some(AS_DRAWN);
+                let why = if taken { lacks } else { off_middle(v, s) };
+                doubt(solver, view, k, [at; 2], &why);
+                continue;
+            }
         };
         let half = high.sub(&low).times(0.5);
         if let Ok(is) = place(at) {

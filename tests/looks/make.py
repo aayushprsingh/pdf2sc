@@ -69,10 +69,58 @@ def runs_on():
     return s, {"volume_mm3": (long * up + left * (wide - up) - math.pi / 4 * hole**2) * THICK, "box_mm": [long, wide, THICK]}
 
 
+def two_ears(slots):
+    """A round plate with a round ear at each side. No size says where the large hole is: it is drawn in the middle. `slots`: also two
+    slots along circles around that hole. The sizes of these two circles point at a thin line that goes on along each."""
+    s = pen.Sheet(width=760, height=480, unit=4 * pen.MM, size=12, words="gap")
+    half, ear, small, large, hole = 20, 3, 3, 10, 9
+    s.view(390, 250)
+    turn = math.asin((large - ear) / half)
+    lean = math.degrees(turn)
+    for a in (1, -1):
+        for b in (1, -1):
+            ends = [(a * (x + r * math.sin(turn)), b * r * math.cos(turn)) for x, r in ((0, large), (half, ear))]
+            s.edge(ends, width=PEN)
+    for x, r, start, end in ((0, large, 90 - lean, 90 + lean), (0, large, 270 - lean, 270 + lean),
+                             (half, ear, lean - 90, 90 - lean), (-half, ear, 90 + lean, 270 - lean)):
+        s.arc(*s.at(x, 0), r * s.unit, start, end, width=PEN)
+    for x, d in ((-half, small), (half, small), (0, hole)):
+        s.arc(*s.at(x, 0), d / 2 * s.unit, width=PEN)
+    slope = math.sqrt(half**2 - (large - ear) ** 2)
+    area = 2 * large**2 * turn + 2 * ear**2 * (math.pi / 2 - turn) + 2 * (large + ear) * slope
+    area -= math.pi / 4 * (2 * small**2 + hole**2)
+    s.out.append(GREY)
+    s.across((-half, 0), (half, 0), 150, f"{2 * half}", 2 * half)
+    s.leader(-half, 0, ear, 135, -24, f"2xR{ear}", ear, kind="radius", count=2, drop=30)
+    s.leader(-half, 0, small / 2, 225, -24, f"2x\u00d8{small}", small, count=2, drop=60)
+    s.leader(0, 0, large, 285, 30, f"2xR{large}", large, kind="radius", count=2, drop=40)
+    s.leader(0, 0, hole / 2, 315, 24, f"\u00d8{hole}", hole, drop=110)
+    if slots:
+        inner, outer, high = 11, 13, 6
+        under = [math.degrees(math.asin(high / 2 / r)) for r in (inner, outer)]
+        s.out.append(BLACK)
+        for side in (0, 180):
+            for r, a in zip((inner, outer), under):
+                s.arc(*s.at(0, 0), r * s.unit, side - a, side + a, width=PEN)
+        for x in (1, -1):
+            for y in (high / 2, -high / 2):
+                s.edge([(x * math.sqrt(r**2 - y**2), y) for r in (inner, outer)], width=PEN)
+        s.out.append(GREY)
+        for r, a, far, drop in ((inner, under[0], 50, 44), (outer, under[1], 30, 30)):
+            s.arc(*s.at(0, 0), r * s.unit, 180 + a + 2, 180 + far + 4, width=0.25)
+            s.leader(0, 0, r, 180 + far, -24, f"2xR{r}", r, kind="radius", count=2, drop=drop)
+        x = -math.sqrt(outer**2 - high**2 / 4)
+        s.across((x, -high / 2), (x, high / 2), 24, f"{high}", high)
+        under = [high / 2 * math.sqrt(r**2 - high**2 / 4) + r**2 * math.asin(high / 2 / r) for r in (inner, outer)]
+        area -= 2 * (under[1] - under[0])
+    s.out.append(BLACK)
+    return s, {"volume_mm3": area * THICK, "box_mm": [2 * (half + ear), 2 * large, THICK]}
+
+
 def main():
     folder = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
     truth = {}
-    for name, draw in (("two-tones", two_tones), ("runs-on", runs_on)):
+    for name, draw in (("two-tones", two_tones), ("runs-on", runs_on), ("two-ears", lambda: two_ears(False)), ("two-ears-slots", lambda: two_ears(True))):
         sheet, truth[name] = draw()
         (folder / f"{name}.pdf").write_bytes(sheet.pdf())
     (folder / "truth.json").write_text(json.dumps(truth, indent=1) + "\n")

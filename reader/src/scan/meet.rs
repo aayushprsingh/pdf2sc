@@ -7,6 +7,9 @@ use super::tidy::{Slack, level, off, on_circle};
 use crate::shapes::{Point, distance};
 use std::f64::consts::TAU;
 
+/// Times the slack of a tip, which is a quarter of a capital.
+const FAR: f64 = 2.4;
+
 /// The end of a line: its number, and whether it is the first one.
 type End = (usize, bool);
 
@@ -65,7 +68,25 @@ fn met(found: &Found, bow: usize, p: Point, slack: &Slack) -> Option<Met> {
             take(gap + 0.3 * slack.end + more, Met::Round(i));
         }
     }
-    best.map(|b| b.1)
+    best.map(|b| b.1).or_else(|| touched(found, bow, p, slack))
+}
+
+/// A line that ends a little farther away, and that the circle touches: where a leader crosses that place, both stop too early.
+fn touched(found: &Found, bow: usize, p: Point, slack: &Slack) -> Option<Met> {
+    let Bow { circle, weight, .. } = &found.bows[bow];
+    let far = FAR * slack.tip;
+    let ends = found.strokes.iter().enumerate();
+    let ends = ends.flat_map(|(i, s)| [(i, s, true), (i, s, false)]);
+    let near = ends.filter_map(|(i, s, first)| {
+        let end = end_of(s, first);
+        let gap = distance(end, p);
+        let touches = (middle_off(circle, s).abs() - circle.radius).abs() < slack.row;
+        // The end lies before that place or a little behind it, and the line leads away from the arc.
+        let foot = distance(touch(circle, s, p), end) < far;
+        let is = gap < far && s.long() > far && touches && foot;
+        (is && super::lines::alike(s.weight, *weight)).then_some((gap, Met::Line((i, first))))
+    });
+    near.min_by(|a, b| a.0.total_cmp(&b.0)).map(|n| n.1)
 }
 
 fn rules_of(found: &Found, ends: &[[Option<Met>; 2]], slack: &Slack) -> Vec<Rule> {
