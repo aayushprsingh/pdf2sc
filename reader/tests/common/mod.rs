@@ -2,9 +2,6 @@
 #![allow(dead_code)] // each test file uses a part of it
 
 pub mod drawn;
-pub mod faulty;
-#[cfg(feature = "picture")]
-pub mod worn;
 
 use pdf2sc_reader::{Drawing, Page, Refusal};
 

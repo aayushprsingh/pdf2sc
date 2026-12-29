@@ -163,7 +163,7 @@ fn level_dashes_make_a_level_line() {
 fn letters(all: &[(Shape, f64)]) -> Vec<[usize; 2]> {
     let ink: Ink = painted(all).ink(255, 3);
     let whole = ink.pieces().unwrap();
-    let pieces = super::letters(&ink, whole, CAP).unwrap();
+    let pieces = super::letters::letters(&ink, &whole, CAP).unwrap();
     let mut out: Vec<[usize; 2]> = pieces.list.iter().map(|p| [p.wide(), p.high()]).collect();
     out.sort_unstable();
     out

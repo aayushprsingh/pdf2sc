@@ -79,14 +79,36 @@ fn on_side([below, above]: [Seen; 2], proofs: [usize; 2]) -> Seen {
     own
 }
 
+/// What all rows so far say of how the sheet lies.
+#[derive(Clone, Default)]
+pub struct Lies {
+    level: [usize; 2],
+    side: [usize; 2],
+    lying: usize,
+    plain: usize,
+}
+
+impl Lies {
+    /// An error: the sheet does not lie as it is read.
+    pub fn upright(&self) -> Result<(), Refusal> {
+        let [foot, head] = self.level;
+        let on_head = head > foot && head >= FEW;
+        if on_head || (self.lying >= WORDS && self.lying > 2 * self.plain) {
+            return Err(Refusal::Turned);
+        }
+        Ok(())
+    }
+}
+
 impl Reader {
-    /// What each row says. An error: the sheet does not lie as it is read.
+    /// What each row says.
     pub fn rows(
         &self,
         sheet: &Sheet,
         words: &[Word],
         cap: f64,
-    ) -> Result<Vec<Option<Said>>, Refusal> {
+        lies: &mut Lies,
+    ) -> Vec<Option<Said>> {
         let read = |word: &Word| {
             // Of a few pieces the shape does not say which way they stand, as two digits that touch are wide.
             let few = word.items.len() <= FEW;
@@ -101,13 +123,13 @@ impl Reader {
         let rows: Vec<Row> = words.iter().map(read).collect();
         let level = proofs(rows.iter().map(|r| &r.level));
         let side = proofs(rows.iter().map(|r| &r.side));
-        let [lying, plain] = [
-            letters(rows.iter().flat_map(|r| &r.side)),
-            letters(rows.iter().map(|r| &r.level[0])),
-        ];
-        if (level[1] > level[0] && level[1] >= FEW) || (lying >= WORDS && lying > 2 * plain) {
-            return Err(Refusal::Turned);
+        for k in 0..2 {
+            lies.level[k] += level[k];
+            lies.side[k] += side[k];
         }
+        lies.lying += letters(rows.iter().flat_map(|r| &r.side));
+        lies.plain += letters(rows.iter().map(|r| &r.level[0]));
+        let side = lies.side;
         let one = |row: Row| {
             let [level, _] = row.level;
             match (level, on_side(row.side, side)) {
@@ -115,7 +137,7 @@ impl Reader {
                 (l, u) => l.or(u).map(|o| o.0),
             }
         };
-        Ok(rows.into_iter().map(one).collect())
+        rows.into_iter().map(one).collect()
     }
 }
 

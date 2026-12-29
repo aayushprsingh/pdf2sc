@@ -5,8 +5,11 @@
 
 #[path = "../../tests/common/mod.rs"]
 mod common;
+#[path = "../../tests/common/faulty.rs"]
+mod faulty;
+#[path = "../../tests/common/worn.rs"]
+mod worn;
 
-use common::{faulty, worn};
 use pdf2sc_reader::scan::Shot;
 use pdf2sc_reader::sizes::{Doubt, Kind, Size, Unit};
 use serde_json::Value;
@@ -16,7 +19,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const DPI: [f64; 4] = [100.0, 150.0, 200.0, 300.0];
-const THREADS: usize = 8;
+const THREADS: usize = 12;
 
 /// One size as it is meant.
 #[derive(Clone)]
@@ -124,6 +127,9 @@ impl Sums {
     }
 }
 
+/// One picture: which sheet, how many pixels to the inch, in which look, and what came of it.
+type Read = (usize, f64, &'static str, Sums, String);
+
 fn is_own(d: &Doubt) -> bool {
     *d != Doubt::Picture
 }
@@ -190,7 +196,7 @@ fn main() {
     let work = dpis.flat_map(|d| (0..cases.len()).map(|c| (c, *d)));
     let work: Vec<(usize, f64)> = work.collect();
     let next = AtomicUsize::new(0);
-    let done: Mutex<Vec<(usize, f64, &str, Sums, String)>> = Mutex::default();
+    let done: Mutex<Vec<Read>> = Mutex::default();
     let some = || {
         while let Some((c, dpi)) = work.get(next.fetch_add(1, Ordering::Relaxed)) {
             let clean = worn::painted(cases[*c].pdf.clone(), *dpi);

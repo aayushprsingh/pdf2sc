@@ -2,7 +2,7 @@
 //! dimension lines that are no slim arrows. Each number stands at a line of its own. Original code.
 #![allow(dead_code)] // the tests and examples/worn each use a part of it
 
-use super::Sheet;
+use crate::common::Sheet;
 
 /// How a dimension line ends.
 #[derive(Clone, Copy, PartialEq)]
