@@ -4,7 +4,7 @@ python3 test_import.py <package folder> <empty folder> [solidcraft-cli]
 Each part has to have the volume of school arithmetic (sheets.py, seats.py, tests/drawings/shop.py), the box, one body and no error, and to
 stand as its front view does: wide along X, high along Z (#153). The first parameter names the unit (only_end.py). Each row of a report is short enough to be read whole (#188). Each
 parameter has to be a size that was drawn, and to change the part; those that are marked "check this" are the ones that the report names. With one
-wrong number on the sheet there is no part. What no size has is said in the report. A sheet that does not name its unit gives the
+wrong number that no other size contradicts there is no part; one that contradicts the others is left out and named (left_out.py). What no size has is said in the report. A sheet that does not name its unit gives the
 right part or none, and the choice of a unit goes before what the sheet says (tests/unit). Each other drawing of
 tests/ has to show its views and sizes, no part, and the reason in tests/samples.json (no_part.py). Original code."""
 
@@ -28,6 +28,7 @@ from bevel import has_its_bevel  # noqa: E402
 from both_units import both_units  # noqa: E402
 from by_edges import BY_EDGES, says_its_projection  # noqa: E402
 from clicks import LIST, Host  # noqa: E402
+from left_out import SHEET, left_out, one_size_is_off  # noqa: E402
 from no_part import a_little_off, is_refused  # noqa: E402
 from only_end import goes_through, without_unit  # noqa: E402
 from seats import SEATS  # noqa: E402
@@ -153,7 +154,7 @@ def review_first(host, name, path, needed):
 
 
 def wrong_numbers(host, name, draw, scratch):
-    """One number of the sheet is wrong, each in its turn: never a part."""
+    """One number of the sheet is wrong, each in its turn, and no other size says so, only its lines: never a part."""
     count = 0
     for right, wrong, data in with_a_wrong_number(draw):
         path = scratch / f"{name}-{count}-{wrong}-for-{right}.pdf"
@@ -340,6 +341,8 @@ def main(package, scratch, cli="solidcraft-cli"):
             unit_sheet(host, name, plates[pathlib.Path(name).stem])
         elif name == PIN:
             the_step_pin(host)
+        elif name == SHEET:
+            left_out(host, ROOT / "tests" / name, 55, 57, name)
         elif why is None:
             assert name == SHOP or name in BY_EDGES, f"{name}: its volume is not known here"
             path = ROOT / "tests" / name
@@ -362,6 +365,7 @@ def main(package, scratch, cli="solidcraft-cli"):
     the_unit_is_chosen(host, plates)
     likely = module("tests/unit/make.py").SHEETS["mm-by-lines"][1]
     wrong_numbers(host, "mm-by-lines", lambda: (likely(),), scratch)
+    one_size_is_off(host, scratch)
     a_little_off(host, scratch, MEASURE, LIST)
     says_what_is_not_used(host, scratch)
     asks_on_a_full_sheet(host, scratch)

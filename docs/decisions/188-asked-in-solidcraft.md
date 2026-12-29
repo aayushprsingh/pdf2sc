@@ -31,7 +31,8 @@ The form has one field, **When something is missing or does not fit**, in place 
 2. what is drawn in the middle stands there;
 3. what is missing is measured, when the scale is proven;
 4. it is one flat plate, as thick as its edge says;
-5. one line that does not fit is left out.
+5. one line that does not fit is left out;
+6. when none of these gives a part because sizes contradict each other: the one size that its own lines speak against is left out. [Decided by the owner](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200563031); [when it stays a question](301-outline.md#one-size-contradicts-the-others).
 
 | | |
 |---|---|

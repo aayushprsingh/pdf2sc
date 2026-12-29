@@ -304,7 +304,7 @@ fn a_size_that_fits_no_scale_is_named_and_the_others_still_say_it() {
         lines: 60.0,
         off: 0.2 * (1.0 + 120.0 / 200.0) * 0.5,
         along: [true, false],
-        view: [200.0, 150.0],
+        views: vec![[200.0, 150.0]],
     };
     assert_eq!(fit.against, [odd]);
 }

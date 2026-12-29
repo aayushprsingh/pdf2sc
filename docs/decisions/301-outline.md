@@ -1,6 +1,6 @@
 # 301: The outer body, from several candidates that are each compared with the drawing
 
-**Status: proposed** on the branch that adds this file, for slice 9 (Outline) of [#301](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8197724416): *what kind of part is it, and how large outside?* Nothing here is decided by the owner but what has a link.
+**Status:** that a size which contradicts the others is left out is [decided by the owner](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200563031), see [below](#one-size-contradicts-the-others). All else is proposed on the branch that adds this file, for slice 9 (Outline) of [#301](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8197724416): *what kind of part is it, and how large outside?* Nothing here is decided by the owner but what has a link.
 
 ## Today
 
@@ -51,13 +51,61 @@ A size that is missing inside (a round without a size, a hole without a place) c
 ## What is built, in this order
 
 1. `plugin/src/body.rs`: the witnesses, the three lengths with their marks, the candidates. No part changes. Its score is the box against `truth.json`: right, marked, asked, wrong with a mark, **wrong without one, which has to be 0**.
-2. `importer/odd_size.rs`, **proposed, and off:** sizes that contradict each other stop the builder, and the body names the one whose own lines are not as long as its number says, in the scale that the other sizes of its view prove. When that is just one size, "Build it" could leave it out as one for reference and build the part from the others, with a row "One size contradicts the others and was left out: 50 mm", `CHECK: ` before the name of the design, and "check this" at each size that it contradicted. **Today a sheet with one wrong number never gives a part, whatever is chosen, and `ci/test_import.py` holds that.** To change it is to accept a new guess without a person's look: only the owner can. Until then one constant, `LEAVE_OUT`, keeps it off, and nothing that a person gets is different.
+2. `importer/odd_size.rs`: one size that contradicts the others is left out, and the part is built from the others. **[Decided by the owner](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200563031)**, and described [below](#one-size-contradicts-the-others).
 3. Later: the builder gets the body as a second witness, and a part whose box is another one keeps a mark. On the made-up sheets the two never differ today, so this waits for a sheet that shows it.
 4. Later, with the owner's yes: the report names the outer size also when there is no part, and the features are built into a body that is already known.
 
+## One size contradicts the others
+
+[The decision](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200563031): *"when one size contradicts the others, pdf2sc builds the part and leaves that size out, clearly marked"*, and *"Only when the lines speak against exactly one of the sizes that contradict each other."* It holds for a PDF that is opened in SolidCraft and for a saved file that is opened there, with "Build it, and mark each guess". "Stop and tell me" still stops. The web page is not changed: it asks, as before.
+
+**The part says it.** For a row of 25 + 57 + 40 under a whole length of 120, where the line under 57 is 55 long:
+
+- the name of the design begins with `CHECK: `;
+- the first line of the report: "Built, but 57 mm was left out, because it contradicts the other sizes. It stands across view 1, and they say 55 mm there.";
+- the first two rows say the same;
+- 25, 40 and 120 each say "?? check this:", with both numbers and what the line of 57 measures;
+- 57 is no parameter. It stands on the drawing in the design.
+
+**All of this has to be so.** Else it stays a question, with the reason that the builder gave before:
+
+| Condition | Why |
+|---|---|
+| no other way gave a part, and the builder stopped at sizes that do not add up, and named them | nothing else is a contradiction. A wrong number that no other size contradicts gives no part, as before |
+| all views that prove a scale prove the same one | with two scales nobody can say which size is off |
+| in that scale the lines of exactly one of the named sizes are not as long as its number says | with none or two of them it is not plain which one is wrong |
+| the others say, in its place, what its own lines measure | else more than this one size is off |
+| without it the part is built from sizes alone: nothing is measured or taken as the middle in its place, no other guess is needed, and the builder did not use it after all | the place of a hole that only the wrong size gives is not known |
+| each size that it contradicted has its mark in the part | the owner's condition |
+| the drawing is no picture, and no text of it says NOT TO SCALE or DO NOT SCALE | then its lines are no witness |
+
+The outline of a flat part from one view, and angles, stay a question too: there the builder names one size, not all that contradict each other.
+
+**What it gives.** Counted on the 681 made-up sheets of `tests/sheets` (branch `issue-266-steps`), built by the importer and measured by `solidcraft-cli` 0.76.0 without a window:
+
+| Sheets | Before | Now |
+|---|---|---|
+| 36 whose sizes contradict each other | 0 parts | **28 right, all marked**; 8 are a question |
+| 564 that can be built | 148 right, 135 right with marks, 281 a question | the same |
+| the 81 others that have to be asked about | 1 wrong without a mark, 4 wrong with one | the same five |
+| a wrong part without a mark that was not there before | | **0** |
+
+Of the 8, two (pin, clamp) have no scale or size that tells which one is off, and six (flange, slotted plate) stop in the builder for another reason. With one wrong number at each of 79 places where no other size contradicts it there is no part, as before.
+
+**What can go wrong.** A size that is right, in a place that is drawn out of scale just there, is left out instead of the wrong one, when the wrong ones agree with those lines; the part then follows the lines, with its marks. A number that was read wrong (a 3 for an 8) is left out like one that the draughtsman wrote wrong: the part is the same, and the row names the number as it was read.
+
+**Together with the sanity check** (branch `issue-301-sanity`, `sane.rs`), which names a size that is probably wrong too:
+
+- **With a part, this rule speaks first, and alone.** It names the size in the first line, and the sanity check adds no second name.
+- **Without a part, and with "Stop and tell me", only the sanity check names sizes,** behind the reason.
+- **They must never name two different sizes for one sheet.** Both go by the lines and by one scale of the sheet, but count its witnesses each in its own way, so whoever joins them adds this to `without_odd`: when `sane::odd` names something else than just this one size, it is a question. When it names nothing, this rule may still speak: its witness is the contradiction.
+- Tried with both joined, on a local copy: of 1568 wrong sheets of the sanity check a size was left out on 99, each time the wrong one and with the right part. On 98 the sanity check names the same one, on one it is silent. On the sheets of `tests/sheets` it names the same one on all 28. No sheet had two different names.
+- Three tests of the sanity check have to learn it then: `sane::a_wrong_size_is_found`, `sane::marks_off` and `sane::whole::a_misread_digit_is_named` expect no part where there is one now, with the size named.
+- A chain that is only rounded (3 x 33 = 100) is built by `rounding.rs` there, before this rule is asked. Nothing is left out then.
+
 Not here: which lines are a view (`issue-301-views`); the flange, the slot and long centre lines (`issue-301-builder`).
 
-**What can go wrong.** With `LEAVE_OUT` on: a size that is right, in a view that is drawn out of scale just there, is left out in place of the wrong one, and the part then follows the lines, with its marks. And a number that was read wrong (a 3 for an 8) is left out like one that the draughtsman wrote wrong: the part is the same, the row names the number as it was read. A number that was joined to the wrong two edges and happens to run from end to end is a second "number" for that length: it costs a mark or a question, never a silent box, as long as another number or a sure scale stands against it. A sheet with one number and no sure scale has no second witness; the number is taken only when it can be read in one way. Bent and mixed parts are not told apart from prismatic ones yet: their box is right, their name is not.
+**What can go wrong.** A number that was joined to the wrong two edges and happens to run from end to end is a second "number" for that length: it costs a mark or a question, never a silent box, as long as another number or a sure scale stands against it. A sheet with one number and no sure scale has no second witness; the number is taken only when it can be read in one way. Bent and mixed parts are not told apart from prismatic ones yet: their box is right, their name is not.
 
 **Dropped.** One score in per cent for each candidate: two witnesses that agree are sure, two that differ are a mark, and no number between says more. Letting the builder call the body again when a feature does not fit: a slice that is called back has no input that a test can hold still.
 

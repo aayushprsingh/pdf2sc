@@ -14,9 +14,10 @@ use pdf2sc_plugin::body::scale::Misfit;
 use pdf2sc_plugin::build::num::sizes_in;
 use pdf2sc_plugin::build::places::APART;
 use pdf2sc_plugin::build::plan::plan;
-use pdf2sc_plugin::file::{File, Kind};
+use pdf2sc_plugin::file::{File, Kind, Unit};
 use pdf2sc_plugin::general::Role;
 use pdf2sc_plugin::sketches::Sketches;
+use std::collections::BTreeSet;
 
 /// The size that was left out, as the report names it.
 #[derive(Clone, Debug, PartialEq)]
@@ -46,9 +47,26 @@ fn others_say(odd: &Misfit, about: &str) -> Option<f64> {
     both.find(|mm| *mm > 0.0 && (mm - odd.lines).abs() <= odd.off)
 }
 
+/// What lines measure, no finer than anybody can see: to 0.01 mm, or 0.001 in.
+fn seen(mm: f64, file: &File) -> String {
+    let least = match file.drawing.unit {
+        Some(Unit::Inch) => 0.001 * Unit::Inch.factor(),
+        _ => 0.01,
+    };
+    long((mm / least).round() * least, file)
+}
+
 fn place(file: &File, odd: &Misfit) -> String {
-    let number = Sketches::new(file, false).and_then(|all| all.number_at(odd.view));
-    let view = number.map_or("a view".into(), |n| format!("view {n}"));
+    let numbers = Sketches::new(file, false).map(|all| {
+        let numbers = odd.views.iter().filter_map(|v| all.number_at(*v));
+        numbers.collect::<BTreeSet<_>>()
+    });
+    let numbers: Vec<usize> = numbers.into_iter().flatten().collect();
+    let view = match numbers[..] {
+        [] => "a view".into(),
+        [n] => format!("view {n}"),
+        [n, m, ..] => format!("views {n} and {m}"),
+    };
     match odd.along {
         [true, true] => format!("at a round of {view}"),
         [true, false] => format!("across {view}"),
@@ -80,7 +98,7 @@ pub fn without_odd(read: &Read) -> Option<(Read, Odd)> {
         says: format!("{sign}{}", long(odd.says, file)),
         place: place(file, odd),
         others: long(others_say(odd, &stop.about)?, file),
-        lines: long(odd.lines, file),
+        lines: seen(odd.lines, file),
     };
     let others: Vec<usize> = named.into_iter().filter(|i| *i != odd.size).collect();
     let mut read = read.clone();

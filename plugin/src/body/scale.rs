@@ -32,8 +32,8 @@ pub struct Misfit {
     pub off: f64,
     /// Whether it runs along the paper's x, and its y: both for a round, none when it runs aslant.
     pub along: [bool; 2],
-    /// The middle of its view, on the page as it is turned.
-    pub view: P,
+    /// The middles of the views that it can belong to, on the page as it is turned: two when it stands between them.
+    pub views: Vec<P>,
 }
 
 impl Fit {
@@ -83,7 +83,7 @@ fn misfit(v: &View, c: &Compared, by: f64, long: f64) -> Misfit {
         lines: c.points * by,
         off: slip(c.points, by, long),
         along: c.along,
-        view: [(v.x0 + v.x1) / 2.0, (v.y0 + v.y1) / 2.0],
+        views: vec![[(v.x0 + v.x1) / 2.0, (v.y0 + v.y1) / 2.0]],
     }
 }
 
@@ -145,6 +145,12 @@ pub fn misfits(views: &[View], sizes: &[&Given]) -> Vec<Misfit> {
         }
     }
     out.sort_by_key(|m| m.size);
-    out.dedup_by_key(|m| m.size);
+    out.dedup_by(|next, one| {
+        let is_same = next.size == one.size;
+        if is_same {
+            one.views.append(&mut next.views);
+        }
+        is_same
+    });
     out
 }
