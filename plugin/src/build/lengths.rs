@@ -64,7 +64,17 @@ impl Solver<'_> {
         if has_edge(v, k, at) {
             return End::Inside;
         }
-        let here = |r: &&(usize, Round)| r.0 == view && near(r.1.arc.centre[k], at, SAME);
+        // The circle itself, or the walls of the hole in a view that looks across it: its circle is in another view.
+        let axis = runs(v.role)[k].0;
+        let wall = |off: f64| has_edge(v, k, at - off) && has_edge(v, k, at + off);
+        let across = |(j, r): &(usize, Round)| {
+            let same = |n: &usize| runs(self.views[*j].role)[*n].0 == axis;
+            let place = |n: usize| self.on(*j, n, r.arc.centre[n]).1;
+            wall(r.arc.radius) && (0..2).filter(same).any(|n| near(place(n), along, SAME))
+        };
+        let here = |r: &&(usize, Round)| {
+            (r.0 == view && near(r.1.arc.centre[k], at, SAME)) || (r.0 != view && across(r))
+        };
         let mut rounds: Vec<&Round> = self.radii.iter().filter(here).map(|r| &r.1).collect();
         // Of a hole with a wide end the hole itself gives the name.
         rounds.sort_by(|a, b| a.radius.value.total_cmp(&b.radius.value));
