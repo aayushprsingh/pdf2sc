@@ -202,4 +202,4 @@ def post():
                 "a turned part that stands, its diameters without their sign")
 
 
-PARTS = {"washer": washer, "bushing": bushing, "pin": pin, "plate": plate, "bracket": bracket, "block": block, "post": post}
+PARTS = {"washer": washer, "bushing": bushing, "pin": pin, "plate": plate, "bracket": bracket, "block": block}

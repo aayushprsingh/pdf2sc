@@ -19,13 +19,15 @@ from asides import balloons, beside, free  # noqa: E402
 from cuts import LETTERS, Broken, Cut, Detail, broken, plane, small_size, trace  # noqa: E402
 from drawn import View  # noqa: E402
 from paper import Paper, apart, around, pen  # noqa: E402
+from parts import post  # noqa: E402
 from more_parts import PARTS as SINGLE  # noqa: E402
 from raster import picture  # noqa: E402
 from styles import STYLES, Luck, looks, sheet_name  # noqa: E402
 from title import MARGIN, NOTES, Title, fields, frame, notes  # noqa: E402
 from unfit import ASSEMBLIES, CHANGES  # noqa: E402
 
-PARTS = {**SINGLE, **ASSEMBLIES}
+# A new part goes to the end: the place of a part here is the seed of its sheets (test_styles.py), and the others keep their looks.
+PARTS = {**SINGLE, **ASSEMBLIES, "post": post}
 FORMAT = "pdf2sc made-up sheet, 1"
 PAPERS = {"mm": ((842, 595), (1191, 842)), "inch": ((792, 612), (1224, 792))}  # A4 and A3, Letter and Tabloid
 SCALES = {"mm": ((5, "5:1"), (2, "2:1"), (1, "1:1"), (0.5, "1:2")), "inch": ((4, "4:1"), (2, "2:1"), (1, "1:1"), (0.5, "1:2"), (0.25, "1:4"))}

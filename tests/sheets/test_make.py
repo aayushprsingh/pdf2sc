@@ -72,7 +72,7 @@ def by_rays(part, steps=240):
 
 class Parts(unittest.TestCase):
     def test_truth(self):
-        self.assertEqual(set(BY_HAND), set(make.SINGLE), "each part has its row above")
+        self.assertEqual(set(BY_HAND), {n for n, p in make.PARTS.items() if not p().items}, "each part has its row above")
         for name, (volume, box) in BY_HAND.items():
             part = make.PARTS[name]()
             truth, mm = part.truth(), 25.4 if part.unit == "inch" else 1
