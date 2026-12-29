@@ -150,9 +150,9 @@ impl Writer<'_> {
         }
         let extent = |distance: String, direction: &str| json!({"distance": distance, "convention": "total_distance", "direction": direction});
         match &feature.extent {
-            Extent::Around => {
+            Extent::Around { up } => {
                 solid["type"] = json!("revolve");
-                solid["axis"] = json!({"type": "world", "axis": "X"});
+                solid["axis"] = json!({"type": "world", "axis": if *up { "Z" } else { "X" }});
                 solid["angle"] = json!("360 deg");
                 solid["convention"] = json!("sketch_normal");
                 solid["join_profile_arcs"] = json!(true);

@@ -1,0 +1,31 @@
+# 188: More than one way to read a turned part
+
+**Status:** proposed in the pull request that adds this file.
+
+The builder of turned parts took one arrangement only: the part lies, the view of its end stands in line beside it, and each diameter has its sign. Many sheets show a pin standing, put the circles where there is room, or lose the sign because of the font. These sheets were asked about a flat plate, or about a length without a place.
+
+**The rule** ([turned_reading.rs](../../plugin/src/build/turned_reading.rs)). First the sheet is read as before. Only when that gives no part, each view without rounds is tried as the one from the side, once lying and once standing. For each way the sheet is redrawn as the builder has it, and goes through all of its rules and through the look at the finished part. So a way is kept only when it explains the outline and the sizes, and a wrong number stops it like any other. A way is tried only when
+
+- there are three views or fewer, and what is above the middle of the side view stands below it once more;
+- every other view has nothing but whole circles about one middle, but for holes beside it, and its outside is as wide as the side view is high;
+- something says that the part is round: a view with circles, or a diameter with its sign.
+
+**What is taken, and told**
+
+| What | When | What the person sees |
+|---|---|---|
+| A length is a diameter | Both of its marks lie evenly about the middle, at edges of the side view or at a circle of the end | A row in the report, and the size says "?? check this:" |
+| The circles are the end of the part | They stand anywhere on the sheet | A row in the report |
+| The part stands | The drawing shows it so | Nothing in the importer: [up on the drawing is up in the design](7-build.md). The plugin's own builder still has it lying along X, and says so |
+
+**Two ways that make two parts are a question.** A pin that is as long as it is wide, whose circles line up with nothing, can lie or stand, and its two sizes change places. Then the first question stays. The same holds when no way makes a part.
+
+**The size of the whole part** is what comes out of the outline and its sizes. No rule looks for the largest number.
+
+**What can go wrong.** A sheet with the side of one round part and the circles of another one, equally wide, is read as one part. Both rows in the report name what was taken.
+
+**Not covered.** A part that is broken off in the middle of its view. A diameter that no text gives: [measuring it](201-assumed.md) goes by the first way only. A standing part with a hole beside its axis is built lying, and the report says so. A dome or another round in the side view.
+
+**Dropped.** A rule for each arrangement: each would need its own checks. To draw the ways as solids and compare pictures: the builder's own look does that already.
+
+**Cost to change.** Small: one file, no file format.

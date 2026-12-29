@@ -87,6 +87,7 @@ pub mod threads;
 pub mod tolerances;
 pub mod true_scale;
 pub mod turned;
+pub mod turned_reading;
 mod twice;
 pub mod unplaced;
 pub mod unseen;

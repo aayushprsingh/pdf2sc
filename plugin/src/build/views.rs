@@ -38,6 +38,8 @@ pub struct Chosen {
     pub by_person: bool,
     pub(super) shapes: Vec<Heap>,
     pub(super) page: [f64; 4],
+    /// Which other way to read a turned part is tried (turned_reading.rs).
+    pub(super) reading: Option<usize>,
     /// The width of a line does not say what is an edge (one_width.rs).
     pub(super) one_width: bool,
 }
@@ -218,6 +220,7 @@ impl Chosen {
             by_person: !file.picked.is_empty() || file.plate.is_some(),
             shapes,
             page,
+            reading: None,
             one_width,
         };
         if let Some(at) = file.plate {
