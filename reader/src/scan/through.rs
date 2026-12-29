@@ -164,6 +164,12 @@ pub fn through(chains: Vec<Chain>, sight: &Sight, slip: f64) -> Vec<Chain> {
     tied(chains, &next, bent)
 }
 
+/// Places on the straight way over a crossing, one for each pixel, so that no gap is left there.
+fn bridged(points: &mut Vec<Point>, a: Point, b: Point) {
+    let n = distance(a, b).round() as usize;
+    points.extend((1..n).map(|i| [0, 1].map(|k| a[k] + (b[k] - a[k]) * i as f64 / n as f64)));
+}
+
 /// Puts the chains together that go on in each other. Of each of two such ends the bent part is left out.
 fn tied(
     chains: Vec<Chain>,
@@ -196,7 +202,12 @@ fn tied(
                 0
             };
             let some = head..n - tail;
-            points.extend(some.map(|i| c.points[if first { i } else { n - 1 - i }]));
+            let some = some.map(|i| c.points[if first { i } else { n - 1 - i }]);
+            let some: Vec<Point> = some.collect();
+            if let (Some(a), Some(b)) = (points.last().copied(), some.first()) {
+                bridged(&mut points, a, *b);
+            }
+            points.extend(some);
             open[1] = c.open[usize::from(first)];
             match next.get(&(k, !first)) {
                 Some(on) if !done[on.0] => from = *on,

@@ -276,6 +276,45 @@ pub fn arrows_on(ink: &Ink, lines: &mut [Stroke], bows: &[Bow], cap: f64) -> Vec
     out
 }
 
+/// Beside a black arrow the ink of a pale line is lost: a line that ends right behind an arrow, and points along it, goes to its tip. The
+/// stroke within the arrow goes then.
+pub fn reached(lines: &mut Vec<Stroke>, arrows: &[Arrow], cap: f64) {
+    for a in arrows {
+        // How far a place is behind the tip, and how far beside the arrow.
+        let from = |p: Point| {
+            let [x, y] = minus(a.tip, p);
+            let side = x * a.way[1] - y * a.way[0];
+            (dot([x, y], a.way), side.abs())
+        };
+        let inside = |l: &Stroke| {
+            [l.a, l.b].map(from).iter().all(|(back, side)| {
+                (-0.2 * cap..a.long + 0.2 * cap).contains(back) && *side < 0.12 * cap
+            })
+        };
+        let behind = |l: &Stroke| {
+            let (p, q) = (from(l.a), from(l.b));
+            let near = p.0.min(q.0);
+            let gap = near - a.long;
+            (-0.3 * cap..0.4 * cap).contains(&gap)
+                && p.0.max(q.0) - near > 0.6 * cap
+                && p.1.max(q.1) < 0.12 * cap + 0.05 * p.0.max(q.0)
+                && p.1.min(q.1) < 0.12 * cap
+        };
+        let Some(own) = lines.iter().position(inside) else {
+            continue;
+        };
+        let Some(line) = lines.iter_mut().find(|l| behind(l)) else {
+            continue;
+        };
+        if from(line.a).0 < from(line.b).0 {
+            line.a = a.tip;
+        } else {
+            line.b = a.tip;
+        }
+        lines.remove(own);
+    }
+}
+
 /// The arrows at the ends of arcs: the round lines of angles. Near its end an arc is as good as straight.
 pub fn arrows_on_bows(ink: &Ink, bows: &mut [Bow], cap: f64) -> Vec<Arrow> {
     let mut out = Vec::new();

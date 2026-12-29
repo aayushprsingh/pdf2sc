@@ -73,10 +73,10 @@ fn role_of(p: &Piece, cap: f64) -> Option<Role> {
         return None;
     }
     if long > 1.75 * cap {
-        // Letters that touch are one piece, as high as a letter.
+        // Letters that touch are one piece, as high as a letter. Ø8 fills 0.6 of its box.
         let row = (0.8..1.3).contains(&(short / cap)) && long < 6.0 * cap;
         let share = p.n as f64 / (w * h);
-        return (row && (0.22..0.6).contains(&share)).then_some(Role::Letter);
+        return (row && (0.22..0.7).contains(&share)).then_some(Role::Letter);
     }
     if long < 0.55 * cap {
         return Some(Role::Small);

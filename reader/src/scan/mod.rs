@@ -132,6 +132,7 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
     };
     let mut found = sight.lines_of(thin.chains()).ok_or(Refusal::TooMuch)?;
     let mut arrows = arrows::arrows_on(&ink, &mut found.strokes, &found.bows, cap);
+    arrows::reached(&mut found.strokes, &arrows, cap);
     arrows.extend(arrows::arrows_on_bows(&ink, &mut found.bows, cap));
     let slack = tidy::Slack::of(cap);
     tidy::levelled(&mut found, &slack);

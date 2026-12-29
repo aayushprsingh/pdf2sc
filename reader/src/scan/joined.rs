@@ -6,6 +6,9 @@ use super::lines::{Bow, Stroke, alike};
 use crate::shapes::Point;
 use std::f64::consts::TAU;
 
+/// Over an edge the gap in a slanted line can be so many times as wide as elsewhere.
+const OVER: f64 = 2.5;
+
 /// Where a line begins and ends along the way of its own fit.
 struct Reach {
     at: Point,
@@ -34,9 +37,25 @@ impl Reach {
     }
 }
 
+/// Beside a black edge the ink of a pale line is lost. A slanted line, so a leader, goes on over an edge that lies in its gap. A level
+/// line does not: next to an edge a line for a size leaves a gap on purpose.
+fn goes_over(r: &Reach, [from, to]: [f64; 2], edges: &[[Point; 2]]) -> bool {
+    let slanted = r.way.iter().all(|v| v.abs() > 0.1);
+    slanted
+        && edges.iter().any(|e| {
+            let [p, q] = e.map(|p| (dot(minus(p, r.at), r.way), cross(r.way, minus(p, r.at))));
+            if p.1 * q.1 >= 0.0 {
+                return false;
+            }
+            let on = p.0 + (q.0 - p.0) * p.1 / (p.1 - q.1);
+            (from - 1.0..=to + 1.0).contains(&on)
+        })
+}
+
 /// Pieces that lie in one straight line, and are as heavy, become one line.
 pub fn joined(mut all: Vec<Stroke>, slip: f64, gap: f64) -> Vec<Stroke> {
     all.sort_by(|a, b| b.long().total_cmp(&a.long()));
+    let edges: Vec<[Point; 2]> = all.iter().map(|l| [l.a, l.b]).collect();
     let mut out: Vec<(Stroke, Reach)> = Vec::new();
     for p in all {
         let mine = (p.long() > 12.0 * slip).then(|| p.sums.line().1);
@@ -44,13 +63,18 @@ pub fn joined(mut all: Vec<Stroke>, slip: f64, gap: f64) -> Vec<Stroke> {
         for (k, (l, r)) in out.iter().enumerate() {
             let on = [p.a, p.b].map(|q| dot(minus(q, r.at), r.way));
             let t = [on[0].min(on[1]), on[0].max(on[1])];
-            if (t[0] - r.s[1]).max(r.s[0] - t[1]) > gap {
+            let free = (t[0] - r.s[1]).max(r.s[0] - t[1]);
+            if free > OVER * gap {
                 continue;
             }
             let off = r.off(p.a).max(r.off(p.b));
             let bent = mine.is_some_and(|m| cross(r.way, m).abs() > 0.06);
             // A piece between two others that is too short to be weighed lies in the line all the same.
             if off > 1.4 * slip || bent || !alike(l.weight, p.weight) {
+                continue;
+            }
+            let between = [r.s[1].min(t[1]), r.s[0].max(t[0])];
+            if free > gap && !goes_over(r, between, &edges) {
                 continue;
             }
             if best.is_none_or(|b| off < b.0) {
