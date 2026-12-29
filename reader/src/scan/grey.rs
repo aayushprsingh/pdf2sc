@@ -215,11 +215,67 @@ impl Ink {
         };
         (0..self.h).for_each(|y| clear(y * self.w, 1, self.w));
         (0..self.w).for_each(|x| clear(x, self.w, self.h));
+        self.crossed(&mut b, long / 5);
         Ink {
             w: self.w,
             h: self.h,
             b,
         }
+    }
+
+    /// Puts back what a stroke crosses of a line that was taken out, so that a line through a number does not cut it in halves.
+    /// Where more than this is side by side it is no stroke of a letter: an arrow.
+    fn crossed(&self, b: &mut [u8], most: usize) {
+        let mut back: Vec<usize> = Vec::new();
+        // A speck beside the line is no stroke, and the barb of an arrow does not reach so far.
+        let deep = (most * 2 / 3).max(1);
+        for [along, across, long, wide] in
+            [[1, self.w, self.w, self.h], [self.w, 1, self.h, self.w]]
+        {
+            // A stroke that goes on from here, straight or aslant.
+            let goes_on = |b: &[u8], u: usize, v: usize, down: bool| {
+                let mut u = u;
+                (0..deep).all(|k| {
+                    let row = if down { Some(v + k) } else { v.checked_sub(k) };
+                    let Some(row) = row.filter(|r| *r < wide) else {
+                        return false;
+                    };
+                    let is = |u: &usize| *u < long && b[row * across + u * along] == 1;
+                    let next = [Some(u), u.checked_sub(1), Some(u + 1)];
+                    let next = next.into_iter().flatten().find(is);
+                    u = next.unwrap_or(u);
+                    next.is_some()
+                })
+            };
+            for v in 1..wide {
+                // Where the line begins below this row: how far it is through it to ink again.
+                let through = |u: usize| {
+                    let i = v * across + u * along;
+                    let gone = |i: usize| self.b[i] == 1 && b[i] == 0;
+                    if !gone(i) || b[i - across] == 0 || !goes_on(b, u, v - 1, false) {
+                        return None;
+                    }
+                    let n = (0..=most.min(wide - v - 1)).find(|n| !gone(i + n * across))?;
+                    let is = v + n < wide && b[i + n * across] == 1;
+                    (is && goes_on(b, u, v + n, true)).then_some(n)
+                };
+                let mut run: Vec<(usize, usize)> = Vec::new();
+                for u in 0..=long {
+                    if let Some(n) = (u < long).then(|| through(u)).flatten() {
+                        run.push((v * across + u * along, n));
+                        continue;
+                    }
+                    if run.len() <= most {
+                        back.extend(
+                            run.iter()
+                                .flat_map(|(i, n)| (0..*n).map(move |k| i + k * across)),
+                        );
+                    }
+                    run.clear();
+                }
+            }
+        }
+        back.into_iter().for_each(|i| b[i] = 1);
     }
 
     /// `None`: far too many.
