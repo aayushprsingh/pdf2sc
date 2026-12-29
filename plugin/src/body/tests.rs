@@ -1,10 +1,33 @@
 //! The outer body from made-up views: what each witness says, what a missing or a contradicting size costs, and the candidates.
 //! All views are drawn so that a point of the page is half a mm of the part.
 
-use super::super::page::{Arc, Line, P};
 use super::*;
+use crate::build::page::{Arc, Line, P};
 use crate::file::Kind as Size;
 use std::f64::consts::TAU;
+
+/// A size that says nothing yet.
+fn given(size: usize, kind: Size) -> Given {
+    Given {
+        size,
+        kind,
+        value: 0.0,
+        through: false,
+        noted: false,
+        other: None,
+        count: 1,
+        points: Vec::new(),
+        depth: None,
+        typical: false,
+        centered: None,
+        wider: false,
+        tap: None,
+        own: None,
+        general: false,
+        measured: false,
+        one_reading: true,
+    }
+}
 
 fn rectangle(x: f64, y: f64, wide: f64, high: f64) -> Vec<Line> {
     let corners = [[x, y], [x + wide, y], [x + wide, y + high], [x, y + high]];
@@ -38,7 +61,7 @@ fn length(size: usize, value: f64, p: P, q: P) -> Given {
     Given {
         value,
         points: vec![p, q],
-        ..Given::new(size, Size::Length)
+        ..given(size, Size::Length)
     }
 }
 
@@ -47,7 +70,7 @@ fn diameter(size: usize, value: f64, centre: P, r: f64) -> Given {
     Given {
         value,
         points: vec![[x + r, y], [x - r, y], [x, y + r]],
-        ..Given::new(size, Size::Diameter)
+        ..given(size, Size::Diameter)
     }
 }
 
@@ -172,7 +195,7 @@ fn two_numbers_that_contradict_each_other_are_a_question_when_no_line_can_tell()
         &[wide(100.0), other],
         Some(&Given {
             value: 5.0,
-            ..Given::new(9, Size::Length)
+            ..given(9, Size::Length)
         }),
     );
     assert_eq!(body.state(), State::Asked);
@@ -229,7 +252,7 @@ fn a_view_of_circles_in_line_with_a_side_view_is_turned() {
 fn one_view_alone_is_a_plate_only_with_a_thickness() {
     let thick = Given {
         value: 5.0,
-        ..Given::new(9, Size::Length)
+        ..given(9, Size::Length)
     };
     let sizes = [wide(100.0), high(50.0)];
     let plate = body_of(&[front()], &sizes, Some(&thick));
@@ -275,7 +298,12 @@ fn a_size_that_fits_no_scale_is_named_and_the_others_still_say_it() {
     let fit = fit(&front(), &sizes).expect("sizes at the view");
     assert!(fit.sure);
     assert_eq!(fit.by, 0.5);
-    assert_eq!(fit.against, [4]);
+    let odd = scale::Misfit {
+        size: 4,
+        says: 77.0,
+        lines: 60.0,
+    };
+    assert_eq!(fit.against, [odd]);
 }
 
 #[test]

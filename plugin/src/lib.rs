@@ -9,6 +9,7 @@ mod component;
 
 pub mod answers;
 pub mod assume;
+pub mod body;
 pub mod build;
 pub mod comment;
 pub mod design;

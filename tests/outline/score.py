@@ -1,5 +1,5 @@
 """The score of the outline slice alone (#301, slice 9): what kind of part is it, and how large outside? The importer gets the true
-texts, views and ties of each made-up sheet, and its outer body (plugin/src/build/body.rs) is compared with the box of the truth.
+texts, views and ties of each made-up sheet, and its outer body (plugin/src/body.rs) is compared with the box of the truth.
 
 python3 -I tests/outline/score.py [--seeds 3] [--given 3] [--out target/outline] [--tool target/release/examples/steps]
 

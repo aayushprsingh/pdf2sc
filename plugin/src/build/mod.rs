@@ -17,7 +17,6 @@ pub mod bent;
 pub mod beside;
 pub mod beyond;
 pub mod bites;
-pub mod body;
 pub mod bridges;
 pub mod chamfer_note;
 pub mod chamfers;

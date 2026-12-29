@@ -7,6 +7,7 @@
 use crate::answers::{BELOW, BEYOND, NOTHING, answered};
 use crate::compare::are_alike;
 use crate::guesses::{Guesses, misfit};
+use crate::odd_size::without_odd;
 use crate::part::{Built, Why, part};
 use crate::report::Said;
 use crate::sizes::Read;
@@ -160,6 +161,19 @@ pub fn tried(
     typed: Answers,
     asides: &[Aside],
 ) -> (Vec<[String; 2]>, Result<Tried, Why>) {
+    let first = ways(read.clone(), typed, asides);
+    if first.1.is_ok() || typed.doubt == Doubt::Stop {
+        return first;
+    }
+    // Sizes that contradict each other, and the lines speak against just one of them: the part without that one (odd_size.rs).
+    match without_odd(&read).map(|read| ways(read, typed, asides)) {
+        Some(again) if again.1.is_ok() => again,
+        _ => first,
+    }
+}
+
+/// The ways of `tried`, with the sizes as they are.
+fn ways(read: Read, typed: Answers, asides: &[Aside]) -> (Vec<[String; 2]>, Result<Tried, Why>) {
     let go = |read: Read, way: Way| {
         let (rows, read) = answered(read, typed.thickness, way, asides);
         (rows, read.and_then(|read| made(read, asides)))

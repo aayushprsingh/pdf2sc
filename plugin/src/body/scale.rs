@@ -3,9 +3,9 @@
 //! Nothing gets a place from this scale without a mark (body.rs).
 //! Provenance: original code; plane geometry. The limit is that of docs/decisions/201-assumed.md.
 
-use super::super::Given;
-use super::super::page::{View, near};
-use super::super::true_scale::{Compared, LIMIT, all};
+use crate::build::Given;
+use crate::build::page::{View, near};
+use crate::build::true_scale::{Compared, LIMIT, all};
 
 /// What the sizes of a view say about its scale.
 #[derive(Clone, Debug, PartialEq)]
@@ -17,7 +17,17 @@ pub struct Fit {
     /// Points: the longest size that says so along the paper's x, and along its y.
     longest: [Option<f64>; 2],
     /// The sizes that are not drawn in this scale.
-    pub against: Vec<usize>,
+    pub against: Vec<Misfit>,
+}
+
+/// A size whose lines are not as long as its number says, in the scale that the other sizes of its view prove.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Misfit {
+    /// Its number in the file.
+    pub size: usize,
+    /// What it says, and what its lines measure, in mm.
+    pub says: f64,
+    pub lines: f64,
 }
 
 impl Fit {
@@ -69,11 +79,17 @@ pub fn fit(v: &View, sizes: &[&Given]) -> Option<Fit> {
         let along = witnesses().filter(|c| c.along[k]).map(|c| c.points);
         along.max_by(f64::total_cmp)
     };
-    let mut against: Vec<usize> = without.iter().map(|c| c.given.size).collect();
-    against.sort_unstable();
-    against.dedup();
+    let by = pivot.mm / pivot.points;
+    let misfit = |c: &&Compared| Misfit {
+        size: c.given.size,
+        says: c.mm,
+        lines: c.points * by,
+    };
+    let mut against: Vec<Misfit> = without.iter().map(misfit).collect();
+    against.sort_by_key(|m| m.size);
+    against.dedup_by_key(|m| m.size);
     Some(Fit {
-        by: pivot.mm / pivot.points,
+        by,
         sure: two && with.len() > without.len(),
         longest: [longest(0), longest(1)],
         against,

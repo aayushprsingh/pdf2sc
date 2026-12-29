@@ -3,11 +3,11 @@
 //! are as good and differ in their box are a question that names both.
 //! Provenance: original code. The rules are docs/decisions/301-outline.md.
 
-use super::super::Given;
-use super::super::outer::outer_loop;
-use super::super::page::{Arc, View, near};
 use super::axes::Axes;
 use super::extent::{Claim, How, SAME, long};
+use crate::build::Given;
+use crate::build::outer::outer_loop;
+use crate::build::page::{Arc, View, near};
 use crate::file::Unit;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

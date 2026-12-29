@@ -3,7 +3,7 @@
 //! the third axis. No view needs a name for this, and no projection: the mirrored part has the same box.
 //! Provenance: original code; plane geometry, as `heaps::line_up`.
 
-use super::super::page::{View, near};
+use crate::build::page::{View, near};
 
 /// Points: two views begin or end at one place.
 const IN_LINE: f64 = 1.0;

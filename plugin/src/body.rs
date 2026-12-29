@@ -2,7 +2,7 @@
 //! lengths, each from the outermost edge of a view to its other one; no hole, no step and no round corner is needed, and no
 //! projection. Each length has its witnesses (body/extent.rs), and each kind of part is a candidate beside the others
 //! (body/kinds.rs). A length without a number is measured and marked when the scale is sure, and one that stays open does not take
-//! the others with it. Nothing is built from this yet, and no part changes: the builder goes its own way as before.
+//! the others with it. Nothing is built from this yet: the builder (build/) goes its own way as before.
 //! Provenance: original code. Decision: docs/decisions/301-outline.md.
 
 pub mod axes;
@@ -13,17 +13,17 @@ pub mod scale;
 mod tests;
 mod told;
 
-use super::flat::is_flat;
-use super::given::{Turn, sizes_of};
-use super::page::{View, bounds, near, views_of};
-use super::turned::without_marks;
-use super::views::Chosen;
-use super::{Given, Res};
+use crate::build::flat::is_flat;
+use crate::build::given::{Turn, sizes_of};
+use crate::build::page::{View, bounds, near, views_of};
+use crate::build::turned::without_marks;
+use crate::build::views::Chosen;
+use crate::build::{Given, Res};
 use crate::file::{File, Unit};
 use axes::{Axes, axes, ends};
 use extent::{Claim, How, Lines, Number, claim, numbers};
 use kinds::{Candidate, Kind, Seen, candidates, chosen, rim};
-use scale::{Fit, fit};
+use scale::{Fit, Misfit, fit};
 
 /// How sure the outer body is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -183,8 +183,8 @@ pub fn of_views(views: &[View], sizes: &[&Given], thick: Option<&Given>, unit: U
     }
 }
 
-/// The outer body of the part of this file, from all that stands on its sheet. An error when the sheet has no views or no unit.
-pub fn body(file: &File) -> Res<Body> {
+/// The views of the part of this file, all sizes of its sheet, also those for reference, and how thick the person says it is.
+fn seen(file: &File) -> Res<(Vec<View>, Vec<Given>, Option<Given>)> {
     let d = &file.drawing;
     let turn = Turn::new(d.turn)?;
     let chosen = Chosen::new(file, &turn)?;
@@ -192,8 +192,30 @@ pub fn body(file: &File) -> Res<Body> {
     let page = bounds(&[[0.0, 0.0], turn.at([d.page.width, d.page.height])]);
     let (views, _) = views_of(&chosen.groups, &all.used, page)?;
     let views: Vec<View> = views.into_iter().map(|v| without_marks(v).0).collect();
-    let aside = all.aside.iter().map(|a| &a.0);
-    let sizes: Vec<&Given> = all.used.iter().chain(aside).collect();
-    let unit = d.unit.unwrap_or(Unit::Mm);
-    Ok(of_views(&views, &sizes, all.thick.as_ref(), unit))
+    let aside = all.aside.into_iter().map(|a| a.0);
+    Ok((
+        views,
+        all.used.into_iter().chain(aside).collect(),
+        all.thick,
+    ))
+}
+
+/// The outer body of the part of this file, from all that stands on its sheet. An error when the sheet has no views or no unit.
+pub fn body(file: &File) -> Res<Body> {
+    let (views, sizes, thick) = seen(file)?;
+    let sizes: Vec<&Given> = sizes.iter().collect();
+    let unit = file.drawing.unit.unwrap_or(Unit::Mm);
+    Ok(of_views(&views, &sizes, thick.as_ref(), unit))
+}
+
+/// The sizes of this file whose lines are not as long as their number says, where the other sizes of their view prove its scale:
+/// when sizes contradict each other, these are the ones that the drawing itself speaks against.
+pub fn misfits(file: &File) -> Res<Vec<Misfit>> {
+    let (views, sizes, _) = seen(file)?;
+    let sizes: Vec<&Given> = sizes.iter().collect();
+    let fits = views.iter().filter_map(|v| fit(v, &sizes));
+    let mut all: Vec<Misfit> = fits.filter(|f| f.sure).flat_map(|f| f.against).collect();
+    all.sort_by_key(|m| m.size);
+    all.dedup_by_key(|m| m.size);
+    Ok(all)
 }

@@ -4,10 +4,10 @@
 //! among numbers that contradict each other says "check this".
 //! Provenance: original code; school arithmetic. The rules are docs/decisions/301-outline.md and 201-assumed.md.
 
-use super::super::Given;
-use super::super::lack::COARSE;
-use super::super::page::{View, circle, near};
 use super::axes::ends;
+use crate::build::Given;
+use crate::build::lack::COARSE;
+use crate::build::page::{View, circle, near};
 use crate::file::{Kind, Unit};
 use crate::measure::tidy;
 use crate::neat::number;

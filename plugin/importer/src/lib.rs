@@ -46,6 +46,9 @@ mod mouth_tests;
 #[cfg(test)]
 mod named_tests;
 mod nothing;
+mod odd_size;
+#[cfg(test)]
+mod odd_size_tests;
 #[cfg(test)]
 mod odd_tests;
 mod one_plate;
