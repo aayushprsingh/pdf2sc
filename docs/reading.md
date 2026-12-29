@@ -73,6 +73,10 @@ Two kinds of texts belong to the sheet and make no size doubtful, but only when 
 
 At the end the page goes through all texts of the drawing once more: each one is in a size, is told beside one, or is in the list "Not taken as sizes". How many are in that list stands in sight in each of the three steps, also while the list is closed. `web/tests/made-up.mjs` tries this with 400 made-up texts at 4400 places.
 
+## Letters without a name
+
+A PDF can write its texts without saying which letter a shape is. The Rust library then knows Ø, ⌴, ⌵ and ↧ by the shape that the font paints, and other letters by the font's own table; what neither says stays a `�`. A size or a note with a sign that only its shape tells asks for a look, unless the scale or a round of the drawing confirms it ([when](decisions/188-letters-of-the-font.md)).
+
 ## Hidden texts
 
 A PDF can hold texts that nobody sees: on a layer that is off, as for the other unit or another language, or invisible ones. They are not read, and neither is a text outside of its clip path. For a clip path the page takes the box around it, so a text in a corner that a round path cuts away is still read. A text of which only a part is inside is doubtful. When a text is drawn in pieces, each piece is measured against its own clip path, so a text whose letters each have one is read. A text in a font without widths is never left out for its clip path. A visible text at the same place stays: the page finds each letter again in the order in which the file draws it, not by its place.
@@ -94,6 +98,8 @@ Two limits stay together also when the rows of other dimensions are close by: a 
 A file can write a limit in pieces, and in any order: the digits before the signs, or the size and the sign of its limit in one text. The page goes by where they stand (`web/tests/pieces.mjs`). One form is not read yet and asks for a look: the minus in the text of the size, with `.000` over `.004` behind it.
 
 **Arrows that make no place** (`web/page/read-none.js`). Two sizes in two views often stand on one line, and then the last arrow of the one points at the first arrow of the other. When both sizes are shorter than the space between them, that space is no size: they had room for their arrows inside, so it would have it too. The arrows at the middles of the sheet's frame, its centring marks, are none either. Such a space takes only a number that fits its length, and it makes no other number doubtful. When the space is not longer than both sizes, the page goes on asking.
+
+**Two equal places on one line** (`web/page/read-twin.js`). Behind the arrows of a narrow place, a number can stand over the place beside it. When both are equally long, the number fits both, and its length does not say which one it belongs to. When the other place has no number of its own, the page asks for a look. A number in the gap of its line stays without a question, and so does a chain in which each place has its number.
 
 **Rows from one edge are no table.** Dimension lines that touch each other look like the rules of a table. A number in the gap of a line with an arrow at both ends is a size like any other. One that stands over such a line, or between two arrows from outside, is one when it fits the length and no other line is as near; else it asks.
 

@@ -6,6 +6,7 @@ use crate::clip;
 use crate::comments::Comment;
 use crate::numbered::{Numbered, of_file};
 use crate::opaque::Opaque;
+use crate::own_letters::OwnLetters;
 use crate::pen::Pen;
 use crate::shapes::{self, Arc, Found, Point, Run, distance};
 use crate::sight::{Letter, Rows, Sight, Text};
@@ -58,6 +59,7 @@ pub struct Page {
     pub(crate) too_much: bool,
     rows: Rows,
     numbered: Numbered,
+    pub(crate) own_letters: OwnLetters,
     clips: Vec<Rect>,
     /// How many lines and shapes nobody sees. They count for the limit too.
     hidden: usize,
@@ -285,13 +287,17 @@ impl<'a> Device<'a> for Page {
             self.filled = first;
         }
         for glyph in run.glyphs() {
+            let mut by_shape = false;
             let text = match glyph.as_unicode() {
                 Some(BfString::Char(c)) => of_file(c).to_string(),
                 Some(BfString::String(s)) => s.chars().map(of_file).collect(),
                 None => match &**glyph {
                     Glyph::Outline(g) => {
                         let font = g.identifier().font_key();
-                        self.numbered.add(font, g.glyph_id().to_u32()).to_string()
+                        let own = self.own_letters.letter(g);
+                        by_shape = own.is_some_and(|o| o.only_by_shape);
+                        let unknown = || self.numbered.add(font, g.glyph_id().to_u32());
+                        own.map_or_else(unknown, |o| o.letter).to_string()
                     }
                     Glyph::Type3(_) => "\u{fffd}".into(),
                 },
@@ -309,6 +315,7 @@ impl<'a> Device<'a> for Page {
                 width: f64::from(advance.unwrap_or(0.0)) * wide,
                 height: c.hypot(d) * 1000.0,
                 em: wide * 1000.0,
+                by_shape,
             };
             // Too small or too large to be read, or at no place at all.
             if !(wide > 0.0 && letter.height > 0.5 && letter.height < 500.0)

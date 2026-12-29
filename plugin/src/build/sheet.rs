@@ -3,6 +3,7 @@
 //! Provenance: original code, the same rules as tools/roundtrip/looks.py of this repository.
 
 use super::Given;
+use super::axes::compare;
 use super::axis_holes::is_at_a_hole;
 use super::diagonal::{aslant, each_way, holes};
 use super::look_middle::usual;
@@ -128,6 +129,9 @@ pub struct Sheet {
     /// Floors that no view shows and that the person is asked about (bites.rs): the axis, and how far along it on the page.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub asked: Vec<(usize, f64)>,
+    /// How far a length can be off by its last decimal, in mm, by its number in the file (rounded.rs).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rounded: Vec<(usize, f64)>,
     /// How far a middle line goes on past its round (look_middle.rs).
     #[serde(default = "usual")]
     pub beyond: f64,
@@ -145,6 +149,11 @@ impl Marked {
 }
 
 impl Sheet {
+    pub fn slack(&self, size: usize) -> f64 {
+        let its = self.rounded.iter().find(|r| r.0 == size);
+        its.map_or(0.0, |r| r.1)
+    }
+
     pub fn new(
         groups: &[Group],
         views: Vec<View>,
@@ -183,13 +192,16 @@ impl Sheet {
             None if aslant(s).is_some() => Vec::new(),
             None => marked(s).into_iter().collect(),
         };
+        let mut marks: Vec<Marked> = sizes.iter().flat_map(all).collect();
+        compare(&views, &mut marks);
         Sheet {
-            sizes: sizes.iter().flat_map(all).collect(),
+            sizes: marks,
             threads: threaded(&views, sizes),
             views: views.iter().map(|v| shown(groups, v)).collect(),
             side,
             section,
             asked: Vec::new(),
+            rounded: Vec::new(),
             beyond: usual(),
         }
     }

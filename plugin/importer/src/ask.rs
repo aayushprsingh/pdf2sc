@@ -70,6 +70,7 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::NoValue(_) => "its number is not clear",
         Doubt::OneLimit(_) => "is 0 its other limit?",
         Doubt::Strange => "a letter of it cannot be read",
+        Doubt::DrawnText => "what is drawn beside it was not read",
         Doubt::OddSign => "what sign stands before it?",
         Doubt::CrossedBar => "is it a fraction?",
         Doubt::TwoSigns | Doubt::NoSign => "is it a diameter or a radius?",
@@ -105,7 +106,7 @@ fn ask(doubt: &Doubt) -> String {
     }
     match doubt {
         Doubt::OtherUnit(u) => format!("is it in {u}?"),
-        Doubt::Unread(s) | Doubt::BehindCount(s) | Doubt::Left(s) => {
+        Doubt::Unread(s) | Doubt::BehindCount(s) | Doubt::Left(s) | Doubt::Row(s) => {
             format!("what does \"{}\" mean?", t(s))
         }
         Doubt::Among(s) => format!("does \"{}\" change it?", t(s)),
@@ -120,6 +121,7 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::Rough(s) => format!("is \"{}\" the same size?", t(s)),
         Doubt::OtherSays(s) => format!("the other unit says \"{}\"", t(s)),
         Doubt::MaybeCount(s) => format!("is \"{}\" how often it is there?", t(s)),
+        Doubt::ByShape(sign) => format!("is the sign {sign} right?"),
         Doubt::Circles { said, found } => format!("{said} places, but {found} circles are drawn"),
         Doubt::Where(place) => format!("is it a size? It stands {place}"),
         Doubt::Near(s) => format!("does \"{}\" belong to it?", t(s)),

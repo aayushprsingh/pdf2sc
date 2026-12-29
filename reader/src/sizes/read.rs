@@ -12,7 +12,8 @@ use super::budget::Budget;
 use super::callouts::{callouts, is_harmless};
 use super::depth::depths_at_lines;
 use super::doubt::Doubt;
-use super::finish::{Whole, count_circles, finish, is_stray};
+use super::drawn_words::drawn_beside;
+use super::finish::{Whole, count_circles, doubt_file, finish, is_stray};
 use super::general::general_of;
 use super::geometry::{middle, round};
 use super::ground::Ground;
@@ -29,6 +30,7 @@ use super::scale::{Lines, lengths_say, weigh};
 use super::second::second_units;
 use super::times::Counts;
 use super::title::title_of;
+use super::twin::twins;
 use super::unsaid::text_of;
 use super::words::read_drawn;
 use super::{Both, Left, Note, Size, Sizes, Unit, none, unit};
@@ -120,6 +122,9 @@ fn join(
         items.push(item);
     }
     depths_at_lines(&mut items, unit, drawn, ground, &mut done, per_point);
+    if let Some(scale) = per_point {
+        twins(&mut done, &items, drawn, scale);
+    }
     Joined {
         items,
         done,
@@ -173,15 +178,19 @@ fn named(runs: &[Run], others: &[Option<Why>], ground: &Ground) -> Named {
     }
 }
 
-fn note(read: &Reading, r: &Run) -> Option<Note> {
+/// Nothing in the drawing is compared with a note, so nothing confirms a sign in it that only its shape tells.
+fn note(read: &Reading, r: &Run, ground: &Ground) -> Option<Note> {
     let Sort::Note(about) = read.sort else {
         return None;
     };
+    let signs = r.by_shape(&read.text, ground).into_iter();
     Some(Note {
         about,
         text: read.text.clone(),
         count: read.count,
-        doubts: read.doubts.clone(),
+        doubts: (read.doubts.iter().cloned())
+            .chain(signs.map(Doubt::ByShape))
+            .collect(),
         corners: r.corners(0.0).map(round),
         at: round(r.middle()),
     })
@@ -222,10 +231,15 @@ fn order(sizes: &mut [Size]) {
     });
 }
 
-/// `chosen`: the unit that a person chose. The numbers are read in it, whatever the drawing names.
-pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
+/// `chosen`: the unit that a person chose. The numbers are read in it, whatever the drawing names. `known`: the texts of the page
+/// that something else has read.
+pub fn read_page(
+    page: &Page,
+    chosen: Option<Unit>,
+    known: &HashSet<usize>,
+) -> Result<Sizes, Refusal> {
     let budget = Budget::begin();
-    let mut ground = Ground::new(page);
+    let mut ground = Ground::without(page, known);
     let mut runs = runs_of(&mut ground);
     let ground = ground;
     let arrows = arrows_of(&ground);
@@ -308,6 +322,7 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
         let reads = std::iter::once(&mut item.main).chain(&mut item.more);
         reads.for_each(|read| read.doubt(Doubt::CrossedBar));
     }
+    let strokes = drawn_beside(page, &mut items);
     let counts = Counts::new(
         &ground,
         &drawn.pairs,
@@ -324,20 +339,12 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
     let (mut sizes, mut at, mut notes) = (Vec::new(), Vec::new(), Vec::new());
     for (item, got) in items.iter().zip(&got) {
         let reads = [&item.main].into_iter().chain(&item.more);
-        notes.extend(reads.filter_map(|read| note(read, &item.run)));
+        notes.extend(reads.filter_map(|read| note(read, &item.run, &ground)));
         if !item.main.is_size() {
             continue;
         }
         let (mut size, round_at) = finish(item, got.as_ref(), &whole);
-        if page.unsure > 0 && !size.points.is_empty() {
-            size.doubts.push(Doubt::UnsureLines);
-        }
-        if page.comments_left > 0 {
-            size.doubts.push(Doubt::MoreComments);
-        }
-        if page.font_missing {
-            size.doubts.push(Doubt::FontMissing);
-        }
+        doubt_file(page, &mut size);
         let odd = |w: &&String| !is_harmless(w);
         if size.doubts.is_empty()
             && let Some(word) = size.words.iter().find(odd)
@@ -384,6 +391,8 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
         general,
         title,
         bare: bare.into_iter().map(|l| l.map(round)).collect(),
+        drawn: strokes,
         unseen: page.unseen + ground.far,
+        holes: None,
     })
 }

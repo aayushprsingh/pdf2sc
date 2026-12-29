@@ -23,7 +23,7 @@ From its [plugins.md](https://github.com/tangency-labs/solidcraft/blob/v0.76.0/d
 The form has one field, **When something is missing or does not fit**, in place of four ticks:
 
 - **Build it, and mark each guess.** This one is chosen at first. That stands in one place, `AT_FIRST` in [tried.rs](../../plugin/importer/src/tried.rs); a test holds plugin.json to it.
-- **Stop and tell me.** No part, and the report says what is missing. What [201](201-assumed.md) lets the importer take without a question it takes here too, with its mark: one hole in the middle, equal rounds, up to 40 lengths.
+- **Stop and tell me.** No part, and the report says what is missing. What [201](201-assumed.md) lets the importer take without a question it takes here too, with its mark: one hole in the middle, equal rounds, one note for equal chamfers, up to 40 lengths.
 
 **What "Build it" tries.** The way with the fewest of these steps wins. That and all that follows is proposed in the pull request that adds this part:
 
@@ -39,6 +39,8 @@ The form has one field, **When something is missing or does not fit**, in place 
 | two different parts with equally many steps, and neither loses anything | no part. The report says what each of the two would be |
 | the thickness stands nowhere, or two numbers stand at the edge | it is asked for, as before: that is the size that matters most. When the views alone make no part, the first rows say why, and that with a thickness it is built as one flat plate, cut right through |
 | the plate would hide a question: how deep a hole is, a number that nobody could read, how the views stand when another view shows more than the edge | no plate. The question stays |
+
+The unit is no step of these: when only the way of writing numbers says it, it is taken for each of them, and [marked](187-unit-from-the-sheet.md#the-unit).
 
 **How the part says it:**
 

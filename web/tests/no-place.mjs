@@ -47,6 +47,13 @@ right("a number between them that does not fit", both(more, level("40", 100, 180
 // A place between two sizes that is narrower than they are can be real: its number may have been put beside it.
 right("a narrow place between two wide ones", both(more, level("40", 100, 180, 200), level("35", 200, 270, 200)), ["100 fits", "150 fits", "40 asks", "35 asks"]);
 
+// Two narrow places of one length on one line, with their numbers behind their arrows (#78). With one number, it stands as well over
+// the place that it does not belong to, and fits that too. Where each of two such places has its number, nothing asks.
+const narrow = (t, x0, x1, y) => ({ lines: [[[x0, y - 30], [x0, y + 5]], [[x1, y - 30], [x1, y + 5]], [[x0 - 24, y], [x1 + 24, y]]], fills: [head([x0, y], [1, 0]), head([x1, y], [-1, 0])], texts: t ? [text(t, x1 + 27, y + 3.5)] : [] });
+right("one number for two equal places", both(more, narrow("10", 100, 120, 200), narrow("", 150, 170, 200)), ["100 fits", "150 fits", "10 asks"]);
+right("two equal places far apart", both(more, narrow("10", 100, 120, 200), narrow("", 300, 320, 200)), ["100 fits", "150 fits", "10 fits"]);
+right("a chain of equal places", both(more, ...[100, 180, 260].map((x) => level("40", x, x + 80, 200))), ["100 fits", "150 fits", "40 fits", "40 fits", "40 fits"]);
+
 // Centring marks: arrows at the middles of the sheet's frame, from outside. They are no size as long as the sheet.
 const frame = { lines: [[[20, 20], [780, 20]], [[780, 20], [780, 580]], [[780, 580], [20, 580]], [[20, 580], [20, 20]]] };
 const marks = (y) => ({ lines: [[[0, y], [20, y]], [[780, y], [800, y]], [[400, 0], [400, 20]], [[400, 580], [400, 600]]], fills: [head([20, y], [1, 0]), head([780, y], [-1, 0]), head([400, 20], [0, 1]), head([400, 580], [0, -1])] });

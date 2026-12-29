@@ -1,0 +1,137 @@
+# Holes: through, deep, drilled, reamed, with a counterbore or a countersink; chamfers and slots.
+# text | unit | what | means | answer | why
+
+# --- through
+Ø.250 THRU | inch | size | dia 0.25 through | taken | wiki-abbr
+Ø.250 THRU ALL | inch | size | dia 0.25 through | taken | through all walls
+Ø6 THROUGH | mm | size | dia 6 through | taken | in full
+Ø6 thru | mm | size | dia 6 through | taken | lower case
+Ø6 THRU. | mm | size | dia 6 through | taken | with a point
+Ø6, THRU | mm | size | dia 6 through | taken | with a comma
+THRU Ø6 | mm | size | dia 6 through | taken | the word first
+.250 DIA THRU | inch | size | dia 0.25 through | taken | wiki-abbr
+.250 THRU | inch | size | dia 0.25 through | marked | no sign, but only a hole goes through
+Ø.250 (THRU) | inch | size | dia 0.25 through | taken | in brackets
+Ø6 HOLE | mm | size | dia 6 | taken | the word hole says nothing new
+2X Ø.250 THRU | inch | size | dia 0.25 x2 through | taken | two of them
+Ø.250 THRU 2X | inch | size | dia 0.25 x2 through | taken | the count last
+Ø.250 THRU 4 PLCS | inch | size | dia 0.25 x4 through | taken | the count last
+4 HOLES Ø6 THRU | mm | size | dia 6 x4 through | taken | the count in words
+Ø6 DURCH | mm | size | dia 6 through | taken | German: through
+
+# --- deep
+Ø.250 ↧.75 | inch | size | dia 0.25 deep 0.75 | taken | wiki-abbr: the sign for deep
+Ø.250 ↧ .75 | inch | size | dia 0.25 deep 0.75 | taken | wiki-abbr: the sign for deep
+Ø6 ↧12 | mm | size | dia 6 deep 12 | taken | wiki-abbr: the sign for deep
+Ø.250 X .75 DEEP | inch | size | dia 0.25 deep 0.75 | taken | wiki-abbr
+Ø.250 x .75 deep | inch | size | dia 0.25 deep 0.75 | taken | lower case
+Ø.250 .75 DEEP | inch | size | dia 0.25 deep 0.75 | taken | without a sign between them
+Ø.250 .75 DP | inch | size | dia 0.25 deep 0.75 | taken | short form
+Ø.250 X .75 DP. | inch | size | dia 0.25 deep 0.75 | taken | short form with a point
+Ø.250, .75 DEEP | inch | size | dia 0.25 deep 0.75 | taken | a comma between them
+Ø.250 DP .75 | inch | size | dia 0.25 deep 0.75 | taken | the word before its number
+Ø.250 DEEP .75 | inch | size | dia 0.25 deep 0.75 | taken | the word before its number
+Ø.250 DEPTH .75 | inch | size | dia 0.25 deep 0.75 | taken | the word before its number
+Ø6 X 12 DEPTH | mm | size | dia 6 deep 12 | taken | the word behind it
+Ø6 TIEF 12 | mm | size | dia 6 deep 12 | taken | German: deep
+Ø6 12 TIEF | mm | size | dia 6 deep 12 | taken | German: deep
+Ø6x12 | mm | size | dia 6 | asked | 12 deep or 12 long
+2X Ø6 ↧12 | mm | size | dia 6 x2 deep 12 | taken | two of them
+Ø6 ↧12 2X | mm | size | dia 6 x2 deep 12 | taken | the count last
+Ø.250 X .75 DEEP 2 PLCS | inch | size | dia 0.25 x2 deep 0.75 | taken | the count last
+.75 DEEP | inch | size | deep 0.75 | taken | a depth alone
+↧12 | mm | size | deep 12 | taken | a depth alone
+DEPTH 12 | mm | size | deep 12 | taken | a depth alone
+Ø.250 ↧.75 MIN | inch | size | dia 0.25 deep 0.75 | marked | the depth is only a limit
+
+# --- drilled, reamed, bored
+.250 DRILL | inch | size | dia 0.25 | taken | a drill makes a round hole
+DRILL .250 | inch | size | dia 0.25 | taken | the word first
+1/4 DRILL | inch | size | dia 0.25 | taken | a fraction
+DRILL 1/4 | inch | size | dia 0.25 | taken | the word first
+1/4 DRILL THRU | inch | size | dia 0.25 through | taken | through
+13/64 DRILL | inch | size | dia 0.203125 | taken | a fraction
+1/4 DRILL 2 HOLES | inch | size | dia 0.25 x2 | taken | two of them
+DRILL 1/4 - 2 HOLES | inch | size | dia 0.25 x2 | taken | a dash before the count
+1/4 DRILL 3/4 DEEP | inch | size | dia 0.25 deep 0.75 | taken | with its depth
+DRILL 1/4 X 3/4 DEEP | inch | size | dia 0.25 deep 0.75 | taken | the word first
+.250 REAM | inch | size | dia 0.25 | taken | a reamer makes a round hole
+REAM .250 | inch | size | dia 0.25 | taken | the word first
+1.000 BORE | inch | size | dia 1 | taken | a bore is round
+BORE 25 | mm | size | dia 25 | taken | a bore is round
+Ø.250 DRILL | inch | size | dia 0.25 | taken | the sign and the word say the same
+Ø.2500 REAM THRU | inch | size | dia 0.25 through | taken | reamed through
+#7 DRILL | inch | size | dia 0.201 | taken | wiki-drill: number 7 is .201
+NO. 7 DRILL | inch | size | dia 0.201 | taken | wiki-drill: number 7 is .201
+#7 (.201) DRILL | inch | size | dia 0.201 | taken | wiki-drill: both say the same
+#7 (.210) DRILL | inch | size | ? | asked | wiki-drill: number 7 is .201, so one of the two is wrong
+F DRILL | inch | size | dia 0.257 | taken | wiki-drill: letter F is .257
+"F" DRILL | inch | size | dia 0.257 | taken | wiki-drill: letter F is .257
+DRILL #30 | inch | size | dia 0.1285 | taken | wiki-drill: number 30 is .1285
+#7 | inch | size | ? | asked | a drill, a screw or an item
+7 DRILL | inch | size | dia 7 or 0.201 | asked | wiki-drill: number 7, or 7 of them
+7 DRILL | mm | size | dia 7 | taken | 7 mm
+2 DRILL 3/8 | inch | size | dia 0.375 x2 | asked | two holes, not 2 3/8
+.266 DRILL .438 C'BORE .25 DP | inch | size | ? | asked | three numbers in one line
+DRILL AND REAM .250 | inch | size | dia 0.25 | taken | two steps for one hole
+CENTER DRILL #3 | inch | size | ? | asked | a centre drill has its own numbers
+Ø.250 DOWEL | inch | size | dia 0.25 | marked | a hole for a pin: its fit is not said
+Ø.250 PRESS FIT | inch | size | dia 0.25 | marked | its fit has no limits
+
+# --- counterbore, spotface, countersink
+⌴Ø.500 ↧.25 | inch | size | cbore dia 0.5 deep 0.25 | taken | wiki-abbr: the sign for a counterbore
+⌴ Ø11 ↧6 | mm | size | cbore dia 11 deep 6 | taken | wiki-abbr: the sign for a counterbore
+C'BORE Ø.500 X .25 DEEP | inch | size | cbore dia 0.5 deep 0.25 | taken | wiki-abbr
+CBORE Ø.500 X .25 DEEP | inch | size | cbore dia 0.5 deep 0.25 | taken | wiki-abbr
+.500 C'BORE | inch | size | cbore dia 0.5 | taken | wiki-abbr
+.500 CBORE | inch | size | cbore dia 0.5 | taken | wiki-abbr
+.500 COUNTERBORE | inch | size | cbore dia 0.5 | taken | in full
+.500 C'BORE .25 DP | inch | size | cbore dia 0.5 deep 0.25 | taken | wiki-abbr
+C'BORE .500 | inch | size | cbore dia 0.5 | taken | wiki-abbr
+C’BORE .500 | inch | size | cbore dia 0.5 | taken | another sign for the apostrophe
+Ø.266 THRU ⌴Ø.438 ↧.25 | inch | size | dia 0.266 through + cbore dia 0.438 deep 0.25 | taken | a hole for a screw, in one line
+Ø.266 THRU CBORE Ø.438 X .25 DP | inch | size | dia 0.266 through + cbore dia 0.438 deep 0.25 | taken | a hole for a screw, in one line
+Ø.266 THRU // below ⌴Ø.438 ↧.25 | inch | size | dia 0.266 through + cbore dia 0.438 deep 0.25 | taken | in two rows
+4X Ø6.6 THRU // below ⌴Ø11 ↧6.5 | mm | size | dia 6.6 x4 through + cbore dia 11 deep 6.5 | marked | does the count hold for both rows
+S'FACE Ø1.00 | inch | size | cbore dia 1 | marked | a spotface: so deep that it is flat
+SPOTFACE 1.00 DIA | inch | size | cbore dia 1 | marked | a spotface: so deep that it is flat
+SF Ø.750 | inch | size | cbore dia 0.75 | marked | a spotface: so deep that it is flat
+⌵Ø.500 X 82° | inch | size | csk dia 0.5 at 82 | taken | wiki-abbr: the sign for a countersink
+⌵Ø12 X 90° | mm | size | csk dia 12 at 90 | taken | wiki-abbr: the sign for a countersink
+CSK Ø.500 X 82° | inch | size | csk dia 0.5 at 82 | taken | wiki-abbr
+CSK .500 DIA X 82° | inch | size | csk dia 0.5 at 82 | taken | wiki-abbr
+CSK 82° X .500 | inch | size | csk dia 0.5 at 82 | taken | the angle first
+82° CSK TO .500 DIA | inch | size | csk dia 0.5 at 82 | taken | the angle first, as on old US sheets
+COUNTERSINK 90° Ø12 | mm | size | csk dia 12 at 90 | taken | in full
+Ø.266 THRU ⌵Ø.500 X 82° | inch | size | dia 0.266 through + csk dia 0.5 at 82 | taken | a hole for a screw, in one line
+CSK FOR 1/4 FHCS | inch | size | ? | asked | its size is that of a screw head
+CSK FAR SIDE | inch | none | ? | asked | no size
+SENKUNG 90° Ø12 | mm | size | csk dia 12 at 90 | taken | German: a countersink with its angle
+
+# --- chamfers
+.06 X 45° | inch | size | chamfer 0.06 45 | taken | a chamfer
+.06 x 45° | inch | size | chamfer 0.06 45 | taken | lower case
+.06 × 45° | inch | size | chamfer 0.06 45 | taken | the sign of its own
+45° X .06 | inch | size | chamfer 0.06 45 | taken | the angle first
+.06 X 45° CHAMFER | inch | size | chamfer 0.06 45 | taken | with its word
+CHAMFER .06 X 45° | inch | size | chamfer 0.06 45 | taken | the word first
+1/16 X 45° CHAM | inch | size | chamfer 0.0625 45 | taken | wiki-abbr
+2X .06 X 45° | inch | size | chamfer 0.06 45 x2 | taken | two of them
+.06 X 45° TYP | inch | size | chamfer 0.06 45 | marked | for more places than this one
+1x45° | mm | size | chamfer 1 45 | taken | without blanks; one angle would not say 1x
+0,5x45° | mm | size | chamfer 0.5 45 | taken | decimal comma
+2 X 45° | mm | size | chamfer 2 45 | asked | a chamfer of 2, or two angles
+2X 45° | inch | size | ? | asked | two angles, or a chamfer of 2
+C1 | mm | size | chamfer 1 45 | asked | a chamfer as it is written in Japan, or a zone
+.06 CHAM | inch | size | chamfer 0.06 | marked | its angle is not said
+.06 X .06 | inch | size | chamfer 0.06 0.06 | asked | a chamfer, or two sizes
+FASE 1X45° | mm | size | chamfer 1 45 | taken | German: a chamfer
+BREAK EDGES .010 MAX | inch | none | ? | asked | a note about all edges
+
+# --- slots and pairs of sizes
+.250 X 1.00 SLOT | inch | size | ? | asked | two sizes in one text
+10 X 60 | mm | size | ? | asked | ten times 60, or a slot
+2 X 4 | inch | size | ? | asked | two times 4, or two sizes
+.250 WIDE X .125 DEEP | inch | size | len 0.25 deep 0.125 | taken | a groove with its names
+KEYWAY 1/8 X 1/16 | inch | size | ? | asked | two sizes in one text
+100 X 50 X 10 | mm | size | ? | asked | three sizes in one text

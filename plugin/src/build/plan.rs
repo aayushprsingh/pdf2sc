@@ -8,7 +8,8 @@ use super::aside::said_aside;
 use super::axis_holes::{either, side_of, turned_with_holes};
 use super::beside::beside_the_views;
 use super::beyond::no_line_beyond;
-use super::chamfers::{Said, chamfers};
+use super::chamfer_note::Said;
+use super::chamfers::chamfers;
 use super::diameters::threads_inside;
 use super::flat::{is_flat, no_thickness};
 use super::flat_plan::flat_plan;
@@ -17,6 +18,7 @@ use super::frame::with_frame;
 use super::given::{Sizes, Turn, sizes_of};
 use super::lack::with_lack;
 use super::look_hidden::{ASSUMED, bare};
+use super::lost::no_shared_width;
 use super::mouths::restored;
 use super::num::{named, sizes_in};
 use super::over::{HATCH, hidden_in_face, passed_over};
@@ -24,6 +26,7 @@ use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
 use super::prism::prism;
 use super::reference::{by_reference, only_for_reference};
+use super::rounded::by_its_print;
 use super::scale::{drawn_otherwise, on_part, scale};
 use super::sheet::{Marked, Section, Sheet};
 use super::side_drill::all_threads;
@@ -190,7 +193,8 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let hatched = (0..views.len()).find(is_section);
     let by = by.or_else(|| all.scale());
     let drawn = views.clone();
-    let edges = chamfers(file, &chosen.skip, &mut views, side, by)?;
+    let edges = chamfers(file, &chosen.skip, &mut views, side, by)
+        .map_err(|why| with_lack(why, file, turn, &views, &all, side))?;
     let mut side_found = side_holes::Found::default();
     let (mut draft, section) = match side {
         Some(i) => {
@@ -215,7 +219,8 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
             (draft.map_err(lacks)?, section)
         }
         None => {
-            assumed.extend(level(&mut views, &all));
+            let told = level(&mut views, &all);
+            assumed.extend(told.iter().map(|t| on_part(t, &file.drawing)));
             across(&views, groups, &mut all.used);
             let found = side_holes::place(&mut views, groups, &all, first, by, &mut assumed);
             let lacks = |why| with_lack(why, file, turn, &views, &all, None);
@@ -242,7 +247,8 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let known: Vec<Given> = sizes.iter().chain(aside).cloned().collect();
     let threads = all_threads(&views, &sizes, &side_found.holes);
     let cut = section.map(|s| s.view).or(hatched);
-    let mut over = no_line_beyond(groups, &views, &side_found.holes, page, cut.is_some())?;
+    let holes = &side_found.holes;
+    let mut over = no_line_beyond(groups, &views, &sizes, holes, page, cut.is_some())?;
     if side.is_none() {
         each_depth_used(&sizes, &draft.steps)?;
     }
@@ -273,6 +279,10 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let otherwise = by.map_or_else(Vec::new, |by| {
         drawn_otherwise(&views, &draft.drawn, &sizes, by)
     });
+    if let Some(at) = side {
+        let told: Vec<usize> = otherwise.iter().map(|o| o.size).collect();
+        no_shared_width(&views[at], &draft.drawn, &told)?;
+    }
     let unit = d.unit.unwrap_or(Unit::Mm);
     assumed.extend(otherwise.iter().map(|o| o.told(unit)));
     // A hole that was measured is a size of its own, and no note (no_drill.rs).
@@ -283,6 +293,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let thick = all.thick.iter().map(|s| Marked::Thick(s.size, s.value));
     sheet.sizes.extend(thick);
     sheet.asked = draft.asked;
+    sheet.rounded = by_its_print(file, &sizes);
     sheet.beyond = super::look_middle::beyond(d);
     // Of a plate the other views are left out, with their dashed lines.
     if bare(&sheet) && file.plate.is_none() {

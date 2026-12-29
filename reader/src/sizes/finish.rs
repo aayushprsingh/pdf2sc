@@ -14,6 +14,7 @@ use super::reading::{Reading, Sort};
 use super::scale::is_off;
 use super::times::Counts;
 use super::{Kind, Size};
+use crate::Page;
 use crate::shapes::{Point, distance};
 
 /// Points: a CAD program draws equal holes equally large.
@@ -151,6 +152,15 @@ impl Whole<'_> {
     }
 }
 
+/// The first sign of a size that only its shape tells and that nothing on the sheet confirms: the size does not fit a known scale,
+/// and for a Ø no whole round is there either. What a note of the same text says is asked at the note.
+fn unproved(item: &Item, fits: Option<bool>, at_round: bool, ground: &Ground) -> Option<char> {
+    let in_note = |c: char| item.more.iter().any(|n| n.text.contains(c));
+    let mut signs = item.run.by_shape(&item.run.text, ground).into_iter();
+    let sign = signs.find(|c| !in_note(*c) && !(*c == 'Ø' && at_round));
+    sign.filter(|_| fits != Some(true))
+}
+
 /// The size of an item, and the circle that it stands at.
 pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(Point, f64)>) {
     let Item { run: r, main, .. } = item;
@@ -163,6 +173,7 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
     };
     whole.times(&mut main, got);
     let (mut points, mut fits, mut round_at) = (Vec::new(), None, None);
+    let mut at_round = false;
     if let Some(got) = got {
         let mut place = got.place;
         if got.next.is_some_and(|next| next - got.score < 0.25) {
@@ -171,6 +182,8 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
             main.doubt(Doubt::OnlyFits);
         } else if got.pushed {
             main.doubt(Doubt::Pushed);
+        } else if got.twin {
+            main.doubt(Doubt::Twin);
         }
         if kind == Kind::Length && place.circle.is_some() {
             kind = Kind::Diameter;
@@ -184,6 +197,8 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
             }
         }
         fits = whole.fits(&mut main, &mut place);
+        let circle = place.circle.map(|c| &whole.drawn.circles[c]);
+        at_round = circle.is_some_and(|c| c.sweep > WHOLE);
         points = points_of(kind, &place, whole.drawn, whole.ground);
         if kind == Kind::Diameter && !points.is_empty() {
             round_at = circle_of(&place, whole.drawn).map(|(c, _)| (c.centre, c.radius));
@@ -197,6 +212,8 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
         main.doubt(Doubt::NotJoined);
     } else if fits == Some(false) {
         main.doubt(Doubt::DoesNotFit);
+    } else if let Some(sign) = unproved(item, fits, at_round, whole.ground) {
+        main.doubt(Doubt::ByShape(sign));
     }
     if r.odd && r.frame.is_none() {
         main.doubt(Doubt::OddSign);
@@ -224,6 +241,20 @@ pub fn finish(item: &Item, got: Option<&Got>, whole: &Whole) -> (Size, Option<(P
         at: round(r.middle()),
     };
     (size, round_at)
+}
+
+/// What is doubtful about the whole file is so about each size of it.
+pub fn doubt_file(page: &Page, size: &mut Size) {
+    let all = [
+        (
+            page.unsure > 0 && !size.points.is_empty(),
+            Doubt::UnsureLines,
+        ),
+        (page.comments_left > 0, Doubt::MoreComments),
+        (page.font_missing, Doubt::FontMissing),
+    ];
+    let its = all.into_iter().filter(|d| d.0).map(|d| d.1);
+    size.doubts.extend(its);
 }
 
 /// Are there as many circles of a size as its callouts say? `at`: the circle at each size.

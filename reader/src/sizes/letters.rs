@@ -30,6 +30,8 @@ pub fn tidy(text: &str) -> String {
         '\u{2300}' | '\u{2205}' | '\u{f8}' | '\u{3a6}' | '\u{3c6}' | '\u{278}' => 'Ø',
         '\u{2010}'..='\u{2013}' | '\u{2212}' => '-',
         '\u{ba}' => '°',
+        '\u{ff08}' => '(',
+        '\u{ff09}' => ')',
         c => c,
     };
     let words: Vec<&str> = text.split_whitespace().collect();
@@ -105,5 +107,10 @@ mod tests {
         ] {
             assert_eq!(tidy(written), read);
         }
+    }
+
+    #[test]
+    fn the_wide_brackets_of_chinese_texts_are_brackets() {
+        assert_eq!(tidy("100（孔距）"), "100(孔距)");
     }
 }

@@ -3,7 +3,8 @@
 
 use crate::part::part;
 use crate::tests::{MODEL, StandIn};
-use crate::unit_tests::{read_in, sheet, summary};
+use crate::tried::Doubt;
+use crate::unit_tests::{read_for, read_in, sheet, summary};
 use crate::{Then, Want, open};
 use pdf2sc_reader::sizes::Unit;
 
@@ -89,7 +90,7 @@ fn signs_that_are_too_few_say_why() {
         ),
         ("no-sign", ""),
     ] {
-        let Err(why) = read_in(name, None) else {
+        let Err(why) = read_for(name, None, Doubt::Stop) else {
             panic!("{name}: a part")
         };
         assert!(why.about.contains(said), "{name}: {}", why.about);

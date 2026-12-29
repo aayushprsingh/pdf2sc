@@ -37,6 +37,8 @@ pub enum Doubt {
     /// A letter of it cannot be read.
     Strange,
     OddSign,
+    /// Letters that are drawn as lines stand at it.
+    DrawnText,
     CrossedBar,
     /// The signs of a diameter and of a radius.
     TwoSigns,
@@ -93,9 +95,13 @@ pub enum Doubt {
     AsNear,
     OnlyFits,
     Pushed,
+    /// A place beside it is just as long and has no number.
+    Twin,
     NoSign,
     /// The letter n is read as Ø, and no circle shows that it is.
     LetterN,
+    /// The file does not name this sign: only its shape tells it, and nothing on the sheet confirms it.
+    ByShape(char),
     OtherCircle,
     /// Another number of circles is drawn than the callouts of this size say.
     Circles {
@@ -110,6 +116,8 @@ pub enum Doubt {
     Taken(String, Taken),
     /// Words in its own text that no part of the size says.
     Left(String),
+    /// What else stands in its row of a table of holes.
+    Row(String),
     /// A note at it is there more often than the size.
     TimesToo(String, u32),
     MoreTexts(usize),
@@ -148,6 +156,9 @@ impl Doubt {
         Some(match self {
             Self::Strange => "A letter of this text cannot be read.",
             Self::OddSign => "Something is drawn before this number that cannot be read.",
+            Self::DrawnText => {
+                "Letters that are drawn as lines stand beside it, and they were not read. They can change this size."
+            }
             Self::CrossedBar => {
                 "A line of the drawing runs through the bar of this fraction. Look whether it is a fraction."
             }
@@ -178,6 +189,9 @@ impl Doubt {
                 "The number fits this line, but it also stands at another one, which it does not fit."
             }
             Self::Pushed => "Another number stands at this line too, and has no line now.",
+            Self::Twin => {
+                "On the same line stands another place that is just as long, and it has no number. Look which one this number belongs to."
+            }
             Self::NoSign => "The line leads to a circle, but no Ø or R stands before the number.",
             Self::LetterN => {
                 "No circle shows that the letter n is the sign Ø here. Look whether that is meant."
@@ -275,6 +289,10 @@ impl fmt::Display for Doubt {
                 f,
                 "Beside it stands {t}. It can be a count, or the same size in another unit."
             ),
+            Self::ByShape(sign) => write!(
+                f,
+                "The file does not name the sign {sign} here. It is read by its shape, and nothing else on the sheet confirms it: compare it with the drawing."
+            ),
             Self::Circles { said, found } => write!(
                 f,
                 "The drawing says {said} of this size, but {found} circles of it are drawn."
@@ -300,6 +318,10 @@ impl fmt::Display for Doubt {
                 "{t} stands a little away from the number, and is taken as its number of times."
             ),
             Self::Left(t) => write!(f, "In its text also stands {t}, and that is not read."),
+            Self::Row(t) => write!(
+                f,
+                "In its row of the table of holes also stands {t}, and that is not read."
+            ),
             Self::TimesToo(t, n) => {
                 write!(f, "{t} stands near it. Is this size there {n} times too?")
             }

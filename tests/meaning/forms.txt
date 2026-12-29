@@ -1,0 +1,139 @@
+# Forms: the maker (made.rs) puts values into them. Same columns as in rows/, and
+#   {d}      a value, written in one of the usual ways; in "means" its number. All letters: the table VALUES in values.rs.
+#   {A;B}    one of these words. An empty one is allowed: {;.}
+#   _        with a blank and without one.
+# unit: inch, mm, or both (then the form is made for each).
+# text | unit | what | means | answer | why
+
+# --- plain sizes
+{d} | both | size | len {d} | taken | a number alone
+{Ø;⌀;ø;∅}_{d} | both | size | dia {d} | taken | a diameter
+{d}_{DIA;DIA.;dia;Dia} | both | size | dia {d} | taken | a diameter with its word
+{DIA;DIA.;dia} {d} | both | size | dia {d} | taken | the word first
+{d} {DIAM;DIAM.;DIAMETER;diameter} | both | size | dia {d} | taken | a longer form of the word
+{D;d}_=_{d} | both | size | dia {d} | taken | a name and its value
+{R;r}_{d} | both | size | rad {d} | taken | a radius
+{d}_{R;R.} | inch | size | rad {d} | taken | the letter behind it, as on old US sheets
+{d} {RAD;RAD.;RADIUS;rad} | both | size | rad {d} | taken | a radius with its word
+{RAD;RADIUS;Radius} {d} | both | size | rad {d} | taken | the word first
+SR_{d} | both | size | rad {d} | marked | the radius of a ball
+{S;S }Ø{d} | both | size | dia {d} | marked | the diameter of a ball
+□_{d} | both | size | len {d} | marked | a square: both ways
+{d} {SQ;SQ.;SQUARE;sq} | both | size | len {d} | marked | a square: both ways
+{d} {HEX;A/F;AF;HEX.} | both | size | len {d} | marked | from flat to flat
+{d} {THK;THK.;THICK;thk} | both | size | len {d} | taken | thick
+{THK;THICKNESS;THICKNESS:} {d} | both | size | len {d} | taken | thick, the word first
+{t;T}_=_{d} | both | size | len {d} | taken | the thickness of a plate
+{d} {LG;LG.;LONG;long} | both | size | len {d} | taken | long
+{d} {WIDE;HIGH;OVERALL} | both | size | len {d} | taken | which way it is measured
+{d} {STOCK;STK;BAR STOCK} | both | size | len {d} | marked | as the bar comes, not machined
+{d} {O.D.;OD;I.D.;ID} | both | size | dia {d} | taken | outer or inner diameter
+{OD;O.D.;ID;I.D.} {d} | both | size | dia {d} | taken | the word first
+{Ø;}{d} {B.C.;BC;PCD} | both | size | dia {d} | marked | a circle through holes is no hole
+{ca.;CA.;APPROX;APPROX.;~} {d} | both | size | len {d} | marked | about
+{a}_° | both | angle | ang {a} | taken | degrees
+{a} {DEG;DEG.;deg;DEGREES} | both | angle | ang {a} | taken | degrees in letters
+{a}° {TYP;TYP.;typ} | both | angle | ang {a} | marked | for more places than this one
+{a}°_±_{A}° | both | angle | ang {a} tol {A} -{A} | taken | its tolerance in degrees
+
+# --- units
+{d}_{";IN;IN.;INCH;INCHES;in} | inch | size | len {d} | taken | the unit of the sheet
+{d}_{mm;MM;mm.} | mm | size | len {d} | taken | the unit of the sheet
+Ø_{d}_{";IN;INCH} | inch | size | dia {d} | taken | the unit of the sheet
+Ø_{d}_{mm;MM} | mm | size | dia {d} | taken | the unit of the sheet
+{Ø;}{d}_{mm;MM} | inch | size | ? | asked | not the unit of the sheet
+{Ø;}{d}_{";IN;INCH} | mm | size | ? | asked | not the unit of the sheet
+{v}_[{V}] | both | size | len {v} | taken | the same size in the other unit
+{v}_({V}) | both | size | len {v} | taken | the same size in the other unit
+[{V}]_{v} | both | size | len {v} | taken | the same size in the other unit before it
+{v} // below [{V}] | both | size | len {v} | taken | the same size in the other unit below it
+Ø_{v}_[{V}] | both | size | dia {v} | taken | the same size in the other unit
+R_{v}_[{V}] | both | size | rad {v} | taken | the same size in the other unit
+{n}X Ø{v}_[{V}] | both | size | dia {v} x{n} | taken | the same size in the other unit
+{v}_/_{V} | both | size | len {v} | asked | a bar between two units
+
+# --- holes
+Ø_{h} {THRU;THROUGH;THRU ALL;thru;THRU.} | both | size | dia {h} through | taken | through
+Ø{h}{, ; - } {THRU;THRU ALL} | both | size | dia {h} through | taken | with a comma or a dash
+Ø{h} ({THRU;THRU ALL;thru}) | both | size | dia {h} through | taken | the word in brackets
+{THRU;THROUGH} Ø{h} | both | size | dia {h} through | taken | the word first
+{h}_DIA {THRU;THROUGH;THRU ALL} | both | size | dia {h} through | taken | through
+{n}X Ø_{h} {THRU;THRU ALL;THROUGH} | both | size | dia {h} x{n} through | taken | through, several of them
+Ø{h} {THRU;THROUGH} {n}{X; PLCS; PLACES; HOLES} | both | size | dia {h} x{n} through | taken | the count last
+{n} HOLES Ø{h} {THRU;THROUGH} | both | size | dia {h} x{n} through | taken | the count in words
+Ø_{h} ↧_{p} | both | size | dia {h} deep {p} | taken | the sign for deep
+{n}X Ø_{h} ↧_{p} | both | size | dia {h} x{n} deep {p} | taken | several of them
+Ø{h}{ X; x; ×;} {p} {DEEP;DP;DP.;deep;DEPTH} | both | size | dia {h} deep {p} | taken | with its depth
+Ø{h}{,; X} {DEEP;DP;DEPTH} {p} | both | size | dia {h} deep {p} | taken | the word before the depth
+{h} DIA{ X;,;} {p} {DEEP;DP;DEPTH} | both | size | dia {h} deep {p} | taken | with its depth
+{n} HOLES Ø{h} X {p} {DEEP;DP} | both | size | dia {h} x{n} deep {p} | taken | with its depth
+Ø{h} X {p} {DEEP;DP} {n}{X; PLCS; HOLES} | both | size | dia {h} x{n} deep {p} | taken | the count last
+Ø{h}_±_{t} ↧{p} | both | size | dia {h} tol {t} -{t} deep {p} | taken | the tolerance of the hole
+Ø{h} ↧{p}_±_{t} | both | size | dia {h} deep {p} | marked | the tolerance of the depth must not go to the hole
+Ø{h}_X_{p} | both | size | dia {h} | asked | deep or long
+{↧;DEEP ;DP ;DEPTH }{p} | both | size | deep {p} | taken | a depth alone
+{p} {DEEP;DP;DP.;DEPTH;deep} | both | size | deep {p} | taken | a depth alone
+{h} {DRILL;DRILLED;REAM;REAMED;BORE;drill} | both | size | dia {h} | taken | made with a round tool
+{DRILL;REAM;BORE;drill} {h} | both | size | dia {h} | taken | the word first
+{h} {DRILL;REAM} {THRU;THROUGH} | both | size | dia {h} through | taken | drilled through
+{DRILL;REAM} {h} {THRU;THROUGH} | both | size | dia {h} through | taken | drilled through
+{h} DRILL{ X;,;} {p} {DEEP;DP} | both | size | dia {h} deep {p} | taken | drilled with its depth
+{h} {DRILL;REAM}{ -;,;} {n} {HOLES;PLCS;PLACES} | both | size | dia {h} x{n} | taken | drilled, several of them
+{n} HOLES {DRILL;REAM} {h} | both | size | dia {h} x{n} | taken | the count first
+{Ø;}{h} {DRILL AND REAM;DRILL & REAM} | both | size | dia {h} | taken | two steps for one hole
+{#;NO. ;No. }{g} {DRILL;DRILL THRU} | inch | size | dia {g} | taken | wiki-drill: a number for a diameter
+{#;NO. }{g} ({G}) {DRILL;} | inch | size | dia {g} | taken | wiki-drill: the number and its diameter
+{l} DRILL | inch | size | dia {l} | taken | wiki-drill: a letter for a diameter
+{l} ({L}) DRILL | inch | size | dia {l} | taken | wiki-drill: the letter and its diameter
+
+# --- counterbore, countersink, spotface
+⌴_Ø{b} ↧_{p} | both | size | cbore dia {b} deep {p} | taken | a counterbore by its sign
+⌴_Ø{b} | both | size | cbore dia {b} | taken | a counterbore by its sign
+{C'BORE;CBORE;COUNTERBORE;C’BORE} {Ø;}{b}{ X;,;} {p} {DEEP;DP} | both | size | cbore dia {b} deep {p} | taken | a counterbore
+{C'BORE;CBORE;cbore} {b} DIA X {p} {DEEP;DP} | both | size | cbore dia {b} deep {p} | taken | a counterbore
+{b} {C'BORE;CBORE;COUNTERBORE;c'bore} | both | size | cbore dia {b} | taken | a counterbore, the word last
+{b} {C'BORE;CBORE}{ X;,;} {p} {DEEP;DP} | both | size | cbore dia {b} deep {p} | taken | a counterbore, the word between
+Ø{h} THRU{;,} ⌴_Ø{b} ↧{p} | both | size | dia {h} through + cbore dia {b} deep {p} | taken | a hole for a screw in one line
+Ø{h} THRU{;,} {CBORE;C'BORE} Ø{b} X {p} {DEEP;DP} | both | size | dia {h} through + cbore dia {b} deep {p} | taken | a hole for a screw in one line
+{h} DRILL {b} {C'BORE;CBORE} {p} {DEEP;DP} | both | size | ? | asked | three numbers in one line
+Ø{h} THRU // below ⌴_Ø{b} ↧{p} | both | size | dia {h} through + cbore dia {b} deep {p} | taken | in two rows
+Ø{h} THRU // below {CBORE;C'BORE} Ø{b} X {p} DEEP | both | size | dia {h} through + cbore dia {b} deep {p} | taken | in two rows
+⌵_Ø{b}_{X;x;×}_{q}° | both | size | csk dia {b} at {q} | taken | a countersink by its sign
+{CSK;CSINK;C'SINK;COUNTERSINK;csk} {Ø;}{b} X {q}° | both | size | csk dia {b} at {q} | taken | a countersink
+{CSK;COUNTERSINK} {q}° {X ;TO ;}{Ø;}{b} | both | size | csk dia {b} at {q} | taken | the angle first
+{q}° {CSK;C'SINK} {X ;TO ;}{b} DIA | both | size | csk dia {b} at {q} | taken | the angle first
+Ø{h} THRU{;,} ⌵_Ø{b} X {q}° | both | size | dia {h} through + csk dia {b} at {q} | taken | a hole for a screw in one line
+{S'FACE;SFACE;SPOTFACE;SF} {Ø;}{b} | both | size | cbore dia {b} | marked | a spotface: so deep that it is flat
+{b} DIA {S'FACE;SPOTFACE} | both | size | cbore dia {b} | marked | a spotface, the word last
+
+# --- chamfers
+{c}_{X;x;×}_45° | both | size | chamfer {c} 45 | taken | a chamfer
+45°_{X;x}_{c} | both | size | chamfer {c} 45 | taken | the angle first
+{c} X 45° {CHAMFER;CHAM;CHAM.;CHFR;chamfer} | both | size | chamfer {c} 45 | taken | a chamfer with its word
+{CHAMFER;CHAM} {c} X 45° | both | size | chamfer {c} 45 | taken | the word first
+{n}X {c} X 45° | both | size | chamfer {c} 45 x{n} | taken | several of them
+{c} X 45° {n}{X; PLCS; PLACES} | both | size | chamfer {c} 45 x{n} | taken | the count last
+{c} X 45° {TYP;TYP.;(TYP)} | both | size | chamfer {c} 45 | marked | for more places than this one
+{c} X 45° // below {TYP;(TYP)} | both | size | chamfer {c} 45 | marked | for more places than this one
+{n}X {a}° | both | size | ? | asked | so many angles, or a chamfer
+
+# --- counts
+{n}{X;x;×} {d} | both | count | len {d} x{n} | taken | the count first
+{n}_{X;x}_{Ø;R}{d} | both | count | any {d} x{n} | taken | the count first
+({n}{X;x;}) Ø{d} | both | count | dia {d} x{n} | taken | the count in brackets
+{n} {PLCS;PLACES;HOLES} {d} DIA | both | count | dia {d} x{n} | taken | the count in words
+{w} {HOLES;PLACES;PLCS} Ø{d} | both | count | dia {d} x{n} | taken | the number as a word
+{d} {n}X | both | count | len {d} x{n} | taken | the count last
+{d} ({n}{X;x; PLCS; PL; PLACES}) | both | count | len {d} x{n} | taken | the count last, in brackets
+{d} {n} {PLCS;PLCS.;PL;PL.;PLACES;plcs} | both | count | len {d} x{n} | taken | the count last, in words
+Ø{d} {n} {HOLES;PLCS;PLACES;holes} | both | count | dia {d} x{n} | taken | the count last, in words
+R{d} {n} {PLCS;PLACES;CORNERS} | both | count | rad {d} x{n} | taken | the count last, in words
+{Ø;R}{d} ({n}) | both | count | any {d} x{n} | asked | a count, or something else
+Ø{d} // below {n} {HOLES;PLCS;PLACES} | both | count | dia {d} x{n} | marked | the count in the next row
+{d} // behind {n}X | both | count | len {d} x{n} | taken | the count as a text of its own
+{d} {TYP;TYP.;(TYP);typ} | both | count | len {d} | marked | typical, and not how many
+{Ø;R}{d} {TYP;TYP.;TYPICAL} | both | count | any {d} | marked | typical, and not how many
+{Ø;R}{d} TYP {n} {PLCS;PLACES} | both | count | any {d} x{n} | taken | typical, and how many
+{n}X Ø{d} {EQ SP;EQ. SP.;EQL SP;EQUALLY SPACED} | both | count | dia {d} x{n} | marked | not where they stand
+{n}X {n}X Ø{d} | both | count | dia {d} | asked | the count twice
+{n}{*;-}Ø{d} | both | count | dia {d} x{n} | asked | another sign between them

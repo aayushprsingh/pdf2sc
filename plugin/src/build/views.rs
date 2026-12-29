@@ -2,7 +2,7 @@
 //! picture of the part, seen aslant, is left out by itself. What is left out is named, with its sizes.
 //! Provenance: original code; plane geometry.
 
-use super::chamfers::note;
+use super::chamfer_note::note;
 use super::drawn_holes::with_holes;
 use super::frame::{place, without_frame};
 use super::given::{Turn, groups};

@@ -10,10 +10,12 @@ use crate::sizes::Read;
 use crate::solid::Solid;
 use pdf2sc_plugin::build::advice::advice;
 use pdf2sc_plugin::build::all_through::{Note, note};
+use pdf2sc_plugin::build::look_hidden::left_off;
 use pdf2sc_plugin::build::look_odd::{Odd, agree};
 use pdf2sc_plugin::build::num::{named, sizes_in};
 use pdf2sc_plugin::build::page::Line;
 use pdf2sc_plugin::build::plan::{Plan, Which, plan_with};
+use pdf2sc_plugin::build::rounded::{on_the_part, rounded};
 use pdf2sc_plugin::build::{Stop, flat};
 use pdf2sc_plugin::file::{File, Kind, Unit};
 use pdf2sc_plugin::kept::Kept;
@@ -219,8 +221,8 @@ pub fn review(read: Read) -> Result<(Params, Vec<String>), Why> {
 /// The part with its parameters, or why there is none.
 pub fn part(read: Read) -> Result<Built, Why> {
     let yes = read.file.despite;
-    let unit = read.file.drawing.unit.unwrap_or(Unit::Mm);
-    let unit = (unit.factor(), unit.sign());
+    let its_unit = read.file.drawing.unit.unwrap_or(Unit::Mm);
+    let unit = (its_unit.factor(), its_unit.sign());
     // Without dimensions that only carry a tolerance: the comments of the parameters have them all.
     let plan = plan_with(&read.file, Which::None);
     let ways = [", through", " from end to end"];
@@ -272,23 +274,33 @@ pub fn part(read: Read) -> Result<Built, Why> {
             ..Why::new(ODD)
         },
     })?;
-    let params = match &odd {
-        None => params,
-        Some(odd) => {
-            let mut doubts = read.doubts.clone();
-            for i in &odd.sizes {
-                let whole = format!("One line does not fit the others. {}.", text(odd));
-                let ask = Question::new("one line does not fit it. Is it right?", whole);
-                doubts.entry(*i).or_default().push(ask);
-            }
-            crate::part::params(&kept, &rows, &doubts, Some(&needed))?
+    let mut asks: Vec<(usize, Question)> = Vec::new();
+    if let Some(odd) = &odd {
+        let whole = format!("One line does not fit the others. {}.", text(odd));
+        let ask = Question::new("one line does not fit it. Is it right?", whole);
+        asks.extend(odd.sizes.iter().map(|i| (*i, ask.clone())));
+    }
+    for (i, mm) in rounded(&plan.sheet, &shots) {
+        let its = on_the_part(mm, its_unit);
+        let whole = format!(
+            "The number can be rounded: {its}, by the other sizes. To change this place, change those."
+        );
+        asks.push((i, Question::new(format!("rounded? {its}"), whole)));
+    }
+    let params = if asks.is_empty() {
+        params
+    } else {
+        let mut doubts = read.doubts.clone();
+        for (i, ask) in asks {
+            doubts.entry(i).or_default().push(ask);
         }
+        crate::part::params(&kept, &rows, &doubts, Some(&needed))?
     };
     let odd = odd.map(|odd| told(&text(&odd), &rows));
     let all = |list: &[String]| list.iter().map(|t| told(t, &rows)).collect::<Vec<_>>();
     Ok(Built {
         body: body_name(&kept, &[]),
-        assumed: all(&plan.assumed),
+        assumed: all(&[plan.assumed.clone(), left_off(&plan.sheet, &shots)].concat()),
         not: all(&[plan.not.as_slice(), &plan.over].concat()),
         texts: plan.texts.clone(),
         odd,

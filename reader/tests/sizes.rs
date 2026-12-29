@@ -175,6 +175,41 @@ fn a_number_that_does_not_fit_its_line_asks() {
     others_are_sure(&all);
 }
 
+/// A place that is too narrow for its number: the arrows stand outside, and the number behind the right one.
+fn narrow(number: &str, x: f64, y: f64, long: f64) -> String {
+    let end = x + long;
+    let (from, to) = (x - 24.0, end + 24.0);
+    let (low, high) = (y + 1.2, y - 1.2);
+    let (a, b) = (x - 7.0, end + 7.0);
+    let mut out = format!("{from} {y} m {to} {y} l S\n");
+    for at in [x, end] {
+        out += &format!("{at} {} m {at} {} l S\n", y - 30.0, y + 4.0);
+    }
+    out +=
+        &format!("{x} {y} m {a} {low} l {a} {high} l f {end} {y} m {b} {low} l {b} {high} l f\n");
+    out + &text(number, to + 3.0, y - 3.5)
+}
+
+/// The number stands over the second place, and belongs to the first one (#78).
+#[test]
+fn one_number_for_two_equal_places_asks() {
+    let first = narrow("10", 100.0, 200.0, 20.0);
+    let all = read(&(first.clone() + &narrow("", 150.0, 200.0, 20.0)));
+    let size = one(&all, "10");
+    assert_eq!(size.fits, Some(true));
+    assert!(
+        size.doubts.contains(&Doubt::Twin) && !size.sure(),
+        "{size:?}"
+    );
+    others_are_sure(&all);
+    let alone = read(&first);
+    assert!(one(&alone, "10").sure(), "{alone:#?}");
+    let chain = [60.0, 140.0, 220.0].map(|x| length("40", x, 200.0, 80.0));
+    let all = read(&chain.concat());
+    assert_eq!(all.sizes.len(), 5);
+    assert!(all.sizes.iter().all(pdf2sc_reader::sizes::Size::sure));
+}
+
 #[test]
 fn a_size_in_brackets_is_only_for_reference() {
     let all = read(&length("\\(30\\)", 60.0, 200.0, 60.0));
