@@ -172,16 +172,18 @@ pub fn drawn(strokes: &[Stroke], pens: &Pens, cap: f64) -> Vec<Drawn> {
             .iter()
             .max_by(|p, q| distance(**p, a).total_cmp(&distance(**q, a)));
         let mut ends = [a, *b.unwrap_or(&s.b)];
-        // Dashes that are all level make a level line, also when one of them lies a pixel beside the others.
-        if let Some(along) = level(s)
-            && row.iter().all(|k| level(&strokes[*k]) == Some(along))
-        {
-            let sum: f64 = row
-                .iter()
-                .map(|k| strokes[*k].a[1 - along] * strokes[*k].long())
-                .sum();
-            let mean = sum / longs.iter().sum::<f64>();
-            ends.iter_mut().for_each(|p| p[1 - along] = mean);
+        // Where most of the dashes are level the line is: a short one can lie a pixel beside the others or aslant.
+        let sum = |all: &[usize], v: &dyn Fn(&Stroke) -> f64| -> f64 {
+            all.iter().map(|k| v(&strokes[*k])).sum()
+        };
+        for along in 0..2 {
+            let mut flat = row.clone();
+            flat.retain(|k| level(&strokes[*k]) == Some(along));
+            let long = sum(&flat, &|s| s.long());
+            if long > 0.7 * longs.iter().sum::<f64>() {
+                let mean = sum(&flat, &|s| s.a[1 - along] * s.long()) / long;
+                ends.iter_mut().for_each(|p| p[1 - along] = mean);
+            }
         }
         out.push(Drawn {
             ends,
