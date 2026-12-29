@@ -1,0 +1,80 @@
+# How often a size is there.
+# text | unit | what | means | answer | why
+
+# --- before it
+2X .500 | inch | count | len 0.5 x2 | taken | two of them
+2X Ø.250 | inch | count | dia 0.25 x2 | taken | two of them
+2x Ø.250 | inch | count | dia 0.25 x2 | taken | lower case
+2 X Ø.250 | inch | count | dia 0.25 x2 | taken | with a blank
+2×Ø6 | mm | count | dia 6 x2 | taken | the sign of its own
+2XØ6 | mm | count | dia 6 x2 | taken | without blanks
+2*Ø6 | mm | count | dia 6 x2 | asked | a star for the sign
+2-Ø6 | mm | count | dia 6 x2 | asked | as it is written in Asia
+(2) Ø.250 | inch | count | dia 0.25 x2 | taken | wiki-abbr: a number in brackets says how many
+(2X) Ø.250 | inch | count | dia 0.25 x2 | taken | in brackets
+4X R.25 | inch | count | rad 0.25 x4 | taken | four of them
+12X Ø5 | mm | count | dia 5 x12 | taken | twelve of them
+4 HOLES Ø.250 | inch | count | dia 0.25 x4 | taken | in words
+4 HOLES .250 DIA | inch | count | dia 0.25 x4 | taken | in words
+4 PLCS .250 DIA | inch | count | dia 0.25 x4 | taken | in words
+FOUR HOLES Ø.250 | inch | count | dia 0.25 x4 | taken | the number as a word
+4 BOHRUNGEN Ø6 | mm | count | dia 6 x4 | taken | German: holes
+4 TROUS Ø6 | mm | count | dia 6 x4 | taken | French: holes
+4 HÅL Ø6 | mm | count | dia 6 x4 | taken | Swedish: holes
+0X Ø6 | mm | count | dia 6 | asked | none of them: a slip
+2X 4X Ø6 | mm | count | dia 6 | asked | two counts
+
+# --- behind it
+.500 2X | inch | count | len 0.5 x2 | taken | the count last
+.500 (2X) | inch | count | len 0.5 x2 | taken | the count last, in brackets
+.500 2 PLCS | inch | count | len 0.5 x2 | taken | places
+.500 2 PLCS. | inch | count | len 0.5 x2 | taken | with a point
+.500 2 PL | inch | count | len 0.5 x2 | taken | a shorter form
+.500 (2 PL) | inch | count | len 0.5 x2 | taken | a shorter form, in brackets
+.500 2 PLACES | inch | count | len 0.5 x2 | taken | in full
+.500 (2 PLACES) | inch | count | len 0.5 x2 | taken | in brackets
+.500 2 plcs | inch | count | len 0.5 x2 | taken | lower case
+Ø.250 4 HOLES | inch | count | dia 0.25 x4 | taken | in words
+.250 DIA 4 HOLES | inch | count | dia 0.25 x4 | taken | in words
+.250 DIA - 4 HOLES | inch | count | dia 0.25 x4 | taken | a dash before the count
+.250 DIA, 4 HOLES | inch | count | dia 0.25 x4 | taken | a comma before the count
+Ø6 (4) | mm | count | dia 6 x4 | asked | a count, or something else
+Ø6 (4x) | mm | count | dia 6 x4 | taken | in brackets
+Ø.250 BOTH SIDES | inch | count | dia 0.25 | marked | on both sides
+.500 TWO PLACES | inch | count | len 0.5 x2 | taken | the number as a word
+R.25 4 CORNERS | inch | count | rad 0.25 x4 | taken | at four corners
+2X .500 (2 PLCS) | inch | count | len 0.5 | asked | two counts
+Ø.250 HOLES | inch | count | dia 0.25 | marked | more than one, and not how many
+
+# --- in the next row or beside it
+Ø.250 // below 4 PLCS | inch | count | dia 0.25 x4 | marked | the count in the next row
+Ø.250 // below 4 HOLES | inch | count | dia 0.25 x4 | marked | the count in the next row
+Ø.250 // above 4X | inch | count | dia 0.25 x4 | marked | the count in the row above
+.500 // behind 2X | inch | count | len 0.5 x2 | taken | the count is a text of its own
+Ø.250 // below TYP | inch | count | dia 0.25 | marked | for more places than this one
+
+# --- typical, equally spaced
+.500 TYP | inch | count | len 0.5 | marked | wiki-abbr: typical, and not how many
+.500 TYP. | inch | count | len 0.5 | marked | with a point
+.500 (TYP) | inch | count | len 0.5 | marked | in brackets
+.500 TYPICAL | inch | count | len 0.5 | marked | in full
+TYP .500 | inch | count | len 0.5 | marked | the word first
+Ø.250 TYP 4 PLCS | inch | count | dia 0.25 x4 | taken | typical, and how many
+Ø6 8X EQ SP | mm | count | dia 6 x8 | marked | wiki-abbr: equally spaced, and not where they stand
+8X Ø6 EQ SP | mm | count | dia 6 x8 | marked | wiki-abbr: equally spaced
+8X Ø6 EQ. SP. | mm | count | dia 6 x8 | marked | with points
+8X Ø6 EQUALLY SPACED | mm | count | dia 6 x8 | marked | in full
+8X Ø.250 EQ SP ON 3.000 B.C. | inch | count | dia 0.25 x8 | asked | the holes and their bolt circle in one line
+
+# --- no size
+4X | mm | count | - | ignored | belongs to the size beside it
+2 PLCS | inch | count | - | ignored | belongs to the size beside it
+(2 PLACES) | inch | count | - | ignored | belongs to the size beside it
+4 HOLES | inch | count | - | ignored | belongs to the size beside it
+TYP | inch | count | - | ignored | belongs to the size beside it
+4 HOLES EQ SP | inch | count | ? | asked | how many and how they stand, without a size
+2 REQD | inch | none | - | ignored | how many parts to make
+QTY 4 | inch | none | - | ignored | how many parts to make
+QTY: 2 | mm | none | - | ignored | how many parts to make
+4 OFF | mm | none | - | ignored | how many parts to make, in Great Britain
+MAKE 2 | inch | none | - | ignored | how many parts to make
