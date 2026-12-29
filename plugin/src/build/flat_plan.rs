@@ -14,7 +14,7 @@ use super::page::P;
 use super::places::AGREE;
 use super::plan::Plan;
 use super::unseen::no_word_against;
-use super::unused::left_out;
+use super::unused::{Left, left_out};
 use super::views::Chosen;
 use super::{Given, Res, stop};
 use crate::file::File;
@@ -80,7 +80,11 @@ pub fn flat_plan(file: &File, chosen: &Chosen, all: &Sizes, per_mm: Option<f64>)
     let aside: Vec<&Given> = aside.into_iter().map(|s| &s.0).collect();
     let mut said: Vec<String> = for_reference(&aside).into_iter().collect();
     said.extend(aside.iter().flat_map(|s| said_of(s, false)));
-    let mut not = left_out(file, chosen, &sizes, said, &draft.steps, &bored);
+    let aside = (aside.as_slice(), said);
+    let Left {
+        rows: mut not,
+        texts,
+    } = left_out(file, chosen, &sizes, aside, &draft.steps, &bored);
     not.extend(draft.not);
     assumed.extend(draft.assumed);
     if bare(&sheet) && file.plate.is_none() {
@@ -89,6 +93,7 @@ pub fn flat_plan(file: &File, chosen: &Chosen, all: &Sizes, per_mm: Option<f64>)
     Ok(Plan {
         framed: false,
         not,
+        texts,
         over,
         otherwise: Vec::new(),
         assumed,

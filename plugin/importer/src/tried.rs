@@ -1,0 +1,208 @@
+//! "When something is missing or does not fit" (#188): the one choice of the form, and what the importer tries by itself for "Build it".
+//! The fewest guesses that give a part win: none, what is drawn in the middle, sizes from the lines when the scale is proven, one flat
+//! plate, one line that does not fit. But a plate never wins over a part of the views when it would lose what they show: that is the
+//! order of `plugin/src/first.rs`. Two different parts with equally many guesses are none.
+//! Decision: docs/decisions/188-asked-in-solidcraft.md. Provenance: original code; what can be taken, only `plugin/src` says.
+
+use crate::answers::{BELOW, BEYOND, NOTHING, answered};
+use crate::compare::are_alike;
+use crate::guesses::{Guesses, misfit};
+use crate::part::{Built, Why, part};
+use crate::report::Said;
+use crate::sizes::Read;
+use crate::texts::asks_for_more;
+use crate::thoughts::large;
+use crate::words::plain;
+use pdf2sc_plugin::answers::ONE_VIEW;
+use pdf2sc_plugin::file::Unit;
+use pdf2sc_plugin::measure::tidy;
+use pdf2sc_plugin::unit_named::Named;
+use pdf2sc_reader::sizes::Aside;
+use serde_json::Value;
+
+/// What to do when something is missing on the drawing or does not fit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Doubt {
+    Build,
+    Stop,
+}
+
+/// **The one place** that says which of the two is chosen at first. plugin.json shows it, and a test compares the two.
+pub const AT_FIRST: Doubt = Doubt::Build;
+/// The words of plugin.json for them.
+pub const BUILD: &str = "Build it, and mark each guess";
+pub const STOP: &str = "Stop and tell me";
+
+impl Default for Doubt {
+    fn default() -> Self {
+        AT_FIRST
+    }
+}
+
+/// The answers, as the form has them. SolidCraft gives a length in mm, whatever unit the person typed.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Answers {
+    /// None also for 0, which an empty field may give. One below zero is refused when the part needs it.
+    pub thickness: Option<f64>,
+    pub doubt: Doubt,
+}
+
+impl Answers {
+    /// SolidCraft 0.76.0 sorts the fields by these names as soon as a file is chosen, whatever order plugin.json declares: so the
+    /// names are such that the order is right.
+    pub fn new(options: &Value) -> Self {
+        let thickness = options.get("how_thick").and_then(Value::as_f64);
+        Answers {
+            thickness: thickness.filter(|mm| mm.is_finite() && *mm != 0.0),
+            doubt: match options.get("if_missing").and_then(Value::as_str) {
+                Some(BUILD) => Doubt::Build,
+                Some(STOP) => Doubt::Stop,
+                _ => AT_FIRST,
+            },
+        }
+    }
+}
+
+/// One way from the sizes to a part.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Way {
+    /// What goes beyond docs/decisions/201-assumed.md is a question, and there is no part.
+    Ask,
+    /// All views count, and what they lack is taken.
+    Views,
+    /// One view is the outline of a flat plate, and what that lacks is taken.
+    Plate,
+}
+
+/// The reasons of the importer itself (reasons.txt).
+const TWO: &str = "two different parts that fit equally well";
+const NO_THICKNESS: &str = "views that make no part, and a flat plate without a thickness";
+
+/// A part that looks like its drawing, before SolidCraft has built it.
+pub struct Tried {
+    pub said: Said,
+    pub unit: Named,
+    pub built: Built,
+    pub guesses: Guesses,
+    /// Its box: `100 x 10 x 60 mm`.
+    measures: String,
+}
+
+fn made(read: Read, asides: &[Aside]) -> Result<Tried, Why> {
+    let (said, unit) = (Said::new(&read), read.unit_named());
+    let mut guesses = read.guesses.clone();
+    let its = read.file.drawing.unit.unwrap_or(Unit::Mm);
+    let built = part(read)?;
+    guesses.steps += usize::from(built.odd.is_some());
+    guesses.lacks = asks_for_more(asides, &built.texts, built.noted.as_deref());
+    let [low, high] = built.solid.ends;
+    let long = [0, 1, 2].map(|k| tidy((high[k] - low[k]) / its.factor(), 3).to_string());
+    Ok(Tried {
+        said,
+        unit,
+        built,
+        guesses,
+        measures: format!("{} {}", long.join(" x "), its.sign()),
+    })
+}
+
+/// No part: the person would get one of two by chance. Both can be equally large, so what sets them apart is said too.
+pub fn two(views: &Tried, plate: &Tried) -> Why {
+    let its = &views.guesses;
+    let with = if views.built.odd.is_some() {
+        ", but one line does not fit".into()
+    } else {
+        match (its.measured, its.middle) {
+            (0, _) => ", with what is drawn in the middle".into(),
+            (1, _) => ", with 1 size measured".into(),
+            (n, _) => format!(", with {n} sizes measured"),
+        }
+    };
+    Why {
+        about: format!(
+            "By its views it is {}{with}. As a flat plate it is {}, cut right through.",
+            views.measures, plate.measures
+        ),
+        ..Why::new(TWO)
+    }
+}
+
+/// Whether all that this way lacks is a thickness that can be used.
+fn lacks_thickness(why: &Why) -> bool {
+    [ONE_VIEW, BELOW, NOTHING, BEYOND].contains(&why.rule.as_str())
+}
+
+/// The plate lacks only its thickness, and the person can type that. But then they get a plate: so it is said why the views alone
+/// make no part, and what a thickness makes of them. Which place of the views it is about stands under Details.
+fn or_a_plate(views: &Why, plate: Why) -> Why {
+    let reason = large(&plain(&views.rule).0);
+    let rule = if plate.rule == ONE_VIEW {
+        NO_THICKNESS
+    } else {
+        &plate.rule
+    };
+    let will = "With a thickness it is built as one flat plate, cut right through.";
+    let about = format!(
+        "Its views alone make no part. {reason}. {will} {}",
+        plate.about
+    );
+    Why {
+        about: about.trim_end().into(),
+        more: views.about.clone(),
+        ..Why::new(rule)
+    }
+}
+
+/// The part that these sizes make, or why there is none. `asides`: what stands on the sheet and is in no size.
+/// First the rows of the report about the thickness that was typed: it has them with a part and without.
+pub fn tried(
+    read: Read,
+    typed: Answers,
+    asides: &[Aside],
+) -> (Vec<[String; 2]>, Result<Tried, Why>) {
+    let go = |read: Read, way: Way| {
+        let (rows, read) = answered(read, typed.thickness, way, asides);
+        (rows, read.and_then(|read| made(read, asides)))
+    };
+    if typed.doubt == Doubt::Stop {
+        return go(read, Way::Ask);
+    }
+    let (rows, views) = go(read.clone(), Way::Views);
+    if views.as_ref().is_ok_and(|v| v.guesses.steps == 0) {
+        return (rows, views);
+    }
+    let (other_rows, plate) = go(read, Way::Plate);
+    match (views, plate) {
+        (Ok(views), Ok(mut plate)) => {
+            let is_one = are_alike(&views.built.solid, &plate.built.solid);
+            if !is_one && !plate.guesses.edges_only {
+                return (rows, Ok(views));
+            }
+            match views.guesses.steps.cmp(&plate.guesses.steps) {
+                std::cmp::Ordering::Equal if !is_one => (rows, Err(two(&views, &plate))),
+                std::cmp::Ordering::Greater => {
+                    let more = "With more guesses its views make another part.";
+                    plate.guesses.misfit = (!is_one).then(|| more.into());
+                    (other_rows, Ok(plate))
+                }
+                _ => (rows, Ok(views)),
+            }
+        }
+        (Ok(views), Err(_)) => (rows, Ok(views)),
+        (Err(why), Ok(mut plate)) => {
+            plate.guesses.misfit = Some(misfit(&why));
+            (other_rows, Ok(plate))
+        }
+        // Only the thickness is missing in the plate: that is what the person can say.
+        (Err(views), Err(plate)) if lacks_thickness(&plate) => {
+            let is_one_view = lacks_thickness(&views);
+            let why = if is_one_view {
+                plate
+            } else {
+                or_a_plate(&views, plate)
+            };
+            (other_rows, Err(why))
+        }
+        (Err(why), Err(_)) => (rows, Err(why)),
+    }
+}

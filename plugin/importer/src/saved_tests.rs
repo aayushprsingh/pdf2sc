@@ -1,13 +1,12 @@
 //! A file that the web page saved, and what the report says about its sizes and about a typed thickness (#195).
 //! With SolidCraft itself: ci/test_import.py. Original code.
 
-use crate::answers::{Answers, answered};
 use crate::answers_tests::{deep_file, said};
-use crate::part::part;
 use crate::saved;
 use crate::sizes::Read;
 use crate::solid::Solid;
 use crate::tests::StandIn;
+use crate::tried::{Answers, tried};
 use pdf2sc_plugin::file;
 use serde_json::{Value, json};
 
@@ -28,14 +27,14 @@ fn solid(bytes: &[u8], thickness: Option<f64>) -> Solid {
         unused: Vec::new(),
         unit: None,
         about: Vec::new(),
+        guesses: Default::default(),
     };
     let typed = Answers {
         thickness,
         ..Answers::default()
     };
-    let read = answered(read, typed, &[]).1.map_err(|w| w.rule);
-    let part = part(read.expect("enough")).map_err(|w| w.rule);
-    part.expect("a part").solid
+    let made = tried(read, typed, &[]).1.map_err(|w| w.rule);
+    made.expect("a part").built.solid
 }
 
 fn open(bytes: &[u8], options: &Value) -> (Value, String, Vec<String>) {

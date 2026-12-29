@@ -63,20 +63,28 @@ def fits(right, found):
     return abs(abs(along) - 1) < 1e-6 and close(beside, (0, 0, 0)) and any(abs(d - w) < SMALL for w in wide)
 
 
-def state(measured, holes, truth, marks, errors=False):
-    """`marks`: how many sizes ask to be checked."""
+def state(measured, holes, truth, marks, errors=False, names_unit=True):
+    """`marks`: the sizes that ask to be checked. A sheet that names no unit has to have one at the unit, else it was guessed in silence."""
     if not measured["bodies"]:
         return "question"
+    if not names_unit and "drawing_unit" not in marks:
+        return "wrong"
     if not errors and is_the_part(measured, holes, truth):
         return "marked" if marks else "right"
     return "wrong, marked" if marks else "wrong"
 
 
+def row_of(known, name):
+    """The row of a sheet in the list: its own, or the one of its whole style, "*/style"."""
+    return known.get(name) or known.get(f"*/{name.split('/')[-1]}", {})
+
+
 def against(known, results):
     """What does not agree with the list of known failures: a sentence for each. A wrong part without a mark is never known."""
-    out = [f"{name}: in the list, and no sheet of this test" for name in known if name not in results]
+    used = {n for name in results for n in (name, f"*/{name.split('/')[-1]}")}
+    out = [f"{name}: in the list, and no sheet of this test" for name in known if name not in used]
     for name, (now, why) in results.items():
-        listed = known.get(name, {}).get("is", "right")
+        listed = row_of(known, name).get("is", "right")
         if listed not in STATES[:-1]:
             out.append(f"{name}: \"{listed}\" can not be a known failure")
         if now == "wrong":

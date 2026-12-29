@@ -23,7 +23,7 @@ pub enum For {
     Angle,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Rule {
     #[serde(rename = "for")]
@@ -42,7 +42,7 @@ pub enum Role {
     Basic,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct General {
     pub from: From,

@@ -57,6 +57,17 @@ pub fn title(name: Option<&str>) -> String {
     name.map_or(what.clone(), |n| format!("{what}: {}", short(n, 80)))
 }
 
+/// The name of a design whose part has a guess in it, or a size that is not sure. `name`: that of the drawing's file.
+pub fn check_title(name: Option<&str>) -> String {
+    let bare = |n: &str| {
+        let ends = [".json", ".pdf2sc", ".pdf", ".PDF"];
+        ends.iter().fold(n.to_string(), |n, end| {
+            n.strip_suffix(end).map(String::from).unwrap_or(n)
+        })
+    };
+    format!("CHECK: {}", short(&name.map_or("part".into(), bare), 80))
+}
+
 /// What one unit of the page is on the part, by each size that has a line or a round.
 fn says(file: &File, sizes: &[Given]) -> Vec<(usize, f64, f64)> {
     let unit = file.drawing.unit.map_or(1.0, |u| u.factor());

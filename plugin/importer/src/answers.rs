@@ -1,17 +1,19 @@
-//! What the person typed into the form that SolidCraft shows before it opens the drawing (#188), put to the sizes that were read.
-//! An answer that is not needed is not used, and that is said. An answer that is missing is the reason why there is no part.
-//! Provenance: original code; which answer is missing, `plugin/src/answers.rs` says.
+//! The thickness that the person typed into the form that SolidCraft shows before it opens the drawing (#188), put to the sizes that
+//! were read, and one way to go on with what is missing (tried.rs). What nobody says and nobody may guess is why there is no part.
+//! Provenance: original code; what is missing, `plugin/src/answers.rs` says.
 
 use crate::ask::Question;
 use crate::measured::measured;
-use crate::one_plate::{Edge, one_plate, says_thickness};
-use crate::part::{Built, Why, refusal};
+use crate::one_plate::{one_plate, says_thickness};
+use crate::part::{Why, refusal};
 use crate::sizes::Read;
 use crate::thick::in_order;
+use crate::tried::Way;
 use pdf2sc_plugin::answers::{ONE_VIEW, centered, has_thickness, missing, thick};
 use pdf2sc_plugin::assume::assume;
 use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
+use pdf2sc_plugin::build::flat::says_thickness as is_thickness;
 use pdf2sc_plugin::build::floors::{AS_DEEP, DEEPER, NOT_SHOWN, TOO_DEEP};
 use pdf2sc_plugin::build::look_odd::Yes;
 use pdf2sc_plugin::build::num::sizes_in;
@@ -23,13 +25,12 @@ use pdf2sc_plugin::file::{File, Kind, Unit};
 use pdf2sc_plugin::measure::tidy;
 use pdf2sc_plugin::short;
 use pdf2sc_reader::sizes::Aside;
-use serde_json::Value;
 
 /// The reasons of the importer itself (reasons.txt).
 const MIDDLE: &str = "places that are only drawn in the middle";
-const BELOW: &str = "a thickness below zero";
-const NOTHING: &str = "a thickness of next to nothing";
-const BEYOND: &str = "a thickness beyond any size";
+pub const BELOW: &str = "a thickness below zero";
+pub const NOTHING: &str = "a thickness of next to nothing";
+pub const BEYOND: &str = "a thickness beyond any size";
 /// No size of a file is larger, in the unit of the drawing (plugin/src/rules.rs).
 const LARGEST: f64 = 1e6;
 const BOTH: &str = "only one view, and places that are only drawn in the middle";
@@ -37,48 +38,6 @@ const BOTH: &str = "only one view, and places that are only drawn in the middle"
 const TEXT: usize = 24;
 /// Texts about the thickness that have a row of their own. The notes stand among the others in the report too.
 const NOTES: usize = 5;
-
-/// The answers, as the form has them. SolidCraft gives a length in mm, whatever unit the person typed.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Answers {
-    /// None also for 0, which an empty field may give. One below zero is refused when the part needs it.
-    pub thickness: Option<f64>,
-    /// What is drawn in the middle is meant to be there.
-    pub middle: bool,
-    /// It is one flat plate, cut right through.
-    pub plate: bool,
-    /// What no text gives is to be measured on the lines.
-    pub measure: bool,
-    /// One line that does not fit the others is no reason to build nothing.
-    pub despite: bool,
-}
-
-impl Answers {
-    /// SolidCraft 0.76.0 sorts the fields by these names as soon as a file is chosen, whatever order plugin.json declares: so the
-    /// names are such that the order is right.
-    pub fn new(options: &Value) -> Self {
-        let ticked = |name: &str| options.get(name).and_then(Value::as_bool) == Some(true);
-        let thickness = options.get("how_thick").and_then(Value::as_f64);
-        Answers {
-            thickness: thickness.filter(|mm| mm.is_finite() && *mm != 0.0),
-            middle: ticked("middle"),
-            plate: ticked("is_flat_plate"),
-            measure: ticked("measure"),
-            despite: ticked("odd_line"),
-        }
-    }
-
-    /// The row for the tick about one line when no line was the matter. `made`: the part, when there is one.
-    pub fn despite_unused(&self, made: Option<&Built>) -> Option<[String; 2]> {
-        let why = match made {
-            Some(built) if built.odd.is_some() => return None,
-            Some(_) => "The part does not need this tick: no line speaks against it.",
-            None => "There is another reason why there is no part.",
-        };
-        let row = "\"Build it though one line does not fit\" is ticked, and was not used";
-        self.despite.then(|| [row.into(), why.into()])
-    }
-}
 
 /// `10 mm`, or `0.375 in` on a sheet in inches. One that no part has is written short: `1.000e300 mm`.
 pub fn long(mm: f64, file: &File) -> String {
@@ -108,14 +67,14 @@ fn not_used(mm: f64, file: &File, enough: bool) -> [String; 2] {
     ]
 }
 
-/// The row for a typed thickness when the report asks for a tick first: the form is empty the next time.
+/// The row for a typed thickness when the report asks for something else first: the form is empty the next time.
 fn again(mm: f64, file: &File) -> [String; 2] {
     if has_thickness(file) {
         return not_used(mm, file, false);
     }
     let its = long(mm, file);
     [
-        format!("The thickness that you typed, {its}: type it again with the tick"),
+        format!("The thickness that you typed, {its}: type it again then"),
         "No part was built, so it was not used yet.".into(),
     ]
 }
@@ -134,6 +93,20 @@ fn called(file: &File, sizes: &[usize]) -> String {
     };
     let all: Vec<String> = sizes.iter().filter_map(one).collect();
     all.join(" ")
+}
+
+/// How thick the plate is, in words. That it is one was taken by the importer, and its thickness is the one size that says so.
+fn as_thick(read: &mut Read) -> Option<String> {
+    let i = read.file.dimensions.iter().position(is_thickness)?;
+    let factor = read.file.drawing.unit.unwrap_or(Unit::Mm).factor();
+    let mm = read.file.dimensions[i].value? * factor;
+    let why = "The part was made as one flat plate, cut right through, because that takes the fewest guesses.";
+    let asked = read.doubts.entry(i).or_default();
+    match asked.last_mut() {
+        Some(ask) => ask.whole = format!("{} {why}", ask.whole),
+        None => asked.push(Question::new("is it one flat plate?", why)),
+    }
+    Some(long(mm, &read.file))
 }
 
 /// One view cannot show how deep a hole is. The part has it through, and the person is asked. So also when its depth is just
@@ -174,29 +147,40 @@ fn through(read: &mut Read) {
     }
 }
 
-/// Puts the answers to the sizes, or says which one is missing. `asides`: what stands on the sheet and is in no size.
-/// First the rows of the report about the thickness that was typed: it has them with a part and without.
+/// What is only drawn in the middle was put there without a word of the drawing or the person.
+fn in_the_middle(read: &mut Read, sizes: &[usize]) {
+    centered(&mut read.file, sizes);
+    for i in sizes {
+        let ask = Question::new(
+            "is it in the middle?",
+            "No text says where this is. It is drawn in the middle, and was put there.",
+        );
+        read.doubts.entry(*i).or_default().push(ask);
+    }
+    read.guesses.middle += sizes.len();
+    read.guesses.steps += usize::from(!sizes.is_empty());
+}
+
+/// Puts the thickness to the sizes, and goes this way with what is missing, or says what a person has to say. `asides`: what stands
+/// on the sheet and is in no size. First the rows of the report about the thickness that was typed: it has them with a part and
+/// without.
 pub fn answered(
     read: Read,
-    typed: Answers,
+    thickness: Option<f64>,
+    way: Way,
     asides: &[Aside],
 ) -> (Vec<[String; 2]>, Result<Read, Why>) {
     let mut read = read;
-    read.file.despite = typed.despite.then_some(Yes::Any);
+    read.file.despite = (way != Way::Ask).then_some(Yes::Any);
     let mut rows = Vec::new();
-    let mut edge = Edge::default();
-    let again = typed.thickness.map(|mm| again(mm, &read.file));
+    let again = thickness.map(|mm| again(mm, &read.file));
     let has = has_thickness(&read.file);
-    let both = one_plate(read, typed).and_then(|put| {
-        rows.extend(put.row);
-        edge = put.edge;
-        measured(put.read, typed, put.no_lines)
+    let both = one_plate(read, thickness, way).and_then(|put| {
+        let read = measured(put.read, thickness, way, put.no_lines)?;
+        Ok((read, put.edge))
     });
-    let mut read = match both {
-        Ok((read, row)) => {
-            rows.extend(row);
-            read
-        }
+    let (mut read, edge) = match both {
+        Ok(both) => both,
         Err(why) => {
             rows.extend(again.filter(|_| has || !says_thickness(&why)));
             return (rows, Err(why));
@@ -205,7 +189,7 @@ pub fn answered(
     let mut lacks = match missing(&mut read.file) {
         Ok(lacks) => lacks,
         Err(mut stop) => {
-            rows.extend(typed.thickness.map(|mm| not_used(mm, &read.file, false)));
+            rows.extend(thickness.map(|mm| not_used(mm, &read.file, false)));
             // Nothing that was typed is in the sizes yet: the thickness is one of them, and the form cannot change it.
             if stop.rule == TOO_DEEP {
                 stop.rule = DEEPER.into();
@@ -213,7 +197,7 @@ pub fn answered(
             return (rows, Err(refusal(read.file, &stop)));
         }
     };
-    if let Some(mm) = typed.thickness {
+    if let Some(mm) = thickness {
         if lacks.thickness && mm < 0.0 {
             return (rows, Err(Why::new(BELOW)));
         }
@@ -245,8 +229,8 @@ pub fn answered(
             rows.push(not_used(mm, &read.file, true));
         }
     }
-    if typed.middle && !lacks.thickness {
-        centered(&mut read.file, &std::mem::take(&mut lacks.middle));
+    if way != Way::Ask {
+        in_the_middle(&mut read, &std::mem::take(&mut lacks.middle));
     }
     let rule = match (lacks.thickness, lacks.middle.is_empty()) {
         (false, true) => {
@@ -254,12 +238,23 @@ pub fn answered(
                 Err(stop) => return (rows, Err(refusal(read.file, &stop))),
                 Ok(all) => {
                     for t in all {
+                        let count = if t.is_new() {
+                            &mut read.guesses.measured
+                        } else if read.file.dimensions[t.size].in_the_middle {
+                            &mut read.guesses.middle
+                        } else {
+                            &mut read.guesses.equal
+                        };
+                        *count += 1;
                         let ask = Question::new(t.ask, t.whole);
                         read.doubts.entry(t.size).or_default().push(ask);
                     }
                 }
             }
             through(&mut read);
+            if read.guesses.plate.is_some() {
+                read.guesses.plate = as_thick(&mut read);
+            }
             return (rows, Ok(read));
         }
         (true, true) => ONE_VIEW,
@@ -267,7 +262,7 @@ pub fn answered(
         (false, false) => MIDDLE,
     };
     let about = match lacks.middle.as_slice() {
-        [] => String::new(),
+        [] => edge.asks(&read.file),
         all => called(&read.file, all),
     };
     let why = Why {

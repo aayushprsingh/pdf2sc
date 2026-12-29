@@ -26,6 +26,10 @@ fn made(d: &Drawing, projection: Value, options: Value) -> (String, Option<f64>)
     (format!("{summary} {}", rows.join("; ")), volume)
 }
 
+fn stop() -> Value {
+    json!({"if_missing": "Stop and tell me"})
+}
+
 /// Without a word about the projection it is the part that it is with the right word, and with the other word there is none when
 /// `only` one is right.
 fn is_built(d: &Drawing, right: &str, only: bool, volume: f64) {
@@ -40,9 +44,9 @@ fn is_built(d: &Drawing, right: &str, only: bool, volume: f64) {
     }
 }
 
-/// A question, not a part that is refused because it does not look like its sheet.
+/// Who wants to be told gets a question, not a part that is refused because it does not look like its sheet.
 fn is_asked(d: &Drawing) {
-    let (summary, got) = made(d, Value::Null, json!({}));
+    let (summary, got) = made(d, Value::Null, stop());
     let asks = ["first or third angle", "is it a flat plate?"];
     let asks = asks.iter().any(|words| summary.contains(words));
     assert!(got.is_none() && asks, "{summary}");
@@ -64,8 +68,12 @@ fn dashed_lines_that_only_one_projection_has_make_the_part() {
 #[test]
 fn without_these_lines_the_plate_is_asked_about_and_a_yes_makes_the_part() {
     let d = angle(true, &[], &[]);
-    let (summary, got) = made(&d, Value::Null, json!({}));
+    let (summary, got) = made(&d, Value::Null, stop());
     assert!(got.is_none() && summary.contains("flat plate"), "{summary}");
+    // With "Build it" that plate is a guess, and it is said (#263).
+    let (summary, got) = made(&d, Value::Null, json!({}));
+    assert!((got.expect("a part") / BAR - 1.0).abs() < 1e-3, "{summary}");
+    assert!(summary.starts_with("Built as one flat plate"), "{summary}");
     let yes = json!({"is_flat_plate": true, "how_thick": 30.0});
     let (summary, got) = made(&d, Value::Null, yes);
     assert!((got.expect("a part") / BAR - 1.0).abs() < 1e-3, "{summary}");

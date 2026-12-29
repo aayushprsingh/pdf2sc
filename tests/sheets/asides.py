@@ -92,7 +92,11 @@ def datum(s, part, x, y, luck):
 
 
 def small_symbol(s, part, x, y, luck):
-    return luck.pick([finish, balloon, change, datum])(s, part, x, y, luck)
+    one = luck.pick([finish, balloon, change, datum])
+    return one(s, part, x, y, luck), SYMBOLS[one]
+
+
+SYMBOLS = {finish: "surface", balloon: "balloon", change: "revision", datum: "datum"}
 
 
 def aslant(s, part, x, y, luck):
@@ -178,6 +182,7 @@ def beside(s, part, some, taken, room, words, luck):
                 break
         else:
             return False
-        s.is_other(name, box, draw(s, x - a, y - b))
+        said = draw(s, x - a, y - b)
+        s.is_other(name, box, *(said if isinstance(said, tuple) else (said,)))
         taken.append(box)
     return True
