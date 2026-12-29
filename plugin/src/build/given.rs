@@ -203,10 +203,11 @@ pub struct Note {
     pub counted: bool,
     pub confirmed: bool,
     pub thread: Thread,
+    pub points: Vec<P>,
 }
 
 /// `4X` in the text counts where the file has the note once, as when the text was typed. Other numbers are a question.
-fn note(size: usize, d: &Dimension, text: &str, unit: Unit) -> Note {
+fn note(size: usize, d: &Dimension, text: &str, unit: Unit, turn: &Turn) -> Note {
     let field = d.count as u32;
     let said = counts(text);
     let count = match said.as_slice() {
@@ -227,6 +228,7 @@ fn note(size: usize, d: &Dimension, text: &str, unit: Unit) -> Note {
         counted: count.is_some_and(|n| n != field),
         confirmed: d.confirmed,
         thread,
+        points: d.points.iter().map(|p| turn.at(*p)).collect(),
     }
 }
 
@@ -311,7 +313,7 @@ pub fn sizes_of(file: &File, turn: &Turn, skip: &BTreeSet<usize>, flat: bool) ->
                 }
             }
             if let (Some(About::Thread), Some(text)) = (d.about, d.text.as_deref()) {
-                out.threads.push(note(size, d, text, unit));
+                out.threads.push(note(size, d, text, unit, turn));
             }
             continue;
         }

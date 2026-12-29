@@ -8,7 +8,7 @@ use crate::build::look_hidden::left_off;
 use crate::build::num::named;
 use crate::build::own::{asked, is_saved, unit_of};
 use crate::build::plan::Plan;
-use crate::build::rounded::on_the_part;
+use crate::build::rounded::{on_the_part, rounded};
 use crate::build::sheet::Sheet;
 use crate::build::steps::{Made, filled};
 use crate::build::tolerances::TOLERANCE;
@@ -247,7 +247,7 @@ pub fn build() -> Done<Value> {
     table::finish(&mut kept, &design);
     let rows = table::rows(&kept, &design);
     let mut let_pass = String::new();
-    for (i, mm) in look::rounded(&sheet, &shots) {
+    for (i, mm) in rounded(&sheet, &shots) {
         if let (Some(row), Some(size)) = (rows.get(i), kept.sizes.get(i)) {
             let its = on_the_part(mm, size.unit.unwrap_or(Unit::Mm));
             let_pass += &format!(" Check {}: the number can be rounded, {its}.", row.size);

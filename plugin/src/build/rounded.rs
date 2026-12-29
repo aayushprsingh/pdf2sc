@@ -3,9 +3,12 @@
 //! Decision: docs/decisions/201-assumed.md. Provenance: original code.
 
 use super::Given;
+use super::look::{Built, built};
 use super::places::AGREE;
+use super::sheet::{Marked, Sheet};
 use crate::file::{File, Kind, Unit};
 use crate::measure::tidy;
+use serde_json::Value;
 
 /// mm: a number with one decimal is off by no more. `8` can stand for 8.4, and nobody would call that rounded.
 const MOST: f64 = 0.05;
@@ -35,6 +38,27 @@ pub fn by_its_print(file: &File, sizes: &[Given]) -> Vec<(usize, f64)> {
 pub fn on_the_part(mm: f64, unit: Unit) -> String {
     let its = tidy(mm / unit.factor(), if unit == Unit::Mm { 3 } else { 4 });
     format!("it is {its} {} on the part", unit.sign())
+}
+
+/// The length on the part that is nearest to what a size says.
+pub fn nearest(built: &[Built], k: usize, ends: [f64; 2], value: f64) -> Option<f64> {
+    let all = built.iter().filter_map(|b| b.apart(k, ends, value));
+    all.min_by(|a, b| (a - value).abs().total_cmp(&(b - value).abs()))
+}
+
+/// The lengths that are not on the part as they are printed, but as they can be rounded, with how long they are there in mm.
+pub fn rounded(sheet: &Sheet, shots: &[Value]) -> Vec<(usize, f64)> {
+    let Ok((_, built)) = built(sheet, shots) else {
+        return Vec::new();
+    };
+    let all = sheet.sizes.iter().filter_map(|s| match s {
+        Marked::Length(size, value, k, ends) => {
+            let its = nearest(&built, *k, *ends, *value)?;
+            ((its - value).abs() > 1.5 * AGREE).then_some((*size, its))
+        }
+        _ => None,
+    });
+    all.collect()
 }
 
 #[cfg(test)]

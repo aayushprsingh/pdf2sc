@@ -47,6 +47,7 @@ a window that could be a pocket: its lines are also those of something else | it
 a window that is not shown to go through | no view shows if an opening goes through | yourself
 something inside of a window | something is drawn inside an opening | yourself
 a round inside of a view that is no hole and no slot | a round shape in it is neither a hole nor a slot | yourself
+a hole that is seen only from the side | one hole is shown only from the side | yourself
 a round cut into an edge, and no view that shows how deep | no view shows how deep a round in an edge goes | yourself
 a round cut into an edge, and a text that can say how deep | it is not clear how deep a round in an edge goes | yourself
 a round corner on a flat part | it is a flat part with a round corner | yourself

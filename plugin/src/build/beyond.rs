@@ -4,6 +4,7 @@
 
 use super::frame::place;
 use super::page::{Group, Line, P, TOUCH, View, bounds, dist, near};
+use super::side_drill::SideHole;
 use super::sides::place_on;
 use super::{Res, stop};
 
@@ -27,8 +28,8 @@ pub fn inside((a, b): Line, v: &View) -> f64 {
     (to - from).max(0.0) * dist(a, b)
 }
 
-/// Whether a middle line belongs to a round that a view shows, or to the middle of its own view.
-fn has_round((a, b): Line, own: usize, views: &[View]) -> bool {
+/// Whether a middle line belongs to a round (or side-only hole) that a view shows, or to the middle of its own view.
+fn has_round((a, b): Line, own: usize, views: &[View], side: &[SideHole]) -> bool {
     let v = &views[own];
     let long = dist(a, b).max(1e-9);
     let off = |c: P| ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])).abs() / long;
@@ -38,6 +39,11 @@ fn has_round((a, b): Line, own: usize, views: &[View]) -> bool {
     let Some(k) = (0..2).find(|k| near(a[*k], b[*k], 0.05)) else {
         return false;
     };
+    let on_side = side.iter().any(|h| {
+        h.sides
+            .iter()
+            .any(|s| s.view == own && s.across_k == k && near(a[k], s.middle, 0.6))
+    });
     let middle = [(v.x0 + v.x1) / 2.0, (v.y0 + v.y1) / 2.0][k];
     let (axis, at) = place_on(v, k, a[k]);
     let elsewhere = |w: &View| {
@@ -48,7 +54,7 @@ fn has_round((a, b): Line, own: usize, views: &[View]) -> bool {
                 .any(|(b, m)| b == axis && near(m, at, 0.6))
         })
     };
-    near(a[k], middle, 1.0) || views.iter().any(elsewhere)
+    on_side || near(a[k], middle, 1.0) || views.iter().any(elsewhere)
 }
 
 /// Whether these are two middle lines, one level and one upright, and each crosses the whole view: the axes that a sheet measures
@@ -67,6 +73,7 @@ fn axes(lines: &[Line], v: &View) -> bool {
 pub fn no_line_beyond(
     groups: &[Group],
     views: &[View],
+    side: &[SideHole],
     page: [f64; 4],
     cut: bool,
 ) -> Res<Vec<String>> {
@@ -88,7 +95,7 @@ pub fn no_line_beyond(
                     return Err(stop(rule, &spot(line)));
                 }
                 let is_cut = cut && out == [true, true];
-                if group.chain && !is_cut && !has_round(*line, i, views) {
+                if group.chain && !is_cut && !has_round(*line, i, views, side) {
                     loose.push(*line);
                 }
             }

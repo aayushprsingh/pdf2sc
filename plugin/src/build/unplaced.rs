@@ -31,7 +31,7 @@ pub const ONE_PLACE: f64 = 3.0 * ROUNDED;
 const MARKED: f64 = 1.0;
 
 /// Equal rounds of one view without a size.
-struct Open {
+pub(super) struct Open {
     view: usize,
     whole: bool,
     /// On the page.
@@ -79,7 +79,7 @@ pub fn equal(view: &View, like: &Arc, free: impl Fn(&Arc) -> bool) -> Vec<P> {
     out
 }
 
-fn open_rounds(views: &[View], sizes: &[Given]) -> Vec<Open> {
+pub(super) fn open_rounds(views: &[View], sizes: &[Given]) -> Vec<Open> {
     let mut out: Vec<Open> = Vec::new();
     for (i, v) in views.iter().enumerate() {
         let given: Vec<(&Arc, u32)> = sizes
@@ -122,15 +122,15 @@ fn times(n: usize) -> String {
 
 /// The groups that a round of this many and of this diameter on the part can be. `slack`: how much smaller and larger the
 /// drawing may show it, as shares.
-struct Wanted {
-    whole: bool,
-    count: u32,
-    typical: bool,
+pub(super) struct Wanted {
+    pub whole: bool,
+    pub count: u32,
+    pub typical: bool,
     /// The least and the greatest radius in mm.
-    radius: [f64; 2],
+    pub radius: [f64; 2],
 }
 
-fn fitting(open: &[Open], want: &Wanted, scale: Option<f64>) -> Vec<usize> {
+pub(super) fn fitting(open: &[Open], want: &Wanted, scale: Option<f64>) -> Vec<usize> {
     let fits = |o: &Open| {
         let all = want.typical && want.count == 1 && !o.two_widths;
         let many = o.middles.len() == want.count as usize || all;
