@@ -8,6 +8,7 @@ use super::areas::Why;
 use super::doubt::{Doubt, Word};
 use super::general::{General, Open, Question};
 use super::letters::{tidy, upper};
+use super::opposite::{Pair, pair_of};
 use super::pattern::patterns;
 use super::rows::Changes;
 use super::run::Run;
@@ -46,16 +47,18 @@ pub struct Exact {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ByNote {
     pub exact: Option<Exact>,
+    /// The sheet is for two parts, and one of them is drawn.
+    pub pair: Option<Pair>,
     /// The texts that it was read from, by their number on the page.
     pub(super) from: Vec<usize>,
 }
 
-pub fn text_of(r: &Run) -> String {
+fn text_of(r: &Run) -> String {
     upper(&tidy(&r.text)).trim().to_string()
 }
 
 /// Is `low` the row below `up`, in the same column?
-pub fn is_next(up: &Run, low: &Run) -> bool {
+fn is_next(up: &Run, low: &Run) -> bool {
     let away = up.y - low.y;
     low.same_way(up)
         && away > 0.8 * up.size
@@ -148,8 +151,12 @@ pub fn by_notes(
     let mut free: Vec<usize> = (0..runs.len())
         .filter(|i| others[*i].is_some_and(is_note) && runs[*i].text.chars().count() < LONG)
         .collect();
+    let texts: Vec<(usize, String)> = free.iter().map(|i| (*i, text_of(&runs[*i]))).collect();
     let mut out = ByNote::default();
-    if !free.iter().any(|i| BASIC.is(&text_of(&runs[*i]))) {
+    if let Some((pair, from)) = pair_of(&texts) {
+        (out.pair, out.from) = (Some(pair), from);
+    }
+    if !texts.iter().any(|t| BASIC.is(&t.1)) {
         return out;
     }
     let changes = Changes::of(runs);
@@ -170,7 +177,8 @@ pub fn by_notes(
     } else {
         return out;
     }
-    (out.exact, out.from) = (Some(exact), from);
+    out.exact = Some(exact);
+    out.from.extend(from);
     out
 }
 

@@ -7,11 +7,12 @@ use crate::kept::{self, Kept};
 use crate::part::{Params, Why};
 use crate::points::{ABOUT, LEFT, LOOK, Points, ROW};
 use crate::rows::{assumed, behind, left, of_topic, unread};
-use crate::sizes::{OUT_OF_LINE, Read};
+use crate::said::Said;
 use crate::texts::only_texts;
 use crate::thick;
 use crate::thoughts::{asked, behind_words, large, thoughts};
 use crate::tried::Tried;
+use crate::two::Two;
 use crate::unit::Against;
 use crate::words::{Next, plain};
 use pdf2sc_plugin::short;
@@ -47,31 +48,6 @@ enum From {
     Lines,
     /// A file of sizes: the drawing is not in it.
     File,
-}
-
-/// What was not sure when the sizes were read.
-pub struct Said {
-    /// One row for all sizes.
-    unit: Option<[String; 2]>,
-    about: Vec<[String; 2]>,
-    unused: Vec<[String; 2]>,
-    material: Option<String>,
-}
-
-impl Said {
-    pub fn new(read: &Read) -> Self {
-        Said {
-            unit: read.unit.clone(),
-            about: read.about.clone(),
-            unused: read.unused.clone(),
-            material: read.file.drawing.title_block.material.clone(),
-        }
-    }
-
-    /// The row about a view that was set in line. Without a part it counts too: the reason rests on it.
-    fn moved(&self) -> Option<&[String; 2]> {
-        self.about.iter().find(|a| a[0] == OUT_OF_LINE)
-    }
 }
 
 impl Report {
@@ -213,6 +189,9 @@ impl Report {
     /// The person wants to see the sizes first.
     pub fn review(&mut self, said: &Said, params: &Params, not: &[String]) {
         self.left(not);
+        if let Some(pair) = &said.pair {
+            self.add(LOOK, "drawing", &pair.row(), &pair.behind());
+        }
         self.said(said, params, None);
         self.texts();
         let how = match params.all.len() {
@@ -271,6 +250,8 @@ impl Report {
         } else {
             ""
         };
+        // Which of two parts it is comes before all others.
+        let which = said.pair.as_ref().map(Two::line);
         let next = format!("check the points below against {drawing}");
         // What was guessed is more than how many sizes are doubtful, and there is no room for both.
         let used = self.page.len() + next.len() + " Next: .".len();
@@ -278,14 +259,20 @@ impl Report {
             .chose
             .as_deref()
             .map_or(0, |c| c.len() + " Check each size. ".len());
-        let room = LINE.saturating_sub(used + chose);
+        let which = which.map_or(String::new(), |w| format!("{w} "));
+        let room = LINE.saturating_sub(used + chose + which.len());
         if let Some(line) = tried.guesses.line(odd, room) {
             let chose = self.chose.take().map(|c| format!(" {c} Check each size."));
             let chose = chose.unwrap_or_default();
-            self.summary = format!("{}{line}{chose} Next: {next}.", self.page);
+            self.summary = format!("{}{which}{line}{chose} Next: {next}.", self.page);
             return;
         }
         let all = format!("compare it with {drawing}{seen}");
+        let how = if which.is_empty() {
+            how
+        } else {
+            which.trim_end()
+        };
         self.next(how, &built.params, &all, &next);
     }
 

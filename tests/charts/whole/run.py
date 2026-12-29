@@ -4,7 +4,7 @@
     python3 -I tests/charts/whole/run.py --make <folder>                                       only the sheets, each with its truth
 
 The package is what plugin/importer/package.sh makes. Each sheet is judged by tests/sheets/judge.py: right, marked, asked, question (no part, and the
-reason), or wrong. The meaning is judged too: a thread that is left-hand has to be called so. What is not right today stands in known.json; the run
+reason), or wrong. The meaning is judged too: a thread that is left-hand has to be called so, and one part of two has to have its name. What is not right today stands in known.json; the run
 ends with 1 when a sheet comes out otherwise. Original code, no packages.
 """
 
@@ -37,10 +37,12 @@ def write(folder, name):
     return path
 
 
-def meant(truth, words):
-    """What of the meaning is lost, or nothing."""
+def meant(truth, words, *first):
+    """What of the meaning is lost, or nothing. `first`: the name of the design, and the first line of the report."""
     if (some := truth.get("says")) and not any(one in words for one in some):
         return f"nothing says {some[0]}"
+    if any(one not in text for one in truth.get("called", ()) for text in first):
+        return "the name or the first line does not say which part it is"
     return next((f"a size has \"{one}\"" for one in truth.get("never", ()) if one in words), "")
 
 
@@ -48,7 +50,7 @@ def judged(host, path):
     """(its state, what came out)"""
     from test_import import HOLES, LIST, MARK, MEASURE  # noqa: PLC0415
     truth = json.loads(path.with_suffix(".truth.json").read_text(encoding="utf-8"))
-    reply, (measured, holes, listed) = host.open(path, MEASURE, HOLES, LIST)
+    reply, (measured, holes, listed, tree) = host.open(path, MEASURE, HOLES, LIST, ("component.list", {}))
     items, sizes = reply["loss_report"]["items"], listed["parameters"]
     marks = [p["name"] for p in sizes if p["comment"].startswith(MARK)]
     now = state(measured, holes, truth, marks, reply.get("errors"))
@@ -57,7 +59,7 @@ def judged(host, path):
         return now, next((r for r in rows if r.startswith("No part: ")), "no part")
     # What the program only repeats from the drawing is not understood, and a mark about something else does not help.
     own = re.sub(r'on the drawing "[^"]*"|from part-.*?pdf', "", " / ".join([*rows, *(p["comment"] for p in sizes)]))
-    if (lost := meant(truth, own)) and now in ("right", "marked"):
+    if (lost := meant(truth, own, tree["components"][0]["name"], reply["loss_report"]["summary"])) and now in ("right", "marked"):
         now = "wrong"
     bodies = [(round(b.get("volume_mm3") or 0, 1), [round(q - p, 2) for p, q in zip(b["bbox"]["min"], b["bbox"]["max"])]) for b in measured["bodies"]]
     rounds = [round(h["diameter"], 3) for h in holes["holes"]]

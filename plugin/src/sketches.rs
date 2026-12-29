@@ -57,15 +57,23 @@ pub fn title(name: Option<&str>) -> String {
     name.map_or(what.clone(), |n| format!("{what}: {}", short(n, 80)))
 }
 
-/// The name of a design whose part has a guess in it, or a size that is not sure. `name`: that of the drawing's file.
-pub fn check_title(name: Option<&str>) -> String {
+/// The first word of the name of a design that has something to look at.
+pub const CHECK_NAME: &str = "CHECK: ";
+
+/// The name of the drawing's file without its ending.
+pub fn bare_title(name: Option<&str>) -> String {
     let bare = |n: &str| {
         let ends = [".json", ".pdf2sc", ".pdf", ".PDF"];
         ends.iter().fold(n.to_string(), |n, end| {
             n.strip_suffix(end).map(String::from).unwrap_or(n)
         })
     };
-    format!("CHECK: {}", short(&name.map_or("part".into(), bare), 80))
+    short(&name.map_or("part".into(), bare), 80)
+}
+
+/// The name of a design whose part has a guess in it, or a size that is not sure. `name`: that of the drawing's file.
+pub fn check_title(name: Option<&str>) -> String {
+    format!("{CHECK_NAME}{}", bare_title(name))
 }
 
 /// What one unit of the page is on the part, by each size that has a line or a round.

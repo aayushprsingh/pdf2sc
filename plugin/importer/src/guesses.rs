@@ -6,8 +6,9 @@ use crate::part::{Built, Why};
 use crate::points::{LEFT, LOOK, Points};
 use crate::rows::assumed;
 use crate::thoughts::large;
+use crate::two::Two;
 use crate::words::plain;
-use pdf2sc_plugin::sketches::check_title;
+use pdf2sc_plugin::sketches::{CHECK_NAME as CHECK, bare_title, check_title};
 
 /// The reason of the builder that is about lines in one view, which it names.
 const LINES: &str = "lines inside a view: a pocket, a rib or a step that no outline shows";
@@ -37,6 +38,8 @@ pub struct Guesses {
     pub of_the_sheet: bool,
     /// A text of the sheet asks for a hole or another shape that is not in the part (texts.rs).
     pub lacks: bool,
+    /// The sheet is for two parts, and one is drawn. This is said by the sheet, so it is no guess.
+    pub two: Option<Two>,
 }
 
 /// Why the views alone make no part, behind "Built as one flat plate".
@@ -116,6 +119,9 @@ impl Guesses {
     /// The rows that come before all others, each short enough to be read whole.
     pub fn rows(&self, odd: Option<&str>) -> Points {
         let mut out = Points::default();
+        if let Some(two) = &self.two {
+            out.add(LEFT, "drawing", &two.left(), &two.behind());
+        }
         if let Some(odd) = odd {
             let more = format!(
                 "{odd}. All others fit, so the part is built without it. The sizes that lead to it say \"check this\" in Parameters. Look at this line first."
@@ -166,7 +172,8 @@ impl Guesses {
     }
 
     /// The name of the design: "CHECK: " and that of the drawing as soon as one thing of the part is not said by the drawing or not
-    /// sure, or a text asks for a shape that the part lacks. Empty when all is sure: SolidCraft calls it after the file then.
+    /// sure, or a text asks for a shape that the part lacks. Which of two parts of a sheet it is stands there too. Empty when all is
+    /// sure: SolidCraft calls it after the file then.
     pub fn title(&self, built: &Built, name: Option<&str>) -> String {
         let is_assumed = |t: &String| assumed(t, &built.params).is_some();
         let is_sure = self.all(built.odd.as_deref()).is_empty()
@@ -174,10 +181,11 @@ impl Guesses {
             && !self.lacks
             && built.params.asked.is_empty()
             && !built.assumed.iter().any(is_assumed);
-        if is_sure {
-            String::new()
-        } else {
-            check_title(name)
+        match (&self.two, is_sure) {
+            (None, true) => String::new(),
+            (None, false) => check_title(name),
+            (Some(two), true) => format!("{}: {}", two.title(), bare_title(name)),
+            (Some(two), false) => format!("{CHECK}{}: {}", two.title(), bare_title(name)),
         }
     }
 }

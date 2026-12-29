@@ -11,10 +11,6 @@
   "is": "question",
   "comes out": "No part: the size of one circle was not found."
  },
- "shown-and-opposite": {
-  "is": "wrong",
-  "comes out": "built [(18571.7, [60.0, 8.0, 40.0])], holes [10.0]; right 18571.7, [60.0, 8.0, 40.0], holes [10.0]; to check: nothing; To see the drawing: press its eye, then Top, and zoom out; Not in the part: 3 texts, 2 with a number: look at them"
- },
  "both-sides": {
   "is": "question",
   "comes out": "No part: a word beside a hole is not understood."

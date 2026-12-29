@@ -2,7 +2,7 @@
 paragraphs. A sheet is a function that gives (the sheet, the part that is right, what else must hold). All parts are made up. Original code.
 
 What else must hold: `must_ask`: no part without a question, and why; `says`: words of which one has to stand in the report or at a size;
-`never`: words that no size may have.
+`never`: words that no size may have; `called`: words that the name of the design and the first line of the report have to have, both all of them.
 """
 
 from lay import Sheet
@@ -72,7 +72,7 @@ def _(name):
     part = bored("PLATE", 60, 40, 8, 22, 16, 10)
     s = Sheet(name, part)
     s.words(40, 120, "-1 SHOWN", "-2 OPPOSITE")
-    return s, part, {"must_ask": "the sheet is for two parts, one the mirror image of the other"}
+    return s, part, {"called": ["-1", "-2", "mirror image"]}
 
 
 def counterbored(name, words, both):

@@ -8,6 +8,7 @@ use crate::guesses::Guesses;
 use crate::nothing;
 use crate::part::Why;
 use crate::sheet::{by_note, far, general, known, lines, title};
+use crate::two::Two;
 use crate::unit::{self, Choice, Taken};
 use pdf2sc_plugin::build::in_line::set_in_line;
 use pdf2sc_plugin::build::true_scale::no_scale_in_two;
@@ -287,6 +288,7 @@ pub fn read_in(
     let mut guesses = Guesses {
         of_the_sheet: !about.is_empty() || taken.told.is_some(),
         unit: taken.is_guess.then(|| unit::word(taken.unit)),
+        two: sizes.by_note.pair.as_ref().map(Two::new),
         ..Guesses::default()
     };
     about.extend(by_note(&sizes.by_note));

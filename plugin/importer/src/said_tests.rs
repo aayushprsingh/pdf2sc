@@ -7,7 +7,7 @@ use crate::{Want, open};
 use serde_json::Value;
 
 /// The shop sheet with more on it. Its content is the last object of the file, and not compressed.
-fn with(more: &str) -> Vec<u8> {
+pub fn with(more: &str) -> Vec<u8> {
     onto(sheet(), more)
 }
 
@@ -63,7 +63,7 @@ pub fn reports(more: &str) -> [(String, Vec<[String; 3]>); 2] {
         let word_of = |i: &Value| ["code", "title", "message"].map(|k| word(&i[k]));
         let items = items.iter().map(word_of);
         let summary = word(&report["summary"]);
-        let is_built = summary.starts_with("The part is built");
+        let is_built = !summary.contains("and no part");
         assert_eq!(is_built, want == MODEL, "{summary}");
         (summary, items.collect())
     })

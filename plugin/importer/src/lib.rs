@@ -58,6 +58,7 @@ mod path;
 mod points;
 mod report;
 mod rows;
+mod said;
 #[cfg(test)]
 mod said_tests;
 pub mod saved;
@@ -79,6 +80,7 @@ mod thoughts;
 mod tried;
 #[cfg(test)]
 mod tried_tests;
+mod two;
 mod unit;
 #[cfg(test)]
 mod unit_tests;
@@ -245,7 +247,7 @@ pub fn open(
             report.no_part(&why, None, more.without(without(), Some(name)));
         }
         (Ok(read), Then::Review) => {
-            let said = report::Said::new(&read);
+            let said = said::Said::new(&read);
             more.unit = read.unit_named();
             match part::review(read) {
                 Ok((params, not)) => {
@@ -259,7 +261,7 @@ pub fn open(
             }
         }
         (Ok(read), Then::Model) => {
-            let before = report::Said::new(&read);
+            let before = said::Said::new(&read);
             let (typed, made) = tried(read, want.answers, &report.asides);
             report.typed = typed;
             let made = made.and_then(|tried| {
