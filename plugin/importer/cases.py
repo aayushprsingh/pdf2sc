@@ -11,7 +11,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 TESTS = HERE.parents[1] / "tests"
 PAGE = "open this PDF on https://labs.craftydevs.org/pdf2sc/ and "
 DRAWINGS = {  # the file, what there is without a part, and what to do next, in the first line of the report
-    "plate": ("drawings/01-plate.pdf", "1 view and 7 sizes", "open this PDF again, type its thickness, and tick \"In the middle\"."),
+    "plate": ("drawings/01-plate.pdf", "1 view and 7 sizes", "open this PDF again and type its thickness."),
     "crowded": ("drawings/12-crowded.pdf", "2 views and 19 sizes", PAGE + "correct the size that is wrong."),
     "old-gear": ("old-us-sheets/49-spur-gear/clean.pdf", "5 views and 21 sizes",
                  PAGE + "save its sizes. Then open that file here, and type which views to use."),
