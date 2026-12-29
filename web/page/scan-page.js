@@ -160,7 +160,7 @@ export function askScan({ result }, begin, paper) {
   const start = `${begin} A scan can be misread: compare each number with its piece of the picture.`;
   const lines = ["lines", `Set the scale from the lengths, in ${WORDS[unit]}`];
   if (otherScale(app.work.drawing, result)) return [`${start} The scale that is set is not the one that ${lengths} of this scan say${paper}. It stays as it is until you change it. Which one is right?`, [lines]];
-  if (app.work.drawing.scale) return [`${start} The scale is set.`, []];
+  if (app.work.drawing.scale) return [`${start} The scale is set${result.scale.proven ? `: ${lengths} agree with each other` : ""}.`, []];
   const title = said ? `The title block seems to say ${said.text}. ` : "";
   const words = ["words", `Use ${said?.text}, in ${WORDS[unit]}`];
   if (perPoint && state !== "words") {

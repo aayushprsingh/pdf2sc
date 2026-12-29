@@ -226,7 +226,9 @@ async function scan({ scripts, letters, quarter }) {
   if (!open.picture || !seen) return result;
   const { readFlat } = await import(scripts.flat);
   try {
-    return { ...result, flat: readFlat(result, seen) };
+    const flat = readFlat(result, seen);
+    // An outline that is taken as a whole has a way of its own to the part.
+    return { ...result, flat, lines: flat.state === "outline" ? null : result.lines };
   } catch {
     return { ...result, flat: { state: "none", why: "failed" } };
   }

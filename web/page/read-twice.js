@@ -25,7 +25,7 @@ const last = (s) => (/[/\u2044]/.test(s) ? 0 : 10 ** -(s.match(/[.,](\d+)/)?.[1]
 // say the unit of the first one, also when it is not written.
 export function second(read, inside, unit) {
   const [main] = read ?? [];
-  if (!main || main.kind === "note") return read;
+  if (!main || main.kind === "note" || main.text === null) return read;
   const told = inside.map((s) => s.trim()).join(" ");
   const n = Number(told.replace(/[^\d.,]/g, "").replace(",", "."));
   const same = (mm, inch, a, b) => Math.abs(mm - 25.4 * inch) <= Math.min(0.01 * mm, 0.6 * (last(a) + 25.4 * last(b)));

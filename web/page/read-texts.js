@@ -119,7 +119,8 @@ const parted = (...at) => posts(...at).length > 0;
 // pdf.js can give two cells of a frame as one text, "0.02 A": it is cut where the upright lines stand.
 function cells(near, r) {
   const words = r.text.split(/ +/);
-  if (words.length < 2) return [r];
+  // 20 [0.787in] is one size in two units, also where an extension line runs through it.
+  if (words.length < 2 || /^\[.*\]$/.test(words.at(-1))) return [r];
   const v = r.y + 0.35 * r.size;
   const posts = near.in(boxOf([r.corner(r.x0, v), r.corner(r.x1, v)])).filter((s) => s.line).map(({ line }) => [r.local(line[0]), r.local(line[1])])
     .filter(([a, b]) => Math.abs(a[0] - b[0]) < 0.05 * r.size && Math.abs(a[1] - b[1]) > 1.1 * r.size && a[0] > r.x0 && a[0] < r.x1).map(([a]) => a[0]).sort((a, b) => a - b).filter((x, i, all) => i === 0 || x - all[i - 1] > 0.5);

@@ -68,6 +68,6 @@ Only the names and the meaning of the fields come from SolidCraft's source (Apac
 
 - The rule which texts are shown beside the button is in JavaScript (`web/page/unused.js`), because it looks at what the page's own reader found. It is the one of `reader/src/sizes/asides.rs` and goes with that reader ([#167](https://github.com/mkinney/pdf2sc/issues/167)).
 
-- A picture of a flat part has its own list, and still saves the `.json` file for the plugin. Scans have no lines, so no part comes from them.
+- A picture of a flat part has its own list, and still saves the `.json` file for the plugin. Scans and photos have no lines, so no part comes from them; a clean picture has them ([#163](163-pictures.md)).
 - A diameter that no size gives, and the views of one part out of several, are not asked yet: the page says why there is no part.
 - Tolerances stand in the comments of the parameters, as with the importer.

@@ -1,5 +1,7 @@
 ## #5, #6 - The page reads printed scans, and marks every size from them
 
+For a clean picture that a program painted, such as a screenshot, [#163](163-pictures.md) changes three of these: which way is up, the mark at a size in two units that its line settles, and the scale.
+
 **Decided.**
 - **Own code for lines, circles and arrow heads.** The page straightens the sheet, thins the ink and finds the rest in small modules (`web/page/scan*.js`). They give the reader of CAD PDFs the same plain data as a PDF does, so a number finds its line by the same rules ([reading.md](../reading.md)).
 - **Tesseract for the letters**, as `tesseract.js-core` 7.0.0 with its English data: three files, checked by SHA-512, that the build brings into the page. Its wrapper `tesseract.js` is not taken: by default it loads these parts from another site.
@@ -64,6 +66,6 @@ A line counts when it passes through both ends of a dimension. Own code was made
 - Loading the text recognition only when a scan comes: after loading, the page has no right to make a request, and that stays. The price is 5.9 MB more for each first visit.
 - A version of Tesseract for browsers without WebAssembly SIMD. There the page says that it could not read the scan.
 
-**Known gaps.** The scans were made by us from our own clean drawings: no real scanner, no real camera, one font. The two Navy sheets are the only real ones, and there it is weak. A count that touches a line (`4X`) is told as "something stands close to this number", not read. [#31](https://github.com/mkinney/pdf2sc/issues/31) wants a scale that nobody sets; here it is still one press.
+**Known gaps.** The scans were made by us from our own clean drawings: no real scanner, no real camera, one font. The two Navy sheets are the only real ones, and there it is weak. A count that touches a line (`4X`) is told as "something stands close to this number", not read. [#31](https://github.com/mkinney/pdf2sc/issues/31) wants a scale that nobody sets; here it is still one press, but for [a clean picture](163-pictures.md).
 
 **Cost to change.** `readScan(grey, page, recognize)` in `web/page/scan.js` gives plain data. Another way to find the lines or the letters can take its place.

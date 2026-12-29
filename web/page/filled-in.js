@@ -115,9 +115,10 @@ export function largest({ drawing, dimensions }) {
 }
 
 // The scale that is filled in, for a new work or one that goes over to another drawing. Not when title block and lengths
-// say two different things: only the person knows which is right. The scale of a scan is asked (scan-page.js).
+// say two different things: only the person knows which is right. The scale of a scan is asked (scan-page.js), but for a clean
+// picture whose lengths prove it (scan.js).
 export function giveScale(work, { state, sizes, scale, scan }) {
-  if (state !== "read" || scan || !sizes.length) return;
+  if (state !== "read" || (scan && !scale.proven) || !sizes.length) return;
   if (["agree", "unit", "lines"].includes(scale.state)) useLines(work);
   else if (scale.state === "words") useWords(work);
 }

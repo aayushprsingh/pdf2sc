@@ -12,7 +12,7 @@ const SHARE = 0.02; // of the value: what a print or a scan is stretched
 export const HAND = 0.002; // of the page's longer side: how well a hand sets a point
 // The text reader takes its points from the lines of a CAD program, which are exact (docs/decisions/6-read-cad-pdf.md).
 export const READER = "pdf2sc text reader";
-const SCANNED = "pdf2sc scan reader"; // its sizes are not sure by any number
+const SCANNED = "pdf2sc scan reader"; // its sizes are sure only when their line settles them (scan.js); all others stay below SURE
 export const fromScan = ({ read_by: by }) => by?.who === "reader" && Boolean(by.name?.startsWith(SCANNED));
 // A size that no text gives, as the person let the page take it (make-ask.js). The name is that of plugin/src/assume.rs.
 export const MEASURED = "measured from the lines";
@@ -71,7 +71,7 @@ export function flags(d, drawing) {
   if (!d.confirmed && d.kind !== "note" && !d.points.length && d.value !== null) out.push({ flag: "unjoined", sign: "!", text: "Not joined to a line of the drawing" });
   const read = d.read_by.who === "reader" && !d.confirmed && d.confidence !== null; // then its own number says how sure it is
   if (d.doubtful && !read) out.push({ flag: "doubtful", sign: "?", text: "Not sure" });
-  if (!d.confirmed && !fromScan(d)) out.push({ flag: "unconfirmed", sign: "i", text: read ? `Read by a program, ${Math.round(100 * d.confidence)} % sure, not confirmed` : d.read_by.who === "person" ? "Not confirmed" : d.read_by.name === MEASURED ? "Measured from the lines, not confirmed" : `Read by ${d.read_by.name ?? "a program"}, not confirmed` });
+  if (!d.confirmed && !(fromScan(d) && !(d.confidence >= SURE))) out.push({ flag: "unconfirmed", sign: "i", text: read ? `Read by a program, ${Math.round(100 * d.confidence)} % sure, not confirmed` : d.read_by.who === "person" ? "Not confirmed" : d.read_by.name === MEASURED ? "Measured from the lines, not confirmed" : `Read by ${d.read_by.name ?? "a program"}, not confirmed` });
   if (agrees(d, drawing) === false) {
     out.push({ flag: "differs", sign: "≠", text: `Does not fit: measures ${plain(measure(d, drawing), 2)}${unitSign(d.unit)}` });
   }
@@ -80,7 +80,7 @@ export function flags(d, drawing) {
     out.push({ flag: "differs", sign: "≠", text: `Does not fit: the text says ${d.text}, the value is ${plain(d.value)}${unitSign(d.unit)}` });
   }
   // One line for a scan: that it is one, and that this alone is a doubt. What does not fit stands before it.
-  if (!d.confirmed && fromScan(d)) out.push({ flag: "unsure", sign: "?", text: "Read from a scan, not confirmed: compare it with the picture" });
+  if (!d.confirmed && fromScan(d) && !(d.confidence >= SURE)) out.push({ flag: "unsure", sign: "?", text: "Read from a scan, not confirmed: compare it with the picture" });
   if (d.corrected_from) {
     const { text, value } = d.corrected_from;
     out.push({ flag: "corrected", sign: "✎", text: text === d.text && value === d.value ? "Corrected: its tolerance, how many times, or what stands beside it" : `Corrected, was ${text ?? "without a value"}` });

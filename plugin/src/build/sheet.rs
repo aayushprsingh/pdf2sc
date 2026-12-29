@@ -5,6 +5,7 @@
 use super::Given;
 use super::axis_holes::is_at_a_hole;
 use super::diagonal::{aslant, each_way, holes};
+use super::look_middle::usual;
 use super::look_thread::{Threaded, threaded};
 use super::page::{Arc, Group, Line, P, Role, View, circle, dist, near};
 use crate::file::Kind;
@@ -127,6 +128,9 @@ pub struct Sheet {
     /// Floors that no view shows and that the person is asked about (bites.rs): the axis, and how far along it on the page.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub asked: Vec<(usize, f64)>,
+    /// How far a middle line goes on past its round (look_middle.rs).
+    #[serde(default = "usual")]
+    pub beyond: f64,
 }
 
 impl Marked {
@@ -186,6 +190,7 @@ impl Sheet {
             side,
             section,
             asked: Vec::new(),
+            beyond: usual(),
         }
     }
 
