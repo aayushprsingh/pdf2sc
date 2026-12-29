@@ -26,6 +26,7 @@ from asked import asks  # noqa: E402
 from assumed import assumes  # noqa: E402
 from bevel import has_its_bevel  # noqa: E402
 from both_units import both_units  # noqa: E402
+from by_edges import BY_EDGES, says_its_projection  # noqa: E402
 from clicks import LIST, Host  # noqa: E402
 from no_part import a_little_off, is_refused  # noqa: E402
 from only_end import goes_through, without_unit  # noqa: E402
@@ -37,7 +38,7 @@ from units import INCH, MARK, MEASURE, SHOP, near, the_unit_is_chosen, unit_shee
 HOLES = ("inspect.holes", {})
 # What stands in notes, in the unit of the sheet; the drill of the shop sheet is on no drawing and is the usual one.
 DRILL = 0.089
-IN_NOTES = {"block": [12], SHOP: [0.25, DRILL]}
+IN_NOTES = {"block": [12], SHOP: [0.25, DRILL]} | {name: more for name, (*_, more) in BY_EDGES.items()}
 SHOP_BOX = [n * INCH for n in (shop.WIDE, shop.DEEP, shop.TOP + shop.ROUND)]
 ORIGINAL = "Original drawing (does not change)"  # plugin/src/mark.rs
 ROW = 68  # letters that SolidCraft's report shows for sure (src/report.rs)
@@ -104,6 +105,8 @@ def is_built(host, name, path, volume, box, drawn, unit=1):
     (body,) = measured["bodies"]
     if name == SHOP:
         has_its_holes(holes, body, DRILL)
+    if name in BY_EDGES:
+        says_its_projection(name, report)
     if name == "plate":
         low = body["bbox"]["min"]
         places = sorted([*(round(h["center"][k] - low[k], 6) for k in (0, 2)), round(h["diameter"], 6)] for h in holes["holes"])
@@ -115,8 +118,10 @@ def is_built(host, name, path, volume, box, drawn, unit=1):
         change = ("parameters.change", {"name": p["name"], "expression": f"({p['expression']}) * 1.004"})
         after = edges(host, path, body["name"], change)
         moved = len(after) != len(before) or any(abs(a - b) > 1e-4 for x, y in zip(after, before) for a, b in zip(x, y))
-        assert moved, f"{name}: {p['name']} changes nothing"
-    print(f"{name}: built, {got:.3f} mm3 as by school arithmetic, {len(sizes)} sizes that change it, {len(marked)} to check", flush=True)
+        # One that is more than the part needs, such as the last one of a full row, is named in the report.
+        told = any(i["title"].startswith(f"A change of {p['expression']}: that follows from the other sizes") for i in report["items"])
+        assert moved != told, f"{name}: {p['name']} changes nothing, or the report is wrong about it"
+    print(f"{name}: built, {got:.3f} mm3 as by school arithmetic, {len(sizes)} sizes that change it or are named as not needed, {len(marked)} to check", flush=True)
     return len(sizes)
 
 
@@ -314,10 +319,12 @@ def main(package, scratch, cli="solidcraft-cli"):
         if why is None and name.startswith("unit/"):
             unit_sheet(host, name, plates[pathlib.Path(name).stem])
         elif why is None:
-            assert name == SHOP, f"{name}: its volume is not known here"
+            assert name == SHOP or name in BY_EDGES, f"{name}: its volume is not known here"
             path = ROOT / "tests" / name
             truth = json.loads((path.parent / "truth.json").read_text(encoding="utf-8"))[path.stem]
-            review_first(host, name, path, is_built(host, name, path, shop.volume(DRILL) * INCH**3, SHOP_BOX, values(truth["sizes"]), INCH))
+            volume, box, unit = BY_EDGES[name][:3] if name in BY_EDGES else (shop.volume(DRILL) * INCH**3, SHOP_BOX, INCH)
+            built = is_built(host, name, path, volume, box, values(truth["sizes"]), unit)
+            review_first(host, name, path, built - len(BY_EDGES[name][3]) if name in BY_EDGES else built)  # nothing is measured there
         else:
             is_refused(host, name, ROOT / "tests" / name, why, MEASURE, LIST)
     typed_answers(host, scratch)

@@ -94,7 +94,7 @@ await test("the drawing names no unit", {}, async (h) => {
   const [unit, why, size] = await shown(h);
   assert.deepEqual([unit, why], ["mm", "Not on the drawing, please check."]);
   assert.equal(size, "Largest size: 200 mm wide (7.87 in)", "also when it is in doubt: it stands on the drawing");
-  assert.match(await h.text("reading-text"), /4 of 5 lengths agree with each other: the scale is set to fit them\. If that is wrong/);
+  assert.match(await h.text("reading-text"), /4 of 5 lengths \(all but [^)]+\) agree with each other: the scale is set to fit them\. If that is wrong/);
   assert.match(await h.text("scale-now"), /The scale is set/);
   await h.picture("not-named");
   // It is in sight without scrolling: the unit, why, and the size.

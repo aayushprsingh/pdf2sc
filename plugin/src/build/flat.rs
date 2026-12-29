@@ -6,6 +6,7 @@ use super::flat_holes::{Bore, bores, have_room, is_round};
 use super::flat_plan::in_the_middle;
 use super::floors::taken_through;
 use super::given::Sizes;
+use super::lengths::name_flat;
 use super::net::{Known, Net, ONE, Tie};
 use super::num::Num;
 use super::page::{Arc, Group, Line, P, Role, View, bounds, dist, near};
@@ -278,6 +279,11 @@ pub fn flat(file: &File, groups: &[Group], all: &Sizes, per_mm: Option<f64>) -> 
         let plain = format!("hole_{number}_{}", b.given.what());
         draft.roles.entry(b.given.size).or_insert(plain);
     }
+    let lengths = named.iter().copied().zip(ties.iter().map(|t| &t.0));
+    let holes = bores
+        .iter()
+        .flat_map(|b| b.circles.iter().map(|c| (n + c, b.given.size)));
+    name_flat((&net, &truth), lengths, &holes.collect(), &mut draft);
     draft.steps = script.steps;
     draft.tolerated = script.tolerated.into_iter().collect();
     let used = draft.sizes_in_steps();

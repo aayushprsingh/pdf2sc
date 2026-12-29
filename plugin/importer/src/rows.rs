@@ -193,8 +193,11 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
             return None;
         }
     }
-    // The hole itself asks whether it is in the middle.
-    if text.ends_with(", and no text says where it is") {
+    // The hole itself asks whether it is in the middle, and a slanted length whether it is at 45 degrees.
+    if [", and no text says where it is", ", and no text says so"]
+        .iter()
+        .any(|end| text.ends_with(end))
+    {
         return None;
     }
     let typical = " of its view, because TYP stands beside it";
@@ -208,6 +211,8 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
         format!("{hole} goes through")
     } else if let Some((hole, _)) = text.split_once(HAS_FLOOR) {
         format!("{hole} has a floor, against ALL HOLES THROUGH")
+    } else if let Some((views, _)) = text.split_once(" projection, which the sheet does not say") {
+        format!("{views} projection, by their edges")
     } else if let Some((size, _)) = text.split_once(" is both lengths of the chamfer ") {
         format!("{size} is both lengths of a chamfer")
     } else {

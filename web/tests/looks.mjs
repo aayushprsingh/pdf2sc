@@ -235,7 +235,7 @@ await test("readings with keys only", {}, async (h) => {
   await h.picture("keys-doubt");
   await focus("add");
   await key("Enter");
-  await h.says("Changed 1");
+  await h.says("Confirmed 1");
   await tabTo(`e.id === "others-title"`);
   await key("Enter");
   await tabTo(`Boolean(e.closest("#others-list"))`);

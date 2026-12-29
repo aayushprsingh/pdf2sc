@@ -7,6 +7,7 @@ use super::look::NEAR;
 use super::num::Num;
 use super::page::{Role, near};
 use super::plan::Plan;
+use super::which_side::the_one_that_is_seen;
 
 /// The radii in mm of the edges that are seen from the left and from the right end.
 pub type Ends = [Vec<f64>; 2];
@@ -53,11 +54,14 @@ fn fits(plan: &Plan) -> bool {
     })
 }
 
-/// The one of two plans of a turned part, for both projections, whose end views show what is there. None when it is not the
-/// same part, or when neither fits.
+/// The one of two plans, for both projections, that the views themselves show; of a turned part the one whose end views show what
+/// is there. None when that is not the same part, or when neither fits.
 pub fn the_one_that_fits(both: [Plan; 2]) -> Option<Plan> {
     let steps = |p: &Plan| serde_json::to_string(&p.steps).ok();
-    if both[0].sheet.side.is_none() || steps(&both[0]) != steps(&both[1]) {
+    if both[0].sheet.side.is_none() {
+        return the_one_that_is_seen(both);
+    }
+    if steps(&both[0]) != steps(&both[1]) {
         return None;
     }
     both.into_iter().find(fits)

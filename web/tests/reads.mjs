@@ -32,7 +32,7 @@ const again = async (h) => {
 await test("read, looked at and confirmed", {}, async (h) => {
   await open(h, drawing("08-details"));
   await h.says("The page has read this drawing");
-  assert.match(await h.text("reading-text"), /^9 sizes and notes read from the text of this PDF\. None is confirmed.*title block says 1:2 and millimeters, and 7 of 9 lengths fit that: the scale is set\.$/);
+  assert.match(await h.text("reading-text"), /^9 sizes and notes read from the text of this PDF\. None is confirmed.*title block says 1:2 and millimeters, and 7 of 9 lengths \(all but [^)]+\) fit that: the scale is set\.$/);
   await h.picture("1-read");
 
   // As it comes out of the reader, nothing is confirmed.
@@ -60,7 +60,7 @@ await test("read, looked at and confirmed", {}, async (h) => {
   assert.equal(await hidden(h, "confirm-all"), true);
 
   // One by one: the form says how sure the reader was and why it doubts; the first one and each next one open by themselves.
-  assert.match(await h.text("doubt-text"), /Read by pdf2sc text reader 1: (8|14)\. It is not sure \(39 %\)\. It fits the scale 2:1/);
+  assert.match(await h.text("doubt-text"), /The page read (8|14) here, and is not sure \(39 %\)\. It fits the scale 2:1/);
   assert.equal(await h.text("add"), "Yes, this is right");
   await h.picture("3-doubt");
   await add(h);
@@ -128,7 +128,7 @@ await test("the scale is asked", {}, async (h) => {
   // No scale and no unit: both are filled in, and the page says so (units.mjs).
   await again(h);
   await open(h, drawing("11-no-scale"));
-  assert.match(await h.text("reading-text"), /No scale was found in the title block, but 4 of 5 lengths agree with each other: the scale is set to fit them/);
+  assert.match(await h.text("reading-text"), /No scale was found in the title block, but 4 of 5 lengths \(all but [^)]+\) agree with each other: the scale is set to fit them/);
   assert.equal(await hidden(h, "use-lines"), true);
   await h.click("to-2");
   assert.match((await h.rows())[0], /200 mm/, "the size that is not drawn true stands on top");

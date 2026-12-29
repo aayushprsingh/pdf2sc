@@ -44,6 +44,12 @@ pub enum Open {
         /// On the paper.
         radius: f64,
     },
+    /// A length at 45 degrees between two holes (diagonal.rs).
+    Aslant {
+        view: usize,
+        size: usize,
+        ends: [P; 2],
+    },
     /// A round without a size. Its middle can lie in another view than the one that it belongs to.
     Bare { view: usize, arc: Arc },
 }
@@ -52,6 +58,7 @@ pub enum Open {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Lack {
     Middle(usize),
+    Diagonal(usize),
     Equal(usize, usize),
     Lines(Lines),
     /// A diameter or a radius. Only the person says yes to it (measured.rs).
@@ -181,7 +188,10 @@ impl Sheet<'_> {
         if let Some(text) = self.against() {
             return Err(format!("on the drawing stands \"{}\"", short(text, 40)));
         }
-        let (Open::Place { view, .. } | Open::Rounds { view, .. } | Open::Bare { view, .. }) = open;
+        let (Open::Place { view, .. }
+        | Open::Rounds { view, .. }
+        | Open::Aslant { view, .. }
+        | Open::Bare { view, .. }) = open;
         let v = &self.views[*view];
         let scale = self.scale(*view);
         // What looks even or equal there proves nothing.
@@ -196,6 +206,12 @@ impl Sheet<'_> {
             Open::Rounds {
                 size, many, radius, ..
             } => (About::Rounds(radius), Ok(Lack::Equal(size, many))),
+            Open::Aslant { size, ends, .. } => {
+                // A size that is not known and says where one of the two holes is can show that it is no square.
+                let runs = ends.iter().flat_map(|p| [(0, p[0]), (1, p[1])]);
+                let runs = runs.flat_map(|(k, at)| self.shown(v, k, at)).collect();
+                (About::Along(runs), Ok(Lack::Diagonal(size)))
+            }
             Open::Bare { arc, .. } => (
                 About::Rounds(arc.radius),
                 round(v, &arc, &scale, self.side == Some(*view)),

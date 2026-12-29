@@ -3,6 +3,7 @@
 //! Provenance: original code; plane geometry. The limit is explained in docs/decisions/201-assumed.md.
 
 use super::Given;
+use super::diagonal::{aslant, ends};
 use super::page::{P, View, dist, near};
 use super::unplaced::{is_round, own};
 use crate::file::Kind;
@@ -59,6 +60,15 @@ fn compared<'a>(v: &View, given: &'a Given) -> Option<Compared<'a>> {
     let (Kind::Length, &[p, q]) = (given.kind, given.points.as_slice()) else {
         return None;
     };
+    if aslant(given).is_some() {
+        let [a, b] = ends(v, given)?;
+        return Some(Compared {
+            given,
+            points: dist(a, b),
+            mm: given.value,
+            along: [false; 2],
+        });
+    }
     let k = usize::from(!near(p[1], q[1], 0.3));
     let ends = [line_at(v, k, p[k])?, line_at(v, k, q[k])?];
     let points = (ends[1] - ends[0]).abs();

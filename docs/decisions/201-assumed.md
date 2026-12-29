@@ -6,6 +6,7 @@
 |---|---|---|
 | The place of a hole | the middle of its view, when it is drawn there both ways | "is it in the middle?" |
 | The size of some of several equal rounds | the one size that stands at one of them | "is it for all 4 equal rounds?" |
+| The angle of a length between two equal holes that lies aslant, such as the diagonal of a square pattern (*proposed*, [below](#a-diagonal-between-two-holes)) | 45 degrees, when it is drawn so | "is it at 45 degrees?" |
 | Any other length | what the lines measure, when their scale is sure | "measured from the left edge of the front view", with the number, its error, and the number that was taken |
 
 One rule, in Rust, for the importer and the page: [lack.rs](../../plugin/src/build/lack.rs) says what can be taken, [assume.rs](../../plugin/src/assume.rs) takes it. Nothing is taken as long as the drawing itself gives a part. When there is no part all the same, nothing of it stays, and the person reads the question with the reason why it was not taken.
@@ -53,13 +54,22 @@ The finished part is compared with every line and size of its drawing. Three dif
 - **One view without its hidden lines,** when other views have theirs: a CAD program can leave them out of one view. Each hidden edge of the part in that view has to be a visible line in another one. A view with some hidden lines has to have them all, and a floor that is only asked about has to be drawn. The report names the view.
 - **A long cross in the middle of a hole,** up to three radii and 7 points from its middle. It has to be even about the hole, or it could be the middle line of something else.
 
+## A diagonal between two holes
+
+*Proposed, not decided.* Four holes in a square are often given by their diagonal, and no text says at which angle it lies. It is taken as 45 degrees ([diagonal.rs](../../plugin/src/build/diagonal.rs)) when
+
+- its two marks lead straight to the middles of two whole and equal rounds, and to no other pair in any view;
+- those two middles are as far apart one way as the other, within 0.4 points of the paper.
+
+Then each way is the length x sin 45 degrees, so a new value moves the holes. When a round stands in the middle between the two, within 0.2 points, they are put evenly about it, and the mark says so. All that speaks against the other assumptions speaks against this one, and like the middle of a view it is taken only where the program may take what looks even. Else it stays the question "a length that lies aslant".
+
 ## Not assumed
 
 - **Flat parts from a picture, and outlines that go by angles** ([31](31-outline-to-part.md)): there a person answers each question on the page.
 - **The panel for a part in an open design:** it goes by the file of sizes.
 - **A diameter or a radius,** also one that a turned part shows only from its side. It [may be measured](https://github.com/mkinney/pdf2sc/issues/201#issuecomment-8171675093) by the same rule, when the scale is sure, and marked "check this:". A diameter from the side is measured from the edge above the axis to the one below, and the given diameters are compared with their edges there, as sizes that run up and down. Nothing does that by itself: a round without a size is taken only after [a yes to the list of all of them](201-asked.md). So is the hole of [a thread that no table has](62-tap-drill.md#a-thread-that-no-table-has).
 - **Rounds that their view shows only dashed** (#110): what speaks against it is looked for at the full lines.
-- **That a row or a circle of holes is even about the middle.** Their places are measured like any other length, or asked for as before.
+- **That a row or a circle of holes is even about the middle,** except for the two holes of a diagonal about the round between them. Their places are measured like any other length, or asked for as before.
 
 **What can go wrong.** A hole that is meant to be a little beside the middle, by less than 0.2 points of the paper, is put into it. A break in a view that no size spans, drawn without a break line, looks like a shorter part. A drawing with a wrong size and lines that fit another one is measured as it is drawn. That is why each number is marked, and the finished part is compared with all lines of the drawing as before. SolidCraft's picture leaves out an edge where two faces meet with only a slight bend. A line of the drawing there counts as one of the part when another view of the built part shows the bend, and the part has a corner at both ends of the line ([look_bend.rs](../../plugin/src/build/look_bend.rs)). It is not asked then whether that edge is seen or hidden.
 

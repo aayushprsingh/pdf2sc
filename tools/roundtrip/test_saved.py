@@ -92,6 +92,10 @@ def edges(cli, path, body, *change):
     return sorted([*e["mid"], e["length"]] for e in replies[-1]["edges"])
 
 
+def differ(some, others):
+    return len(some) != len(others) or any(abs(a - b) > 1e-4 for x, y in zip(some, others) for a, b in zip(x, y))
+
+
 def is_right(cli, name, path, volume, box):
     measured, holes, listed = cli.on(path, ("inspect.measure", {}), ("inspect.holes", {}), ("parameters.list", {"filter": "user"}))
     body = body_of(measured, name)
@@ -118,8 +122,7 @@ def is_right(cli, name, path, volume, box):
     for p in sizes:
         change = ("parameters.change", {"name": p["name"], "expression": f"({p['expression']}) * 1.004"})
         after = edges(cli, path, body["name"], change)
-        moved = len(after) != len(before) or any(abs(a - b) > 1e-4 for x, y in zip(after, before) for a, b in zip(x, y))
-        assert moved, f"{name}: {p['name']} changes nothing"
+        assert differ(after, before), f"{name}: {p['name']} changes nothing"
     # Saved again by SolidCraft with one size changed: the drawing and its name are still there, and the part has followed.
     first = sizes[0]
     again = path.with_name("again.sc")
@@ -129,7 +132,7 @@ def is_right(cli, name, path, volume, box):
     if writes > FORMAT:
         print(f"::notice::SolidCraft now writes the format {writes}, and the page still {FORMAT}", flush=True)
     (measured,) = cli.on(again, ("inspect.measure", {}))
-    assert not near(body_of(measured, name)["volume_mm3"], volume) or first["name"].startswith("length"), (name, first)
+    assert differ(edges(cli, again, body_of(measured, name)["name"]), before), (name, first)
     print(f"{name}: {body['volume_mm3']:.3f} mm3 as by school arithmetic, {len(sizes)} sizes that change it, {len(unmarked)} said by the person", flush=True)
 
 

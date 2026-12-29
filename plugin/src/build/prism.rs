@@ -188,6 +188,7 @@ pub fn prism<'a>(
     part.solver.all_reached()?;
     angles.agree_with(&part.solver, views, sizes, &mut draft)?;
     draft.tolerated = script.tolerated.into_iter().collect();
+    part.solver.name_lengths(&mut draft, false);
     draft.steps = script.steps;
     Ok((draft, section))
 }
