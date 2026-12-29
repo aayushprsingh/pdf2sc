@@ -1,17 +1,18 @@
 //! A turned part that the drawing shows standing, from the sizes to the design (#188). The sheet is made up. Original code.
 
-use crate::answers::{Answers, answered};
 use crate::answers_tests::common::post::{ABOVE, AT, standing, with_signs, without_signs};
 use crate::answers_tests::common::sheet::Drawing;
 use crate::compare::compare;
 use crate::features::written;
-use crate::part::{Built, Why, part};
+use crate::part::{Built, Why};
+use crate::rows::assumed;
 use crate::sizes::Read;
 use crate::tests::StandIn;
+use crate::tried::{Answers, Doubt, Tried, tried};
 use pdf2sc_plugin::file::read;
 use std::f64::consts::PI;
 
-fn made(d: &Drawing) -> Result<Built, Why> {
+fn tried_with(d: &Drawing, doubt: Doubt) -> Result<Tried, Why> {
     let mut file = d.file();
     for size in file["dimensions"].as_array_mut().expect("sizes") {
         size["confirmed"] = true.into();
@@ -22,8 +23,17 @@ fn made(d: &Drawing) -> Result<Built, Why> {
         unused: Vec::new(),
         unit: None,
         about: Vec::new(),
+        guesses: Default::default(),
     };
-    answered(read, Answers::default(), &[]).1.and_then(part)
+    let answers = Answers {
+        doubt,
+        ..Answers::default()
+    };
+    tried(read, answers, &[]).1
+}
+
+fn made(d: &Drawing) -> Result<Built, Why> {
+    tried_with(d, Doubt::Build).map(|t| t.built)
 }
 
 #[test]
@@ -52,6 +62,34 @@ fn a_diameter_without_its_sign_is_asked_about() {
     let asks = built.params.checks.iter().map(|c| c.ask.as_str());
     let asks: Vec<&str> = asks.collect();
     assert_eq!(asks, ["is it a diameter?"; 2]);
+}
+
+/// The name and the first line say it, and who wants to be asked gets no part.
+#[test]
+fn a_diameter_without_its_sign_is_a_guess() {
+    let title = |d: &Drawing, doubt| {
+        let made = tried_with(d, doubt).map_err(|w| w.rule)?;
+        let line = made.guesses.line(None, 400);
+        Ok::<_, String>((made.guesses.title(&made.built, Some("a.pdf")), line))
+    };
+    let (sure, line) = title(&with_signs(standing(AT, ABOVE), AT), Doubt::Stop).expect("a part");
+    assert_eq!((sure.as_str(), line), ("", None));
+    let d = without_signs(standing(AT, ABOVE), AT);
+    let (guessed, line) = title(&d, Doubt::Build).expect("a part");
+    assert!(guessed.starts_with("CHECK: "), "{guessed}");
+    let made = tried_with(&d, Doubt::Build)
+        .map_err(|w| w.rule)
+        .expect("a part");
+    let row = |t: &String| assumed(t, &made.built.params);
+    let rows: Vec<String> = made.built.assumed.iter().filter_map(row).collect();
+    assert!(rows.is_empty(), "each size asks it already: {rows:?}");
+    let says = "Built, but 2 sizes without a sign are taken as diameters.";
+    assert_eq!(line.as_deref(), Some(says));
+    let why = title(&d, Doubt::Stop).expect_err("no part");
+    assert_eq!(
+        why,
+        "lengths across a round part, and no sign for a diameter"
+    );
 }
 
 #[test]

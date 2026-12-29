@@ -44,11 +44,14 @@ pub enum Why {
     Tolerance,
 }
 
+/// What stands in a table can be about a hole. The other marks say how exact or how smooth something is.
+pub const IN_TABLE: &str = "in a table";
+
 impl Why {
     pub fn said(self) -> &'static str {
         match self {
             Self::Title => "in the title block",
-            Self::Table => "in a table",
+            Self::Table => IN_TABLE,
             Self::Zone => "at the edge of the sheet",
             Self::Frame => "in a tolerance frame",
             Self::Scale => "a scale",

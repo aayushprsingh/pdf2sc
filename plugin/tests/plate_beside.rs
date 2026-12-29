@@ -235,7 +235,7 @@ fn what_the_face_shows_dashed_is_a_question_or_named() {
     let found = asked(&round).map(|p| (p.whole, p.bounds));
     assert!(found.is_none(), "{found:?}");
     // Around a hole it can be a thread, or the wide end from behind. And lines that run on from a window look explained.
-    let said = "inside of the front view, though you said that it is one flat plate";
+    let said = "inside of the front view, though it was made as one flat plate";
     let mut around = plate(&walls(E[1], E[1]));
     let wide = [X + 60.0, Y + 30.0, 14.0, 0.0, WHOLE];
     around.dashed_arcs.push(wide);

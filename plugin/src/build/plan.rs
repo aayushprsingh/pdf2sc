@@ -34,11 +34,11 @@ use super::threads::Tap;
 use super::turned::{hatching, turned_roles, without_marks};
 use super::turned_reading::{LIES, NOT_SO, another_way, reading};
 use super::unseen::no_word_against;
-use super::unused::{each_depth_used, left_out};
-use super::views::{Chosen, NO_PROJECTION};
-use super::which_end::{Ends, the_one_that_fits};
+use super::unused::{Left, each_depth_used, left_out};
+use super::views::Chosen;
+use super::which_end::Ends;
 use super::{Given, Res, Stop, stop};
-use crate::file::{File, Kind, Projection, Unit};
+use crate::file::{File, Kind, Unit};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -68,6 +68,9 @@ pub struct Plan {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub left_off: Vec<usize>,
     pub sheet: Sheet,
+    /// The texts of the sheet that `not` names, whole.
+    #[serde(skip)]
+    pub texts: Vec<String>,
     #[serde(skip)]
     pub roles: BTreeMap<usize, String>,
     /// The notes about a thread that became the size of a hole.
@@ -95,7 +98,7 @@ pub enum Which {
 }
 
 /// `first`: in first-angle projection.
-fn drawn(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
+pub(super) fn drawn(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
     let plan = with(file, chosen, first, which)?;
     if plan.steps.len() <= MANY || plan.tolerated.is_empty() {
         return Ok(plan);
@@ -272,7 +275,12 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         }
     }
     let aside = said_aside(&views, &all.aside, side.is_some())?;
-    let mut not = left_out(file, chosen, &sizes, aside, &draft.steps, &taken);
+    let set_aside: Vec<&Given> = all.aside.iter().map(|a| &a.0).collect();
+    let aside = (set_aside.as_slice(), aside);
+    let Left {
+        rows: mut not,
+        texts,
+    } = left_out(file, chosen, &sizes, aside, &draft.steps, &taken);
     not.extend(draft.not);
     let marked: Vec<Given> = known.into_iter().chain(chosen.others.clone()).collect();
     let beside = beside_the_views(&left.loose, &marked, &views, &threads, page);
@@ -300,6 +308,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         stands,
         framed,
         not,
+        texts,
         over,
         otherwise: otherwise.into_iter().map(|o| o.size).collect(),
         assumed,
@@ -338,21 +347,6 @@ pub fn plan_with(file: &File, which: Which) -> Res<Plan> {
     })
 }
 
-pub(super) fn of_chosen(file: &File, chosen: &Chosen, which: Which) -> Res<Plan> {
-    let not_named = || stop(NO_PROJECTION, "");
-    let ways = || [false, true].map(|first| drawn(file, chosen, first, which));
-    match *file.drawing.projection {
-        Some(p) => drawn(file, chosen, p == Projection::First, which),
-        // Only when the answer makes a difference has somebody to give it.
-        None => match ways() {
-            [Ok(one), Ok(other)] if one.same(&other) => Ok(one),
-            [Err(one), Err(other)] if one == other || one.lacks_as(&other) => Err(one),
-            [Ok(one), Ok(other)] => the_one_that_fits([one, other]).ok_or_else(not_named),
-            _ => Err(not_named()),
-        },
-    }
-}
-
 impl Plan {
     /// Remembers which tolerances of the `full` plan are not on the dimensions of this one.
     pub fn leaves_off(&mut self, full: &Plan) {
@@ -360,7 +354,7 @@ impl Plan {
         self.left_off = all.filter(|i| !self.tolerated.contains(i)).collect();
     }
 
-    fn same(&self, other: &Plan) -> bool {
+    pub(super) fn same(&self, other: &Plan) -> bool {
         let text = |p: &Plan| serde_json::to_string(p).ok();
         text(self).is_some() && text(self) == text(other)
     }

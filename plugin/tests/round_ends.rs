@@ -176,5 +176,5 @@ fn an_edge_that_solidcraft_leaves_out_at_a_slight_bend_is_not_missed() {
     assert_eq!(unlike(&plan.sheet, &shots(high)), Ok(()));
     // Without a corner of the part there the line of the drawing is one that the part does not have.
     let why = unlike(&plan.sheet, &shots(20.0)).unwrap_err();
-    assert!(why.contains("has a line on the drawing"), "{why}");
+    assert!(why.contains("has a line that the part lacks"), "{why}");
 }

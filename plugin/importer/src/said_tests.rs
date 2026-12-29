@@ -8,9 +8,13 @@ use serde_json::Value;
 
 /// The shop sheet with more on it. Its content is the last object of the file, and not compressed.
 fn with(more: &str) -> Vec<u8> {
+    onto(sheet(), more)
+}
+
+/// The same with another sheet whose content is its last object, and not compressed.
+pub fn onto(old: Vec<u8>, more: &str) -> Vec<u8> {
     // WinAnsi: these signs are one byte each.
     let more: Vec<u8> = more.chars().map(|c| c as u8).collect();
-    let old = sheet();
     let find = |what: &[u8]| old.windows(what.len()).rposition(|w| w == what);
     let begin = find(b"/Length ").expect("a length") + 8;
     let end = begin
@@ -39,7 +43,7 @@ fn with(more: &str) -> Vec<u8> {
 }
 
 /// A text in an empty corner of the sheet, `row` lines down.
-fn text(words: &str, row: u32) -> String {
+pub fn text(words: &str, row: u32) -> String {
     format!(
         "\nBT /F1 8 Tf 1 0 0 1 40 {} Tm ({words}) Tj ET",
         80 - 14 * row
@@ -134,9 +138,9 @@ fn a_text_that_nobody_sees_is_said() {
     is_said(&more, "unseen", &["1 text that nobody can see"]);
 }
 
-/// More notes than the report has rows: notes are cut off and counted, and never a question about a size.
+/// However many notes a sheet has, they are one row behind all others, and never hide a question about a size (#211, #188).
 #[test]
-fn a_full_report_has_each_question() {
+fn many_notes_are_one_row_behind_each_question() {
     let note = |i: usize| {
         let (x, y) = (890 + 50 * (i % 6), 200 + 12 * (i / 6));
         let name = |n: usize| char::from(b'A' + u8::try_from(n).expect("a letter"));
@@ -144,29 +148,32 @@ fn a_full_report_has_each_question() {
         format!("\nBT /F1 5 Tf 1 0 0 1 {x} {y} Tm ({words}) Tj ET")
     };
     let notes: String = (0..245).map(note).collect();
-    let checks = |items: &[[String; 3]]| -> Vec<String> {
-        let all = items.iter().filter(|i| i[0] == "check");
-        all.map(|i| i[1].clone()).collect()
+    let others = |items: &[[String; 3]]| -> Vec<[String; 3]> {
+        let all = items.iter().filter(|i| i[0] != "notes");
+        all.cloned().collect()
     };
-    for ((_, few), (summary, items)) in reports("").into_iter().zip(reports(&notes)) {
-        assert!(checks(&few).len() > 3);
-        assert_eq!(checks(&few), checks(&items));
+    for ((_, few), (_, items)) in reports("").into_iter().zip(reports(&notes)) {
+        assert!(few.iter().filter(|i| i[0] == "check").count() > 3);
+        assert_eq!(others(&few), others(&items));
+        let last = items.last().expect("a row");
+        assert_eq!(last[0], "notes");
+        // Those that have no room behind the row are counted.
+        let more = last[2].split(", and ").nth(1).expect("how many more");
+        let more: usize = more
+            .split(' ')
+            .next()
+            .and_then(|n| n.parse().ok())
+            .expect("a number");
+        let all: usize = last[1]
+            .split(' ')
+            .nth(4)
+            .and_then(|n| n.parse().ok())
+            .expect("a number");
         assert!(
-            summary.contains("sizes are doubtful: look for"),
-            "{summary}"
+            all >= 245 && more > 0 && last[2].chars().count() < 900,
+            "{last:?}"
         );
-        assert!(items.len() <= 201, "{}", items.len());
-        let named = items.iter().filter(|i| i[1].contains("PAINT ")).count();
-        let more = items.iter().find(|i| i[0] == "more").expect("a row");
-        assert_eq!(
-            more[1],
-            format!(
-                "{} more points: this sheet has too many to list",
-                245 - named
-            )
-        );
-        let first = items.iter().filter(|i| i[0] == "unused").count();
-        assert_eq!(first, few.iter().filter(|i| i[0] == "unused").count());
+        assert_eq!(last[2].matches(", \"").count() + 1 + more, all, "{last:?}");
     }
 }
 
@@ -258,7 +265,7 @@ fn a_text_that_can_be_the_thickness_is_named() {
 #[test]
 fn a_typed_thickness_is_compared_with_what_the_sheet_can_say() {
     let mut want = MODEL;
-    (want.answers.thickness, want.answers.middle) = (Some(10.0), true);
+    want.answers.thickness = Some(10.0);
     for text in ["PL 8", "8 MM"] {
         let said = plate("S235", text, want);
         let row = format!("Check the thickness: you typed 10 mm, the sheet says \"{text}\"");
@@ -301,8 +308,10 @@ fn a_note_stands_behind_the_questions() {
         .report;
     let items = report["items"].as_array().expect("items");
     let at = |is: &dyn Fn(&Value) -> bool| items.iter().rposition(is).expect("a row");
-    let row = "Not in the part: the note \"PAINT IT GRAY\"";
-    let note = at(&|i| i["title"] == row);
+    let note = at(&|i| i["code"] == "notes");
+    assert_eq!(note + 1, items.len(), "{items:#?}");
+    let all = items[note]["message"].as_str().expect("a text");
+    assert!(all.contains("\"PAINT IT GRAY\""), "{all}");
     assert_eq!(items[note]["severity"], "info");
     assert!(note > at(&|i| i["code"] == "check"), "{items:#?}");
     assert!(note > at(&|i| i["severity"] == "dropped"), "{items:#?}");

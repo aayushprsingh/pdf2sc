@@ -217,7 +217,7 @@ impl Chosen {
         } else {
             "what the other views show"
         };
-        let why = "because you said that it is one flat plate";
+        let why = "because it was made as one flat plate";
         Some(on_part(
             &format!("{what}, {why}: {}", all.join("; ")),
             &file.drawing,

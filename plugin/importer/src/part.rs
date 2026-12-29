@@ -97,6 +97,8 @@ pub struct Built {
     pub assumed: Vec<String>,
     /// What stands on the drawing and is not in the part.
     pub not: Vec<String>,
+    /// The texts of the sheet that the rows of `not` name, whole.
+    pub texts: Vec<String>,
     /// The line that does not fit, when the part is built all the same.
     pub odd: Option<String>,
     /// The note ALL HOLES THROUGH, when a hole of the part goes through by it; or the text why it does not count, which `not` names.
@@ -307,6 +309,7 @@ pub fn part(read: Read) -> Result<Built, Why> {
         body: body_name(&kept, &[]),
         assumed: all(&assumed),
         not: all(&[plan.not.as_slice(), &plan.over].concat()),
+        texts: plan.texts.clone(),
         odd,
         noted,
         params,

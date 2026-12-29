@@ -44,7 +44,7 @@ The scale of another view, or the one in the title block, proves nothing here: a
 - It gets no general tolerance: that one is for the sizes of the drawing.
 - The mark says both: "The lines measure 30.05 ± 0.09 mm, and 30 mm was taken."
 - Where a round with a size meets a slanted edge with a bend, only one place of that corner is measured, the one that moves it least, and the other one follows from the round: two neat numbers would lie beside it. When both are measured for another reason, the round goes before one of them, as long as they differ by no more than 0.2 mm. More, or two sizes of the drawing that do not lie on the round, stay a question ([round_ends.rs](../../plugin/tests/round_ends.rs)).
-- A length is measured from the nearer end of the view that has a place, so that errors do not add up. At most 40 things are taken for one part by itself: nobody checks more. For more the person is [asked, with one list](201-asked.md).
+- A length is measured from the nearer end of the view that has a place, so that errors do not add up. At most 40 things are taken for one part by itself: nobody checks more. For more the page [asks, with one list](201-asked.md), and the importer goes by [what is chosen in its form](188-asked-in-solidcraft.md#one-drop-one-part).
 
 ## A diagonal between two holes
 

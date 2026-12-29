@@ -18,6 +18,8 @@ The builder of turned parts took one arrangement only: the part lies, the view o
 | The circles are the end of the part | They stand anywhere on the sheet | A row in the report |
 | The part stands | The drawing shows it so | Nothing in the importer: [up on the drawing is up in the design](7-build.md). The plugin's own builder still has it lying along X, and says so |
 
+**It counts as one guess** in [one drop, one part](188-asked-in-solidcraft.md#one-drop-one-part), as soon as a diameter without its sign or an end that stands anywhere was taken: the name of the design begins with `CHECK: `, and the first line of the report counts the sizes without a sign. With "Stop and tell me" such a size is a question. That a part stands is no guess: the drawing shows it.
+
 **Two ways that make two parts are a question.** A pin that is as long as it is wide, whose circles line up with nothing, can lie or stand, and its two sizes change places. Then the first question stays. The same holds when no way makes a part.
 
 **A view that is a little out of line** is set in line before any of this, by [its own rule](102-one-part-of-a-sheet.md), and has its own row.

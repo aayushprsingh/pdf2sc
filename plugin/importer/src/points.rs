@@ -35,8 +35,10 @@ impl Point {
     /// Which points are cut off first when there are too many: texts of the sheet, then others. None: never.
     fn cut(&self) -> Option<u8> {
         match self.code {
-            "notes" | "marks" | "title_block" | "hidden" => Some(0),
-            "check" | "find" | "part" | "odd" | ABOUT | "unit" | "drawing" => None,
+            "hidden" => Some(0),
+            "check" | "find" | "part" | "odd" | "guess" | "notes" | ABOUT | "unit" | "drawing" => {
+                None
+            }
             _ => Some(1),
         }
     }
@@ -61,9 +63,10 @@ impl Points {
         });
     }
 
-    /// These come before all others.
-    pub fn first(&mut self, them: Points) {
-        self.0.splice(0..0, them.0);
+    /// These, and then the others.
+    pub fn and(mut self, others: Points) -> Points {
+        self.0.extend(others.0);
+        self
     }
 
     /// So many points that the rest fits, the last ones first.

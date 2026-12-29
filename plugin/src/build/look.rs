@@ -347,7 +347,7 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
         let seen = moved(&on.seen, [&part.seen, &part.smooth]);
         let hidden = moved(&on.hidden, [&part.hidden, &part.smooth_hidden]);
         if !seen.all_on(&[&part.seen, &part.smooth]) {
-            return wrong("has a line on the drawing that the part does not have");
+            return wrong("has a line that the part lacks");
         }
         if !part.seen.all_on(&[&seen]) {
             return wrong("lacks a line of the part");
@@ -355,7 +355,7 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
         // The wall of a thread that is seen may have its outside dashed.
         let walls = walls(sheet, i, scale, &part.seen);
         if !hidden.all_on(&[&part.hidden, &part.smooth_hidden, &walls]) {
-            return wrong("has a hidden line on the drawing that the part does not have");
+            return wrong("has a hidden line that the part lacks");
         }
         let cut = sheet.section.is_some_and(|s| s.view == i);
         let left_out = bare && (sheet.side.is_some() || shown_elsewhere(i, &built, &sheet.asked));

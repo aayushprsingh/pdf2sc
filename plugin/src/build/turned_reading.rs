@@ -7,9 +7,10 @@
 use super::axis_holes::about_the_axis;
 use super::given::{Sizes, Turn};
 use super::page::{Arc, Bounds, Group, Line, P, TOUCH, View, bounds, dist, near};
-use super::plan::{Plan, Which, of_chosen};
+use super::plan::{Plan, Which};
 use super::unplaced::marks;
 use super::views::Chosen;
+use super::which_end::of_chosen;
 use super::{Given, Res, stop};
 use crate::file::{File, Kind};
 

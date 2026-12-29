@@ -1,19 +1,20 @@
-//! "One flat plate" in the form that SolidCraft shows before it opens the drawing (#201): what a tick changes, and when a report asks
-//! for it. Without the tick no plate is made of a drawing whose views say something else.
+//! One flat plate (#201): with "Stop and tell me" the report asks whether it is one; else one is tried when the views make no part
+//! (tried.rs), and the part says so.
 //! Provenance: original code; which view it is about, `plugin/src/plate.rs` says, and when it is asked, `plugin/src/first.rs`.
 
-use crate::answers::{Answers, long};
+use crate::answers::long;
 use crate::ask::Question;
 use crate::part::{Why, refusal};
 use crate::sizes::Read;
 use crate::thoughts::large;
+use crate::tried::Way;
 use crate::words::plain;
 use pdf2sc_plugin::answers::{has_thickness, missing, thick};
 use pdf2sc_plugin::assume::{take_all, undo};
 use pdf2sc_plugin::build::Stop;
 use pdf2sc_plugin::build::places::AGREE;
 use pdf2sc_plugin::file::File;
-use pdf2sc_plugin::first::{First, Open, first, largest};
+use pdf2sc_plugin::first::{First, Open, first, hides_a_question, largest};
 use pdf2sc_plugin::plate::{Plate, is_plate, plate_of};
 
 /// The reasons of the importer itself (reasons.txt). What to do with the thickness is another thing in each of them.
@@ -23,6 +24,9 @@ const AND_THICK: &str =
 const AND_OTHER: &str = "views that make no part, and one of them could be a flat plate with another thickness than the typed one";
 const AND_TWO: &str =
     "views that make no part, and one of them could be a flat plate with more than one thickness";
+
+/// Never shown: the reason of the other way is (tried.rs).
+const NONE: &str = "no plate is needed";
 
 /// What the views of the plate's edge say of its thickness, in mm.
 #[derive(Default)]
@@ -35,6 +39,17 @@ fn listed(all: &[f64], file: &File) -> String {
 }
 
 impl Edge {
+    /// What to say about the thickness when nobody knows which one it is. Empty when no edge says anything.
+    pub fn asks(&self, file: &File) -> String {
+        match self.0.len() {
+            0 => String::new(),
+            _ => format!(
+                "The edge of the plate says {}: type the right one.",
+                listed(&self.0, file)
+            ),
+        }
+    }
+
     /// The row for the thickness that the person typed, and a question when the edge says something else: the typed one counts.
     pub fn beside(&self, mm: f64, file: &File) -> ([String; 2], Option<Question>) {
         let its = long(mm, file);
@@ -110,8 +125,8 @@ fn asks(read: Read, stop: &Stop, plate: &Plate, typed: Option<f64>) -> Why {
 }
 
 /// What the page would ask first. The page asks for the thickness before all else. The form takes it together
-/// with the ticks, so what comes behind it is said at once.
-fn proposed(file: &mut File, typed: Answers) -> Option<First> {
+/// with the choice, so what comes behind it is said at once.
+fn proposed(file: &mut File, thickness: Option<f64>) -> Option<First> {
     let open = Open {
         plate: true,
         lines: true,
@@ -126,10 +141,7 @@ fn proposed(file: &mut File, typed: Answers) -> Option<First> {
     let mut its = next(file)?;
     if matches!(its, First::Thickness) {
         let any = largest(file);
-        thick(
-            file,
-            typed.thickness.filter(|mm| *mm > AGREE).unwrap_or(any),
-        );
+        thick(file, thickness.filter(|mm| *mm > AGREE).unwrap_or(any));
         let then = next(file);
         file.dimensions.pop();
         its = then?;
@@ -140,57 +152,66 @@ fn proposed(file: &mut File, typed: Answers) -> Option<First> {
 /// The sizes after this answer.
 pub struct Put {
     pub read: Read,
-    /// For a tick that changes nothing.
-    pub row: Option<[String; 2]>,
     pub edge: Edge,
     /// The lines do not show what is missing: that was tried already, and on a full sheet it takes seconds.
     pub no_lines: bool,
 }
 
-/// Puts the tick to the sizes, or asks for it.
-pub fn one_plate(mut read: Read, typed: Answers) -> Result<Put, Why> {
-    let lacks = missing(&mut read.file);
-    // One view and no thickness: that is a plate for the builder too, and only the tick says that all goes through.
-    let is_open = match &lacks {
-        Ok(lacks) => lacks.thickness,
-        Err(_) => true,
-    };
-    let (mut row, mut edge, mut no_lines) = (None, Edge::default(), false);
-    if typed.plate {
-        let plate = is_open.then(|| plate_of(&mut read.file, true)).flatten();
-        if let Some(plate) = plate {
-            is_plate(&mut read.file, &plate);
-            if !has_thickness(&read.file) {
-                let beside = plate.thick.filter(|_| typed.thickness.is_none());
-                if let Some(mm) = beside {
-                    thick(&mut read.file, mm);
-                    let ask = Question::new(
-                        "is it how thick the plate is?",
-                        "It stands at the view of its edge, and the plate was made so thick.",
-                    );
-                    let last = read.file.dimensions.len() - 1;
-                    read.doubts.entry(last).or_default().push(ask);
-                }
-                edge = Edge(plate.beside);
-            }
-        } else {
-            let why = if is_open {
-                "No view makes a flat plate: another view shows that it is none, or a size is missing."
-            } else {
-                "The part does not need it: the views show its shape. Compare the two."
-            };
-            let is = "\"One flat plate, cut right through\" is ticked, and was not used";
-            row = Some([is.into(), why.into()]);
+/// Makes the plate of this view, as thick as its edge says when the person typed nothing.
+fn as_a_plate(read: &mut Read, plate: &Plate, thickness: Option<f64>) -> Edge {
+    is_plate(&mut read.file, plate);
+    read.guesses.plate = Some(String::new());
+    read.guesses.steps += 1;
+    read.guesses.edges_only = plate.edges_only;
+    let mut edge = Edge::default();
+    if !has_thickness(&read.file) {
+        if let Some(mm) = plate.thick.filter(|_| thickness.is_none()) {
+            thick(&mut read.file, mm);
+            let ask = Question::new(
+                "is it how thick the plate is?",
+                "It stands at the view of its edge, and the plate was made so thick.",
+            );
+            let last = read.file.dimensions.len() - 1;
+            read.doubts.entry(last).or_default().push(ask);
+            return edge;
         }
-    } else if let Err(stop) = &lacks {
-        match proposed(&mut read.file, typed) {
-            Some(First::Plate(plate)) => return Err(asks(read, stop, &plate, typed.thickness)),
-            its => no_lines = matches!(its, Some(First::Nothing)),
+        edge = Edge(plate.beside.clone());
+    }
+    edge
+}
+
+/// Makes the plate, or asks whether it is one.
+pub fn one_plate(mut read: Read, thickness: Option<f64>, way: Way) -> Result<Put, Why> {
+    let (mut edge, mut no_lines) = (Edge::default(), false);
+    match way {
+        Way::Views => {}
+        Way::Ask => {
+            if let Err(stop) = missing(&mut read.file) {
+                match proposed(&mut read.file, thickness) {
+                    Some(First::Plate(plate)) => return Err(asks(read, &stop, &plate, thickness)),
+                    its => no_lines = matches!(its, Some(First::Nothing)),
+                }
+            }
+        }
+        Way::Plate => {
+            let stop = missing(&mut read.file);
+            // Its views make a part.
+            if stop.as_ref().is_ok_and(|lacks| !lacks.thickness) {
+                return Err(Why::new(NONE));
+            }
+            let hides = |file: &File, p: &Plate| {
+                let why = stop.as_ref().err();
+                why.is_some_and(|why| hides_a_question(file, why, p.edges_only))
+            };
+            let plate = plate_of(&mut read.file, true);
+            let Some(plate) = plate.filter(|p| !hides(&read.file, p)) else {
+                return Err(Why::new(NONE));
+            };
+            edge = as_a_plate(&mut read, &plate, thickness);
         }
     }
     Ok(Put {
         read,
-        row,
         edge,
         no_lines,
     })
