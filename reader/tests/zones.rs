@@ -107,3 +107,21 @@ fn a_size_in_the_gap_of_its_line_is_no_zone() {
     let size = one(&all, "70");
     assert!(size.sure(), "{:?}", size.doubts);
 }
+
+/// A length up the left edge of the sheet, its number as far from its line as any other number is, but among the zones.
+#[test]
+fn a_number_at_the_edge_that_fits_its_free_line_is_a_size() {
+    let of = |number: &str| {
+        let head = |y: f64, back: f64| format!("18 {y} m 16.8 {back} l 19.2 {back} l f\n");
+        let line = "18 100 m 18 280 l S 14 100 m 40 100 l S 14 280 m 40 280 l S\n";
+        let said = format!("BT /F1 10 Tf 0 1 -1 0 12 185 Tm ({number}) Tj ET\n");
+        read(&(line.to_string() + &head(100.0, 107.0) + &head(280.0, 273.0) + &said))
+    };
+    let all = of("90");
+    others_are_sure(&all);
+    // It asks for a look all the same.
+    assert_eq!(one(&all, "90").points.len(), 2);
+    assert!(!one(&all, "90").sure());
+    let all = of("95");
+    assert!(all.sizes.iter().all(|s| s.text != "95"), "{all:#?}");
+}

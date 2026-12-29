@@ -1,0 +1,121 @@
+# More forms: threads, tolerances, notes for the whole sheet, slips, and what is no size. How to read them: forms.txt.
+# text | unit | what | means | answer | why
+
+# --- threads
+{i} {UNC;UNC-2B;UNC-2A;UNC 2B;NC;unc} | inch | thread | thread {i} | taken | an inch thread with its name
+{j} {UNF;UNF-2B;UNF 2A;NF} | inch | thread | thread {j} | taken | a fine inch thread with its name
+{i}{UNC;UNC-2B} | inch | thread | thread {i} | taken | without a blank
+{i} {TAP;THD;THREAD;THD.} | inch | thread | thread {i} | taken | the word says it
+{TAP;THREAD;DRILL AND TAP;DRILL & TAP} {i} | inch | thread | thread {i} | taken | the word first
+{i} UNC{-2B;} {THRU;THROUGH;THRU ALL} | inch | thread | thread {i} | taken | through
+{n}X {i} {UNC;UNC-2B} | inch | thread | thread {i} x{n} | taken | several of them
+{i} UNC {n}{X; PLCS; PLACES; HOLES} | inch | thread | thread {i} x{n} | taken | the count last
+{i} UNC ({n}{X; PLCS}) | inch | thread | thread {i} x{n} | taken | the count last, in brackets
+{n} HOLES {i} UNC | inch | thread | thread {i} x{n} | taken | the count first, in words
+{i} UNC{-2B;} ↧_{p} | inch | thread | thread {i} deep {p} | taken | with its depth
+{i} UNC{ X;,;} {p} {DEEP;DP} | inch | thread | thread {i} deep {p} | taken | with its depth
+{n}X {i} UNC-2B ↧{p} | inch | thread | thread {i} x{n} deep {p} | taken | several with their depth
+{i} UNC{-2B;} {LH;L.H.;LEFT HAND} | inch | thread | thread {i} | marked | a left hand thread must not get lost
+{i} UNC {TYP;TYP.} | inch | thread | thread {i} | marked | for more places than this one
+{i} X {p} {LG;LONG} | inch | thread | thread {i} | asked | a screw so long, or a thread so long
+{i} UNC // below {n} {PLCS;HOLES} | inch | thread | thread {i} x{n} | taken | the count in the next row
+{m} | both | thread | thread {m} | taken | coarse, by its name
+{k} | mm | thread | thread {k} | taken | with its pitch
+{k}{-6H;-6g; 6H} | mm | thread | thread {k} | taken | with its class
+{m}{-6H; 6H;-6g} | mm | thread | thread {m} | taken | with its class and no pitch
+{n}{X;x}_{m} | mm | thread | thread {m} x{n} | taken | several of them
+{m} {n}{X; PLCS; PLACES} | mm | thread | thread {m} x{n} | taken | the count last
+{m} ({n}{X; PLCS}) | mm | thread | thread {m} x{n} | taken | the count last, in brackets
+{m} {THRU;THROUGH;THRU ALL} | mm | thread | thread {m} | taken | through
+{k} {THRU;THROUGH} | mm | thread | thread {k} | taken | through
+{k} ↧_{p} | mm | thread | thread {k} deep {p} | taken | with its depth
+{m} ↧_{p} | mm | thread | thread {m} deep {p} | taken | with its depth
+{m} X {p} {DEEP;DP;DEPTH} | mm | thread | thread {m} deep {p} | taken | with its depth
+{TAP;THREAD} {m} | mm | thread | thread {m} | taken | the word first
+{m} {TAP;THREAD;THD} | mm | thread | thread {m} | taken | the word last
+{m} {LH;LEFT HAND} | mm | thread | thread {m} | marked | a left hand thread must not get lost
+{m} {TYP;TYP.} | mm | thread | thread {m} | marked | for more places than this one
+{CLEARANCE FOR;CLEARANCE HOLE FOR} {m} | mm | size | ? | asked | the size of the hole is not said
+
+# --- tolerances
+{d}_{±;+/-;+-}_{t} | both | tolerance | len {d} tol {t} -{t} | taken | the same both ways
+{Ø;R}{d} ±_{t} | both | tolerance | any {d} tol {t} -{t} | taken | the same both ways
+{n}X Ø{d} ±{t} | both | tolerance | dia {d} x{n} tol {t} -{t} | taken | several of them
+Ø{d} ±{t} {THRU;THROUGH} | both | tolerance | dia {d} tol {t} -{t} through | taken | through
+{d} DIA ±_{t} | both | tolerance | dia {d} tol {t} -{t} | taken | the word before the tolerance
+{d} +{t}_-{u} | both | tolerance | len {d} tol {t} -{u} | taken | two limits
+{d} +{t}/-{u} | both | tolerance | len {d} tol {t} -{u} | taken | two limits with a bar
+{d} -{u}_+{t} | both | tolerance | len {d} tol {t} -{u} | taken | the lower one first
+Ø{d} +{t} {0;-.000;-0} | inch | tolerance | dia {d} tol {t} 0 | taken | only to one side
+Ø{d} +{t} {0;-0;-0.000} | mm | tolerance | dia {d} tol {t} 0 | taken | only to one side
+{d} // over +{t} // under -{u} | both | tolerance | len {d} tol {t} -{u} | taken | two limits above each other
+{d} // behind ±{t} | both | tolerance | len {d} tol {t} -{t} | taken | the tolerance as a text of its own
+{d} ±{t} {REF;TYP;MAX} | both | tolerance | len {d} | asked | a tolerance and a word that do not go together, or a place more
+Ø{d}_{f} | mm | tolerance | dia {d} | marked | wiki-tol: its limits stand in a table
+{n}X Ø{d} {f} | mm | tolerance | dia {d} x{n} | marked | wiki-tol: its limits stand in a table
+Ø{d} {f} THRU | mm | tolerance | dia {d} through | marked | wiki-tol: its limits stand in a table
+{;Ø;R}{d} {MAX;MAX.;MIN;MIN.;max} | both | tolerance | any {d} | marked | only a limit
+{MAX;MIN;MAX.} {d} | both | tolerance | len {d} | marked | only a limit, the word first
+({d}) | both | reference | len {d} ref | taken | brackets: only for reference
+(Ø_{d}) | both | reference | dia {d} ref | taken | brackets: only for reference
+{;Ø;R}{d} {REF;REF.;(REF);ref} | both | reference | any {d} ref | taken | only for reference
+{REF;REF.} {d} | both | reference | len {d} ref | taken | only for reference, the word first
+{;Ø}{d} {BSC;BASIC;BSC.} | both | basic | any {d} basic | marked | its tolerance stands elsewhere
+±_{t} | both | tolerance | - | ignored | belongs to the size beside it
++{t}_-{u} | both | tolerance | - | ignored | belongs to the size beside it
+
+# --- for the whole sheet
+{.XXX;.xxx;X.XXX}{ =;} ±_{t} | inch | general | places3 {t} -{t} | taken | for sizes with three decimals
+{.XX;.xx;X.XX}{ =;} ±_{t} | both | general | places2 {t} -{t} | taken | for sizes with two decimals
+.XX ±{u}{,;} .XXX ±{t} | inch | general | places2 {u} -{u} + places3 {t} -{t} | taken | two of them in one line
+{TOLERANCES;TOLERANCE;TOL;GENERAL TOLERANCE}{:;} ±_{t} | both | general | all {t} -{t} | taken | for all sizes
+UNLESS OTHERWISE {SPECIFIED;NOTED;STATED}{:;} ±{t} | both | general | all {t} -{t} | taken | for all others
+{TOLERANCES:;TOLERANCES} // below .XX ±{u} // below .XXX ±{t} | inch | general | places2 {u} -{u} + places3 {t} -{t} | taken | a block in three rows
+{ALLGEMEINTOLERANZ;ALLGEMEINTOLERANZEN;FREIMASSTOLERANZ} ±{t} | mm | general | all {t} -{t} | taken | German
+{DIN ;DIN EN ;EN ;}ISO_2768{-; }{fH;mK;cL;m;f;c;v} | mm | general | standard | taken | decision 56
+SCALE{:;} {e} | both | scale | scale {e} | taken | the scale
+{MASSSTAB;MAßSTAB;ECHELLE;SKALA}{:;} {e} | mm | scale | scale {e} | taken | the scale in other languages
+{ALL DIMENSIONS;DIMENSIONS;ALL DIMS;DIMENSIONS ARE} IN {MM;MILLIMETERS;MILLIMETRES} | both | unit | unit mm | taken | says the unit
+
+# --- slips: never a value in silence
+{o} | both | size | len {o} | asked | a letter for a digit
+Ø{o} | both | size | dia {o} | asked | a letter for a digit
+R{o} | both | size | rad {o} | asked | a letter for a digit
+{o} {DIA;THK;DRILL;REF;TYP} | both | size | any {o} | asked | a letter for a digit
+{n}X Ø{o} THRU | both | size | dia {o} x{n} | asked | a letter for a digit
+{d} ±{T} | both | tolerance | len {d} | asked | a letter for a digit in the tolerance
+{d} +{T} -{u} | both | tolerance | len {d} | asked | a letter for a digit in one limit
+Ø{h} ↧{P} | both | size | dia {h} | asked | a letter for a digit in the depth
+{I} UNC | inch | thread | ? | asked | a letter for a digit in a thread
+{@;Q;O;0 }{ ;}{B} | mm | size | dia {B} | asked | a wrong sign for the sign of a diameter
+
+# --- no sizes
+{y} | both | none | - | ignored | a date
+{DATE;DATE:;DRAWN;CHECKED} {y} | both | none | - | ignored | a date with its word
+{DWG NO.;DWG. NO.;DRAWING NO.;DRAWING NUMBER;DWG #} {s} | both | none | - | ignored | the number of the drawing
+{PART NO.;P/N;PART NUMBER;PART #;PN} {s} | both | none | - | ignored | the number of the part
+{REV;REV.;REVISION} {1;2;3;12;A;C} | both | none | - | ignored | a change
+{SHEET;SHT;PAGE} {1;2;3} OF {3;4;12} | both | none | - | ignored | the number of the sheet
+{SECTION;VIEW;DETAIL;SECT.} {A-A;B-B;C;D - D;AA-AA} | both | none | - | ignored | the name of a view
+{ASTM A;SAE ;AISI ;AMS }{36;108;1018;4140;5643;276} | inch | none | - | ignored | a material
+{2024-T3;6061-T6;7075-T651;1018;304;4130}{ ALUMINUM; STEEL; PLATE; STAINLESS} | inch | none | - | ignored | a material
+{MATERIAL:;MATL:;MAT'L} {6061-T6;1018 CRS;4140;17-4 PH;303 SS;A36} | inch | none | - | ignored | a material with its word
+{WERKSTOFF;WERKSTOFF:;MATERIAL:} {1.4301;1.0037;S235JR;42CRMO4;1.2379} | mm | none | - | ignored | a material with its word
+{Ra;RA;Rz}{ ;} {0.8;1.6;3.2;6.3;0,8} | mm | none | - | ignored | wiki-rough: how smooth
+{32;63;125;250} {RMS;FINISH;AA;MICROINCH} | inch | none | - | ignored | how smooth
+{FINISH;SURFACE FINISH;FINISH:} {32;63;125;250} | inch | none | - | ignored | how smooth
+{HRC;RC;Rc;ROCKWELL C} {58-62;45-50;60;32;55 - 60} | both | none | - | ignored | wiki-rockwell
+{58-62;45-50;60;32}{ ;}{HRC;HRB;RC} | both | none | - | ignored | wiki-rockwell
+{WEIGHT;WT.;WEIGHT:} {W} {LBS;LB;KG;} | both | none | - | ignored | a weight
+{W} {LBS;LB;LBS.;KG;kg;OZ} | both | none | - | ignored | a weight
+{QTY;QTY:;QTY.;QUANTITY} {n} | both | none | - | ignored | how many parts to make
+{n} {REQD;REQ'D;REQUIRED;OFF} | both | none | - | ignored | how many parts to make
+{ITEM;NOTE;SEE NOTE;STEP;OP;ZONE} {n} | both | none | - | ignored | a number of something else
+{PAGE;FIG.;FIGURE;PARA;PARAGRAPH} {3-8;4.5;12;3.2.1;7} | both | none | - | ignored | a place in a book
+{TEL;PHONE;FAX}{:;.} 555-{0100;0123;0142;0199} | both | none | - | ignored | a phone number
+{1;2;3;4}{.;)} {DEBURR ALL EDGES;MATERIAL 1/4 PLATE;PAINT 2 COATS;HEAT TREAT TO RC 45} | both | none | - | ignored | a numbered note
+{HARDEN TO;CASE HARDEN;CARBURIZE;NITRIDE} {.030;.020;.015} {DEEP;DP} | inch | none | - | ignored | how deep it is hard, no hole
+{HEAT TREAT;TEMPER;STRESS RELIEVE} {AT ;}{400;1100;1550}{°F;° F;°C} | both | none | - | ignored | a temperature
+{TORQUE;TORQUE TO} {25;35;80} {FT-LBS;IN-LBS;NM} | both | none | - | ignored | how hard to turn a screw
+{ZINC PLATE;CHROME PLATE;ANODIZE} {.0002;.0005;.001}{ THICK; MIN;} | inch | none | - | ignored | how thick a coating is
+{MIL-STD-;MIL-A-;DIN ;ISO ;NAS }{130;8625;912;9001;1149} | both | none | - | ignored | a standard

@@ -65,7 +65,26 @@ class Paper(pen.Sheet):
         return [*self.shown(x1, y2), *self.shown(x2, y1)]
 
     # Lines
+    def strokes(self, points, width, dash):
+        """A dashed line as some programs write it: each dash is a line of its own, and nothing says that they belong together."""
+        marks = [float(n) for n in dash.split()]
+        i, left = 0, marks[0]
+        for (x1, y1), (x2, y2) in zip(points, points[1:]):
+            long, at = math.hypot(x2 - x1, y2 - y1), 0.0
+            while long - at > 1e-6:
+                end = min(long, at + left)
+                if i % 2 == 0:
+                    super().line(*(n for t in (at, end) for n in (x1 + (x2 - x1) * t / long, y1 + (y2 - y1) * t / long)), round(width, 2))
+                left -= end - at
+                if left < 1e-6:
+                    i, left = i + 1, marks[(i + 1) % len(marks)]
+                at = end
+
     def line(self, x1, y1, x2, y2, width=0.35, dash=""):
+        if dash and self.look["strokes"]:
+            self.strokes([(x1, y1), (x2, y2)], width, dash)
+            self.reaches((x1, y1), (x2, y2))
+            return
         super().line(x1, y1, x2, y2, round(width, 2), dash)
         self.reaches((x1, y1), (x2, y2))
 
@@ -74,13 +93,16 @@ class Paper(pen.Sheet):
         self.out.append(f"{way} f" if fill else f"{width:.2f} w [{dash}] 0 d {way} S")
         self.reaches(*points)
 
-    def ring(self, x, y, r, width, dash=""):
-        super().arc(x, y, r, width=round(width, 2), dash=dash)
+    def ring(self, x, y, r, width, dash="", start=0, end=360):
+        if dash and self.look["strokes"]:
+            self.strokes([(x + r * math.cos(math.radians(n)), y + r * math.sin(math.radians(n))) for n in range(start, end + 1, 3)], width, dash)
+        else:
+            super().arc(x, y, r, start, end, width=round(width, 2), dash=dash)
         self.reaches((x - r, y - r), (x + r, y + r))
 
-    def tip(self, x, y, angle):
+    def tip(self, x, y, angle, form=None):
         """An arrow whose tip is at (x, y) and points along `angle`."""
-        a, long, form = math.radians(angle), self.look["arrow"], self.look["arrows"]
+        a, long, form = math.radians(angle), self.look["arrow"], form or self.look["arrows"]
         if form == "slash":
             b, half = a + math.radians(45), long / 2
             self.path([(x - half * math.cos(b), y - half * math.sin(b)), (x + half * math.cos(b), y + half * math.sin(b))], 1.0)
@@ -132,12 +154,15 @@ class Paper(pen.Sheet):
         return min(xs), min(ys), max(xs), max(ys)
 
     # Labels
-    def is_size(self, words, value, kind, box, measures, line=None, count=1, turn=0):
-        """`measures`: the points or the round of the view that this size belongs to; `line`: the ends of its dimension line."""
+    def is_size(self, words, value, kind, box, measures, line=None, count=1, turn=0, broken=False, said=None, letter=""):
+        """`measures`: the points or the round of the view that this size belongs to; `line`: the ends of its dimension line; `broken`: a piece
+        of what it measures is not on the paper; `said`: another number stands there; `letter`: no number does."""
+        more = {name: n for name, n in (("broken", broken), ("letter", letter), ("drawn", said is not None and value)) if n}
+        value = None if letter else value if said is None else said
         self.labels["sizes"].append({
             "text": words, "value": value, "kind": kind, "count": count, "view": len(self.labels["views"]) - 1, "box": self.box_down(box),
-            "turn": turn, "line": line and [self.shown(*p) for p in line], "measures": measures})
+            "turn": turn, "line": line and [self.shown(*p) for p in line], "measures": measures, **more})
 
-    def is_other(self, kind, box, words=None, form=None):
-        """All that is no view and no size. `form`: which one of its kind it is."""
-        self.labels["others"].append({"kind": kind, "box": self.box_down(box), **({"form": form} if form else {}), **({"text": words} if words else {})})
+    def is_other(self, kind, box, words=None, form=None, means=None):
+        """All that is no view and no size. `form`: which one of its kind it is; `means`: what a sign without words says."""
+        self.labels["others"].append({"kind": kind, "box": self.box_down(box), **({"form": form} if form else {}), **({"text": words} if words else {}), **({"means": means} if means else {})})

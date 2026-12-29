@@ -171,11 +171,13 @@ jobs:
           mkdir "$RUNNER_TEMP/saved"
           python3 ../tools/roundtrip/test_saved.py "$RUNNER_TEMP/page" "$RUNNER_TEMP/saved"
   # The PDF reader and the importer that opens a PDF in SolidCraft (#166). It is in no release yet.
-  open:
+  # Three jobs side by side: `rust` has the tests of the code, `compare` the page's reader against the Rust reader, and
+  # `open` what SolidCraft does with the importer.
+  rust:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -188,18 +190,18 @@ jobs:
       - name: Clippy on the part that only the WebAssembly build has
         run: cargo clippy --locked --package pdf2sc-importer --lib --target wasm32-unknown-unknown -- -D warnings
       - run: cargo test --locked --workspace --all-features
-      - name: Install solidcraft-cli and wasm-tools, checked by their sums
-        run: sh plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
-      - name: Each third party part of the importer has its notice
-        run: python3 -I plugin/ci/notices.py plugin/importer pdf2sc-importer
-      - run: sh plugin/importer/package.sh target/pdf2sc-open
-      - run: solidcraft-cli plugin check target/pdf2sc-open
-      - name: SolidCraft opens drawings with it, and says why it does not open others
-        run: solidcraft-cli plugin test target/pdf2sc-open --require-cases
-      - name: The part of each drawing has the volume and the sizes that are known, or there is none and a reason
-        run: python3 plugin/importer/ci/test_import.py target/pdf2sc-open "$RUNNER_TEMP/import"
-      - name: Untidy made-up sheets, each part in each style, against the list of what is not right yet (#266)
-        run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/made-up"
+  compare:
+    needs: changes
+    if: needs.changes.outputs.text_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
+          rustup default 1.99.1
       - name: The same texts, lines and sizes as the page's own reader
         run: |
           sh web/build.sh "$RUNNER_TEMP/page"
@@ -214,6 +216,28 @@ jobs:
           python3 -I tests/doubts/make.py "$RUNNER_TEMP/doubts"
           python3 -I tests/doubts/make.py "$RUNNER_TEMP/doubt-styles" --styles
           node web/tests/sizes.mjs "$RUNNER_TEMP/page" target/release/examples/sizes "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
+  open:
+    needs: changes
+    if: needs.changes.outputs.text_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
+          rustup default 1.99.1
+      - name: Install solidcraft-cli and wasm-tools, checked by their sums
+        run: sh plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: Each third party part of the importer has its notice
+        run: python3 -I plugin/ci/notices.py plugin/importer pdf2sc-importer
+      - run: sh plugin/importer/package.sh target/pdf2sc-open
+      - run: solidcraft-cli plugin check target/pdf2sc-open
+      - name: SolidCraft opens drawings with it, and says why it does not open others
+        run: solidcraft-cli plugin test target/pdf2sc-open --require-cases
+      - name: The part of each drawing has the volume and the sizes that are known, or there is none and a reason
+        run: python3 plugin/importer/ci/test_import.py target/pdf2sc-open "$RUNNER_TEMP/import"
       # For a person who wants to try it in the window.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -223,6 +247,10 @@ jobs:
             !target/pdf2sc-open/tests/
           if-no-files-found: error
           retention-days: 30
+      # Last, because a change of the reader makes it red more often than the others.
+      # All pairs run once a day: made-up-sheets.yml.
+      - name: Untidy made-up sheets, each part once and each style once, against the list of what is not right yet (#266)
+        run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/made-up" --small
   # The same file on the other systems that people have (#130), with solidcraft-cli from its official release.
   systems:
     needs: pack
@@ -266,7 +294,7 @@ jobs:
   tested:
     # Also when the run is cancelled: a skipped job would count as passed. Not for a change of text: it packs nothing.
     if: ${{ always() && needs.changes.outputs.text_only != 'true' }}
-    needs: [changes, rules, pack, plugin, open, systems]
+    needs: [changes, rules, pack, plugin, rust, compare, open, systems]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -274,7 +302,7 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          if [ "$RESULTS" != "success success success success success success" ]; then
+          if [ "$RESULTS" != "success success success success success success success success" ]; then
             echo "::error::not all passed: $RESULTS"
             exit 1
           fi

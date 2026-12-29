@@ -78,11 +78,15 @@ STROKES = {"0": "00 20 24 04 00", "1": "03 14 10", "2": "04 24 22 02 00 20", "3"
            "6": "24 04 00 20 22 02", "7": "04 24 10", "8": "00 20 24 04 00 02 22", "9": "20 24 04 02 22"}
 
 
-def lettered(s, filled=False):
+def lettered(s, filled=False, but=None):
     """Every text of the sheet as lines, or as filled shapes, one for each letter. Letters that are no digits become a digit too: only
-    how they look counts here, not what they say."""
+    how they look counts here, not what they say. `but`: this one stays a text."""
+    plain = s.text
 
     def text(x, y, words, size=None, turn=0):
+        if words == but:
+            plain(x, y, words, size, turn)
+            return
         size = size or s.size
         s.last = (x, y, turn, s.wide(words, size))
         cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
@@ -100,12 +104,12 @@ def lettered(s, filled=False):
     return s
 
 
-def drawn(filled):
+def drawn(filled, but=None):
     kept = pen.Sheet.__init__
 
     def init(self, *a, **k):
         kept(self, *a, **k)
-        lettered(self, filled)
+        lettered(self, filled, but)
     pen.Sheet.__init__ = init
     try:
         return draw(METRIC, rows=[("DIMENSIONS IN", "MILLIMETERS"), ("SCALE", "1:1")])
@@ -118,6 +122,59 @@ def scan():
     s = pen.Sheet()
     s.frame([], title=False)
     s.out.append("q 760 0 0 510 41 42 cm BI /W 2 /H 2 /CS /G /BPC 8 /F /AHx ID f0e0e0f0> EI Q")
+    return s
+
+
+def note_as_lines():
+    """All sizes are texts, and a note is drawn as lines (#50)."""
+    s = draw(METRIC, rows=[("DIMENSIONS IN", "MILLIMETERS"), ("SCALE", "1:1")])
+    lettered(s).text(170, 130, "BREAK ALL EDGES 0.5")
+    return s
+
+
+def tolerance_as_lines():
+    """All sizes are texts, and behind the 100 stands something that is drawn as lines: its tolerance, for all that a reader knows (#50)."""
+    s = draw(METRIC, rows=[("DIMENSIONS IN", "MILLIMETERS"), ("SCALE", "1:1")])
+    lettered(s).text(326, 199, "205")
+    return s
+
+
+def bevel_against_lines():
+    """The angle of a bevel lies along its lines, and its lengths say 36.87 degrees. Its tolerance is drawn as lines (#50)."""
+    s = pen.Sheet(unit=pen.MM, size=11)
+    s.view(170, 260)
+    s.edge([(0, 0), (100, 0), (100, 45), (80, 60), (0, 60)], close=True)
+    s.across((0, 0), (100, 0), -64, "100", 100)
+    s.across((0, 0), (0, 60), 64, "60", 60)
+    s.across((80, 60), (100, 60), 60, "20", 20)
+    s.across((100, 60), (100, 45), 80, "15", 15)
+    s.corner(80, 60, -36.87, 0, 40, "37.3\u00b0", 37.3)
+    x, y = s.at(80, 60)
+    s.view(590, 260)
+    s.edge([(0, 0), (8, 0), (8, 60), (0, 60)], close=True)
+    s.edge([(0, 45), (8, 45)])
+    s.across((0, 60), (8, 60), 34, "8", 8)
+    s.frame([("TITLE", "BEVEL"), ("DIMENSIONS IN", "MILLIMETERS"), ("SCALE", "1:1"), ("PROJECTION", "THIRD ANGLE")])
+    lettered(s).text(x + 74, y - 22.5, "205")
+    return s
+
+
+def in_a_book():
+    """The drawing is one gray picture among real words, as on a page of a book (#50)."""
+    s = pen.Sheet()
+    s.text(250, 180, "FIG. 4. A PLATE WITH FOUR HOLES")
+    s.text(415, 40, "17")
+    s.line(60, 550, 782, 550)  # over the text, as books have it
+    s.out.append("q 360 0 0 260 240 210 cm BI /W 2 /H 2 /CS /G /BPC 8 /F /AHx ID f0e0e0f0> EI Q")
+    return s
+
+
+def number_alone():
+    """An outline without a size, and the number of the page (#50)."""
+    s = pen.Sheet()
+    s.view(240, 210)
+    s.edge([(0, 0), (100, 0), (100, 60), (0, 60)], close=True)
+    s.text(415, 40, "17")
     return s
 
 
@@ -171,10 +228,16 @@ SHEETS = {
     "letters-as-lines": (None, lambda: drawn(False)),
     "letters-as-shapes": (None, lambda: drawn(True)),
     "sizes-by-letters": (None, by_letters),
+    "one-size-among-lines": (None, lambda: drawn(False, "100")),
+    "bevel-against-lines": (None, bevel_against_lines),
+    "picture-in-a-book": (None, in_a_book),
+    "number-alone": (None, number_alone),
     # The usual ways to write a size: a point first, turned, limits above each other, fractions.
     "forms-decimal": (THIN, lambda: draw(THIN, DECIMAL, limits=True, rows=[("DIMENSIONS IN", "INCHES"), ("SCALE", "1:1")])),
     "forms-fractions": (THIN, lambda: draw(THIN, FRACTION, rows=[("DIMENSIONS IN", "INCHES"), ("SCALE", "1:1")])),
     "forms-on-its-side": (METRIC, on_its_side),
+    "forms-note-as-lines": (METRIC, note_as_lines),
+    "forms-tolerance-as-lines": (METRIC, tolerance_as_lines),
 }
 
 

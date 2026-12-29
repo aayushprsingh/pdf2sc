@@ -25,7 +25,7 @@
 - **That something looks centered or equal is nothing.** Without the word or the count it is a question, as before. **Changed later by the owner:** a single hole in the middle of its view, and equal rounds with one size, are [taken and marked](201-assumed.md) when nothing speaks against it.
 - **The look at the built part stays.** Each view is drawn again and compared, also the section, which is cut where the sheet cuts it.
 
-**No hidden lines.** Before, a part with a hole was refused when its sheet had no hidden lines. Now each hidden line of the built part has to lie where another view shows an edge or the side of a round. A hole that is seen from above has its walls there; the floor of a blind hole has to stand in a section. When only some of the views lack hidden lines, one that is missing still means that the part is another one, and nothing is built.
+**No hidden lines.** Before, a part with a hole was refused when its sheet had no hidden lines. Now each hidden line of the built part has to lie where another view shows an edge or the side of a round. A hole that is seen from above has its walls there; the floor of a blind hole has to stand in a section. When only some of the views lack hidden lines, one that is missing still means that the part is another one, and nothing is built. **Changed by [201](201-assumed.md#what-the-look-at-the-finished-part-lets-pass):** a view without any hidden line is taken when another view shows each edge that it lacks, and the report names it. A view that has some still has to have them all.
 
 **What can still go wrong.** A sheet without hidden lines can leave out a thing that no view shows, and nobody can see that from the sheet. So the line under "Assumed" says it.
 

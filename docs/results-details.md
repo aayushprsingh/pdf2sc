@@ -151,6 +151,7 @@ What is different from the first pass:
 
 - **One part came out as another part, without a word.** The likely cause is known and not mended, see [results.md](results.md#what-may-still-go-wrong).
 - **115 of 221477 sizes were wrong or joined to another line and still offered as fitting**, about 1 in 1900. In the first pass it was 10 of 49138, about 1 in 4900, on fewer kinds of files.
+  One cause was found with made-up sheets (#78): a number between two equally long places on one line, of which only one has a number. On 2800 crowded made-up sheets, 3 of 29852 sizes that were offered as fitting stood at the wrong line, all for this cause. Now none of 29827 does, and 22 right ones ask for a look. Whether it explains all 115 is not known: the private parts were not read again.
 - The last row is the fairest score: what is set aside was fixed by the rule before the first sheet, and no reader or program was changed because of these files. The other files that are set aside had been read once before, by older programs.
 - **The files are not independent.** More than twenty seem to hold the same assembly, going by their names and counts of bodies. Of the 14125 drawings, 8440 differ in their faces and sizes.
 - 8298 of the 22423 sheets tried gave no drawing: for 6658 the ten minutes of their file were over (30 files), 1296 have no size that a view can carry, 214 have a flat face whose direction SolidCraft does not give, and 130 have rarer reasons.

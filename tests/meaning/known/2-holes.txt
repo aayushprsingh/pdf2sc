@@ -1,0 +1,184 @@
+# Holes with words that the reader does not know as part of a size. The text is no size of its own: only when a line of the drawing carries it is its number used, and then with a mark.
+
+== A counterbore in words
+why: The sign is read, the words CBORE, C'BORE and COUNTERBORE are not, and the reader does not say diameter, depth or counterbore.
+repair: words.rs: BORED takes the words for the signs too, before and behind the number.
+marked | inch | 7/16 C'BORE ¦ 5/8 CBORE ¦ .438 c'bore ¦ .438 C'BORE ¦ 5/8 c'bore ¦ 0.750 CBORE ¦ 7/16 COUNTERBORE ¦ 0.750 c'bore ¦ .500 C'BORE
+marked | inch | .500 CBORE ¦ .500 COUNTERBORE
+marked | mm | 20 C'BORE ¦ 11 c'bore ¦ 15 COUNTERBORE ¦ 11 CBORE ¦ 18.0 C'BORE ¦ 9.5 c'bore ¦ 20 COUNTERBORE ¦ 15 CBORE ¦ 15 c'bore ¦ 9.5 CBORE
+asked | inch | CBORE Ø1.125 X .50 DP ¦ COUNTERBORE 7/16 X .50 DP ¦ C’BORE Ø7/16, .25 DP ¦ C'BORE Ø5/8 3/8 DP ¦ CBORE 1.125 .50 DP
+asked | inch | COUNTERBORE Ø.500 X .750 DEEP ¦ C’BORE .438 X .750 DEEP ¦ C'BORE 0.750, 1/2 DEEP ¦ CBORE Ø.500 1/2 DEEP
+asked | inch | COUNTERBORE 0.750 .25 DEEP ¦ C’BORE Ø7/16 X .25 DP ¦ C'BORE Ø.500, .50 DP ¦ CBORE .500, .50 DP ¦ COUNTERBORE Ø1.125 1/2 DP
+asked | inch | C’BORE 7/16 .750 DP ¦ C'BORE .500 X 1/2 DEEP ¦ CBORE Ø5/8, 0.375 DEEP ¦ COUNTERBORE 7/16, 0.375 DEEP ¦ C’BORE Ø5/8 0.375 DEEP
+asked | inch | C'BORE Ø7/16 X .750 DP ¦ C'BORE 7/16 DIA X .50 DEEP ¦ cbore .500 DIA X .750 DP ¦ CBORE 0.750 DIA X 1/2 DP
+asked | inch | C'BORE 7/16 DIA X 1.00 DP ¦ cbore .500 DIA X .50 DEEP ¦ CBORE 0.750 DIA X 0.375 DEEP ¦ C'BORE 0.750 DIA X 1.00 DEEP
+asked | inch | cbore .438 DIA X .50 DP ¦ CBORE 5/8 DIA X 1.00 DP ¦ C'BORE 5/8 DIA X 1.00 DP ¦ cbore 5/8 DIA X 0.375 DEEP
+asked | inch | CBORE .438 DIA X .50 DEEP ¦ C'BORE 0.750 DIA X .50 DEEP ¦ cbore 0.750 DIA X .750 DP ¦ CBORE 0.750 DIA X 1.00 DP
+asked | inch | C'BORE 1.125 DIA X .750 DP ¦ cbore 7/16 DIA X .50 DEEP ¦ CBORE 1.125 DIA X 1/2 DEEP ¦ 7/16 CBORE, 3/8 DP ¦ 7/16 C'BORE 0.375 DEEP
+asked | inch | 0.750 CBORE 1.00 DP ¦ 7/16 C'BORE X 3/8 DP ¦ 7/16 CBORE X 1.00 DEEP ¦ .500 C'BORE, .25 DP ¦ 7/16 CBORE, .50 DEEP
+asked | inch | .500 C'BORE 1.00 DP ¦ 5/8 CBORE .25 DEEP ¦ 1.125 C'BORE X 0.375 DEEP ¦ 5/8 CBORE X 1/2 DP ¦ 0.750 C'BORE, 0.375 DEEP
+asked | inch | 7/16 CBORE, .750 DP ¦ 7/16 C'BORE 3/8 DEEP ¦ .500 CBORE 1/2 DP ¦ .438 C'BORE X 1.00 DP ¦ 5/8 CBORE X 1/2 DEEP
+asked | inch | 0.750 C'BORE, .50 DP ¦ .438 CBORE, .50 DEEP ¦ .438 C'BORE .25 DP ¦ C'BORE Ø.500 X .25 DEEP ¦ CBORE Ø.500 X .25 DEEP
+asked | inch | .500 C'BORE .25 DP ¦ C'BORE .500 ¦ C’BORE .500
+asked | mm | COUNTERBORE Ø9.5, 4.5 DP ¦ C’BORE 11 6,5 DEEP ¦ C'BORE 9.5, 10 DEEP ¦ CBORE Ø15 X 6 DEEP ¦ COUNTERBORE 14,5, 4.5 DP
+asked | mm | C’BORE Ø15 X 6 DP ¦ C'BORE Ø14,5 15 DEEP ¦ CBORE 20 X 10 DEEP ¦ COUNTERBORE Ø14,5 10 DP ¦ C’BORE 9.5 X 6,5 DP ¦ C'BORE 20 6 DEEP
+asked | mm | CBORE Ø14,5, 6,5 DEEP ¦ COUNTERBORE 14,5 12 DP ¦ C’BORE Ø11, 12 DP ¦ C'BORE Ø18.0 X 6 DP ¦ CBORE 18.0, 15 DEEP
+asked | mm | COUNTERBORE Ø15 X 6,5 DEEP ¦ C’BORE 20, 6,5 DP ¦ C'BORE 18.0 X 10 DP ¦ CBORE Ø15 10 DEEP ¦ cbore 18.0 DIA X 6 DEEP
+asked | mm | C'BORE 15 DIA X 10 DP ¦ CBORE 15 DIA X 10 DP ¦ cbore 20 DIA X 6,5 DP ¦ C'BORE 11 DIA X 6,5 DEEP ¦ CBORE 11 DIA X 4.5 DEEP
+asked | mm | cbore 15 DIA X 6,5 DEEP ¦ C'BORE 14,5 DIA X 6,5 DP ¦ CBORE 20 DIA X 6 DP ¦ cbore 18.0 DIA X 10 DP ¦ C'BORE 15 DIA X 15 DEEP
+asked | mm | CBORE 9.5 DIA X 15 DEEP ¦ cbore 14,5 DIA X 15 DEEP ¦ C'BORE 9.5 DIA X 6 DP ¦ CBORE 9.5 DIA X 10 DP ¦ cbore 9.5 DIA X 15 DP
+asked | mm | C'BORE 14,5 DIA X 6 DEEP ¦ CBORE 20 DIA X 15 DEEP ¦ 20 C'BORE X 12 DEEP ¦ 15 CBORE 4.5 DEEP ¦ 14,5 C'BORE 12 DP
+asked | mm | 15 CBORE, 15 DEEP ¦ 9.5 C'BORE, 10 DP ¦ 18.0 CBORE X 6,5 DEEP ¦ 9.5 C'BORE X 15 DP ¦ 15 CBORE 6,5 DP ¦ 15 C'BORE 12 DEEP
+asked | mm | 11 CBORE, 4.5 DP ¦ 20 C'BORE, 4.5 DEEP ¦ 11 CBORE X 10 DP ¦ 14,5 C'BORE X 12 DEEP ¦ 18.0 CBORE 12 DEEP ¦ 15 C'BORE 10 DP
+asked | mm | 14,5 CBORE, 10 DEEP ¦ 9.5 C'BORE, 15 DP ¦ 15 CBORE X 10 DEEP ¦ 20 C'BORE X 10 DP ¦ 11 CBORE 6,5 DP
+
+== A hole and its counterbore in one text
+why: Ø13/64 THRU ⌴ Ø7/16 ↧1/2 is the usual order of a callout from CAD. Each part is read when it is a text of its own.
+repair: words.rs (parts): cut the text at the sign or the word of a bore, and read each part.
+asked | inch | Ø13/64 THRU ⌴ Ø7/16 ↧1/2 ¦ Ø.250 THRU, ⌴ Ø1.125 ↧0.375 ¦ Ø.406 THRU ⌴Ø1.125 ↧.750 ¦ Ø9/32 THRU, ⌴Ø5/8 ↧.750
+asked | inch | Ø9/32 THRU ⌴ Ø.438 ↧.50 ¦ Ø0.332 THRU, ⌴ Ø5/8 ↧3/8 ¦ Ø1/4 THRU ⌴Ø.438 ↧1.00 ¦ Ø0.332 THRU, ⌴Ø5/8 ↧0.375 ¦ Ø0.332 THRU ⌴ Ø5/8 ↧.25
+asked | inch | Ø.201 THRU, ⌴ Ø0.750 ↧3/8 ¦ Ø.250 THRU ⌴Ø5/8 ↧.25 ¦ Ø.250 THRU, ⌴Ø.500 ↧0.375 ¦ Ø.406 THRU CBORE Ø1.125 X 1.00 DEEP
+asked | inch | Ø.266 THRU, CBORE Ø5/8 X 1/2 DEEP ¦ Ø9/32 THRU C'BORE Ø0.750 X 3/8 DEEP ¦ Ø.250 THRU, C'BORE Ø.438 X .750 DEEP
+asked | inch | Ø.201 THRU CBORE Ø5/8 X .750 DP ¦ Ø.201 THRU, CBORE Ø0.750 X 0.375 DP ¦ Ø.266 THRU C'BORE Ø1.125 X .25 DP
+asked | inch | Ø.201 THRU, C'BORE Ø7/16 X 3/8 DP ¦ Ø.201 THRU CBORE Ø0.750 X 1/2 DEEP ¦ Ø1/4 THRU, CBORE Ø5/8 X .25 DEEP
+asked | inch | Ø.266 THRU C'BORE Ø1.125 X .25 DEEP ¦ Ø.250 THRU, C'BORE Ø0.750 X .25 DEEP ¦ Ø.406 THRU CBORE Ø7/16 X 0.375 DP
+asked | inch | Ø1/4 THRU, CBORE Ø.500 X 1/2 DP ¦ Ø0.332 THRU C'BORE Ø.438 X .750 DP ¦ Ø.406 THRU, C'BORE Ø5/8 X 0.375 DP
+asked | inch | Ø.201 THRU CBORE Ø0.750 X 1.00 DEEP ¦ Ø9/32 THRU, CBORE Ø.438 X 1/2 DEEP ¦ Ø9/32 THRU C'BORE Ø0.750 X .25 DEEP
+asked | inch | Ø.250 THRU, C'BORE Ø.438 X .50 DEEP ¦ Ø.266 THRU ⌴Ø.438 ↧.25 ¦ Ø.266 THRU CBORE Ø.438 X .25 DP
+asked | mm | Ø6.6 THRU ⌴ Ø14,5 ↧6 ¦ Ø3.3 THRU, ⌴ Ø9.5 ↧10 ¦ Ø5.5 THRU ⌴Ø11 ↧6,5 ¦ Ø4.5 THRU, ⌴Ø18.0 ↧12 ¦ Ø8.4 THRU ⌴ Ø18.0 ↧4.5
+asked | mm | Ø8.4 THRU, ⌴ Ø15 ↧6,5 ¦ Ø6.0 THRU ⌴Ø11 ↧12 ¦ Ø8.4 THRU, ⌴Ø20 ↧10 ¦ Ø6.0 THRU ⌴ Ø18.0 ↧12 ¦ Ø6.0 THRU, ⌴ Ø14,5 ↧6,5
+asked | mm | Ø3.3 THRU ⌴Ø9.5 ↧6 ¦ Ø4,2 THRU, ⌴Ø15 ↧4.5 ¦ Ø3.3 THRU CBORE Ø20 X 4.5 DEEP ¦ Ø4.5 THRU, C'BORE Ø20 X 15 DEEP
+asked | mm | Ø6.6 THRU C'BORE Ø9.5 X 10 DP ¦ Ø3.3 THRU, CBORE Ø20 X 6 DEEP ¦ Ø6.0 THRU CBORE Ø15 X 6 DP ¦ Ø4,2 THRU, C'BORE Ø15 X 6,5 DP
+asked | mm | Ø6.0 THRU C'BORE Ø9.5 X 6 DEEP ¦ Ø4.5 THRU, CBORE Ø18.0 X 10 DP ¦ Ø8.4 THRU CBORE Ø11 X 6,5 DEEP
+asked | mm | Ø8.4 THRU, C'BORE Ø11 X 4.5 DEEP ¦ Ø3.3 THRU C'BORE Ø14,5 X 6 DP ¦ Ø5.5 THRU, CBORE Ø20 X 6,5 DEEP ¦ Ø3.3 THRU CBORE Ø11 X 6 DP
+asked | mm | Ø5.5 THRU, C'BORE Ø9.5 X 12 DP ¦ Ø4.5 THRU C'BORE Ø20 X 15 DEEP ¦ Ø3.3 THRU, CBORE Ø14,5 X 6 DP ¦ Ø4,2 THRU CBORE Ø14,5 X 4.5 DEEP
+asked | mm | Ø5.5 THRU, C'BORE Ø20 X 4.5 DEEP ¦ Ø4.5 THRU C'BORE Ø15 X 6,5 DP ¦ Ø6.6 THRU, CBORE Ø11 X 4.5 DEEP
+
+== A countersink in words, or with its angle
+why: ⌵ Ø.500 X 82° has its angle in the pattern for a chamfer only, and CSK, CSINK, C'SINK, COUNTERSINK and SENKUNG are no words for a hole.
+repair: words.rs: BORED takes the words, and bored reads X 82° or 82° X as its angle.
+marked | inch | ⌵ Ø.500 x100° ¦ ⌵Ø7/16X120° ¦ ⌵Ø7/16 X100° ¦ ⌵ Ø.438 X120° ¦ ⌵Ø5/8× 100° ¦ ⌵Ø7/16 × 120° ¦ ⌵ Ø7/16 × 100° ¦ ⌵Ø7/16 x 90°
+marked | inch | ⌵ Ø.438 x 82° ¦ ⌵Ø.500 X 120° ¦ ⌵ Ø5/8 X 100° ¦ ⌵Ø7/16×120° ¦ ⌵ Ø5/8×90° ¦ ⌵Ø.500 ×90° ¦ CSINK .438 X 120° ¦ CSK 5/8 X 100°
+marked | inch | csk Ø5/8 X 100° ¦ COUNTERSINK Ø.500 X 90° ¦ CSINK Ø7/16 X 90° ¦ CSK Ø7/16 X 82° ¦ csk 7/16 X 90° ¦ COUNTERSINK .500 X 100°
+marked | inch | CSINK 7/16 X 100° ¦ CSK 1.125 X 100° ¦ csk Ø1.125 X 82° ¦ COUNTERSINK Ø0.750 X 90° ¦ CSINK Ø0.750 X 82° ¦ CSK Ø1.125 X 100°
+marked | inch | csk .500 X 100° ¦ COUNTERSINK 5/8 X 90° ¦ CSK 82° X .438 ¦ COUNTERSINK 90° X .438 ¦ CSK 90° TO 1.125 ¦ COUNTERSINK 120° TO 7/16
+marked | inch | CSK 90° 7/16 ¦ COUNTERSINK 82° .438 ¦ CSK 82° X Ø1.125 ¦ COUNTERSINK 120° X Ø1.125 ¦ CSK 120° TO Ø.500 ¦ COUNTERSINK 90° TO Ø7/16
+marked | inch | CSK 100° Ø7/16 ¦ COUNTERSINK 90° Ø1.125 ¦ CSK 120° X 1.125 ¦ COUNTERSINK 90° X 1.125 ¦ CSK 120° TO 5/8 ¦ COUNTERSINK 82° TO 1.125
+marked | inch | CSK 120° 7/16 ¦ COUNTERSINK 100° 5/8 ¦ CSK 100° X Ø7/16 ¦ COUNTERSINK 100° X Ø5/8 ¦ 100° CSK .500 DIA ¦ 100° C'SINK 0.750 DIA
+marked | inch | 120° CSK X 5/8 DIA ¦ 90° C'SINK X 0.750 DIA ¦ 120° CSK TO .500 DIA ¦ 100° C'SINK TO .438 DIA ¦ 90° CSK .500 DIA
+marked | inch | 82° C'SINK 0.750 DIA ¦ 90° CSK X 0.750 DIA ¦ 90° C'SINK X 5/8 DIA ¦ 120° CSK TO 5/8 DIA ¦ 90° C'SINK TO 7/16 DIA
+marked | inch | 100° CSK 1.125 DIA ¦ 90° C'SINK .438 DIA ¦ 100° CSK X .438 DIA ¦ 90° C'SINK X .438 DIA ¦ 82° CSK TO 7/16 DIA ¦ CSK Ø.500 X 82°
+marked | inch | CSK .500 DIA X 82° ¦ CSK 82° X .500 ¦ 82° CSK TO .500 DIA ¦ ⌵Ø.500 X 82°
+marked | mm | ⌵ Ø9.5 X 120° ¦ ⌵Ø9.5 x82° ¦ ⌵ Ø20 ×82° ¦ ⌵Ø15 X120° ¦ ⌵ Ø14,5 x82° ¦ ⌵Ø9.5 × 100° ¦ ⌵ Ø20 X82° ¦ ⌵Ø18.0 x 82° ¦ ⌵ Ø14,5×90°
+marked | mm | ⌵ Ø18.0 × 100° ¦ ⌵Ø20 X 90° ¦ ⌵ Ø14,5x100° ¦ CSK Ø20 X 90° ¦ COUNTERSINK Ø15 X 120° ¦ CSINK 9.5 X 100° ¦ csk 18.0 X 82°
+marked | mm | CSK 20 X 82° ¦ COUNTERSINK 9.5 X 100° ¦ CSINK Ø15 X 82° ¦ csk Ø14,5 X 100° ¦ CSK Ø14,5 X 120° ¦ COUNTERSINK Ø9.5 X 120°
+marked | mm | csk 14,5 X 82° ¦ CSK 15 X 90° ¦ COUNTERSINK 9.5 X 82° ¦ CSINK Ø14,5 X 90° ¦ csk Ø18.0 X 90° ¦ COUNTERSINK 82° 11 ¦ CSK 82° 18.0
+marked | mm | COUNTERSINK 90° TO 11 ¦ CSK 82° TO 15 ¦ COUNTERSINK 82° X 14,5 ¦ CSK 82° X 15 ¦ COUNTERSINK 100° Ø11 ¦ CSK 82° Ø15
+marked | mm | COUNTERSINK 90° TO Ø11 ¦ CSK 120° TO Ø18.0 ¦ COUNTERSINK 90° X Ø9.5 ¦ CSK 82° X Ø15 ¦ COUNTERSINK 82° 18.0 ¦ CSK 120° 9.5
+marked | mm | COUNTERSINK 90° TO 18.0 ¦ CSK 100° TO 15 ¦ COUNTERSINK 100° X 20 ¦ CSK 100° X 14,5 ¦ COUNTERSINK 90° Ø18.0 ¦ CSK 120° Ø11
+marked | mm | 90° CSK X 9.5 DIA ¦ 82° C'SINK 18.0 DIA ¦ 120° CSK 11 DIA ¦ 90° C'SINK TO 9.5 DIA ¦ 120° CSK TO 20 DIA ¦ 120° C'SINK X 15 DIA
+marked | mm | 90° CSK X 15 DIA ¦ 100° C'SINK 18.0 DIA ¦ 90° CSK 20 DIA ¦ 100° C'SINK TO 14,5 DIA ¦ 82° CSK TO 14,5 DIA ¦ 90° C'SINK X 14,5 DIA
+marked | mm | 120° CSK X 18.0 DIA ¦ 82° CSK 14,5 DIA ¦ 90° C'SINK TO 14,5 DIA ¦ 90° CSK TO 15 DIA ¦ 120° C'SINK X 14,5 DIA ¦ ⌵Ø12 X 90°
+marked | mm | COUNTERSINK 90° Ø12 ¦ SENKUNG 90° Ø12
+asked | inch | ⌵ Ø.438X90° ¦ ⌵ Ø0.750× 82° ¦ ⌵Ø0.750x 100° ¦ ⌵ Ø.438x 90° ¦ ⌵Ø1.125X 90° ¦ ⌵ Ø.438X 82° ¦ C'SINK 0.750 X 82°
+asked | inch | C'SINK Ø7/16 X 120° ¦ C'SINK 5/8 X 90°
+asked | mm | ⌵ Ø15× 100° ¦ ⌵Ø9.5X 90° ¦ ⌵ Ø20x 100° ¦ ⌵Ø20×90° ¦ ⌵ Ø20X 82° ¦ ⌵Ø11x82° ¦ ⌵Ø18.0X82° ¦ ⌵Ø9.5× 90° ¦ C'SINK 14,5 X 90°
+asked | mm | C'SINK Ø9.5 X 100° ¦ C'SINK 18.0 X 120° ¦ C'SINK Ø20 X 82°
+
+== A hole and its countersink in one text
+why: As with a counterbore.
+repair: words.rs (parts): cut the text at the sign or the word.
+marked | inch | Ø.406 THRU, ⌵Ø1.125 X 82° ¦ Ø.201 THRU ⌵Ø.438 X 82° ¦ Ø13/64 THRU, ⌵ Ø.500 X 100° ¦ Ø.406 THRU ⌵ Ø.500 X 82°
+marked | inch | Ø13/64 THRU, ⌵Ø1.125 X 82° ¦ Ø.406 THRU ⌵Ø1.125 X 82° ¦ Ø13/64 THRU, ⌵ Ø7/16 X 90° ¦ Ø.250 THRU ⌵ Ø5/8 X 100°
+marked | inch | Ø9/32 THRU, ⌵Ø0.750 X 120° ¦ Ø9/32 THRU ⌵Ø0.750 X 90° ¦ Ø.266 THRU, ⌵ Ø1.125 X 82° ¦ Ø0.332 THRU ⌵ Ø7/16 X 100°
+marked | inch | Ø.266 THRU ⌵Ø.500 X 82°
+marked | mm | Ø6.0 THRU, ⌵ Ø20 X 82° ¦ Ø3.3 THRU ⌵ Ø11 X 82° ¦ Ø4,2 THRU, ⌵Ø15 X 120° ¦ Ø8.4 THRU ⌵Ø15 X 82° ¦ Ø6.6 THRU, ⌵ Ø11 X 90°
+marked | mm | Ø6.0 THRU ⌵ Ø20 X 120° ¦ Ø6.6 THRU, ⌵Ø14,5 X 120° ¦ Ø6.6 THRU ⌵Ø9.5 X 82° ¦ Ø4,2 THRU, ⌵ Ø15 X 120° ¦ Ø4.5 THRU ⌵ Ø20 X 90°
+marked | mm | Ø6.0 THRU, ⌵Ø18.0 X 90° ¦ Ø4.5 THRU ⌵Ø9.5 X 100°
+
+== A spotface
+why: SF, SFACE, S'FACE and SPOTFACE say a diameter that is cut only until it is flat.
+repair: words.rs: BORED takes these words; it is a kind of counterbore without a depth.
+marked | inch | SF Ø7/16 ¦ SPOTFACE .438 ¦ SFACE Ø0.750 ¦ SF 0.750 ¦ SPOTFACE Ø0.750 ¦ SFACE 5/8 ¦ SF Ø.500 ¦ SPOTFACE 5/8 ¦ SF 7/16
+marked | inch | SPOTFACE Ø.438 ¦ SFACE 0.750 ¦ SFACE Ø7/16 ¦ 5/8 DIA SPOTFACE ¦ .500 DIA S'FACE ¦ 0.750 DIA S'FACE ¦ 1.125 DIA SPOTFACE
+marked | inch | SPOTFACE 1.00 DIA ¦ SF Ø.750
+marked | mm | SF 20 ¦ SFACE Ø18.0 ¦ SPOTFACE 20 ¦ SF Ø15 ¦ SFACE 14,5 ¦ SPOTFACE Ø11 ¦ SF 18.0 ¦ SFACE Ø15 ¦ SFACE 15 ¦ SPOTFACE Ø15
+marked | mm | SFACE Ø14,5 ¦ SPOTFACE 18.0 ¦ 14,5 DIA SPOTFACE ¦ 11 DIA S'FACE ¦ 11 DIA SPOTFACE ¦ 20 DIA S'FACE
+asked | inch | S'FACE Ø.438 ¦ S'FACE 1.125 ¦ S'FACE Ø5/8 ¦ S'FACE .500 ¦ S'FACE Ø1.00
+asked | mm | S'FACE 20 ¦ S'FACE Ø15 ¦ S'FACE 14,5 ¦ S'FACE Ø9.5
+
+== A bore in words below its hole
+why: The two texts are joined to one note, and the bore is not read. With the sign it is, see the marks.
+repair: words.rs: BORED takes the words.
+marked | inch | Ø.250 THRU // below CBORE Ø5/8 X 1/2 DEEP ¦ Ø1/4 THRU // below C'BORE Ø5/8 X 0.375 DEEP
+marked | inch | Ø.406 THRU // below CBORE Ø.500 X 1.00 DEEP ¦ Ø13/64 THRU // below C'BORE Ø0.750 X 1.00 DEEP
+marked | inch | Ø1/4 THRU // below CBORE Ø.500 X .50 DEEP ¦ Ø.406 THRU // below C'BORE Ø0.750 X 1/2 DEEP
+marked | mm | Ø5.5 THRU // below C'BORE Ø11 X 6,5 DEEP ¦ Ø8.4 THRU // below CBORE Ø20 X 6 DEEP ¦ Ø6.0 THRU // below C'BORE Ø9.5 X 10 DEEP
+marked | mm | Ø4,2 THRU // below CBORE Ø11 X 12 DEEP ¦ Ø6.6 THRU // below C'BORE Ø15 X 6 DEEP ¦ Ø3.3 THRU // below CBORE Ø20 X 4.5 DEEP
+
+== THROUGH, DURCH, THRU in front or in brackets
+why: Only THRU and THRU ALL behind the number are known. THROUGH in full is the most usual form of it in old drawings.
+repair: measure.rs: BEHIND takes THROUGH, THRU. and DURCH, in brackets too; SIZE takes them in front.
+marked | inch | Ø.500 ±.010 THROUGH ¦ Ø2-3/8 ±.002 THROUGH ¦ Ø1/4 ±.010 THROUGH ¦ Ø 0.332 THRU. ¦ Ø.201 THRU. ¦ Ø 13/64 THROUGH ¦ Ø.266 THROUGH
+marked | inch | Ø .406 THRU. ¦ Ø.266 THRU. ¦ Ø 1/4 THROUGH ¦ Ø13/64 THROUGH ¦ Ø0.332 -  THRU ALL ¦ Ø.266 -  THRU ¦ Ø.201 -  THRU ALL
+marked | inch | Ø0.332 -  THRU ¦ Ø13/64 -  THRU ALL ¦ Ø1/4 -  THRU ¦ Ø13/64 (THRU ALL) ¦ Ø9/32 (thru) ¦ Ø1/4 (thru) ¦ Ø13/64 (THRU)
+marked | inch | Ø1/4 (THRU ALL) ¦ Ø.201 (thru) ¦ Ø.201 (THRU) ¦ THRU Ø13/64 ¦ THROUGH Ø.406 ¦ THRU Ø0.332 ¦ THROUGH Ø.201 ¦ THRU Ø.266
+marked | inch | 0.332 DIA THROUGH ¦ 9/32DIA THROUGH ¦ .250 DIA THROUGH ¦ 8X Ø .250 THROUGH ¦ 12X Ø.201 THROUGH ¦ 4X Ø .250 THROUGH
+marked | inch | 2X Ø.266 THROUGH ¦ 4X Ø9/32 THROUGH ¦ Ø9/32 THROUGH 8X ¦ Ø.250 THROUGH 3 PLCS ¦ Ø0.332 THROUGH 2 PLACES ¦ Ø9/32 THROUGH 4 HOLES
+marked | inch | Ø9/32 THROUGH 10X ¦ Ø0.332 THROUGH 8 PLCS ¦ Ø13/64 THROUGH 3 PLACES ¦ Ø9/32 THROUGH 6 HOLES ¦ Ø.201 THROUGH 12X
+marked | inch | Ø0.332 THROUGH 12 PLCS ¦ 3 HOLES Ø9/32 THROUGH ¦ 3 HOLES Ø.266 THROUGH ¦ 12 HOLES Ø1/4 THROUGH ¦ Ø.250 (THRU)
+marked | mm | Ø12,5 ±0.05 THROUGH ¦ Ø40 ±0.05 THROUGH ¦ Ø31.75 ±0.2 THROUGH ¦ Ø5.5 THROUGH ¦ Ø 4.5 THROUGH ¦ Ø4.5 THRU. ¦ Ø 8.4 THRU.
+marked | mm | Ø6.6 THROUGH ¦ Ø8.4 THRU. ¦ Ø 6.6 THRU. ¦ Ø6.6 -  THRU ¦ Ø4,2 -  THRU ALL ¦ Ø4.5 -  THRU ¦ Ø6.0 -  THRU ALL ¦ Ø8.4 -  THRU ALL
+marked | mm | Ø4.5 (THRU ALL) ¦ Ø6.6 (thru) ¦ Ø4,2 (THRU) ¦ Ø4,2 (THRU ALL) ¦ Ø8.4 (thru) ¦ Ø4.5 (THRU) ¦ Ø8.4 (THRU ALL) ¦ Ø6.0 (thru)
+marked | mm | THRU Ø8.4 ¦ THROUGH Ø6.0 ¦ THRU Ø6.6 ¦ THROUGH Ø4.5 ¦ THROUGH Ø8.4 ¦ 3.3 DIA THROUGH ¦ 8.4 DIA THROUGH ¦ 4.5 DIA THROUGH
+marked | mm | 3X Ø4.5 THROUGH ¦ 10X Ø 5.5 THROUGH ¦ 3X Ø3.3 THROUGH ¦ 6X Ø 8.4 THROUGH ¦ 2X Ø6.6 THROUGH ¦ 8X Ø 4,2 THROUGH
+marked | mm | Ø6.6 THROUGH 6 HOLES ¦ Ø4.5 THROUGH 6X ¦ Ø3.3 THROUGH 2 PLCS ¦ Ø6.0 THROUGH 6 PLACES ¦ Ø6.0 THROUGH 8 HOLES ¦ Ø8.4 THROUGH 4X
+marked | mm | Ø8.4 THROUGH 3 PLCS ¦ Ø8.4 THROUGH 10 PLACES ¦ Ø5.5 THROUGH 8 HOLES ¦ Ø3.3 THROUGH 8X ¦ 10 HOLES Ø4.5 THROUGH
+marked | mm | 4 HOLES Ø3.3 THROUGH ¦ 12 HOLES Ø3.3 THROUGH ¦ THRU Ø6 ¦ Ø6 DURCH ¦ Ø6 THROUGH ¦ Ø6 THRU. ¦ Ø12 THRU ±0.05
+asked | inch | 0.332DIA THROUGH
+asked | mm | 6.0DIA THROUGH ¦ 4.5DIA THROUGH
+
+== A depth in another order
+why: DEEP, DP, DEPTH and TIEF are known behind their number only, without a comma, a count or a tolerance behind it.
+repair: words.rs: DEPTH takes the word in front, the comma, TIEF, and a tolerance and a count behind.
+marked | inch | Ø.250, DEEP .50 ¦ Ø.406 X DEEP .750 ¦ Ø.406, DP 3/8 ¦ Ø9/32 X DP .750 ¦ Ø.406, DEPTH .50 ¦ Ø.406 X DEPTH 1/2 ¦ Ø0.332, DEEP 1.00
+marked | inch | Ø13/64 X DEEP .25 ¦ Ø.266, DP .50 ¦ Ø13/64 X DP 1/2 ¦ Ø.250, DEPTH 3/8 ¦ Ø13/64 X DEPTH .50 ¦ Ø0.332, DEEP 1/2
+marked | inch | Ø.201 X DEEP 0.375 ¦ Ø.266, DP 1/2 ¦ Ø.266 X DP 1.00 ¦ Ø0.332, DEPTH 0.375 ¦ Ø.406 X DEPTH .50 ¦ Ø1/4 X .50 DEEP 3 HOLES
+marked | inch | Ø.266 X 1.00 DP 2 PLCS ¦ Ø13/64 X 3/8 DEEP 2 PLCS ¦ Ø.266 X 1.00 DP 8X ¦ Ø1/4 X .750 DEEP 12X ¦ Ø1/4 X 1.00 DP 2 HOLES
+marked | inch | Ø1/4 X .50 DEEP 8 HOLES ¦ Ø1/4 X .25 DP 8 PLCS ¦ Ø.266 X 1.00 DEEP 10 PLCS ¦ Ø.406 X 1.00 DP 3X ¦ Ø.201 X 1/2 DEEP 10X
+marked | inch | Ø.201 X .750 DP 2 HOLES ¦ Ø.250 X 1/2 DEEP 8 HOLES ¦ Ø.406 X .50 DP 10 PLCS ¦ Ø13/64 X .25 DEEP 4 PLCS ¦ Ø0.332 X 3/8 DP 4X
+marked | inch | Ø9/32 X 3/8 DEEP 4X ¦ Ø.406 X 0.375 DP 3 HOLES ¦ Ø9/32 ↧1.00± .001 ¦ Ø.406 ↧.750 ±.010 ¦ Ø1/4 ↧1.00±.001 ¦ Ø1/4 ↧.50 ± .001
+marked | inch | Ø0.332 ↧.50± .002 ¦ Ø.406 ↧3/8 ±.005 ¦ Ø.201 ↧.50±.005 ¦ Ø.250 ↧0.375 ± .010 ¦ Ø.201 ↧.50± .001 ¦ Ø1/4 ↧1/2 ±.005
+marked | inch | Ø13/64 ↧1.00±0.005 ¦ Ø0.332 ↧.750 ± 0.005 ¦ DP 0.375 ¦ DEEP 3/8 ¦ DEPTH 0.375 ¦ DEEP 1.00 ¦ DEPTH .750 ¦ DP .750 ¦ DEEP .750
+marked | inch | DEPTH 1.00 ¦ Ø.250 DP .75 ¦ Ø.250 DEEP .75 ¦ Ø.250 DEPTH .75 ¦ Ø.250 X .75 DEEP 2 PLCS
+marked | mm | Ø4.5, DP 12 ¦ Ø4.5 X DEEP 12 ¦ Ø6.0, DEEP 4.5 ¦ Ø6.6 X DEPTH 12 ¦ Ø8.4, DEPTH 10 ¦ Ø4.5 X DP 10 ¦ Ø3.3, DP 12 ¦ Ø8.4 X DEEP 10
+marked | mm | Ø5.5, DEEP 4.5 ¦ Ø4.5 X DEPTH 12 ¦ Ø4.5, DEPTH 6 ¦ Ø4,2 X DP 12 ¦ Ø3.3, DP 15 ¦ Ø6.6 X DEEP 12 ¦ Ø6.0, DEEP 10 ¦ Ø6.6 X DEPTH 10
+marked | mm | Ø6.6, DEPTH 6 ¦ Ø8.4 X DP 10 ¦ Ø8.4 X 6 DEEP 3X ¦ Ø8.4 X 6,5 DP 2X ¦ Ø6.0 X 6,5 DEEP 6 PLCS ¦ Ø6.0 X 10 DP 2 PLCS
+marked | mm | Ø6.0 X 6 DEEP 3 HOLES ¦ Ø8.4 X 15 DP 6 HOLES ¦ Ø4,2 X 10 DEEP 6X ¦ Ø4.5 X 4.5 DP 3X ¦ Ø8.4 X 6,5 DEEP 4 PLCS
+marked | mm | Ø6.0 X 4.5 DP 10 PLCS ¦ Ø4,2 X 12 DEEP 6 HOLES ¦ Ø4,2 X 12 DP 6 HOLES ¦ Ø4,2 X 15 DEEP 3X ¦ Ø4.5 X 6 DP 4X
+marked | mm | Ø6.6 X 15 DEEP 12 PLCS ¦ Ø6.6 X 12 DP 12 PLCS ¦ Ø4,2 X 12 DEEP 8 HOLES ¦ Ø5.5 X 10 DP 2 HOLES ¦ Ø6.6 ↧12 ± 0.02 ¦ Ø4,2 ↧6±0,1
+marked | mm | Ø5.5 ↧4.5 ±0,1 ¦ Ø5.5 ↧12± 0.2 ¦ Ø4,2 ↧10±0.2 ¦ Ø4,2 ↧15 ±0.05 ¦ Ø4,2 ↧6± 0,1 ¦ Ø6.0 ↧15 ± 0,1 ¦ Ø8.4 ↧6±0.1 ¦ Ø5.5 ↧4.5 ±0.2
+marked | mm | Ø4,2 ↧6± 0.2 ¦ DP 4.5 ¦ DEEP 6 ¦ DP 6 ¦ DEEP 15 ¦ DEPTH 15 ¦ DEPTH 6 ¦ Ø6 TIEF 12 ¦ Ø6 12 TIEF ¦ Ø6 ↧12 2X ¦ DEPTH 12
+asked | inch | Ø0.332 1/2 DP ¦ Ø9/32 1/2 DEEP ¦ .266 DIA, 0.375 DEPTH ¦ .406 DIA, 1.00 DEEP ¦ .266 DIA, 3/8 DP ¦ .201 DIA, .25 DEPTH
+asked | inch | .201 DIA, 3/8 DEEP ¦ 0.332 DIA, .50 DP ¦ .250 WIDE X .125 DEEP ¦ Ø.250, .75 DEEP
+asked | mm | 8.4 DIA, 10 DEEP ¦ 4,2 DIA, 12 DP ¦ 4,2 DIA, 12 DEPTH ¦ 8.4 DIA, 4.5 DEEP ¦ 6.0 DIA, 6,5 DP ¦ 3.3 DIA, 10 DEPTH
+
+== The number or the letter of a drill
+why: #7 is .201 and F is .257 (wiki-drill). No value is given, also not where the size stands in brackets beside it.
+repair: a new file with the table of drill sizes, asked by words.rs (cut); the value in brackets has to be the same, else a doubt.
+marked | inch | No. 7 DRILL ¦ NO. 25 DRILL ¦ No. 7 DRILL THRU ¦ NO. 7 DRILL THRU ¦ No. 21 DRILL ¦ NO. 21 DRILL ¦ NO. 50 DRILL THRU ¦ No. 43 DRILL
+marked | inch | No. 30 DRILL THRU ¦ NO. 30 (.1285) ¦ NO. 7 (.201) DRILL ¦ NO. 7 (.201) ¦ NO. 43 (.089) DRILL ¦ NO. 36 (.1065)
+marked | inch | NO. 25 (.1495) DRILL ¦ NO. 7 DRILL
+asked | inch | #21 DRILL THRU ¦ #25 DRILL ¦ #43 DRILL THRU ¦ #30 DRILL ¦ #43 (.089) DRILL ¦ #25 (.1495) ¦ #50 (.070) DRILL ¦ #50 (.070)
+asked | inch | #21 (.159) ¦ F (.257) DRILL ¦ I (.272) DRILL ¦ U (.368) DRILL ¦ Q (.332) DRILL ¦ #7 DRILL ¦ #7 (.201) DRILL ¦ DRILL #30
+
+== A drill or a reamer with THROUGH, a dash or a count
+why: cut reads DRILL and REAM, and the rest of the text is then no size.
+repair: words.rs (cut): the dash before a count goes, and THROUGH as above.
+marked | inch | .406 REAM THROUGH ¦ 1/4 DRILL THROUGH ¦ 0.332 REAM THROUGH ¦ 13/64 REAM THROUGH ¦ 9/32 DRILL THROUGH ¦ DRILL .406 THROUGH
+marked | inch | REAM .250 THROUGH ¦ DRILL 1/4 THROUGH ¦ REAM .266 THROUGH ¦ DRILL 9/32 THROUGH ¦ REAM .406 THROUGH ¦ .250 REAM - 12 PLCS
+marked | inch | 13/64 DRILL - 12 PLCS ¦ 0.332 REAM - 3 HOLES ¦ .406 DRILL - 2 HOLES ¦ 13/64 REAM - 8 PLACES ¦ .250 DRILL - 2 PLACES
+marked | inch | 13/64 REAM - 3 PLCS ¦ DRILL 1/4 - 2 HOLES
+marked | mm | 6.6 DRILL THROUGH ¦ 3.3 REAM THROUGH ¦ 4,2 DRILL THROUGH ¦ 4,2 REAM THROUGH ¦ 5.5 REAM THROUGH ¦ REAM 4.5 THROUGH
+marked | mm | DRILL 4.5 THROUGH ¦ REAM 6.6 THROUGH ¦ DRILL 6.0 THROUGH ¦ 4.5 DRILL - 8 PLACES ¦ 8.4 REAM - 3 HOLES ¦ 4,2 DRILL - 3 HOLES
+marked | mm | 4.5 REAM - 6 PLCS ¦ 8.4 DRILL - 10 PLCS ¦ 6.6 REAM - 4 PLACES

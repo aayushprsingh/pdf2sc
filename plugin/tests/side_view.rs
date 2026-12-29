@@ -102,12 +102,11 @@ fn each_step_that_goes_by_a_diameter_is_compared() {
     says(&d.file(), Some("(Ø40 mm) is drawn 42 mm wide"));
 }
 
-#[test]
-fn a_small_chamfer_does_not_make_its_diameter_another_one() {
-    // 1 mm at 45°, whose lower edge is less than 0.6 points from the diameter.
+/// The right end of the shaft is 1 mm lower, less than 0.6 points on the paper, and the slanted edge is `long` mm long.
+fn slanted(long: f64) -> Drawing {
     let [r, less, x] = [20.0 * FIFTH, 19.0 * FIFTH, 100.0 + 100.0 * FIFTH];
     let mut d = shaft(FIFTH, &[(40.0, 40.0)]);
-    let edge = x - FIFTH;
+    let edge = x - long * FIFTH;
     let lines: [L; 7] = [
         [100.0, M - r, edge, M - r],
         [edge, M - r, x, M - less],
@@ -118,7 +117,19 @@ fn a_small_chamfer_does_not_make_its_diameter_another_one() {
         [edge, M - r, edge, M + r],
     ];
     d.solid = lines.to_vec();
-    d.sizes.push(across(99.0, 100.0, edge, 380.0));
+    d.sizes.push(across(100.0 - long, 100.0, edge, 380.0));
+    d
+}
+
+#[test]
+fn a_small_chamfer_does_not_make_its_diameter_another_one() {
+    // The shaft would be built without this one: it is a question (#78).
+    let asked = told(&slanted(1.0).file());
+    assert!(asked.contains("drawn too small to be built"), "{asked}");
+    let mut d = slanted(30.0);
+    let end = [100.0 + 100.0 * FIFTH, M];
+    d.sizes
+        .push(round("diameter", 38.0, end, 19.0 * FIFTH, ALL));
     says(&d.file(), None);
 }
 

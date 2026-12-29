@@ -1,0 +1,168 @@
+# Plain sizes: how a number is written. The columns are explained in tests/meaning/README.md.
+# text | unit | what | means | answer | why
+
+# --- decimals
+.500 | inch | size | len 0.5 | taken | inch style: no 0 before the point
+0.500 | inch | size | len 0.5 | taken | the same with a 0
+.5 | inch | size | len 0.5 | taken | one digit
+0.5 | mm | size | len 0.5 | taken | mm style: a 0 before the point
+.5 | mm | size | len 0.5 | taken | the 0 is left out
+0,5 | mm | size | len 0.5 | taken | decimal comma, as in Germany, France and Sweden
+,5 | mm | size | len 0.5 | taken | decimal comma without its 0
+12,5 | mm | size | len 12.5 | taken | decimal comma
+12,50 | mm | size | len 12.5 | taken | decimal comma, two digits
+40 | mm | size | len 40 | taken | a whole number
+40 | inch | size | len 40 | taken | a whole number
+40. | mm | size | len 40 | taken | a point with nothing behind it
+2. | inch | size | len 2 | taken | a point with nothing behind it, as on old inch sheets
+1.0000 | inch | size | len 1 | taken | four decimals
+3.1875 | inch | size | len 3.1875 | taken | four decimals
+.0005 | inch | size | len 0.0005 | taken | very small
+.500 | ? | size | len 0.5 | taken | the number is clear, only the unit is not
+25.4 | ? | size | len 25.4 | taken | the number is clear, only the unit is not
+1,234.5 | inch | size | len 1234.5 | taken | a comma for thousands and a point behind it: only one meaning
+1.234,5 | mm | size | len 1234.5 | taken | the same as it is written in Germany
+1 234,5 | mm | size | len 1234.5 | asked | a blank for thousands, or two numbers
+1,250 | inch | size | len 1.25 or 1250 | asked | decimal comma or thousands
+1,250 | mm | size | len 1.25 or 1250 | asked | decimal comma or thousands
+1,250 | ? | size | len 1.25 or 1250 | asked | decimal comma or thousands
+0,125 | mm | size | len 0.125 | taken | behind a 0 it can only be a decimal comma
+1.250 | mm | size | len 1.25 | taken | a point is a decimal point
+1..5 | inch | size | ? | asked | two points: a slip
+1.2.3 | mm | none | ? | asked | no number
+.5.0 | inch | size | ? | asked | no number
+
+# --- fractions
+1/2 | inch | size | len 0.5 | taken | a fraction
+1/64 | inch | size | len 0.015625 | taken | a fraction
+13/64 | inch | size | len 0.203125 | taken | a fraction
+1 1/2 | inch | size | len 1.5 | taken | a mixed number
+1-1/2 | inch | size | len 1.5 | taken | a mixed number with a dash
+2 3/16 | inch | size | len 2.1875 | taken | a mixed number
+12 7/8 | inch | size | len 12.875 | taken | a mixed number
+1½ | inch | size | len 1.5 | taken | one letter for the fraction
+¾ | inch | size | len 0.75 | taken | one letter for the fraction
+2 ⅜ | inch | size | len 2.375 | taken | one letter for the fraction
+1 / 2 | inch | size | len 0.5 | taken | blanks around the bar
+3⁄8 | inch | size | len 0.375 | taken | the bar of a fraction as a letter of its own
+11/2 | inch | size | len 1.5 or 5.5 | asked | 1 1/2 whose blank is lost, or eleven halves
+21/4 | inch | size | len 2.25 or 5.25 | asked | 2 1/4 whose blank is lost, or 21 quarters
+5/0 | inch | none | ? | asked | nothing is below the bar
+3/7 | inch | size | ? | asked | sevenths are not used on an inch scale
+630/620 | mm | size | ? | asked | two limits, not a fraction
+
+# --- diameters
+Ø.500 | inch | size | dia 0.5 | taken | the sign for a diameter
+Ø 12.5 | mm | size | dia 12.5 | taken | a blank behind the sign
+ø12 | mm | size | dia 12 | taken | the small letter for the sign
+⌀12 | mm | size | dia 12 | taken | the sign as a letter of its own
+∅12 | mm | size | dia 12 | taken | the empty set, used for the sign
+φ12 | mm | size | dia 12 | taken | the Greek letter, usual in Asia
+Φ12 | mm | size | dia 12 | taken | the Greek letter
+%%c12 | mm | size | dia 12 | taken | how a CAD program writes the sign in its file
+Ø1/2 | inch | size | dia 0.5 | taken | a fraction
+Ø1 1/2 | inch | size | dia 1.5 | taken | a mixed number
+.500 DIA | inch | size | dia 0.5 | taken | wiki-abbr
+.500 DIA. | inch | size | dia 0.5 | taken | with a point
+.500DIA | inch | size | dia 0.5 | taken | without a blank
+.500 dia | inch | size | dia 0.5 | taken | lower case
+.500 DIAM | inch | size | dia 0.5 | taken | a longer short form
+.500 DIAM. | inch | size | dia 0.5 | taken | a longer short form
+.500 DIAMETER | inch | size | dia 0.5 | taken | in full
+DIA .500 | inch | size | dia 0.5 | taken | the word first
+DIA. .500 | inch | size | dia 0.5 | taken | the word first, with its point
+DIAMETER .500 | inch | size | dia 0.5 | taken | in full, the word first
+1/2 DIA | inch | size | dia 0.5 | taken | a fraction
+1 1/2 DIA. | inch | size | dia 1.5 | taken | a mixed number
+D=12 | mm | size | dia 12 | taken | a name and its value
+D = .500 | inch | size | dia 0.5 | taken | a name and its value
+D12 | mm | size | dia 12 | asked | a diameter, a zone or a name
+.500 O.D. | inch | size | dia 0.5 | taken | outer diameter
+.500 OD | inch | size | dia 0.5 | taken | outer diameter
+1.25 I.D. | inch | size | dia 1.25 | taken | wiki-abbr: inner diameter
+1.25 ID | inch | size | dia 1.25 | taken | wiki-abbr: inner diameter
+OD 40 | mm | size | dia 40 | taken | outer diameter
+3.000 B.C. | inch | size | dia 3 | marked | wiki-abbr: a bolt circle is no hole
+Ø3.000 BC | inch | size | dia 3 | marked | wiki-abbr: a bolt circle is no hole
+Ø80 PCD | mm | size | dia 80 | marked | wiki-abbr: a pitch circle is no hole
+
+# --- radii
+R.25 | inch | size | rad 0.25 | taken | a radius
+R 5 | mm | size | rad 5 | taken | a radius
+R0,5 | mm | size | rad 0.5 | taken | decimal comma
+r3 | mm | size | rad 3 | taken | lower case
+.25R | inch | size | rad 0.25 | taken | the letter behind it, as on old US sheets
+.25 R | inch | size | rad 0.25 | taken | the letter behind it
+.25 R. | inch | size | rad 0.25 | taken | the letter behind it, with a point
+1/4 R | inch | size | rad 0.25 | taken | a fraction
+.25 RAD | inch | size | rad 0.25 | taken | the short word
+.25 RAD. | inch | size | rad 0.25 | taken | the short word
+RAD .25 | inch | size | rad 0.25 | taken | the word first
+1/16 RADIUS | inch | size | rad 0.0625 | taken | in full
+RADIUS 3 | mm | size | rad 3 | taken | in full
+R=10 | mm | size | rad 10 | taken | a name and its value
+SR10 | mm | size | rad 10 | marked | the radius of a ball: no flat arc
+SR .500 | inch | size | rad 0.5 | marked | the radius of a ball
+SØ20 | mm | size | dia 20 | marked | the diameter of a ball
+FULL R | inch | none | ? | asked | a radius without a number: the ends of a slot
+FULL RADIUS | mm | none | ? | asked | a radius without a number
+R.25 TYP | inch | size | rad 0.25 | marked | for more places than this one
+R3 MAX | mm | size | rad 3 | marked | only a limit
+.03 R MAX | inch | size | rad 0.03 | marked | only a limit
+CR5 | mm | size | rad 5 | asked | a controlled radius is not the same as a radius
+
+# --- square, hexagon, thickness, length
+□20 | mm | size | len 20 | marked | a square: both ways
+.500 SQ | inch | size | len 0.5 | marked | a square: both ways
+.500 SQ. | inch | size | len 0.5 | marked | a square: both ways
+SQ .500 | inch | size | len 0.5 | marked | a square: both ways
+1/2 HEX | inch | size | len 0.5 | marked | a hexagon, from flat to flat
+HEX 13 | mm | size | len 13 | marked | a hexagon, from flat to flat
+13 A/F | mm | size | len 13 | marked | wiki-abbr: across flats
+.500 ACROSS FLATS | inch | size | len 0.5 | marked | wiki-abbr: across flats
+.125 THK | inch | size | len 0.125 | taken | thick
+.125 THK. | inch | size | len 0.125 | taken | thick
+1/8 THK | inch | size | len 0.125 | taken | thick
+3 THK | mm | size | len 3 | taken | thick
+1/4 THICK | inch | size | len 0.25 | taken | thick
+THK 3 | mm | size | len 3 | taken | the word first
+THICKNESS: .125 | inch | size | len 0.125 | taken | the word first
+t=3 | mm | size | len 3 | taken | the thickness of a plate
+t = 3 | mm | size | len 3 | taken | the thickness of a plate
+t3 | mm | size | len 3 | asked | a thickness, or a name
+16 GA | inch | size | ? | asked | the number of a sheet metal gauge, not 16 inches
+16 GAUGE | inch | size | ? | asked | the number of a sheet metal gauge
+2.50 LG | inch | size | len 2.5 | taken | long
+2 1/2 LONG | inch | size | len 2.5 | taken | long
+1.00 WIDE | inch | size | len 1 | taken | how wide
+.75 HIGH | inch | size | len 0.75 | taken | how high
+L=120 | mm | size | len 120 | taken | a name and its value
+4.50 OVERALL | inch | size | len 4.5 | taken | over all
+.500 STOCK | inch | size | len 0.5 | marked | as the bar comes, not machined
+1/2 STK | inch | size | len 0.5 | marked | as the bar comes
+1/4 X 2 CRS | inch | size | ? | asked | wiki-abbr: a bar of cold rolled steel, two sizes in one text
+
+# --- angles
+45° | mm | angle | ang 45 | taken | degrees
+45 ° | mm | angle | ang 45 | taken | a blank before the sign
+45º | mm | angle | ang 45 | taken | a sign that looks the same
+45%%d | mm | angle | ang 45 | taken | how a CAD program writes the sign in its file
+45 DEG | inch | angle | ang 45 | taken | in letters
+45 DEG. | inch | angle | ang 45 | taken | in letters
+45 DEGREES | inch | angle | ang 45 | taken | in full
+45 deg | inch | angle | ang 45 | taken | lower case
+7.5° | inch | angle | ang 7.5 | taken | a decimal
+22,5° | mm | angle | ang 22.5 | taken | decimal comma
+22 1/2° | inch | angle | ang 22.5 | taken | a mixed number, as on old US sheets
+30°15' | mm | angle | ang 30.25 | taken | minutes
+30° 15' | mm | angle | ang 30.25 | taken | minutes
+30°15'30" | mm | angle | ang 30.258333 | taken | minutes and seconds
+30°75' | mm | angle | ? | asked | there are only 60 minutes
+45° TYP | inch | angle | ang 45 | marked | for more places than this one
+60° REF | inch | angle | ang 60 ref | taken | only for reference
+(60°) | mm | angle | ang 60 ref | taken | only for reference
+45° ±1° | mm | angle | ang 45 tol 1 -1 | taken | its tolerance in degrees
+45°±0.5° | mm | angle | ang 45 tol 0.5 -0.5 | taken | its tolerance in degrees
+45° ±30' | mm | angle | ang 45 tol 0.5 -0.5 | taken | its tolerance in minutes
+120° INCL | inch | angle | ang 120 | marked | from side to side of a cone
+400° | mm | angle | ? | asked | more than a full turn

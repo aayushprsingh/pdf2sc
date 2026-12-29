@@ -34,6 +34,8 @@ pub struct Got {
     pub moved: bool,
     /// It took the line of a number that has none now.
     pub pushed: bool,
+    /// Another place that is just as long stands on the same line, and has no number (twin.rs).
+    pub twin: bool,
 }
 
 /// By the number of the item.
@@ -79,6 +81,7 @@ pub fn assign(
                 next: None,
                 moved: false,
                 pushed: false,
+                twin: false,
             };
             (c.item, got)
         })

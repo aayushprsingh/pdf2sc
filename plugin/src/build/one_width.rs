@@ -5,6 +5,7 @@
 use super::closed::closed_shapes;
 use super::frame::without_frame;
 use super::heaps::{Heap, heaps, line_up};
+use super::lost::TOO_SMALL;
 use super::over::{drawn_for, goes_on};
 use super::page::{Arc, Bounds, Group, Line, MOST, TOO_MANY};
 use super::places::NO_SIZE;
@@ -38,6 +39,7 @@ fn told(why: Stop) -> Stop {
         "a round without a size",
         "a corner without a size",
         NO_SIZE,
+        TOO_SMALL,
     ];
     if !of_edges.contains(&why.rule.as_str()) {
         return why;

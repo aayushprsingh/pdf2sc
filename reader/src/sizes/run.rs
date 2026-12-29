@@ -11,6 +11,7 @@ use super::sign_beside::{Span, degree, first, has_round};
 use super::slanted::{slanted, stays_apart};
 use super::stack::stack;
 use super::words::{is_number, lone_letters, sign_before};
+use crate::Text;
 use crate::shapes::Point;
 
 /// One of the texts that a run was put together from.
@@ -145,8 +146,8 @@ pub fn over(a: &Run, b: &Run) -> f64 {
     a.x1.min(b.x1) - a.x0.max(b.x0)
 }
 
-fn run(ground: &Ground, i: usize) -> Run {
-    let t = &ground.texts[i];
+/// One text of the page as a run. `i`: its number.
+pub fn run(t: &Text, i: usize) -> Run {
     let mut out = Run {
         text: t.text.trim().to_string(),
         along: t.along,
@@ -290,7 +291,7 @@ pub fn runs_of(ground: &mut Ground) -> Vec<Run> {
     let mut ways: Vec<(i64, Vec<Run>)> = Vec::new();
     for (i, t) in ground.texts.iter().enumerate() {
         let way = t.along[1].atan2(t.along[0]).to_degrees().round() as i64;
-        let own = cells(ground, run(ground, i));
+        let own = cells(ground, run(&ground.texts[i], i));
         match ways.iter_mut().find(|(w, _)| *w == way) {
             Some((_, list)) => list.extend(own),
             None => ways.push((way, own)),

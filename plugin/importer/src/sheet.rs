@@ -6,7 +6,8 @@
 use pdf2sc_plugin::file::{LineKind, New};
 use pdf2sc_plugin::short;
 use pdf2sc_reader::Page;
-use pdf2sc_reader::sizes::{For, Rule, Sizes, Title};
+use pdf2sc_reader::shapes::Arc;
+use pdf2sc_reader::sizes::{For, Holes, Rule, Sizes, Title};
 use serde_json::{Value, json};
 
 /// As many as docs/format.md allows.
@@ -48,7 +49,8 @@ fn kind<'a>(all: &'a mut Vec<Kind>, width: f64, dash: &'static str) -> &'a mut K
     &mut all[i]
 }
 
-fn kinds(page: &Page) -> Vec<Kind> {
+/// `holes`: the mark at the origin of a table of holes is no hole.
+fn kinds(page: &Page, holes: Option<&Holes>) -> Vec<Kind> {
     let mut all = Vec::new();
     for ([a, b], pen) in &page.lines {
         // A line without a pen was drawn as a thin filled box.
@@ -56,7 +58,10 @@ fn kinds(page: &Page) -> Vec<Kind> {
         let line = json!([a[0], a[1], b[0], b[1]].map(place));
         kind(&mut all, width, dash).lines.push(line);
     }
-    for (arc, pen) in &page.arcs {
+    let is_mark = |a: &Arc| {
+        holes.is_some_and(|h| far([a.centre, h.origin]) < 0.1 && (a.radius - h.radius).abs() < 0.1)
+    };
+    for (arc, pen) in page.arcs.iter().filter(|a| !is_mark(&a.0)) {
         let [x, y, r] = [arc.centre[0], arc.centre[1], arc.radius].map(place);
         let [from, sweep] = [arc.from, arc.sweep].map(|n| round(n, 5));
         let arc = json!([x, y, r, from, sweep]);
@@ -73,8 +78,8 @@ fn written(all: &[Kind]) -> Value {
 }
 
 /// The lines by their kind, the widest first; none when a file cannot hold them all: some alone would be another drawing.
-pub fn lines(page: &Page) -> Value {
-    let all = kinds(page);
+pub fn lines(page: &Page, holes: Option<&Holes>) -> Value {
+    let all = kinds(page, holes);
     if all.len() > MOST_KINDS || page.lines.len() + page.arcs.len() > MOST_LINES {
         return Value::Null;
     }
@@ -83,7 +88,7 @@ pub fn lines(page: &Page) -> Value {
 
 /// All of them, also when they are more than a file can hold.
 pub fn all_lines(page: &Page) -> New<Vec<LineKind>> {
-    serde_json::from_value(written(&kinds(page))).map_or_else(|_| New::default(), New::says)
+    serde_json::from_value(written(&kinds(page, None))).map_or_else(|_| New::default(), New::says)
 }
 
 /// Only when it holds without a question.

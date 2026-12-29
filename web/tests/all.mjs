@@ -34,7 +34,7 @@ jobs.push([here("send.mjs"), dir, out, chrome]);
 jobs.push([here("ends.mjs"), dir, out, chrome]);
 jobs.push([here("scan-keeps.mjs"), dir]);
 // The scans, each kind by itself: these take long too, so they begin early.
-jobs.splice(12, 0, ...[...KINDS.keys(), "public"].map((kind) => [here("scans.mjs"), dir, out, chrome, String(kind)]), [here("scan-ways.mjs"), dir, out, chrome], [here("scan-fractions.mjs"), dir, out, chrome], [here("scan-book.mjs"), dir, out, chrome], ...[0, 1, 2, 3, 4, 5].map((part) => [here("scan-frames.mjs"), dir, out, chrome, String(part)]), ...[0, 1, 2, 3].map((part) => [here("scan-chains.mjs"), dir, out, chrome, String(part)]), ...["scans-1", "scans-2", "clean"].map((which) => [here("old-us.mjs"), dir, out, chrome, which]));
+jobs.splice(12, 0, ...[...KINDS.keys(), "public"].map((kind) => [here("scans.mjs"), dir, out, chrome, String(kind)]), ...["screenshot", "scan"].map((style) => [here("made-sheets.mjs"), dir, out, chrome, style]), [here("scan-ways.mjs"), dir, out, chrome], [here("scan-fractions.mjs"), dir, out, chrome], [here("scan-book.mjs"), dir, out, chrome], ...[0, 1, 2, 3, 4, 5].map((part) => [here("scan-frames.mjs"), dir, out, chrome, String(part)]), ...[0, 1, 2, 3].map((part) => [here("scan-chains.mjs"), dir, out, chrome, String(part)]), ...["scans-1", "scans-2", "clean"].map((which) => [here("old-us.mjs"), dir, out, chrome, which]));
 jobs.push([here("saves.mjs"), dir]);
 jobs.push([here("lost.mjs"), dir]);
 jobs.push(...["gone", "bare", "blurred", "wrong", "few", "holes", "proof", "file", "back", "others"].map((group) => [here("flat.mjs"), dir, group]));

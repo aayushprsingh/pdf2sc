@@ -96,9 +96,15 @@ Real sheets of single parts, for all to use (#4). [public/SHA256SUMS](public/SHA
 | [unit/letters-as-lines.pdf](unit/letters-as-lines.pdf) | all letters are strokes: no size to read | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/letters-as-shapes.pdf](unit/letters-as-shapes.pdf) | all letters are filled shapes: no size to read | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/sizes-by-letters.pdf](unit/sizes-by-letters.pdf) | letters at the dimension lines, their numbers on another sheet: no size to read | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
+| [unit/one-size-among-lines.pdf](unit/one-size-among-lines.pdf) | one size is a text, all other letters are strokes: no part, and the report says that they were not read | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
+| [unit/bevel-against-lines.pdf](unit/bevel-against-lines.pdf) | the angle of a bevel says something else than its lengths, and letters beside it are strokes: no part | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
+| [unit/picture-in-a-book.pdf](unit/picture-in-a-book.pdf) | a gray picture on a part of the page, with a caption and a page number: no size to read | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
+| [unit/number-alone.pdf](unit/number-alone.pdf) | an outline without a size, and a page number: no size to read | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/forms-decimal.pdf](unit/forms-decimal.pdf) | sizes with a point first, turned, with two limits above each other | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/forms-fractions.pdf](unit/forms-fractions.pdf) | sizes as fractions, `1 1/2`, `2½` and `½` | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/forms-on-its-side.pdf](unit/forms-on-its-side.pdf) | the page lies on its side in the file, and the file does not say so | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
+| [unit/forms-note-as-lines.pdf](unit/forms-note-as-lines.pdf) | all sizes are texts, and a note is strokes: a part, and the report says that the note was not read | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
+| [unit/forms-tolerance-as-lines.pdf](unit/forms-tolerance-as-lines.pdf) | all sizes are texts, and letters beside one of them are strokes: a part, and that size asks for a look | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 
 [unit/truth.json](unit/truth.json) has the volume and the box of each plate of `unit/` by school arithmetic; null means that no part may come from the sheet. The reason stands in [samples.json](../plugin/importer/tests/samples.json).
 
