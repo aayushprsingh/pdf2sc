@@ -2,7 +2,8 @@
 paragraphs. A sheet is a function that gives (the sheet, the part that is right, what else must hold). All parts are made up. Original code.
 
 What else must hold: `must_ask`: no part without a question, and why; `says`: words of which one has to stand in the report or at a size;
-`never`: words that no size may have; `called`: words that the name of the design and the first line of the report have to have, both all of them.
+`never`: words that no size may have; `called`: words that the name of the design and the first line of the report have to have, both all of them;
+`left`: so many threads of the design are left-hand.
 """
 
 from lay import Sheet
@@ -135,12 +136,12 @@ def _(name):
 
 @case("left-hand-thread", "M10 LH THRU")
 def _(name):
-    return threaded(name, "M10 LH THRU", deep=30, d=8.5, big=10, says=["left-hand", "LEFT-HAND", "LH"])
+    return threaded(name, "M10 LH THRU", deep=30, d=8.5, big=10, says=["left-hand", "LEFT-HAND", "LH"], left=1)
 
 
 @case("right-hand-thread", "M10 THRU: the same block without LH, to compare with")
 def _(name):
-    return threaded(name, "M10 THRU", deep=30, d=8.5, big=10, says=["M10"])
+    return threaded(name, "M10 THRU", deep=30, d=8.5, big=10, says=["M10"], left=0)
 
 
 # Views

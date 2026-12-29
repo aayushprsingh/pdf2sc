@@ -19,9 +19,11 @@ pub const CUT: &str = r"(?:DRILL(?:ED)?|REAM(?:ED)?|BORED?)\b(?!-)";
 const MEASURE: &str = r"\b(?:LENGTH|LG|LONG|DEPTH|DRILL)\b";
 
 patterns! {
+    /// Which way it winds, before or behind it: LH, L.H., LEFT HAND. What it says stays in the text of the note.
+    HAND = new(r"[ -]*\(?(?<![A-Z\d])(?:(LH|L\.H\b\.?|LEFT[ -]HAND(?:ED)?)|RH|R\.H\b\.?|RIGHT[ -]HAND(?:ED)?)(?![A-Z\d])\)?[ -]*");
     THREAD = new(r"^(?:\d{{1,3}} ?[X×] ?)?(?:M\d+(?:[.,]\d+)?(?: ?[X×] ?\d+(?:[.,]\d+)?)?(?: ?-? ?\d[A-Z]{{1,2}})?|(?:#?\d+|\d+/\d+|\d+[ -]\d+/\d+|\d*\.\d+) ?- ?\d+(?:\.\d+)? ?-? ?(?:UN[A-Z]*|N[CFS]|NPT[A-Z]*|ACME)\b.*|\d+/\d+ ?(?:NPT[A-Z]*|BSP[A-Z]*)\b.*|G ?\d+/\d+|TR ?\d+ ?[X×] ?\d+)(?: ?(?:TAP|THRU|LH|RH|TYP|REF).*)?$");
     /// Without the letters of its standard: 3/8-16, #10-32.
-    BARE = new(r"^(?:#\d{{1,2}}|(?:\d+[ -])?\d+[/⁄](?:2|4|8|16|32|64)) ?- ?\d{{1,2}}(?: ?-? ?[123][AB])?$");
+    BARE = new(r"^(?:#\d{{1,2}}|(?:\d+[ -])?\d+[/⁄](?:2|4|8|16|32|64)) ?- ?\d{{1,2}}(?: ?-? ?[123][AB])?(?: [LR]H)?$");
     SHORT = new(r"^(?:{NUMBERED}|{ASSOCIATION})(?: (?:TAP|THRU|THROUGH|LH|RH|TYP|REF)\b.*)?$");
     WORDED = new(r#"^(?:(?:{PITCH}(?: ?-? ?[123][AB])?|M\d+(?:[.,]\d+)?(?: ?[X×] ?\d+(?:[.,]\d+)?)?)"? ?(?:PIPE )?|(?:{FRACTION}|\d*\.\d+)"? ?PIPE (?!.*{MEASURE})){TAPPED}.{{0,40}}$"#);
     /// What stands before a thread: TAP 1/4-20, DRILL AND TAP M6, TAPPED THRU 8-32.
@@ -82,10 +84,21 @@ fn is_thread(text: &str) -> bool {
     THREAD.is(text) || BARE.is(text) || SHORT.is(text) || WORDED.is(text)
 }
 
+/// The text with the word for the hand at its end, in one way of writing.
+fn hand_last(up: &str) -> String {
+    let Some(hand) = HAND.find(up) else {
+        return up.into();
+    };
+    let hand = if hand.group(1).is_some() { "LH" } else { "RH" };
+    let rest = HAND.replaced(up, |_| " ".into());
+    format!("{} {hand}", rest.trim())
+}
+
 /// `up`: the text in capital letters. None: it is no thread.
 pub fn threads(up: &str) -> Option<Thread> {
+    let up = &hand_last(up);
     let before = TIMES_BEFORE.find(up);
-    let own = before.as_ref().map_or_else(|| up.to_string(), Found::after);
+    let own = before.as_ref().map_or_else(|| up.clone(), Found::after);
     // 2X 4X M6
     let twice = before.as_ref().and_then(|_| TIMES_BEFORE.find(&own));
     let counted = twice.as_ref().map_or(own, Found::after);
@@ -161,6 +174,37 @@ pub fn threads(up: &str) -> Option<Thread> {
 #[cfg(test)]
 mod tests {
     use super::threads;
+
+    #[test]
+    fn a_left_hand_thread_is_a_thread_in_each_way_of_writing() {
+        let mut lost = Vec::new();
+        for text in [
+            "M10 LH",
+            "M10 LH THRU",
+            "M10 L.H.",
+            "M10-LH",
+            "M10 LEFT HAND",
+            "M10X1.5 LEFT-HAND THREAD",
+            "M10X1.5-6H LH",
+            "M10X1.5-6H-LH",
+            "M20X1.5-6G LH",
+            "4X M10 LH",
+            "1/4-20 UNC-2B LH",
+            "1/4-20 UNC-LH",
+            "1/2-13 LH",
+            "1/2-13 LEFT HAND",
+            "10-32 L.H.",
+            "LH M10",
+            "LEFT HAND THREAD M10",
+            "M10X1.5 (LH)",
+        ] {
+            if threads(text).is_none() {
+                lost.push(text);
+            }
+        }
+        assert!(lost.is_empty(), "{lost:?}");
+        assert!(threads("LH").is_none() && threads("LEFT HAND").is_none());
+    }
 
     #[test]
     fn a_thread_has_its_count() {

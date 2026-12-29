@@ -5,10 +5,19 @@ use crate::model::{Curve, Extent, Feature, How, Spot};
 use crate::solid::{FAR, Shape, Side};
 use std::f64::consts::TAU;
 
+/// The second direction of a sketch on the plane across this axis: on XZ it is that of -z.
+fn flip(axis: usize) -> f64 {
+    if axis == 1 { -1.0 } else { 1.0 }
+}
+
+/// A place of a sketch, along the two other axes of the part.
+pub fn on_part(axis: usize, s: &Spot) -> [f64; 2] {
+    [s[0].value, s[1].value * flip(axis)]
+}
+
 fn sides(feature: &Feature) -> Option<Vec<Side>> {
-    // On the plane XZ the second direction of a sketch is that of -z.
-    let flip = if feature.axis == 1 { -1.0 } else { 1.0 };
-    let at = |s: &Spot| [s[0].value, s[1].value * flip];
+    let flip = flip(feature.axis);
+    let at = |s: &Spot| on_part(feature.axis, s);
     let turn = |c: [f64; 2], p: [f64; 2]| (p[1] - c[1]).atan2(p[0] - c[0]);
     let side = |c: &Curve| {
         Some(match c {

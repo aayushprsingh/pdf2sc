@@ -25,6 +25,7 @@ patterns! {
     EACH = any_case(r"^\(?TYP(?:ICAL|\.)?\)?$");
     /// So many places, and nothing else.
     PLACES = any_case(r"^\(?\d{{1,2}} ?(?:PLACES|PLCS\.?|HOLES)\)?$");
+    HAND = any_case(r"^\(?(?:LH|L\.H\.?|LEFT[ -]HAND(?:ED)?)(?: THREADS?| THD)?\)?$");
     CHAMFER = any_case(r"^(?:\d+ ?X ?)?[\d.,]+ ?[X×] ?45 ?°$");
 }
 
@@ -181,6 +182,28 @@ impl Callouts<'_> {
         self.join(host, i, merged, |m| m.sort == Sort::Note(About::Other));
     }
 
+    /// M10, and LH right behind or below it, with nothing else that it can be for.
+    fn hand(&mut self, i: usize) {
+        // Two letters alone are a view's, unless they are these ones at a thread.
+        let is_letter = self.others[i] == Some(Why::Letter) && self.runs[i].frame.is_none();
+        let is_open = self.is_free(i) || is_letter && !self.gone[i];
+        if !is_open || !HAND.is(&self.runs[i].text) {
+            return;
+        }
+        let word = &self.runs[i];
+        let mut close = self.around(i);
+        close.retain(|k| self.runs[*k].has_digit());
+        let [host] = close[..] else { return };
+        let r = &self.runs[host];
+        let is_thread = |m: &Reading| m.sort == Sort::Note(About::Thread);
+        let is_row = is_next(r, word) && !between(r, word, self.ground);
+        if (is_row || beside(r, word, 1.5)) && read_run(r, self.unit).first().is_some_and(is_thread)
+        {
+            let merged = put(r, r, word, " ");
+            self.join(host, i, merged, is_thread);
+        }
+    }
+
     /// M6 or 2 X 45°, and 4 PLCS right below it, with nothing else that it can be for. A size at a line has its count from
     /// beside.rs.
     fn places(&mut self, i: usize) {
@@ -248,6 +271,7 @@ pub fn callouts(
         all.typical(i);
     }
     for i in 0..all.runs.len() {
+        all.hand(i);
         all.places(i);
     }
     let gone = all.gone;

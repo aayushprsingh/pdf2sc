@@ -32,8 +32,8 @@
   "comes out": "No part: the size of one circle was not found."
  },
  "left-hand-thread": {
-  "is": "wrong",
-  "comes out": "nothing says left-hand; built [(70297.6, [60.0, 30.0, 40.0])], holes [8.5]; right 70297.6, [60.0, 30.0, 40.0], holes [8.5]; to check: thread_m10x1_5_drill; To find the doubtful sizes: type check in Parameters' Filter; Check Ø8.50 mm: is it the right drill for M10x1.5?; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
+  "is": "marked",
+  "comes out": "built [(70297.6, [60.0, 30.0, 40.0])], holes [8.5]; right 70297.6, [60.0, 30.0, 40.0], holes [8.5]; to check: thread_m10x1_5_drill; The thread M10x1.5 is left-hand, in the design too; To find the doubtful sizes: type check in Parameters' Filter; Check Ø8.50 mm: is it the right drill for M10x1.5?; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
  },
  "right-hand-thread": {
   "is": "marked",

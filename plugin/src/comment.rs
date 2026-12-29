@@ -124,6 +124,9 @@ pub fn mark(size: &Size, kept: &Kept) -> String {
     if let Some(tap) = size.tap.as_ref().filter(|t| t.assumed) {
         facts.push(format!("the usual drill for {}, assumed", tap.name));
     }
+    if let Some(tap) = size.tap.as_ref().filter(|t| t.left) {
+        facts.push(format!("the hole of the left-hand thread {}", tap.name));
+    }
     facts.push(if let Some(tap) = &size.tap {
         format!("on the drawing \"{}\"", tap.note)
     } else if size.measured {

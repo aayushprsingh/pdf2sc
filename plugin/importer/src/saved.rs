@@ -71,8 +71,8 @@ pub fn open(bytes: &[u8], options: &str, host: &mut dyn Host) -> Result<Opened, 
     let name = sizes.file.drawing.file_name.clone();
     let (typed, made) = tried(sizes, Answers::new(&options), &[]);
     report.typed = typed;
-    let made = made.and_then(|tried| {
-        let with = built(&tried, name.as_deref(), &whole, host)?;
+    let made = made.and_then(|mut tried| {
+        let with = built(&mut tried, name.as_deref(), &whole, host)?;
         Ok((tried, with))
     });
     match made {

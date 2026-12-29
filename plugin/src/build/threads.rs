@@ -4,6 +4,7 @@
 
 use super::Given;
 use super::counts::{hyphens, is_places, without_count};
+use super::hand::hand;
 use super::num::plain;
 use super::thread_depth::{Deep, UNCLEAR, told};
 use super::thread_table::{DEEPEST, INCH, METRIC, between, core, outside};
@@ -26,6 +27,8 @@ pub struct Tap {
     /// The drawing does not say the drilled size.
     pub assumed: bool,
     pub typical: bool,
+    /// It is a left-hand thread.
+    pub left: bool,
     /// The note says THRU.
     pub through: bool,
     /// How deep the hole is, when the note says it.
@@ -38,8 +41,8 @@ pub enum Thread {
     Hole(Tap),
     /// The same, but neither the note nor the table says the drill: it has no text and no number yet (no_drill.rs).
     NoDrill(Tap),
-    /// A thread outside, as on a screw: it has no hole.
-    Outside,
+    /// A thread outside, as on a screw, so many mm wide: it has no hole.
+    Outside(f64),
     /// The rule that stops the builder when it needs this hole, and the word that it is about.
     Open(&'static str, String),
 }
@@ -130,7 +133,8 @@ fn class(word: &str) -> Option<bool> {
 
 /// Reads the note. `unit`: that of the drawing, for a drilled size that stands in the note.
 pub fn thread(note: &str, unit: Unit) -> Thread {
-    let text = hyphens(note).replace(['(', ')', ',', ';'], " ");
+    let (left, text) = hand(&hyphens(note));
+    let text = text.replace(['(', ')', ',', ';'], " ");
     let text = text.replace('Ø', " Ø").replace("Ø ", "Ø");
     let short = |word: &str| plain(&crate::short(word, 40));
     let about = |word: String| format!("\"{}\"", short(&word));
@@ -157,7 +161,7 @@ pub fn thread(note: &str, unit: Unit) -> Thread {
     while let Some(word) = words.next() {
         if let Some(inside) = class(word) {
             if !inside {
-                return Thread::Outside;
+                return Thread::Outside(its.major);
             }
             continue;
         }
@@ -171,7 +175,7 @@ pub fn thread(note: &str, unit: Unit) -> Thread {
             "THRU" | "THROUGH" => through = true,
             "ALL" if through => {}
             "UNC" | "UNF" | "UNEF" | "UN" | "NC" | "NF" | "TAP" | "TAPPED" | "THREAD"
-            | "THREADS" | "THREADED" | "RH" | "LH" => {}
+            | "THREADS" | "THREADED" => {}
             "TYP" => typical = true,
             "DRILL" | "DRILLED" => drilled = true,
             _ if is_places(word) => {}
@@ -208,6 +212,7 @@ pub fn thread(note: &str, unit: Unit) -> Thread {
             major,
             assumed: true,
             typical,
+            left,
             through,
             deep,
         });
@@ -233,6 +238,7 @@ pub fn thread(note: &str, unit: Unit) -> Thread {
         major,
         assumed: own.is_empty(),
         typical,
+        left,
         through,
         deep,
     })
@@ -311,6 +317,7 @@ mod tests {
         assert_eq!(hole("1/4-20 THRU").role(), "thread_1_4_20_drill");
         assert!(hole("M10x1.5 THRU TYP").typical);
         assert!(hole("M6 THRU").through && !hole("M6").through);
+        assert!(hole("M10 LH THRU").left && hole("LEFT HAND M10").left && !hole("M10 RH").left);
     }
 
     #[test]
@@ -380,7 +387,8 @@ mod tests {
             );
         }
         for note in ["M20 x 1.5 - 6g", "1/4-20 UNC-2A"] {
-            assert_eq!(thread(note, Unit::Mm), Thread::Outside, "{note}");
+            let got = thread(note, Unit::Mm);
+            assert!(matches!(got, Thread::Outside(_)), "{note}: {got:?}");
         }
     }
 }

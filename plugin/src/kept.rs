@@ -41,6 +41,9 @@ pub struct Tapped {
     /// Its core and its outside in mm.
     #[serde(rename = "r")]
     pub range: [f64; 2],
+    /// It is a left-hand thread.
+    #[serde(rename = "l", default, skip_serializing_if = "no")]
+    pub left: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -260,6 +263,7 @@ impl Size {
                 note: short(&note, 80),
                 assumed: t.assumed,
                 range: [t.core, t.major],
+                left: t.left,
             }
         });
         let sign = d.unit.map_or("", |u| u.sign());

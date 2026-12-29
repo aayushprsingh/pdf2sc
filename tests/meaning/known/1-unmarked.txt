@@ -12,12 +12,12 @@ repair: value.rs or measure.rs (read_tolerance): a mark when a limit is as large
 unmarked | inch | .500 ±005 ¦ .500 +.005 -000 ¦ .500 ±.5 ¦ .500 ±5
 
 == Left hand gets lost behind a thread
-why: LH, L.H. and LEFT HAND change the part: a right hand thread does not fit it. The text stays in the note, but nothing says to look.
-repair: threads.rs: a doubt of its own for LH, L.H., LEFT HAND, as EACH is one for TYP.
+why: LH, L.H. and LEFT HAND change the part: a right hand thread does not fit it. The text stays in the note, and the reader alone says nothing about it. The importer reads it there: it makes the thread left-hand or marks it (docs/decisions/301-standard-silent.md).
+repair: a field of its own for the hand in the sizes of the reader, so that the web page and the command line tool have it too.
 unmarked | inch | 5/16-18 UNC-2B LEFT HAND ¦ 1/2-13 UNC L.H. ¦ #6-32 UNC-2B L.H. ¦ #4-40 UNC LH ¦ #10-24 UNC-2B LH ¦ 5/8-11 UNC LEFT HAND
 unmarked | inch | 1/4-20 UNC-2B LEFT HAND ¦ #4-40 UNC L.H. ¦ #10-24 UNC-2B L.H. ¦ 5/8-11 UNC LH ¦ 3/4-10 UNC-2B LH ¦ 3/4-10 UNC-2B LEFT HAND
 unmarked | inch | 5/16-18 UNC-2B L.H. ¦ 1/2-13 UNC LH ¦ 5/16-18 UNC LEFT HAND ¦ 1/4-20 UNC LH ¦ 1/4-20 UNC-LH
-unmarked | mm | M16 LH ¦ M4 LH ¦ M10 LH ¦ M6 LH
+unmarked | mm | M16 LH ¦ M4 LH ¦ M10 LH ¦ M6 LH ¦ M8 LEFT HAND ¦ M16 LEFT HAND ¦ M6 LEFT HAND
 
 == A diameter through a part is a length
 why: .250 THRU can only be a hole: a length does not go through. The sign for the diameter is missing, and that needs a mark.

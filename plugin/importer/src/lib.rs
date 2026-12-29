@@ -37,6 +37,9 @@ mod guesses;
 #[cfg(test)]
 mod in_line_tests;
 mod kept;
+mod left_hand;
+#[cfg(test)]
+mod left_hand_tests;
 mod mark;
 mod measured;
 #[cfg(test)]
@@ -90,7 +93,8 @@ mod words;
 use compare::{Host, compare};
 use design::{FIRST, More, design};
 use features::written;
-use part::Why;
+use part::{Built, Why};
+use pdf2sc_plugin::unit_named::Named;
 use pdf2sc_reader::sizes::{Aside, Unit};
 use pdf2sc_reader::{Drawing, Page, Refusal};
 use report::Report;
@@ -148,26 +152,42 @@ pub struct Opened {
     pub report: Value,
 }
 
+/// The design of this part with these threads. `name`: that of the drawing.
+fn with(built: &Built, threads: &[Value], unit: &Named, title: String) -> More {
+    let made = written(&built.features, &built.params.names, &built.body, FIRST);
+    More {
+        params: [built.params.all.as_slice(), &made.params].concat(),
+        unit: unit.clone(),
+        features: [made.features.as_slice(), threads].concat(),
+        body: Some(built.body.clone()),
+        from: Some(built.solid.ends[0][0]),
+        title,
+        ..More::default()
+    }
+}
+
 /// The design of this part, once SolidCraft has built it as its sizes say. `whole`: the design with it, for that look. `name`: that
 /// of the drawing.
 fn built(
-    tried: &Tried,
+    tried: &mut Tried,
     name: Option<&str>,
     whole: &dyn Fn(&More) -> String,
     host: &mut dyn Host,
 ) -> Result<More, Why> {
+    let unit = tried.unit.clone();
+    let made = left_hand::make(&mut tried.built, FIRST, |built, threads| {
+        let more = whole(&with(built, threads, &unit, String::new()));
+        compare(host, &more, &built.body, &built.solid)?;
+        left_hand::has(host, threads)
+    });
+    tried.guesses.left_hand = [made.made, made.lost];
     let built = &tried.built;
-    let made = written(&built.features, &built.params.names, &built.body, FIRST);
-    let params = [built.params.all.as_slice(), &made.params].concat();
-    let more = More {
-        params,
-        unit: tried.unit.clone(),
-        features: made.features,
-        body: Some(built.body.clone()),
-        from: Some(built.solid.ends[0][0]),
-        title: tried.guesses.title(built, name),
-        ..More::default()
-    };
+    let more = with(
+        built,
+        &made.features,
+        &unit,
+        tried.guesses.title(built, name),
+    );
     compare(host, &whole(&more), &built.body, &built.solid).map_err(|why| Why {
         more: format!("What it made was not kept: {why}."),
         ..Why::new("SolidCraft makes something else from its sizes")
@@ -264,8 +284,8 @@ pub fn open(
             let before = said::Said::new(&read);
             let (typed, made) = tried(read, want.answers, &report.asides);
             report.typed = typed;
-            let made = made.and_then(|tried| {
-                let with = built(&tried, Some(name), &|more| whole(more, None), host)?;
+            let made = made.and_then(|mut tried| {
+                let with = built(&mut tried, Some(name), &|more| whole(more, None), host)?;
                 Ok((tried, with))
             });
             match made {

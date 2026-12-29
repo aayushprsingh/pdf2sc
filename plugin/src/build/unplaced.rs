@@ -258,7 +258,7 @@ pub fn placed(views: &[View], sizes: &Sizes, scale: Option<f64>) -> Res<(Vec<Giv
         }
         let name = format!("{{{}}}", note.size);
         let tap = match &note.thread {
-            Thread::Outside => continue,
+            Thread::Outside(_) => continue,
             Thread::Open(rule, word) => return Err(stop(rule, &format!("{word}, {name}"))),
             Thread::NoDrill(tap) => {
                 let its = fitting(&open, &wanted(note, tap), scale);

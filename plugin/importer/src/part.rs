@@ -4,6 +4,7 @@
 
 use crate::ask::Question;
 use crate::edges::Skin;
+use crate::left_hand::{Left, lefts};
 use crate::model::{Feature, features};
 use crate::shot::shots;
 use crate::sizes::Read;
@@ -76,7 +77,7 @@ pub struct Params {
     /// By the number of the size in the file.
     pub names: Vec<Option<String>>,
     /// In mm or degrees.
-    values: Vec<f64>,
+    pub values: Vec<f64>,
     /// What is asked about those that are marked "check this".
     pub checks: Vec<Check>,
     /// All that is asked about each size that is marked so, by its number in the file. The drill of a thread is among them.
@@ -98,6 +99,8 @@ pub struct Built {
     pub odd: Option<String>,
     /// The note ALL HOLES THROUGH, when a hole of the part goes through by it; or the text why it does not count, which `not` names.
     pub noted: Option<String>,
+    /// The left-hand threads of the drawing.
+    pub lefts: Vec<Left>,
 }
 
 /// What stands on the drawing, in the place of `{3}` in a text about size 3.
@@ -236,7 +239,7 @@ pub fn part(read: Read) -> Result<Built, Why> {
         .ok()
         .and_then(|_| Sketches::new(&read.file, false));
     let text = |odd: &Odd| odd.text(views.as_ref().and_then(|v| v.number_at(odd.middle())));
-    let mut kept = Kept::new(read.file, None);
+    let mut kept = Kept::new(read.file.clone(), None);
     kept.part = match plan {
         Ok(plan) => Its::Can(Box::new(plan)),
         Err(stop) => Its::Cannot(stop),
@@ -287,6 +290,7 @@ pub fn part(read: Read) -> Result<Built, Why> {
     let odd = odd.map(|odd| told(&text(&odd), &rows));
     let all = |list: &[String]| list.iter().map(|t| told(t, &rows)).collect::<Vec<_>>();
     Ok(Built {
+        lefts: lefts(&read.file, &kept.sizes, &rows, &params),
         body: body_name(&kept, &[]),
         assumed: all(&plan.assumed),
         not: all(&[plan.not.as_slice(), &plan.over].concat()),

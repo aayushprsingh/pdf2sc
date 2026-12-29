@@ -61,6 +61,9 @@ pub struct StandIn {
     measured: Value,
     edges: Value,
     staged: usize,
+    /// The steps of the design that it was given last, and whether it makes no threads.
+    steps: Vec<Value>,
+    pub no_threads: bool,
 }
 
 impl StandIn {
@@ -77,7 +80,7 @@ impl StandIn {
                 "volume_mm3": solid.volume(), "bbox": {"min": ends[0], "max": ends[1]},
             }]}),
             edges: json!({"edges": edges}),
-            staged: 0,
+            ..StandIn::default()
         }
     }
 
@@ -90,8 +93,14 @@ impl StandIn {
 }
 
 impl Host for StandIn {
-    fn stage(&mut self, _: &str) -> Result<(), String> {
+    fn stage(&mut self, design: &str) -> Result<(), String> {
         self.staged += 1;
+        let design: Value = serde_json::from_str(design).expect("JSON");
+        let threads = design["features"].as_array().into_iter().flatten();
+        let threads = threads.filter(|f| f["type"] == "thread");
+        let error = self.no_threads.then_some("unknown thread");
+        let step = |f: &Value| json!({"id": f["id"], "type": "ThreadFeature", "error": error, "warning": null});
+        self.steps = threads.map(step).collect();
         Ok(())
     }
 
@@ -99,6 +108,7 @@ impl Host for StandIn {
         match command {
             "inspect.measure" => Ok(self.measured.clone()),
             "model.edges" => Ok(self.edges.clone()),
+            "document.inspect" => Ok(json!({"timeline": self.steps})),
             other => Err(format!("an importer may not run {other}")),
         }
     }

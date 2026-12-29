@@ -125,11 +125,11 @@ asked | mm | M16 X 12 DEEP ¦ M8 X 6 DEPTH ¦ M10 X 12 DP ¦ M4 X 4.5 DEEP ¦ M3
 asked | mm | M8 X 6 DP ¦ M6 ↧12 ¦ M6x1 ↧12 ¦ M6 X 12 DEEP ¦ M6 TIEF 12
 
 == Other words at a thread
-why: M6 THROUGH, M8 LEFT HAND, GEWINDE M6, 1/4"-20 UNC, NO. 10-32, NPT 1/4, N.C., G1/4 A, TAP 1/4-20 THRU.
+why: M6 THROUGH, GEWINDE M6, 1/4"-20 UNC, NO. 10-32, NPT 1/4, N.C., G1/4 A, TAP 1/4-20 THRU.
 repair: threads.rs: THREAD, SHORT and LEAD take them.
 marked | inch | 1/4"-20 UNC ¦ NO. 10-32 UNF ¦ TAP 1/4-20 THRU ¦ NPT 1/4 ¦ 1/4-20 N.C.
-asked | mm | M4 THROUGH ¦ M8 THROUGH ¦ M6 THROUGH ¦ M6X1 THROUGH ¦ M8X1.25 THROUGH ¦ M10X1,5 THROUGH ¦ M8 LEFT HAND ¦ M16 LEFT HAND
-asked | mm | M6 LEFT HAND ¦ GEWINDE M6 ¦ G1/4 A
+asked | mm | M4 THROUGH ¦ M8 THROUGH ¦ M6 THROUGH ¦ M6X1 THROUGH ¦ M8X1.25 THROUGH ¦ M10X1,5 THROUGH
+asked | mm | GEWINDE M6 ¦ G1/4 A
 
 == The pitch behind a dash
 why: M8-1.25 is M8x1.25 (wiki-iso-thread). threads.rs says so in a comment, but does not read it alone.

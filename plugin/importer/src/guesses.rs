@@ -40,6 +40,8 @@ pub struct Guesses {
     pub lacks: bool,
     /// The sheet is for two parts, and one is drawn. This is said by the sheet, so it is no guess.
     pub two: Option<Two>,
+    /// The rows about the left-hand threads: those that the design has too, and those that nobody can find on the part.
+    pub left_hand: [Vec<[String; 2]>; 2],
 }
 
 /// Why the views alone make no part, behind "Built as one flat plate".
@@ -122,6 +124,9 @@ impl Guesses {
         if let Some(two) = &self.two {
             out.add(LEFT, "drawing", &two.left(), &two.behind());
         }
+        for [row, more] in self.left_hand.iter().rev().flatten() {
+            out.add(LOOK, "drawing", row, more);
+        }
         if let Some(odd) = odd {
             let more = format!(
                 "{odd}. All others fit, so the part is built without it. The sizes that lead to it say \"check this\" in Parameters. Look at this line first."
@@ -179,6 +184,7 @@ impl Guesses {
         let is_sure = self.all(built.odd.as_deref()).is_empty()
             && !self.of_the_sheet
             && !self.lacks
+            && self.left_hand[1].is_empty()
             && built.params.asked.is_empty()
             && !built.assumed.iter().any(is_assumed);
         match (&self.two, is_sure) {

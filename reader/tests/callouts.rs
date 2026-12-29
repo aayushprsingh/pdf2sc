@@ -83,6 +83,35 @@ fn a_count_below_a_thread_belongs_to_it() {
     }
 }
 
+/// `LH` in a text of its own, behind or below a thread, says how the thread winds (#301).
+#[test]
+fn left_hand_beside_a_thread_belongs_to_it() {
+    let thread = text("M10 X 1.5", 100.0, 200.0);
+    for word in ["LH", "L.H.", "LEFT HAND", "\\(LH\\)"] {
+        for (x, y) in [(152.0, 200.0), (104.0, 187.0)] {
+            let all = read(&(thread.clone() + &text(word, x, y)));
+            let its = notes(&all);
+            assert!(
+                its.len() == 1 && its[0].starts_with("M10 X 1.5 "),
+                "{word} {x}: {its:?}"
+            );
+        }
+    }
+    // Near two threads nobody knows for which, and beside a plain hole it says nothing about a thread.
+    let two = thread.clone() + &text("LH", 104.0, 187.0) + &text("M8 X 1", 100.0, 174.0);
+    for more in [
+        two,
+        thread + DIMENSION + &text("LH", 104.0, 187.0),
+        text("SEE NOTE 5", 100.0, 200.0) + &text("LH", 104.0, 187.0),
+    ] {
+        let all = read(&more);
+        let joined = notes(&all)
+            .iter()
+            .any(|n| n.len() > 3 && n.ends_with(" LH"));
+        assert!(!joined, "{more}: {:?}", notes(&all));
+    }
+}
+
 /// A Ø as lines, before a number that begins at x: a round of short strokes, and a line through it.
 fn sign(x: f64, y: f64) -> String {
     let (x, y) = (x - 6.0, y + 3.5);

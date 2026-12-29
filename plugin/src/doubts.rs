@@ -40,6 +40,9 @@ pub fn doubts(size: &Size, out: &mut Vec<String>) -> bool {
         if tap.assumed {
             out.push(format!("Assumed: the usual drill for {}. If yours is another one, write it into the note on the web page, or change it in the design.", tap.name));
         }
+        if tap.left {
+            out.push("A left-hand thread: check this. Only its hole is made here.".into());
+        }
     }
     if size.doubtful {
         out.push("Marked as doubtful: look at the drawing again.".into());

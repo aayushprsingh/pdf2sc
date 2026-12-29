@@ -50,7 +50,7 @@ def judged(host, path):
     """(its state, what came out)"""
     from test_import import HOLES, LIST, MARK, MEASURE  # noqa: PLC0415
     truth = json.loads(path.with_suffix(".truth.json").read_text(encoding="utf-8"))
-    reply, (measured, holes, listed, tree) = host.open(path, MEASURE, HOLES, LIST, ("component.list", {}))
+    reply, (measured, holes, listed, tree, threads) = host.open(path, MEASURE, HOLES, LIST, ("component.list", {}), ("model.threads", {}))
     items, sizes = reply["loss_report"]["items"], listed["parameters"]
     marks = [p["name"] for p in sizes if p["comment"].startswith(MARK)]
     now = state(measured, holes, truth, marks, reply.get("errors"))
@@ -61,6 +61,9 @@ def judged(host, path):
     own = re.sub(r'on the drawing "[^"]*"|from part-.*?pdf', "", " / ".join([*rows, *(p["comment"] for p in sizes)]))
     if (lost := meant(truth, own, tree["components"][0]["name"], reply["loss_report"]["summary"])) and now in ("right", "marked"):
         now = "wrong"
+    left = sum(t["hand"] == "left" for t in threads["threads"])
+    if left != truth.get("left", left) and now in ("right", "marked"):
+        now, lost = "wrong", f"{left} threads of the design are left-hand, not {truth['left']}"
     bodies = [(round(b.get("volume_mm3") or 0, 1), [round(q - p, 2) for p, q in zip(b["bbox"]["min"], b["bbox"]["max"])]) for b in measured["bodies"]]
     rounds = [round(h["diameter"], 3) for h in holes["holes"]]
     said = [f"built {bodies}, holes {rounds}", f"right {round(truth['volume_mm3'], 1)}, {truth['box_mm']}, holes {[h['diameter'] for h in truth['holes_mm']]}"]

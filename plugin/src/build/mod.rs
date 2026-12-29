@@ -42,6 +42,7 @@ pub mod follows;
 pub mod frame;
 pub mod from_lines;
 pub mod given;
+pub mod hand;
 pub mod harmless;
 pub mod heaps;
 pub mod in_line;
