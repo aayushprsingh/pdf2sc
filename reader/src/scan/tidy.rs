@@ -4,7 +4,7 @@
 
 use super::arrows::Arrow;
 use super::fit::{Circle, cross, dot, minus};
-use super::lines::{Bow, Found, Stroke};
+use super::lines::{Bow, Found, Stroke, alike};
 use crate::shapes::{Point, distance};
 
 /// How far things may move, in pixels.
@@ -135,16 +135,21 @@ pub fn on_circle(c: &Circle, [a, b]: [Point; 2], p: Point) -> Option<Point> {
         .min_by(|q, r| distance(*q, p).total_cmp(&distance(*r, p)))
 }
 
-/// The ends of lines go to the lines that they touch.
+/// The ends of lines go to the lines that they touch. At a corner where a pen began and ended there is a notch, and both lines end short
+/// of the place where they cross.
 pub fn cornered(strokes: &mut [Stroke], slack: &Slack) {
-    let old: Vec<[Point; 2]> = strokes.iter().map(|s| [s.a, s.b]).collect();
+    let old: Vec<([Point; 2], Option<f64>)> =
+        strokes.iter().map(|s| ([s.a, s.b], s.weight)).collect();
     for (i, s) in strokes.iter_mut().enumerate() {
-        let mine = old[i];
+        let (mine, weight) = old[i];
         for (p, e) in [(mine[0], true), (mine[1], false)] {
             let near = old.iter().enumerate().filter(|(k, _)| *k != i);
-            let near = near.filter(|(_, l)| off(**l, p) < slack.end);
-            let met = near.filter_map(|(_, l)| crossing(mine, *l));
-            let met = met.filter(|q| distance(*q, p) < 1.6 * slack.end);
+            let met = near.filter_map(|(_, (l, its))| {
+                let q = crossing(mine, *l)?;
+                let is_near = |p: Point| distance(p, q) < 1.6 * slack.end;
+                let notch = || l.iter().any(|p| is_near(*p)) && alike(weight, *its);
+                (is_near(p) && (off(*l, p) < slack.end || notch())).then_some(q)
+            });
             let Some(q) = met.min_by(|q, r| distance(*q, p).total_cmp(&distance(*r, p))) else {
                 continue;
             };

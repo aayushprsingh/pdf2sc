@@ -230,7 +230,13 @@ fn bars_of(strokes: &[Item], letters: &[Item], cap: f64, up: bool) -> Vec<Bar> {
         let below = letters.iter().filter(|i| near(along(i).1[0] - v[1]));
         let above: Vec<Item> = above.filter(beside).copied().collect();
         let below: Vec<Item> = below.filter(beside).copied().collect();
-        if !above.is_empty() && !below.is_empty() {
+        // The I in DIM is as high as the letters beside it. A bar is longer than the numbers, or they are of different length.
+        let even = |i: &Item| {
+            let own = along(i).0;
+            (own[0] - u[0]).abs().max((own[1] - u[1]).abs()) < 0.1 * cap
+        };
+        let is_letter = above.iter().chain(&below).all(even);
+        if !above.is_empty() && !below.is_empty() && !is_letter {
             out.push(Bar {
                 bar: *bar,
                 above,
