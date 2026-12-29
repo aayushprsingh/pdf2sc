@@ -46,11 +46,11 @@ repair: none in the reader. The check against the drawing in finish.rs (times) a
 marked | inch | 3× 1/2 ¦ 12x 1.250 ¦ 6X .375 ¦ 10× .250 ¦ 8x 1/2 ¦ 4X 1.000 ¦ 8× .500 ¦ 4x .5 ¦ 8X 1/4 ¦ 2X .500 ¦ 2X.500
 marked | mm | 12× 0.8 ¦ 3X 20 ¦ 6x 12.5 ¦ 4× 25 ¦ 10X 31.75 ¦ 8x 63.5 ¦ 2× 3.2 ¦ 8X 12.5 ¦ 8x 40
 
-== A count without a blank, or a fraction with a tolerance
-why: 3XØ.500 has all its letters read, and the mark says that some are left over.
+== A count with a blank before its X only, or a fraction with a tolerance
+why: 3 XØ.500 has all its letters read, and the mark says that some are left over.
 repair: letters.rs or finish.rs: where the words of a text are compared with what was read (Left).
-marked | inch | 6 XØ1.000 ¦ 3XØ3.500 ¦ 4 xØ.5 ¦ 3xØ0.750 ¦ 10 XR1/4 ¦ 8XR1.250 ¦ 6 xR1.250 ¦ 3xR5/16 ¦ 2 XØ.500 ¦ 1 1/2 ±1/64
-marked | mm | 8 XR63.5 ¦ 8xR12,5 ¦ 3 xØ100 ¦ 12XR3.2 ¦ 8 XØ0.8 ¦ 3xØ63.5 ¦ 6 xR150 ¦ 4XØ100 ¦ 8 XR0,5 ¦ 2XØ6
+marked | inch | 6 XØ1.000 ¦ 4 xØ.5 ¦ 10 XR1/4 ¦ 6 xR1.250 ¦ 2 XØ.500 ¦ 1 1/2 ±1/64
+marked | mm | 8 XR63.5 ¦ 3 xØ100 ¦ 8 XØ0.8 ¦ 6 xR150 ¦ 8 XR0,5
 
 == A tolerance, a count or REF as a text of its own
 why: With nothing else near it, there is one way to join them.

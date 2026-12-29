@@ -270,27 +270,20 @@ fn the_arcs_of_two_slots_go_around_the_hole_between_them() {
     }
 }
 
+/// Pieces along a circle around [200, 400] that begin and end at these angles from its highest point.
+fn on_circle(from: f64, to: f64, wide: f64) -> (Shape, f64) {
+    let c = [200.0, 400.0];
+    (round(c, 300.0, from - FRAC_PI_2, to - from), wide)
+}
+
 /// The edge is heavy, and what goes on along its circle is thin and has a gap where another edge crosses it.
 #[test]
 fn thin_pieces_on_the_circle_of_an_edge_are_one_arc() {
-    let pieces = |bent: bool| {
-        let c = [200.0, 400.0];
-        let on = |t: f64| [c[0] + 300.0 * t.sin(), c[1] - 300.0 * t.cos()];
-        let piece = |a: f64, b: f64| match bent {
-            true => (round(c, 300.0, a - FRAC_PI_2, b - a), 1.5),
-            // The line that leaves the circle at the end of the edge.
-            false => (
-                Line(
-                    [on(0.0)[0] + 300.0 * a, 100.0],
-                    [on(0.0)[0] + 300.0 * b, 100.0],
-                ),
-                1.5,
-            ),
-        };
-        let mut all = found(&[piece(0.05, 0.17), piece(0.21, 0.35)]);
+    let after = |pieces: &[(Shape, f64)]| {
+        let mut all = found(pieces);
         let edge = Bow {
             circle: Circle {
-                centre: c,
+                centre: [200.0, 400.0],
                 radius: 300.0,
             },
             from: -FRAC_PI_2 - 0.4,
@@ -301,15 +294,36 @@ fn thin_pieces_on_the_circle_of_an_edge_are_one_arc() {
         continued(&mut all, &[edge], 1.6, CAP);
         (before, all.strokes.len(), all.bows)
     };
-    let (before, after, bows) = pieces(true);
-    assert!(before == 2 && after == 0, "{before} {after}");
+    let (before, left, bows) = after(&[on_circle(0.05, 0.17, 1.5), on_circle(0.21, 0.35, 1.5)]);
+    assert!(before == 2 && left == 0, "{before} {left}");
     assert!(
         bows.len() == 1 && (bows[0].sweep - 0.3).abs() < 0.02,
         "{bows:?}"
     );
-    let (before, after, bows) = pieces(false);
+    // A line that leaves the circle at the end of the edge. So short it is as near to the circle as to a straight line.
+    let (before, left, bows) = after(&[(Line([203.0, 100.0], [228.0, 100.0]), 1.5)]);
     assert!(
-        before == after && bows.is_empty(),
-        "{before} {after} {bows:?}"
+        before == 1 && left == 1 && bows.is_empty(),
+        "{before} {left} {bows:?}"
     );
+}
+
+/// The same on a whole picture, whose letters are three times a 7.
+#[test]
+fn a_picture_with_a_thin_line_along_an_edge_has_it_as_an_arc() {
+    let mut all = vec![
+        on_circle(-0.4, 0.0, 4.0),
+        on_circle(0.05, 0.17, 1.5),
+        on_circle(0.21, 0.35, 1.5),
+    ];
+    for x in [40.0, 60.0, 80.0] {
+        all.push((Line([x, 230.0], [x + 13.0, 230.0]), 2.5));
+        all.push((Line([x + 12.0, 230.0], [x + 4.0, 253.0]), 2.5));
+    }
+    let pic = painted(&all);
+    let ink = pic.ink(255, 3);
+    let pieces = ink.pieces().unwrap();
+    let trace = super::traced(&pic, ink, pieces, 255).unwrap();
+    let is_thin = |b: &&Bow| b.weight.is_none_or(|w| w < 3.0) && (b.sweep - 0.3).abs() < 0.02;
+    assert_eq!(trace.bows.iter().filter(is_thin).count(), 1);
 }

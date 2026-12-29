@@ -184,8 +184,7 @@ impl<'a> Solver<'a> {
         place_on(&self.views[view], k, value)
     }
 
-    /// The view that a length belongs to: both of its ends stand at a line or a middle of it, or, where no view
-    /// has that, at the outermost point of a round.
+    /// The view that a length belongs to: both ends stand at a line or a middle of it, or else at the outermost point of a round.
     pub fn view_of(&self, p: P, q: P, k: usize) -> Option<usize> {
         let has = |v: &View, value: f64| {
             let straight = |(a, b): &(P, P)| near(a[k], b[k], 0.05) && near(a[k], value, 0.4);
