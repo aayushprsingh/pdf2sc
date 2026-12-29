@@ -62,6 +62,9 @@ mod shot;
 mod side_holes_tests;
 mod sizes;
 mod solid;
+#[cfg(not(target_arch = "wasm32"))]
+#[doc(hidden)]
+pub mod steps;
 mod surfaces;
 #[cfg(test)]
 mod tests;

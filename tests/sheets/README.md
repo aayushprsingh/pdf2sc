@@ -74,6 +74,31 @@ A mark counts wherever it stands. The test does not know if it is at the size th
 
 The page reads pictures too. [made-sheets.mjs](../../web/tests/made-sheets.mjs) gives it the same screenshots and scans and counts the sizes that it reads right and wrong against the labels. It counts no parts, because the page builds none from a picture before a person has compared each size. A size without a mark fails, and so does a count that is worse than before.
 
+## At which step a sheet goes wrong
+
+[steps.py](steps.py) asks more than "is the part right": it scores each step of the importer by itself against the labels.
+
+```sh
+cargo build --release --package pdf2sc-importer --example steps
+python3 -I tests/sheets/steps.py run solidcraft-cli                       # all parts in all styles, 3 seeds: a few minutes
+python3 -I tests/sheets/steps.py pairs solidcraft-cli                     # pairs of the styles that failed most
+python3 -I tests/sheets/steps.py knobs solidcraft-cli                     # one thing gets harder at a time
+python3 -I tests/sheets/steps.py one solidcraft-cli flange tidy 0         # all about one sheet
+python3 -I tests/sheets/steps_picture.py flange tidy 0                    # the sheet, with right in green and wrong in red
+```
+
+| Step | It is right when |
+|---|---|
+| text | each size is there with its value, kind and count, and none is there that the sheet does not have |
+| views | each view is found, from the right side, and nothing else is taken for a view. A detail is none |
+| ties | each size stands at its own dimension line, between the right two edges, or at its round |
+| outline | the lines and rounds of each found view are those that were drawn, 1 % of their length aside |
+| outer size, part | the box of the part, and the part as `judge.py` says it. SolidCraft measures it |
+
+For each sheet without a right part it names the **first step that fails**. And it gives the importer the **true answers** of a step from the labels, one step more each time, and counts the parts again: so each step has its worth in parts. The true text takes the place of the texts of the page, before the reader looks for lines. The builder does not take views: it gets only the lines inside of the true ones, and the true projection. The true ties are the ends of each dimension line, or its round.
+
+[steps.rs](../../plugin/importer/examples/steps.rs) is the importer without its glue to SolidCraft, and a test holds the two to the same end. What a person gets does not have it.
+
 ## How it is built
 
 | File | What it does |
@@ -89,5 +114,6 @@ The page reads pictures too. [made-sheets.mjs](../../web/tests/made-sheets.mjs) 
 | [letters.py](letters.py), [font.py](font.py) | letters of our own as strokes of a pen, plain or by hand; the TrueType font that is made of them |
 | [asides.py](asides.py) | what is no view: logos, stamps, symbols, pictures, aslant notes |
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 6 of a pull request |
+| [steps.py](steps.py), [steps_run.py](steps_run.py), [steps_score.py](steps_score.py), [steps_knobs.py](steps_knobs.py), [steps_picture.py](steps_picture.py) | the score of each step: the command; the sheets, the importer and SolidCraft; the scores; what gets harder; the pictures. [test_steps.py](test_steps.py) puts in each fault by hand |
 
 What was decided, and why: [266-made-up-sheets.md](../../docs/decisions/266-made-up-sheets.md).

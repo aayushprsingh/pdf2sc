@@ -19,6 +19,7 @@ jobs:
       - run: python3 scripts/test_text_only.py
       - run: python3 tests/sheets/test_make.py
       - run: python3 tests/sheets/test_judge.py
+      - run: python3 tests/sheets/test_steps.py
       - run: python3 scripts/check.py
       # The list of free drawings with a model (#115). The run over the drawings themselves needs their sources: no part of CI.
       - run: python3 tools/roundtrip/test_free_sheets.py

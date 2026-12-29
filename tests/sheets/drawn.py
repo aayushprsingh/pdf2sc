@@ -113,10 +113,14 @@ class View:
             elif facing(body) and through(body):
                 s.path(rim(body), 0, close=True, fill=True)
 
+    def beyond(self):
+        """How far a centre line goes beyond its round: as far as an extension line, when the look says nothing else (steps_knobs.py)."""
+        return self.look.get("beyond", self.look["over"])
+
     def centres(self):
         """A cross over each round, and a line along each axis that is seen from the side."""
         s, thin, chain = self.s, self.look["thin"], self.look["chain"]
-        eye, over = VIEWS[self.name][0], self.look["over"]
+        eye, over = VIEWS[self.name][0], self.beyond()
         crosses, axes = {}, set()
         more = [rod for slot in self.part.cuts if hasattr(slot, "rods") for rod in slot.rods()]
         for rod in [a for a in (*self.part.adds, *self.part.cuts, *more) if hasattr(a, "axis") and self.has(a)]:
@@ -148,7 +152,7 @@ class View:
             if abs(VIEWS[self.name][0][rod.axis]) > 0.5 and math.dist(self.flat(rod.point(rod.a)), p) < 1e-6:
                 box = self.box()
                 edge = {"below": box[1], "above": box[3], "left": box[0], "right": box[2]}[at]
-                return u, (v + way * (rod.d / 2 * self.k + self.look["over"]) if self.look["from_middle"] else edge + way * self.look["gap"])
+                return u, (v + way * (rod.d / 2 * self.k + self.beyond()) if self.look["from_middle"] else edge + way * self.look["gap"])
         return u, v + way * self.look["gap"]
 
     def value(self, one):
