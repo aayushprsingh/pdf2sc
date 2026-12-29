@@ -322,7 +322,7 @@ fn a_dimension_line_there_whose_number_was_not_read_is_a_question() {
     // One that runs the other way, or beside the view, says nothing about it.
     let mut file = seen(&one_missing().file());
     let beside = [[X + 340.0, 130.0], [X + 370.0, 130.0]];
-    file.unread = Some(vec![[[60.0, Y], [60.0, Y + 120.0]], beside]);
+    file.unread = Some(vec![[[X + 30.0, Y], [X + 30.0, Y + 120.0]], beside]);
     assert_eq!(assume(&mut file, true).unwrap().len(), 1);
 }
 
