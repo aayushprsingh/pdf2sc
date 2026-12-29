@@ -16,6 +16,7 @@ mod blocks;
 mod boxes;
 mod brackets;
 mod budget;
+mod by_note;
 mod callouts;
 mod depth;
 mod doubt;
@@ -90,6 +91,7 @@ pub use agree::Common;
 pub use areas::IN_TABLE;
 pub use areas::Why;
 pub use asides::{Aside, Topic};
+pub use by_note::{ByNote, Exact};
 pub use doubt::{Doubt, Taken, Word};
 pub use general::{General, Open, Question};
 pub use meaning::{Meaning, meaning};
@@ -158,7 +160,7 @@ pub struct Size {
     pub fits: Option<bool>,
     /// Only for reference, by brackets or by REF.
     pub reference: bool,
-    /// In a box: its tolerance stands in a frame.
+    /// In a box, or by a note about all sizes: it is exact, and its tolerance stands in a frame.
     pub basic: bool,
     pub doubts: Vec<Doubt>,
     /// What a person can want to know, and that asks nothing.
@@ -234,6 +236,7 @@ pub struct Sizes {
     pub plan: Option<usize>,
     /// What holds for the sizes without a tolerance of their own. It is written into none of them.
     pub general: General,
+    pub by_note: ByNote,
     pub title: Title,
     /// The ends of the dimension lines that have no number, or one that could not be read.
     pub bare: Vec<[Point; 2]>,

@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::drawn::{length, others_are_sure, read, round};
+use common::drawn::{length, one, others_are_sure, read, round};
 use common::text;
 use pdf2sc_reader::sizes::{For, General, Open, Sizes, Unit};
 
@@ -186,4 +186,35 @@ fn a_table_in_inches_on_a_sheet_in_mm_is_a_question() {
     let is_unit = |q: &pdf2sc_reader::sizes::Question| q.why == Open::Unit;
     assert!(!found.sure(), "{found:?}");
     assert!(found.unit == Some(Unit::Inch) || found.questions.iter().any(is_unit));
+}
+
+/// 40 with no tolerance and 30 with its own, a general tolerance, and these rows of a note.
+fn noted(rows: &[&str]) -> Sizes {
+    let row = |(i, t): (usize, &&str)| text(t, 300.0, 280.0 - 12.0 * i as f64);
+    let rows: String = rows.iter().enumerate().map(row).collect();
+    let more = length("40", 60.0, 200.0, 80.0) + &length("30 \\2610.2", 60.0, 160.0, 60.0);
+    read(&(more + &text("GENERAL TOLERANCE \\2610.1", 330.0, 60.0) + &rows))
+}
+
+#[test]
+fn a_note_makes_the_sizes_without_a_tolerance_exact() {
+    let exact = |all: &Sizes, text: &str| one(all, text).basic;
+    for rows in [
+        &["1. UNTOLERANCED DIMENSIONS ARE BASIC."][..],
+        &["UNTOLERANCED DIMENSIONS", "ARE BASIC", "2. DEBURR"],
+    ] {
+        let all = noted(rows);
+        assert!(all.general.sure(), "{all:#?}");
+        assert!(
+            exact(&all, "40") && !exact(&all, "30"),
+            "{rows:?}: {all:#?}"
+        );
+        assert!(all.by_note.exact.is_some_and(|e| e.all));
+    }
+    // Words that can limit it: nobody is told a tolerance that may be wrong, and no size is called exact.
+    let all = noted(&["UNTOLERANCED DIMENSIONS ARE BASIC", "EXCEPT HOLES"]);
+    assert!(!all.general.sure() && !exact(&all, "40"), "{all:#?}");
+    assert!(all.by_note.exact.is_some_and(|e| !e.all));
+    let all = noted(&["UNTOLERANCED DIMENSIONS ARE NOT BASIC"]);
+    assert!(all.general.sure() && all.by_note.exact.is_none());
 }

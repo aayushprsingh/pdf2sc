@@ -9,6 +9,7 @@ use super::assign::{Done, assign, key};
 use super::bare::bare_lines;
 use super::beside::{Texts, beside};
 use super::budget::Budget;
+use super::by_note::by_notes;
 use super::callouts::{callouts, is_harmless};
 use super::depth::depths_at_lines;
 use super::doubt::Doubt;
@@ -353,9 +354,11 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
     }
     count_circles(&mut sizes, &at, &drawn.circles);
     order(&mut sizes);
-    let general = general_of(&runs, &sheet.others, &units, &sizes, &notes);
+    let mut general = general_of(&runs, &sheet.others, &units, &sizes, &notes);
+    let by_note = by_notes(&runs, &sheet.others, &mut sizes, &mut general);
     let title = title_of(&runs, &sheet, &ground);
-    let used: HashSet<usize> = general.from.iter().chain(&title.from).copied().collect();
+    let used = [&general.from, &title.from, &by_note.from];
+    let used: HashSet<usize> = used.into_iter().flatten().copied().collect();
     let left = runs.iter().zip(&sheet.others).enumerate();
     let left = left.filter_map(|(i, (r, why))| {
         let why = why.filter(|w| *w != Why::Joined)?;
@@ -386,6 +389,7 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
         left,
         plan,
         general,
+        by_note,
         title,
         bare: bare.into_iter().map(|l| l.map(round)).collect(),
         unseen: page.unseen + ground.far,

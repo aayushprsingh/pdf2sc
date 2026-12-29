@@ -15,6 +15,8 @@ mod boss_tests;
 #[cfg(test)]
 mod both_tests;
 #[cfg(test)]
+mod by_note_tests;
+#[cfg(test)]
 mod by_shape_tests;
 #[cfg(test)]
 mod choice_tests;

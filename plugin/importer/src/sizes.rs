@@ -7,7 +7,7 @@ use crate::ask::Question;
 use crate::guesses::Guesses;
 use crate::nothing;
 use crate::part::Why;
-use crate::sheet::{far, general, known, lines, title};
+use crate::sheet::{by_note, far, general, known, lines, title};
 use crate::unit::{self, Choice, Taken};
 use pdf2sc_plugin::build::in_line::set_in_line;
 use pdf2sc_plugin::build::true_scale::no_scale_in_two;
@@ -289,6 +289,7 @@ pub fn read_in(
         unit: taken.is_guess.then(|| unit::word(taken.unit)),
         ..Guesses::default()
     };
+    about.extend(by_note(&sizes.by_note));
     let per_point = scale.per_point.or(scale.per_words).filter(|p| *p > 0.0);
     let mut list = List {
         all: Vec::new(),

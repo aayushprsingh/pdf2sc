@@ -6,7 +6,7 @@
 use pdf2sc_plugin::file::{LineKind, New};
 use pdf2sc_plugin::short;
 use pdf2sc_reader::Page;
-use pdf2sc_reader::sizes::{For, Rule, Sizes, Title};
+use pdf2sc_reader::sizes::{ByNote, For, Rule, Sizes, Title};
 use serde_json::{Value, json};
 
 /// As many as docs/format.md allows.
@@ -104,6 +104,24 @@ pub fn general(sizes: &Sizes) -> Option<Value> {
     };
     let text = short(&g.text, 500);
     Some(json!({"from": "drawing", "text": text, "standard": g.standard, "rules": rules}))
+}
+
+/// The row about a note that makes the sizes without a tolerance exact.
+pub fn by_note(said: &ByNote) -> Option<[String; 2]> {
+    let exact = said.exact.as_ref()?;
+    let text = short(&exact.text, 200);
+    let (row, more) = if exact.all {
+        (
+            "Sizes without a tolerance are exact, by a note on the sheet",
+            "They are basic: the general tolerance is not written at them. How exact they have to be stands in the tolerance frames.",
+        )
+    } else {
+        (
+            "No general tolerance is used: a note calls some sizes basic",
+            "Its words can limit it to some sizes, and it is not sure to which. Look which sizes the general tolerance is for.",
+        )
+    };
+    Some([row.into(), format!("The note says \"{text}\". {more}")])
 }
 
 pub fn title(t: &Title, scale: Option<&String>) -> Value {

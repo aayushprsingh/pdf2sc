@@ -51,7 +51,7 @@ pub fn text(words: &str, row: u32) -> String {
 }
 
 /// What the report says, as [code, row, what stands behind it], with the part and without one.
-fn reports(more: &str) -> [(String, Vec<[String; 3]>); 2] {
+pub fn reports(more: &str) -> [(String, Vec<[String; 3]>); 2] {
     let bytes = with(more);
     [MODEL, REVIEW].map(|want| {
         let mut host = StandIn::new(&built_from(bytes.clone()).solid);

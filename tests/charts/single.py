@@ -21,6 +21,7 @@ FONT = "Arimo"  # the typeface of all cases that do not try one
 ROOM = 20  # white around a case that stands alone
 DRAWERS = {}  # the ways to draw that a line of the table can name: ways.py and its neighbours put them here
 FULL = ACROSS * DOWN  # so many cases stand on one large sheet
+FOR_THE_PAGE = {"std-untoleranced-basic"}  # its note is about each size of its page, so it stands on no page with other cases
 
 
 def drawer(name):
@@ -127,6 +128,7 @@ def of_tolerances(case):
 # The large sheets
 def sheets(some):
     """[the cases of one large sheet]: twenty of one unit on each, in the order of the table."""
+    some = [c for c in some if c.name not in FOR_THE_PAGE]
     out = []
     for unit in dict.fromkeys(c.unit for c in some):
         mine = [c for c in some if c.unit == unit]
