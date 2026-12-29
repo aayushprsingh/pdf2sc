@@ -101,6 +101,8 @@ A file can write a limit in pieces, and in any order: the digits before the sign
 
 **A crowded view is no table.** Leaders and dimension lines that touch each other can look like the rules of a table all over a view. When six arrows or more stand in it, a number that says by its sign or its tolerance that it is a size, as `Ø.500` or `1.21-.02`, is in the list of sizes and asks for a look. A plain `12` or a date stays in the other list.
 
+**Numbers in circles are no part of a table in a view** (`web/page/read-balloons.js`). Where a group of lines with such numbers has the arrows of a dimension in it, two or more, the circles and their leaders do not count as rules and texts of a table. Without such arrows they do: a list of screws with circled numbers stays a table, and `M6` in it is no thread of the part.
+
 **Holes named one below the other**, each with a leader of its own, are separate sizes and no callout of several rows.
 
 ### A count before a length

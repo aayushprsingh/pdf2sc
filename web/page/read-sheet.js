@@ -3,6 +3,7 @@
 // reason, so that the person can see it. Original code.
 
 import { distance } from "./geometry.js";
+import { balloonsOf } from "./read-balloons.js";
 import { isTolerance } from "./read-frames.js";
 import { boxOf } from "./read-near.js";
 import { inParts } from "./read-parts.js";
@@ -67,12 +68,23 @@ function grids(lines, size) {
 
 const inBox = ([x, y], [a, b, c, d], more = 1) => x > a - more && x < c + more && y > b - more && y < d + more;
 
-// {title: [boxes], tables: [boxes], rim: box or null}, in the upright coordinates of `up`.
-function parts(runs, lines, page, up) {
+// The tables among the groups that look like one. A group with circled numbers and the arrows of a dimension in it is a view:
+// there the circles and their leaders are left out (`bare`, `words`), and it is a table only where it still looks like one. A
+// table has no arrows, and its circled numbers count like its other texts.
+function noViews(looks, { bare, words, circled, tips }, size) {
+  const inside = (b, list) => list.filter((at) => inBox(at, b)).length;
+  const views = looks.filter((b) => inside(b, circled) > 0 && inside(b, tips) >= 2);
+  const within = ([a, b, c, d]) => views.some((v) => inBox([a, b], v) && inBox([c, d], v));
+  const still = views.length ? grids(bare, size).filter((g) => g.rows >= 4 && g.posts >= 3 && inside(g.box, words) >= 6 && within(g.box)) : [];
+  return [...looks.filter((b) => !views.includes(b)), ...still.map((g) => g.box)];
+}
+
+// {title: [boxes], tables: [boxes], rim: box or null}, in the upright coordinates of `up`. `tips`: of the arrows of the page.
+function parts(runs, lines, page, up, balloons, tips) {
   const all = boxOf([[0, 0], [page.width, 0], [page.width, page.height], [0, page.height]].map(up));
   const size = [all[2] - all[0], all[3] - all[1]];
   const words = runs.map((r) => ({ r, at: up(middle(r)), title: TITLE.test(r.text) }));
-  const [title, tables, flats] = [[], [], []];
+  const [title, looks, flats] = [[], [], []];
   // The pieces of the sheet's frame touch the title block, and would make one group of both.
   const edge = [0.06 * size[0], 0.06 * size[1]];
   const rimmed = ([a, b]) => (Math.abs(a[0] - b[0]) < 0.4 && (a[0] < all[0] + edge[0] || a[0] > all[2] - edge[0])) || (Math.abs(a[1] - b[1]) < 0.4 && (a[1] < all[1] + edge[1] || a[1] > all[3] - edge[1]));
@@ -84,8 +96,11 @@ function parts(runs, lines, page, up) {
       title.push(g.box);
       flats.push(...g.flats);
     }
-    else if (g.rows >= 4 && g.posts >= 3 && inside.length >= 6) tables.push(g.box);
+    else if (g.rows >= 4 && g.posts >= 3 && inside.length >= 6) looks.push(g.box);
   }
+  const of = (circled) => words.filter(({ r }) => balloons.runs.has(r) === circled).map(({ at }) => at);
+  const bare = lines.filter((l) => !balloons.lines.has(l)).map(([a, b]) => [up(a), up(b)]).filter((l) => !rimmed(l));
+  const tables = noViews(looks, { bare, words: of(false), circled: of(true), tips: tips.map(up) }, size);
   // A title block can be made of pieces that do not touch: what lies between them, beside the rim, is in it too.
   const rim = rimOf(lines, up, all, size);
   // What lies between a title block and the sheet's frame belongs to it.
@@ -116,11 +131,13 @@ function rimOf(lines, up, all, size) {
 const NOTE = /^(?:NOTES?:?|\d{1,2}[.)] )/i;
 
 // Gives each run that is no size its reason: "frame", "title", "table", "zone", "scale", "letter", "flag", "finish",
-// "note". Returns {others: Map(run -> reason), views: scales of single views, scale: of the sheet}.
-export function sheetOf({ runs, near, lines, page, way }) {
+// "note". Returns {others: Map(run -> reason), views: scales of single views, scale: of the sheet, balloons: the numbers in
+// circles}. `tips`: of the arrows of the page.
+export function sheetOf({ runs, near, lines, page, way, tips }) {
   const turn = (-way * Math.PI) / 180;
   const up = ([x, y]) => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)];
-  const { inTitle: titled, tables, rim, all, size } = parts(runs, lines, page, up);
+  const balloons = balloonsOf(runs, near);
+  const { inTitle: titled, tables, rim, all, size } = parts(runs, lines, page, up, balloons, tips);
   const others = new Map();
   const found = [];
   const scales = new Set(stackedScale(near, runs));
@@ -154,7 +171,7 @@ export function sheetOf({ runs, near, lines, page, way }) {
   // Scales in the title block that do not agree: none of them is taken, and the page says so.
   const label = block.filter((s) => s.label);
   const unsure = scale ? [] : [...new Set((label.length ? label : block.length ? block : named).map((s) => s.text))];
-  return { others, tables, rim, up, scale, unsure, views: named.filter((s) => !s.title && s !== scale) };
+  return { others, tables, balloons: balloons.runs, rim, up, scale, unsure, views: named.filter((s) => !s.title && s !== scale) };
 }
 
 // Does this place stand in the sheet's own cell? Lines go around that cell on all four sides, and it holds the word

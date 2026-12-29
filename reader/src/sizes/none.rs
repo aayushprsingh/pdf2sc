@@ -56,6 +56,31 @@ pub fn no_cells(pairs: &[Pair], sheet: &mut Sheet) {
     }
 }
 
+/// A balloon inside a crowded view (many arrows, no real table) stays a balloon (`Why::Letter`).
+pub fn keep_balloons(sheet: &mut Sheet, tips: &[Point], runs: &[Run]) {
+    let views: Vec<_> = sheet
+        .tables
+        .iter()
+        .filter(|b| {
+            tips.iter()
+                .filter(|p| holds(**b, sheet.up(**p), 1.0))
+                .count()
+                >= 6
+        })
+        .collect();
+    if views.is_empty() {
+        return;
+    }
+    for i in &sheet.balloons {
+        if sheet.others[*i] == Some(Why::Table) {
+            let at = sheet.up(runs[*i].middle());
+            if views.iter().any(|b| holds(**b, at, 1.0)) {
+                sheet.others[*i] = Some(Why::Letter);
+            }
+        }
+    }
+}
+
 /// 3-11-49 of the changes is no 3 with two limits.
 fn is_date(text: &str) -> bool {
     let parts: Vec<&str> = text.split(['-', '/', '.']).map(str::trim).collect();
