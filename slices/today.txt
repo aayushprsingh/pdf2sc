@@ -1,0 +1,48 @@
+# Which slice each file of today belongs to (#301, docs/decisions/301-slices.md), until each slice has its folder.
+# A line: the slice, a folder, and the files in it. `road` is the one road through all slices, which belongs to none.
+# scripts/one_slice.py reads this list. A file that the plan in #301 does not name was sorted by its first line.
+# A test file `x_tests.rs` and a folder `x/` go with `x.rs`. What stands in no line belongs to no slice.
+
+1 reader/src: clip.rs comments.rs enlarge.rs lib.rs opaque.rs packed.rs page.rs pen.rs picture.rs shapes.rs sight.rs unpack.rs upright.rs work.rs
+1 reader/tests: lines.rs long_texts.rs refusals.rs rows_of_filters.rs sight.rs upright.rs
+
+2 reader/src: numbered.rs own_letters.rs sign_shape.rs
+2 reader/src/sizes: at_ends.rs brackets.rs drawn.rs drawn_words.rs letters.rs sign.rs sign_beside.rs
+2 reader/tests: own_letters.rs
+
+3 reader/src/sizes: alone.rs areas.rs balloons.rs blocks.rs boxes.rs callouts.rs further.rs grids.rs idle.rs level.rs marks.rs notes.rs own.rs parts.rs phrases.rs rows.rs run.rs slanted.rs stack.rs title.rs zones.rs
+3 reader/tests: balloons.rs callouts.rs dates.rs fractions.rs zones.rs
+
+4 reader/src/sizes: agree.rs asides.rs budget.rs depth.rs gather.rs general.rs hole_cells.rs hole_table.rs limited.rs limits.rs meaning.rs measure.rs no_sizes.rs notation.rs one_side.rs pattern.rs reading.rs second.rs speaks.rs statement.rs steps.rs threads.rs times.rs tried.rs twice.rs unit_signs.rs unsaid.rs value.rs words.rs
+4 reader/tests: asides.rs counts.rs limits.rs no_sizes.rs two_units.rs unit_signs.rs
+
+5 plugin/src/build: axes.rs beside.rs beyond.rs bridges.rs closed.rs cut.rs dashes.rs frame.rs heaps.rs in_line.rs in_pieces.rs letters.rs meets.rs one_width.rs outer.rs ovals.rs page.rs pictures.rs sides.rs strokes.rs twice.rs views.rs
+5 reader/src/sizes: in_pictures.rs projection.rs symbol.rs symbol_alone.rs
+
+6 reader/src/sizes: angles.rs arrows.rs bare.rs ends.rs half_heads.rs leaders.rs levels.rs none.rs pairs.rs stepped.rs strip.rs
+6 reader/tests: ends.rs rounds.rs
+
+7 plugin/src/build: places.rs
+7 reader/src/sizes: assign.rs beside.rs finish.rs hole_rows.rs join.rs likelier.rs places.rs twin.rs
+7 reader/tests: crowded.rs
+
+8 plugin/importer/src: unit.rs
+8 plugin/src/build: scale.rs sure_scale.rs true_scale.rs which_end.rs which_side.rs
+8 reader/src/sizes: said.rs scale.rs unit.rs unit_scale.rs
+8 reader/tests: said.rs
+
+9 plugin/src/build: bent.rs corners.rs diameters.rs ends.rs flat.rs flat_plan.rs from_lines.rs net.rs one_plate.rs plate_side.rs prism.rs steps.rs turned.rs
+
+10 plugin/src/build: about.rs across.rs advice.rs alike.rs angles.rs aside.rs axis_holes.rs behind.rs bites.rs chamfer_note.rs chamfers.rs counts.rs diagonal.rs drawn_holes.rs equal.rs equal_chamfers.rs explain.rs far_side.rs flat_holes.rs follows.rs harmless.rs lack.rs lengths.rs mouth_cuts.rs mouths.rs no_drill.rs no_round.rs num.rs own.rs reference.rs round_sizes.rs side_drill.rs side_holes.rs side_walls.rs thread_table.rs threads.rs tolerances.rs unplaced.rs unused.rs windows.rs
+
+10b plugin/importer/src: answers.rs thick.rs
+10b plugin/src/build: all_through.rs deep.rs floors.rs speaks.rs thread_depth.rs unseen.rs walls.rs
+
+11 plugin/importer/src: compare.rs cutters.rs edges.rs meet.rs path.rs shot.rs solid.rs surfaces.rs
+11 plugin/src/build: look.rs look_bend.rs look_hidden.rs look_middle.rs look_odd.rs look_thread.rs lost.rs over.rs rounded.rs sheet.rs
+
+12 plugin/importer/src: ask.rs design.rs doubts.rs features.rs formula.rs guesses.rs holes.rs kept.rs mark.rs measured.rs model.rs nothing.rs one_plate.rs points.rs reasons.txt report.rs rows.rs sha256.rs texts.rs thoughts.rs without.rs words.rs
+
+road plugin/importer/src: component.rs lib.rs part.rs saved.rs sheet.rs sizes.rs tried.rs
+road plugin/src/build: given.rs mod.rs plan.rs
+road reader/src/sizes: doubt.rs geometry.rs ground.rs mod.rs near.rs read.rs
