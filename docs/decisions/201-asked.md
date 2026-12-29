@@ -20,7 +20,7 @@ The page and the importer go by [one order](../../plugin/src/first.rs):
 
 1. The thickness, when there is one view and the thickness alone makes a part.
 2. The plate, when all other views show only its edge. Then a yes loses nothing.
-3. How the views stand, when the sheet does not name its projection. With the answer there is a part, and a plate would lose what the other views show.
+3. How the views stand, when the sheet does not name its projection and [its full lines do not say it](201-always-a-file.md). With the answer there is a part, and a plate would lose what the other views show.
 4. All missing sizes in one list, when with them there is a part.
 5. The plate that is made from one view alone, and one length that is missing.
 

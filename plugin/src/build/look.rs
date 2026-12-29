@@ -188,6 +188,19 @@ impl Built {
         let fits = |a: f64, b: f64| ((a - b).abs() - value).abs() <= 1.5 * AGREE;
         from.iter().any(|a| to.iter().any(|b| fits(*a, *b)))
     }
+
+    /// The middle, in mm, of the two places along the paper's k that are as far apart as `wide` and lie evenly about `middle`,
+    /// a place of the page: that of the built hole, not of the drawn one.
+    fn pair_at(&self, k: usize, middle: f64, wide: f64) -> Option<f64> {
+        let all = &self.places[k];
+        let off = |c: f64| (self.place([c; 2])[k] - middle).abs();
+        let pairs = all.iter().flat_map(|a| all.iter().map(move |b| (a, b)));
+        pairs
+            .filter(|(a, b)| (*b - *a - wide).abs() <= 1.5 * AGREE)
+            .map(|(a, b)| (a + b) / 2.0)
+            .filter(|c| off(*c) < 0.9)
+            .min_by(|a, b| off(*a).total_cmp(&off(*b)))
+    }
 }
 
 /// Where in the design the part is built: in the active component.
@@ -255,10 +268,34 @@ pub fn built(sheet: &Sheet, shots: &[Value]) -> Result<(f64, Vec<Built>), String
     Ok((scale, built))
 }
 
+/// The holes that this view shows only from the side: the paper's way across their walls, their middle and radius in points.
+fn side_holes(sheet: &Sheet, view: usize, scale: f64) -> Vec<(usize, f64, f64)> {
+    let mut out = Vec::new();
+    for size in &sheet.sizes {
+        if let Marked::Side(_, radius, sides) = size {
+            let here = sides.iter().filter(|s| s.0 == view);
+            out.extend(here.map(|(_, k, m)| (*k, *m, radius * scale)));
+        }
+    }
+    out
+}
+
 /// What is not as on the drawing, in words with `{3}` for size 3. `shots`: the answers to `questions`.
 pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
-    let (scale, built) = built(sheet, shots)?;
+    let (scale, mut built) = built(sheet, shots)?;
     in_place(sheet, scale)?;
+    // A hole seen only from the side has silhouette walls, not a circle; the middle between the built ones is a place too.
+    for size in &sheet.sizes {
+        if let Marked::Side(_, radius, sides) = size {
+            for &(v, k, m) in sides {
+                if let Some(b) = built.get_mut(v)
+                    && let Some(c) = b.pair_at(k, m, 2.0 * radius)
+                {
+                    b.places[k].push(c);
+                }
+            }
+        }
+    }
     // Lengths first: a hole at a wrong place comes from one of them.
     let is_length = |m: &&Marked| matches!(m, Marked::Length(..));
     let (lengths, rounds): (Vec<_>, Vec<_>) = sheet.sizes.iter().partition(is_length);
@@ -272,6 +309,15 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
                     dist(b.place(*o), *centre) < 1.5 && (r - radius).abs() <= AGREE
                 };
                 let any = built.iter().any(|b| b.rounds.iter().any(|o| is(b, o)));
+                (size, any)
+            }
+            Marked::Side(size, radius, sides) => {
+                let any = !sides.is_empty()
+                    && sides.iter().all(|(v, k, m)| {
+                        built
+                            .get(*v)
+                            .is_some_and(|b| b.pair_at(*k, *m, 2.0 * radius).is_some())
+                    });
                 (size, any)
             }
             // flat.rs has compared it.
@@ -296,7 +342,7 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
                 };
                 one.all_on(&own)
             };
-            as_built(lines, &part.view, sheet, scale, there)
+            as_built(lines, i, &part.view, sheet, scale, there)
         };
         let seen = moved(&on.seen, [&part.seen, &part.smooth]);
         let hidden = moved(&on.hidden, [&part.hidden, &part.smooth_hidden]);
@@ -323,10 +369,11 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
         }
         let middles = &on.middles;
         let thread = |at: P| reach(sheet, i, at, scale);
+        let holes = side_holes(sheet, i, scale);
         if !middles
             .lines
             .iter()
-            .all(|l| on_middle(l, part, &built, side, thread))
+            .all(|l| on_middle(l, part, &built, (side, &holes), thread))
             || !middles.arcs.iter().all(|c| pitch(part, c))
         {
             return wrong("has a middle line where the part has no round");

@@ -167,7 +167,7 @@ def not_like_the_drawing(host):
     file = part()
     file["dimensions"][7].update(text="53", value=53)
     _, error = host.run(opened(file), BUILD)
-    assert "Nothing was built" in error and "the size length_6 does not fit the place" in error, error
+    assert "Nothing was built" in error and "the size hole_1_from_left does not fit the place" in error, error
     file = part()
     for group in file["drawing"]["lines"]:
         if group["dash"] != "none" and group["lines"]:

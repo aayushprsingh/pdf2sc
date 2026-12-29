@@ -12,6 +12,16 @@ license = "Apache-2.0"
 repository = "https://github.com/mkinney/pdf2sc"
 publish = false
 
+# The tests read whole pictures and pages: without any optimization of what does that they take minutes.
+[profile.dev.package]
+pdf2sc-reader.opt-level = 1
+pdf2sc-plugin.opt-level = 1
+miniz_oxide.opt-level = 1
+fdeflate.opt-level = 1
+png.opt-level = 1
+zune-jpeg.opt-level = 1
+image-webp.opt-level = 1
+
 [profile.release]
 opt-level = "s"
 lto = true

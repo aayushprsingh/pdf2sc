@@ -53,8 +53,11 @@ fn runs_along(s: &Given, line: Line) -> bool {
 /// Between two marks; or behind one of them, with an arrow that points inward.
 fn is_between(p: P, q: P, line: Line) -> bool {
     let k = usize::from(near(p[1], q[1], 0.3));
-    let level = near(line.0[k], p[k], 1.0) && near(line.1[k], p[k], 1.0);
     let off = [line.0, line.1].map(|e| from_line(e, (p, q)).0);
+    if (0..2).all(|k| !near(p[k], q[k], 0.3)) {
+        return off[0].max(off[1]) < 1.0;
+    }
+    let level = near(line.0[k], p[k], 1.0) && near(line.1[k], p[k], 1.0);
     level && (off[0].max(off[1]) < 1.0 || off[0].min(off[1]) < ARROW)
 }
 
@@ -124,7 +127,10 @@ pub fn goes_on(s: &Given, c: &Arc) -> bool {
 
 /// Whether an arc is the outside of a thread, which is drawn thin around its hole; or a line its leader.
 fn round_thread(t: &Threaded, c: &Arc) -> bool {
-    dist(t.middle, c.centre) < 1.0 && t.drawn - 0.6 < c.radius && c.radius < t.outside + 0.6
+    t.side.is_none()
+        && dist(t.middle, c.centre) < 1.0
+        && t.drawn - 0.6 < c.radius
+        && c.radius < t.outside + 0.6
 }
 
 pub fn leads_to_thread(t: &Threaded, (a, b): Line) -> bool {

@@ -12,7 +12,7 @@ import { ALONE, UNFIT } from "./read.js";
 import { left } from "./left.js";
 import { together } from "./read-words.js";
 import { keptAt, unlikeKept } from "./scan-kept.js";
-import { askScan, limits, quarterOf } from "./scan-page.js";
+import { askScan, lengthsThat, limits, quarterOf } from "./scan-page.js";
 import { fillTitle } from "./title-block.js";
 import { WORDS } from "./unit.js";
 import { plain } from "./values.js";
@@ -210,12 +210,12 @@ function more({ result, absent, over, moved }) {
 // The words over step 1, and the answers that the person can give: [text, unit, buttons].
 function question({ result }) {
   if (PLAIN[result.state]) return [PLAIN[result.state], []];
-  const { state, said, fit, of, unit, perPoint } = result.scale;
+  const { state, said, unit, perPoint } = result.scale;
   const n = result.sizes.length;
   if (!n && !result.scan) return ["This page has text, but no size was found in it. Mark the sizes by hand, as below.", []];
   const loose = result.sizes.filter((s) => s.kind !== "note" && !s.points.length).length;
   const begin = `${plural(n, "size or note", "sizes and notes")} read from ${result.scan ? "this scan" : "the text of this PDF"}${loose ? `, ${loose} of them not joined to a line` : ""}. ${confirmed(app.work.dimensions)}`;
-  const lines = `${fit} of ${plural(of, "length")}`;
+  const lines = lengthsThat(result.scale);
   const paper = perPoint && unit ? ` (1 ${unit} on the paper is ${plain((perPoint * 72) / (unit === "mm" ? 25.4 : 1), 3)} ${unit} of the part)` : "";
   if (result.scan) return askScan({ result }, begin, app.work.drawing.page.unit === "pt" ? paper : "");
   const { drawing } = app.work;
@@ -305,11 +305,11 @@ async function confirmAll({ list: shown, next }) {
   const list = dimensions.filter((d) => mayConfirm(d, drawing));
   const values = list.map(inFull).join(", ");
   app.stage.fit();
-  if (!(await ask(`Have you looked at these ${list.length} on the drawing? They fit their lines, but a number can fit and still belong to another place. ${values}`, "Yes, they are right"))) return;
+  if (!(await ask(`Have you looked at these ${list.length} on the drawing? They fit their lines, but a number can fit and still belong to another place. ${values}`, "Yes, they are right", true))) return;
   for (const d of list) d.confirmed = true;
   shown();
-  const said = `${plural(list.length, "size")} confirmed. ${dimensions.some((d) => !d.confirmed) ? "Now look at the others one by one." : "All are confirmed."}`;
-  if (!next(said)) say(said);
+  const said = `${plural(list.length, "size")} confirmed.`;
+  if (!next(dimensions.some((d) => !d.confirmed) ? `${said} Now look at the others one by one.` : said)) say(`${said} ${left(app.work)}`);
 }
 
 // These are not closed away: a size can be wrong without them, and on another drawing the ones not in the list can be new.

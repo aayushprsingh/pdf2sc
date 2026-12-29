@@ -394,5 +394,6 @@ pub fn turned(
     }
     draft.tolerated = script.tolerated.into_iter().collect();
     draft.steps = script.steps;
+    solver.name_lengths(&mut draft, true);
     Ok(draft)
 }

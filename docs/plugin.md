@@ -31,7 +31,8 @@ It builds plates, brackets, stepped blocks, blocks with ribs and turned parts, a
 |---|---|
 | Install the file, put a newer one in the place of an older one, remove it | tried in CI, with the commands behind these buttons ([install.py](../plugin/ci/install.py)), in SolidCraft 0.76.0 on Linux, Windows and macOS |
 | All buttons and windows named here | **not tried**; from SolidCraft's documentation for [0.74.0](https://github.com/tangency-labs/solidcraft/blob/v0.74.0/docs/plugins.md#installing) ("Installing", "Updates", "Removing") and, for the tick at Remove, [its texts](https://github.com/tangency-labs/solidcraft/blob/v0.74.0/assets/locales/en-GB.json) |
-| **Install from URL…** and **Update to** | **not tried**: they needed a release first |
+| **Install from URL…** | the command behind it was tried with the release 0.1.0 on 2026-12-27, and gives the same program as the `.zip` ([#154](https://github.com/mkinney/pdf2sc/issues/154)). The button itself was **not tried** |
+| **Update to** | **not tried**: it needs a second release |
 
 ## How it goes
 
@@ -114,7 +115,7 @@ How well it does: [the numbers](results.md#the-plugin).
 ## What it takes
 
 - **Ticked at the start:** a size that is confirmed, new in the design, and without an open question. All others are shown and not ticked, and the last column says why: it is doubtful, it does not fit its marks on the drawing, its text is no plain number (`1.5 THK`) or can mean two things (`1,250`). A size that is not confirmed, has no number, or whose text says another number than its value cannot be ticked: correct it on the web page.
-- **Names** come from what you typed on the page: "plate length" gives `plate_length`. Without a name, a size is called after what it is on the part, or `length_1`, `diameter_2`, `radius_1`, `angle_1` when the part cannot be built. When a name is not as you typed it, the last column shows your words. A new name does not tick a row.
+- **Names** come from what you typed on the page: "plate length" gives `plate_length`. Without a name, a size is called after what it is on the part: `total_width`, `hole_2_from_left`, `depth_at_front`. A length between two edges inside has only its direction, such as `width_inside`, and `_2` tells equal names apart. It is `length_1`, `diameter_2`, `radius_1`, `angle_1` when the part cannot be built or does not go by that size. When a name is not as you typed it, the last column shows your words. A new name does not tick a row.
 - **The size stays as it stood on the drawing:** `2.40 in`, `3 7/16 in`, `120 mm`, `45 deg`.
 - **The comment** of the parameter holds the rest: the text on the drawing, the tolerance, how many times, what was corrected or doubtful, what does not fit, and which drawing.
 - **The general tolerance** stands above the table, with who said it: from the drawing, typed by a person, or ASSUMED. It changes no number. The last column says at each size what it gets from it, or why it gets none, and the comment has it too.

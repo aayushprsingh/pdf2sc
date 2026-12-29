@@ -152,14 +152,18 @@ fn damaged(name: &str) {
         assert_eq!(got.unwrap_err(), Refusal::BadPicture, "{name} {k}");
     }
     let mut lot = 1_u64;
-    for _ in 0..40 {
+    for k in 0..40 {
         let mut bad = whole.clone();
         for _ in 0..4 {
             lot = lot.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
             let at = (lot >> 33) as usize % bad.len();
             bad[at] = (lot >> 25) as u8;
         }
-        let _ = read(&bad);
+        // Each is opened, and some are read as well: that takes far longer.
+        let open = Shot::open(&bad);
+        if k % 8 == 0 {
+            let _ = open.and_then(|s| s.read());
+        }
     }
 }
 

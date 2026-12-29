@@ -11,12 +11,13 @@ const BEYOND: f64 = 7.0;
 
 /// Does the middle line belong to a round of the built part, and end where that ends? Either it goes through
 /// the middle of a circle, or it runs between the two sides of a round that another view shows as a circle.
-/// `thread`: how far the thread at a place of the page goes.
+/// Or it runs between the walls of one of `holes`, which are seen only from the side (look.rs). `side`: the side view of a
+/// turned part. `thread`: how far the thread at a place of the page goes.
 pub fn on_middle(
     line: &Line,
     part: &Built,
     all: &[Built],
-    side: bool,
+    (side, holes): (bool, &[(usize, f64, f64)]),
     thread: impl Fn(P) -> f64,
 ) -> bool {
     let (a, b) = *line;
@@ -49,6 +50,10 @@ pub fn on_middle(
             }
         }
     }
+    let own = holes
+        .iter()
+        .filter(|(j, m, _)| *j == k && near(*m, a[k], 0.6));
+    walls.extend(own.map(|h| h.2));
     let shift = |p: P, off: f64, on: f64| {
         if k == 0 {
             [p[0] + off, p[1] + on]
