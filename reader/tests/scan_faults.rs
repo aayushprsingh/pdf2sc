@@ -84,6 +84,20 @@ fn a_scan_that_is_full_of_specks_says_what_to_do() {
     assert!(why.is_some_and(|w| w.contains("Scan it again")));
 }
 
+/// An A3 sheet at 300 dpi has more pixels than are worked on. Halved, its letters would be 7 pixels high.
+#[test]
+fn a_large_sheet_is_not_halved() {
+    let small = Made {
+        size: 5.0,
+        ..*made("points without a scale")
+    };
+    let mut sheet = small.sheet();
+    sheet.box_ = "0 0 1190 842";
+    let shot = Shot::open(&painted(sheet.bytes(), 300.0).png());
+    let page = shot.and_then(|s| s.read()).unwrap();
+    assert!(right(&small, &page.sizes_in(Some(Unit::Mm)).unwrap()) >= 9);
+}
+
 /// When a shaded picture is taken out, the pieces behind it keep their numbers: a sign that is no letter by its size stays.
 #[test]
 fn a_tolerance_is_read_below_a_shaded_picture() {
