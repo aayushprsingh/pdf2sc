@@ -84,6 +84,7 @@ fn built(file: &Value) -> Result<Built, String> {
         unused: Vec::new(),
         unit: None,
         about: Vec::new(),
+        guesses: Default::default(),
     };
     part(read).map_err(|why| format!("{}: {}", why.rule, why.about))
 }
@@ -137,6 +138,9 @@ fn one_view_without_its_hidden_lines_is_named() {
     let all = saddle(12.68, ARMS);
     let out = built(&file_of(&all)).expect("a part");
     assert!(out.assumed.iter().any(|a| a == HIDDEN), "{:?}", out.assumed);
+    // Such a view is a guess, so the name of the design says it.
+    // Another row of this sheet does it too, so this one is looked at by itself (guesses.rs, `title`).
+    assert!(crate::rows::assumed(HIDDEN, &out.params).is_some());
     // Both edges of the pipe are there: nothing is left out.
     let mut whole = all.clone();
     let edges = [-1.0, 1.0].map(|s| MIDDLE[0] + s * 14.0 * BY);
