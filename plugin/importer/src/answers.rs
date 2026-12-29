@@ -17,6 +17,7 @@ use pdf2sc_plugin::build::look_odd::Yes;
 use pdf2sc_plugin::build::num::sizes_in;
 use pdf2sc_plugin::build::places::AGREE;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
+use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
 use pdf2sc_plugin::build::unseen::ONLY_END;
 use pdf2sc_plugin::file::{File, Kind, Unit};
 use pdf2sc_plugin::measure::tidy;
@@ -142,6 +143,15 @@ fn through(read: &mut Read) {
         return;
     };
     for text in &plan.assumed {
+        if text.ends_with(CAN_BE_DEEPER) {
+            // The hole and its depth, which is a size of its own.
+            for i in sizes_in(text) {
+                let whole = "The note of the thread gives one depth. The drill often goes deeper than the thread.";
+                let ask = Question::new("is the hole deeper?", whole);
+                read.doubts.entry(i).or_default().push(ask);
+            }
+            continue;
+        }
         let mut ask = "does it go through?";
         let whole = if text.ends_with(NOT_SHOWN) {
             "Nothing beside its size says how deep it is, and one view cannot show it."

@@ -73,6 +73,7 @@ async function made(h, name, measures, answers = [], by = "sheets") {
 await test("the made plate", WIDE, (h) => made(h, "plate", "100 x 60 x 8 mm"));
 await test("the made angle bar", WIDE, (h) => made(h, "bar", "80 x 40 x 20 mm"));
 await test("the made block", WIDE, (h) => made(h, "block", "90 x 30 x 40 mm"));
+await test("the made tapped_block", WIDE, (h) => made(h, "tapped_block", "90 x 30 x 40 mm"));
 await test("the made pin", WIDE, (h) => made(h, "pin", "90 x 30 x 30 mm"));
 await test("the made bush", WIDE, (h) => made(h, "bush", "50 x 40 x 40 mm"));
 await test("the made cover", WIDE, (h) => made(h, "cover", "80 x 40 x 15 mm"));

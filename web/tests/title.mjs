@@ -24,6 +24,13 @@ check("the usual block is filled in", () => {
 check("a number that begins with n stays as it is (#126)", () => {
   assert.equal(page("60", { rows: usual({ number: "n1042-7" }) }).work.drawing.title_block.drawing_number, "n1042-7");
 });
+check("a month and its year are no scale and no number of the drawing (#115)", () => {
+  for (const date of ["12/2026", "1/1998", "07/2026"]) {
+    const rows = [...usual(), [28, [cell(170, "DATE", date), cell(170, "WEIGHT", "")]]];
+    assert.equal(page("60", { rows }).work.drawing.title_block.scale, "1:1", date);
+    assert.equal(page("60", { rows: usual({ number: date }) }).work.drawing.title_block.drawing_number, null, date);
+  }
+});
 check("label and value in one text, no lines", () => {
   const notes = [["TITLE: HINGE BRACKET", 500, 460], ["DRAWING NO: 77-120", 500, 472], ["REV: 2", 500, 484], ["MATERIAL: BRASS", 500, 496], ["SCALE 1:1", 500, 508]];
   assert.deepEqual(page("60", { notes }).work.drawing.title_block, { part_name: "HINGE BRACKET", drawing_number: "77-120", revision: "2", material: "BRASS", scale: "1:1" });

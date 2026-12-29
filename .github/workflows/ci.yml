@@ -18,6 +18,8 @@ jobs:
       - run: python3 scripts/test_download.py
       - run: python3 scripts/test_text_only.py
       - run: python3 scripts/check.py
+      # The list of free drawings with a model (#115). The run over the drawings themselves needs their sources: no part of CI.
+      - run: python3 tools/roundtrip/test_free_sheets.py
   # "Send a drawing": the page, the Worker and the fetching side in Cloudflare's local simulator, no account.
   send:
     needs: changes

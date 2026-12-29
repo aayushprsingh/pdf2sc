@@ -23,6 +23,8 @@ patterns! {
     IN_LIST = new(r"^\d+\.$");
     /// It counts for all edges that are drawn like this one.
     EACH = any_case(r"^\(?TYP(?:ICAL|\.)?\)?$");
+    /// So many places, and nothing else.
+    PLACES = any_case(r"^\(?\d{{1,2}} ?(?:PLACES|PLCS\.?|HOLES)\)?$");
     CHAMFER = any_case(r"^(?:\d+ ?X ?)?[\d.,]+ ?[X×] ?45 ?°$");
 }
 
@@ -178,6 +180,38 @@ impl Callouts<'_> {
         let merged = put(r, r, &word, " ");
         self.join(host, i, merged, |m| m.sort == Sort::Note(About::Other));
     }
+
+    /// M6 or 2 X 45°, and 4 PLCS right below it, with nothing else that it can be for. A size at a line has its count from
+    /// beside.rs.
+    fn places(&mut self, i: usize) {
+        if !self.is_free(i) || !PLACES.is(&self.runs[i].text) {
+            return;
+        }
+        let word = &self.runs[i];
+        let mut close = self.around(i);
+        close.retain(|k| self.runs[*k].has_digit());
+        let [host] = close[..] else { return };
+        let r = &self.runs[host];
+        let as_large = (r.size - word.size).abs() < 0.15 * word.size;
+        if !as_large || !is_next(r, word) || between(r, word, self.ground) {
+            return;
+        }
+        // The count of a chamfer stays in its text: the builder reads it there (chamfers.rs).
+        let is_chamfer = CHAMFER.is(&r.text);
+        let alone = read_run(r, self.unit);
+        let is_thread = |m: &Reading| m.sort == Sort::Note(About::Thread);
+        if !is_chamfer && !alone.first().is_some_and(is_thread) {
+            return;
+        }
+        let many = word.text.chars().filter(char::is_ascii_digit);
+        let many = many.collect::<String>().parse().ok();
+        let merged = put(r, r, word, " ");
+        self.join(host, i, merged, |m| match m.sort {
+            Sort::Note(About::Thread) => !is_chamfer && Some(m.count) == many,
+            Sort::Note(About::Other) => is_chamfer,
+            _ => false,
+        });
+    }
 }
 
 /// Does this word say nothing that changes a size? THRU does not; THRU THRU can belong to something else.
@@ -212,6 +246,9 @@ pub fn callouts(
     }
     for i in 0..all.runs.len() {
         all.typical(i);
+    }
+    for i in 0..all.runs.len() {
+        all.places(i);
     }
     let gone = all.gone;
     let mut left = gone.iter();

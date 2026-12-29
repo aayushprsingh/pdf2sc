@@ -93,8 +93,10 @@ mod tests {
     }
 
     /// Texts of the builder that begin as a reason does and are none.
-    const OTHERS: [&str; 9] = [
+    const OTHERS: [&str; 11] = [
         pdf2sc_plugin::build::unseen::ONLY_END,
+        pdf2sc_plugin::build::pictures::MARK,
+        pdf2sc_plugin::build::pictures::PICTURE,
         "a table or a symbol",
         "a view is larger or smaller than on the drawing",
         "only for reference",

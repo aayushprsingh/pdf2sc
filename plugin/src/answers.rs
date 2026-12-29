@@ -80,6 +80,7 @@ pub fn add<'a>(file: &'a mut File, kind: Kind, text: &str) -> &'a mut Dimension 
         corrected_from: None,
         confirmed: true,
         in_the_middle: false,
+        of_thread: false,
     };
     let last = file.dimensions.len();
     file.dimensions.push(new);

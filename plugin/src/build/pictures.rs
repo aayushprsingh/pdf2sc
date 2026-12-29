@@ -1,16 +1,44 @@
-//! Whether a shape on the sheet is sure to be a picture of a part, seen aslant (#103): of a block here, of a round part in ovals.rs
-//! (#201). What only looks a little like one, such as the end of a bar with six sides and a socket in it, is a view until the person
-//! says something else.
+//! What on the sheet is sure to be no view: a mark that is too small for one (#188), and a picture of a part, seen aslant (#103), of a
+//! block here, of a round part in ovals.rs (#201). What only looks a little like one, such as the end of a bar with six sides and a
+//! socket in it, is a view until the person says something else.
 //! Provenance: original code; plane geometry.
 
 use super::Given;
-use super::frame::from_line;
-use super::heaps::Heap;
+use super::frame::{from_line, place};
+use super::heaps::{Heap, line_up};
 use super::outer::{Loop, outer_loop};
 use super::ovals::seen_aslant;
-use super::page::{Arc, Line, P, TOUCH, View, dist};
-use super::views::{owners, parts};
-use crate::file::Kind;
+use super::page::{Arc, Line, P, TOUCH, View, dist, near};
+use super::scale::on_part;
+use super::views::{Chosen, owners, parts};
+use crate::file::{File, Kind};
+
+pub const PICTURE: &str = "a picture of the part, seen aslant";
+pub const MARK: &str = "a mark that is too small for a view";
+/// Points, about 1 mm on paper: nobody draws a view so small beside one that is so many times as large.
+const SPECK: f64 = 3.0;
+const TIMES: f64 = 20.0;
+
+impl Chosen {
+    /// Leaves out what is sure to be a picture of the part or too small for a view, and names it.
+    pub(super) fn no_views(&mut self, file: &File, sizes: &[Given]) {
+        let all = [
+            (pictures(&self.shapes, sizes), PICTURE),
+            (specks(&self.shapes, sizes), MARK),
+        ];
+        let mut gone = Vec::new();
+        for (these, what) in all {
+            for i in these {
+                let text = format!("{what}, {}", place(self.shapes[i].bounds, self.page));
+                self.told.push(on_part(&text, &file.drawing));
+                gone.push(i);
+            }
+        }
+        if !gone.is_empty() {
+            self.leave(&gone);
+        }
+    }
+}
 
 /// The shapes, by their numbers from 0, that are sure to be pictures of the part: each stands alone, and no size is at it. When all
 /// shapes look like pictures, none is one. The builder and the sketches of a drawing without a part both go by it.
@@ -21,11 +49,39 @@ pub fn pictures(shapes: &[Heap], sizes: &[Given]) -> Vec<usize> {
     if out.is_empty() || out.len() == shapes.len() {
         return Vec::new();
     }
+    without_a_size(out, shapes, sizes)
+}
+
+/// Those of these shapes at which no size stands.
+fn without_a_size(mut these: Vec<usize>, shapes: &[Heap], sizes: &[Given]) -> Vec<usize> {
     for s in sizes.iter().filter(|s| s.kind != Kind::Note) {
+        if these.is_empty() {
+            break;
+        }
         let its = owners(s, shapes);
-        out.retain(|i| !its.contains(i));
+        these.retain(|i| !its.contains(i));
     }
-    out
+    these
+}
+
+/// The shapes, by their numbers from 0, that are too small to be a view: a dot of ink, or what is left of a shaded picture. The end of
+/// a thin pin is as wide as the pin is from its side, so a shape that is as wide or as high as a side of a larger one is none of them.
+/// Neither is one in line with a view, or with a size at it, or a circle: a bent wire is much wider than its round end.
+pub fn specks(shapes: &[Heap], sizes: &[Given]) -> Vec<usize> {
+    let most = shapes.iter().map(Heap::size).fold(0.0, f64::max);
+    let sides = |h: &Heap| [0, 1].map(|k| h.bounds[k + 2] - h.bounds[k]);
+    let is_speck = |i: &usize| {
+        let h = &shapes[*i];
+        let fits = |o: &Heap| {
+            let same = |a: &f64| sides(o).iter().any(|b| near(*a, *b, 1.0));
+            line_up(&o.bounds, &h.bounds) || sides(h).iter().any(same)
+        };
+        let mut large = shapes.iter().filter(|o| o.is_large());
+        let is_round = h.arcs.iter().any(Arc::whole);
+        h.size() < SPECK && h.size() * TIMES < most && !is_round && !large.any(fits)
+    };
+    let all = (0..shapes.len()).filter(is_speck).collect();
+    without_a_size(all, shapes, sizes)
 }
 
 /// The edges run aslant, and the corner of the block that is nearest to the eye is there. Or its circles are ellipses.

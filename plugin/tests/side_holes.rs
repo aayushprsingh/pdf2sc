@@ -198,10 +198,19 @@ fn side_only_errors_are_clear() {
     let mut one_view = slanted(&[7.5], Some("M6 THRU"), true);
     one_view.dashed.truncate(2);
     asked(&one_view.file(), "a hole that is seen only from the side");
-    asked(
-        &slanted(&[7.5], Some("M6 12 DEEP"), true).file(),
-        "a thread that is not said to go through",
-    );
+    // Its walls go from face to face, also when the hole has a size of its own.
+    for (note, sized) in [
+        ("M6 12 DEEP", false),
+        ("M6 12 DEEP", true),
+        ("M6 12 DEEP, DRILL 15 DEEP", true),
+    ] {
+        let mut d = slanted(&[7.5], Some(note), true);
+        let size = round("diameter", 5.0, [175.0, 180.0], 7.5, [0.3, 2.4, 4.5]);
+        d.sizes.extend(sized.then(|| size.words("THRU")));
+        asked(&d.file(), "a thread with a depth that is not clear");
+    }
+    let through = slanted(&[7.5], Some("M6 12 DEEP, DRILL THRU"), true);
+    built(&through.file(), "thread_m6x1_drill (Ø5.00 mm), through");
     let mut unconfirmed = slanted(&[7.5], Some("M6 THRU"), true).file();
     let last = unconfirmed["dimensions"].as_array().unwrap().len() - 1;
     set(

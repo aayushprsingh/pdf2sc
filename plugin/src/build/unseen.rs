@@ -313,7 +313,8 @@ pub fn no_word_against(
         let sizes = sizes.filter(|(i, d)| {
             let at = match (d.belongs_to.as_deref(), d.kind) {
                 (Some(id), _) => file.dimensions.iter().position(|h| h.id == id),
-                (None, Kind::Note) => None,
+                // A thread that became a hole speaks of its own depth.
+                (None, Kind::Note) => Some(*i).filter(|i| drilled.contains(i)),
                 (None, _) => Some(*i),
             };
             at.is_none_or(|at| at == hole || !drilled.contains(&at))

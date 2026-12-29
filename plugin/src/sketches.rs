@@ -5,7 +5,7 @@
 use crate::build::given::{Turn, groups};
 use crate::build::heaps::{Heap, heaps, line_up, numbered};
 use crate::build::page::{Arc, Group, Line, P, bounds, circle, dist, outlines};
-use crate::build::pictures::pictures;
+use crate::build::pictures::{pictures, specks};
 use crate::build::views::{at_places, marks, owners};
 use crate::build::{Given, frame::without_frame, scale::scale};
 use crate::file::{Drawing, File, Kind};
@@ -155,6 +155,7 @@ impl Sketches {
         };
         let is_view: Vec<bool> = shapes.iter().map(Heap::goes_around).collect();
         let mut gone = pictures(&shapes, &sizes);
+        gone.extend(specks(&shapes, &sizes));
         // Without the pictures the person would have nothing.
         if !(0..shapes.len()).any(|i| is_view[i] && !gone.contains(&i)) {
             gone.clear();

@@ -328,6 +328,17 @@ pub fn read_in(
     file.texts
         .extend(no_scale_in_two(&places.collect::<Vec<_>>()));
     file.unread = Some(sizes.bare.clone());
+    // The depth in the note of a thread is as sure as the note, and as the unit.
+    for i in 0..file.dimensions.len() {
+        let note = file.dimensions[i].note_of(&file);
+        let Some(note) = note else { continue };
+        let its = list.doubts.get(&note).cloned().unwrap_or_default();
+        let its: Vec<Question> = its.into_iter().chain(list.unit_doubt.clone()).collect();
+        if !its.is_empty() {
+            file.dimensions[i].doubtful = true;
+            list.doubts.insert(i, its);
+        }
+    }
     (file.unusable, file.counted) = (list.unusable, list.counted);
     Ok(Read {
         file,

@@ -10,7 +10,7 @@ use super::letters::{strange, tidy};
 use super::pattern::{Found, Pattern, patterns};
 use super::rows::{Changes, DATE};
 use super::run::Run;
-use super::said::scale_of;
+use super::said::{is_month, scale_of};
 use super::speaks::speaks_of_shape;
 use super::statement::statement;
 use crate::shapes::Point;
@@ -111,7 +111,11 @@ fn fits(field: usize, t: &str) -> bool {
         REVISIONS => A_REVISION.is(t),
         _ => A_MATERIAL.is(t),
     };
-    own && t.chars().count() <= LONG && !t.contains('±') && !DATE.is(t) && !strange(t)
+    own && t.chars().count() <= LONG
+        && !t.contains('±')
+        && !DATE.is(t)
+        && !is_month(t)
+        && !strange(t)
 }
 
 struct Text<'a> {

@@ -93,9 +93,12 @@ fn walls_that_end_inside_are_a_question() {
     one.dashed.pop();
     let text = told(&thread(one, "M3").file());
     assert!(text.contains("neither THRU nor has a depth"), "{text}");
-    // A thread with a depth is still a question of its own.
+    // And so is a note that says another depth than the view.
     let text = told(&thread(plate(3.75, 0.0, 1.0), "M3 x 6 DEEP").file());
-    assert!(text.contains("not said to go through"), "{text}");
+    assert!(
+        text.contains("a thread with a depth that is not clear"),
+        "{text}"
+    );
 }
 
 #[test]

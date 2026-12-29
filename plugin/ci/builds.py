@@ -216,7 +216,7 @@ def threads(host):
             assert error is None, (wide, scaled, error)
             (one,) = r[2]["bodies"]
             assert abs(one["volume_mm3"] - volume(5)) < 1e-4 * WHOLE, (wide, one)
-            assert "for 75 % of the thread" in r[0]["part"]["text"] and "Assumed: " in r[1]["status"], r[1]["status"]
+            assert "for about 75 % of the thread" in r[0]["part"]["text"] and "Assumed: " in r[1]["status"], r[1]["status"]
     for note in ("M14 THRU", "M2 THRU"):
         for scaled in (True, False):
             r, error = host.run(opened(tapped(note, 5.5, scaled)), BUILD, MEASURE)

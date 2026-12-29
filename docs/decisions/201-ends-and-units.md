@@ -6,6 +6,7 @@
 |---|---|---|
 | **An outlined arrow**: three strokes that close a triangle | the line runs into its back, and another straight line passes its tip | it is no arrow |
 | **A V that opens away from its line**, and **a dot** | another straight line passes its tip or middle; a dot is a small filled round | it is no arrow |
+| **Half an arrow** ([#188](https://github.com/mkinney/pdf2sc/issues/188)): a filled triangle with one side on its line, from the tip back, and the third corner beside the line, level with the end of that side or behind it, up to 1.8 times as far from the tip | its line or round line goes on behind it, and another line or curve passes its tip; the corner stands 0.1 to 0.6 times as far beside the line as it stands behind the tip | it is no half arrow |
 | **The unit behind a word in other languages**, such as `Einheit: mm` or `单位 mm` | the unit stands right behind the word, and the word stands alone | the sheet names no unit, as before |
 | **One size in two units above each other**, each with its unit, on a sheet that names none | one is the other one converted, to the last digit of the inches; whole inches and fractions within 1 % | they stay two sizes, and the sheet names both units |
 | **1, 2, 3, 4 in equal steps** along the frame of a sheet | four or more in one row, not in circles; the same row stands across from it, and all other texts between the two | they are numbers like any other |

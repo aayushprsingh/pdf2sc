@@ -6,7 +6,7 @@ use super::areas::Why;
 use super::idle::is_idle;
 use super::letters::tidy;
 use super::pattern::patterns;
-use super::said::scale_of;
+use super::said::{is_month, scale_of};
 use super::speaks::speaks_of_shape;
 use super::unsaid::shown;
 use super::{Left, Sizes, Unit};
@@ -159,7 +159,7 @@ fn is_more_than_scale(text: &str) -> bool {
 /// can. That the letters of a field or of the scale are somewhere in it does not make it one of them.
 fn is_loose_in_title(sizes: &Sizes, text: &str) -> bool {
     let mut text = tidy(text);
-    if OF_SHEET.is(&text) {
+    if OF_SHEET.is(&text) || is_month(&text) {
         return false;
     }
     // What speaks of the shape is looked for in all of it: 1/4 THK looks like a scale too.

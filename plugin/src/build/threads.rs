@@ -2,8 +2,10 @@
 //! is the usual tap drill, as an assumption that the person sees and can change (#62).
 //! Provenance: original code; the numbers are those of thread_table.rs.
 
+use super::Given;
 use super::counts::{hyphens, is_places, without_count};
 use super::num::plain;
+use super::thread_depth::{Deep, UNCLEAR, told};
 use super::thread_table::{DEEPEST, INCH, METRIC, between, core, outside};
 use crate::file::Unit;
 use crate::measure::tidy;
@@ -26,6 +28,8 @@ pub struct Tap {
     pub typical: bool,
     /// The note says THRU.
     pub through: bool,
+    /// How deep the hole is, when the note says it.
+    pub deep: Option<Deep>,
 }
 
 /// What a note about a thread is for the builder.
@@ -41,8 +45,6 @@ pub enum Thread {
 }
 
 pub const NOT_LISTED: &str = "a thread that is not in the table of tap drills";
-/// How deep the drill goes in a thread with a depth, nobody says.
-pub const NO_DEPTH: &str = "a thread that is not said to go through";
 pub const RANGE: &str = "a drill that is not between the core and the outside of its thread";
 pub const COUNTS: &str = "a thread with more than one number of holes";
 pub const WORD: &str = "a word at a thread that the builder does not know";
@@ -96,8 +98,12 @@ fn named(text: &str) -> Option<(Named, &str)> {
     if size.is_empty() || threads.is_empty() || threads.contains('/') {
         return None;
     }
+    // 1-8 is one inch, and #1-8 is no thread.
+    let is_number = |s: &str| !s.contains(['/', '.']) && s != "1";
     let row = INCH.iter().find(|(s, t, ..)| *s == size && *t == threads);
-    let sign = if size.contains(['/', '.']) { "" } else { "#" };
+    let row = row.filter(|r| bare == text || is_number(r.0));
+    let inches = row.map_or(size.contains(['/', '.']), |r| !is_number(r.0));
+    let sign = if inches { "" } else { "#" };
     let major = row.map(|r| r.2).or_else(|| outside(size))?;
     let many = threads.parse::<f64>().ok().filter(|n| *n > 0.0);
     let thread = Named {
@@ -125,10 +131,14 @@ fn class(word: &str) -> Option<bool> {
 /// Reads the note. `unit`: that of the drawing, for a drilled size that stands in the note.
 pub fn thread(note: &str, unit: Unit) -> Thread {
     let text = hyphens(note).replace(['(', ')', ',', ';'], " ");
-    let text = text.replace('↧', " DEEP ");
     let text = text.replace('Ø', " Ø").replace("Ø ", "Ø");
-    let mut rest = without_count(text.trim());
-    let mut through = false;
+    let short = |word: &str| plain(&crate::short(word, 40));
+    let about = |word: String| format!("\"{}\"", short(&word));
+    let Some(depths) = told(&text, unit) else {
+        return Thread::Open(UNCLEAR, about(note.into()));
+    };
+    let (mut rest, deep) = (without_count(depths.rest.trim()), depths.deep);
+    let mut through = depths.through;
     // TAP 1/4-20, DRILL AND TAP M6, TAPPED THRU 8-32.
     while let Some((word, more)) = rest.split_once(' ') {
         match word.to_uppercase().as_str() {
@@ -138,11 +148,10 @@ pub fn thread(note: &str, unit: Unit) -> Thread {
         }
         rest = more.trim_start();
     }
-    let short = |word: &str| plain(&crate::short(word, 40));
     let Some((its, rest)) = named(rest) else {
         return Thread::Open(NOT_LISTED, short(note));
     };
-    let (mut typical, mut deep, mut drilled) = (false, false, false);
+    let (mut typical, mut drilled) = (false, false);
     let (mut own, mut other): (Vec<&str>, Vec<&str>) = (Vec::new(), Vec::new());
     let mut words = rest.split([' ', '-']).filter(|w| !w.is_empty()).peekable();
     while let Some(word) = words.next() {
@@ -164,7 +173,6 @@ pub fn thread(note: &str, unit: Unit) -> Thread {
             "UNC" | "UNF" | "UNEF" | "UN" | "NC" | "NF" | "TAP" | "TAPPED" | "THREAD"
             | "THREADS" | "THREADED" | "RH" | "LH" => {}
             "TYP" => typical = true,
-            "DEEP" | "DP" | "DEPTH" => deep = true,
             "DRILL" | "DRILLED" => drilled = true,
             _ if is_places(word) => {}
             _ => match decimal_of(word.trim_start_matches('Ø')) {
@@ -175,10 +183,6 @@ pub fn thread(note: &str, unit: Unit) -> Thread {
                 None => other.push(word),
             },
         }
-    }
-    let about = |word: String| format!("\"{}\"", short(&word));
-    if deep {
-        return Thread::Open(NO_DEPTH, about(note.into()));
     }
     if !other.is_empty() || own.len() > 1 || drilled != (own.len() == 1) {
         other.extend(own);
@@ -205,6 +209,7 @@ pub fn thread(note: &str, unit: Unit) -> Thread {
             assumed: true,
             typical,
             through,
+            deep,
         });
     }
     let (Some(core), Some((text, unit))) = (core, from) else {
@@ -229,6 +234,7 @@ pub fn thread(note: &str, unit: Unit) -> Thread {
         assumed: own.is_empty(),
         typical,
         through,
+        deep,
     })
 }
 
@@ -252,6 +258,19 @@ impl Tap {
     }
 }
 
+/// What is said about a drill that the drawing does not name.
+pub fn drill_told(tap: &Tap, hole: &Given) -> Option<String> {
+    tap.assumed.then(|| {
+        format!(
+            "the drill of the thread {}, {}: the drawing does not say it, and {} {} is the usual one for about 75 % of the thread, from public tables",
+            tap.name,
+            hole.name(),
+            tap.text,
+            tap.unit.sign()
+        )
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -273,6 +292,8 @@ mod tests {
             ("DRILL AND TAP 10-32 THRU", "#10-32", ".1590", Unit::Inch),
             ("2x M6 THRU", "M6x1", "5.00", Unit::Mm),
             ("M8 X 1.0 - 6H THRU", "M8x1", "7.00", Unit::Mm),
+            ("#10-24 UNC-2B THRU", "#10-24", ".1495", Unit::Inch),
+            ("1-8 UNC THRU", "1-8", ".8750", Unit::Inch),
             ("M10x1.5-6H THRU TYP", "M10x1.5", "8.50", Unit::Mm),
             ("2-M6 THRU", "M6x1", "5.00", Unit::Mm),
             ("4-1/4-20 THRU", "1/4-20", ".2010", Unit::Inch),
@@ -302,18 +323,18 @@ mod tests {
 
     #[test]
     fn a_thread_that_is_not_in_the_table_takes_the_drill_of_its_note() {
-        // The two charts differ about this one (docs/decisions/62-tap-drill.md): a person has to say it.
-        let tap = hole("#10-24 UNC THRU, .15 DRILL");
-        assert_eq!((tap.name.as_str(), tap.assumed), ("#10-24", false));
-        assert!((tap.major / Unit::Inch.factor() - 0.190).abs() < 1e-9);
+        // The chart and the standard differ about this one (docs/decisions/62-tap-drill.md): a person has to say it.
+        let tap = hole("#3-48 UNC THRU, .08 DRILL");
+        assert_eq!((tap.name.as_str(), tap.assumed), ("#3-48", false));
+        assert!((tap.major / Unit::Inch.factor() - 0.099).abs() < 1e-9);
         assert_eq!(hole("1.25-7 UNC THRU, 1.11 DRILL").major, 1.25 * 25.4);
     }
 
     #[test]
     fn a_thread_without_any_drill_says_how_wide_its_hole_can_be() {
         for (note, name, low, high) in [
-            ("#10-24 UNC THRU", "#10-24", 3.68, 4.826),
-            ("7/8-9 UNC THRU", "7/8-9", 19.17, 22.225),
+            ("#3-48 UNC THRU", "#3-48", 1.942, 2.5146),
+            ("7/8-14 UNF THRU", "7/8-14", 20.26, 22.225),
             ("M8x0.75 THRU", "M8x0.75", 7.188, 8.0),
             // Nobody says its pitch.
             ("M20 THRU", "M20", 15.0, 20.0),
@@ -331,14 +352,15 @@ mod tests {
     fn what_is_not_clear_is_a_question_and_a_screw_has_no_hole() {
         for (note, rule) in [
             ("1-1/4-20 THRU", NOT_LISTED),
-            ("1-8 UNC THRU", NOT_LISTED),
+            ("1-9 UNC THRU", NOT_LISTED),
+            ("#1-8 UNC THRU", NOT_LISTED),
             ("1/4 NPT THRU", NOT_LISTED),
-            ("#4-40 UNC-2B .50 DEEP", NO_DEPTH),
-            ("M6 ↧ 12", NO_DEPTH),
+            ("#4-40 UNC-2B THRU .50 DEEP", UNCLEAR),
+            ("M6 X 1 DEEP", UNCLEAR),
             ("#4-40 THRU, .0089 DRILL", RANGE),
             ("#4-40 THRU, .112 DRILL", RANGE),
             ("M20 THRU, .7 DRILL", NOT_LISTED),
-            ("1-8 UNC THRU, .07 DRILL", NOT_LISTED),
+            ("1-8 UNC THRU, .07 DRILL", RANGE),
             ("#4-40 HELICOIL THRU", WORD),
             ("#4-40 .25 THRU", WORD),
             ("#4-40 THRU #43 DRILL", WORD),

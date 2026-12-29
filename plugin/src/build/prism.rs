@@ -377,6 +377,7 @@ impl Prism<'_> {
         draft
             .assumed
             .extend(fits(given, [&depth, &room], self.thick.is_some())?);
+        self.as_deep_as_drawn(view, round, [depth.value, room.value])?;
         let floor = top.sub(&depth.times(sign));
         floors.push(Floor {
             view,

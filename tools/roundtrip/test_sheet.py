@@ -112,9 +112,9 @@ def gaps(host, file):
         return lambda f: next(d for d in f["dimensions"] if d["about"] == "thread").update(text=text)
 
     said("does not name its projection", lambda f: f["drawing"].update(projection=None))
-    said("not in the table of tap drills", thread("4X #10-24 UNC-2B THRU"))
+    said("not in the table of tap drills", thread("4X #3-48 UNC-2B THRU"))
     said("not between the core and the outside of its thread", thread("4X #4-40 UNC-2B THRU, .0089 DRILL"))
-    said("not said to go through", thread("4X #4-40 UNC-2B .25 DEEP"))
+    said("a thread with a depth that is not clear", thread("4X #4-40 UNC-2B THRU .25 DEEP"))
     said("a place without a size", lambda f: f.update(dimensions=[d for d in f["dimensions"] if d["text"] != ".62"]))
 
 

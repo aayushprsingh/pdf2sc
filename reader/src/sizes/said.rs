@@ -7,6 +7,8 @@ patterns! {
     FULL = any_case(r"\b(?:FULL SIZE|FULL SCALE)\b");
     HALF = any_case(r"\bHALF (?:SIZE|SCALE)\b");
     SCALE = any_case(r"^(?:.*\bSCALE\b ?[:=]? ?|\(?)(\d+(?:\.\d+)?) ?[:/] ?(\d+(?:\.\d+)?)\)?(?=$|[ ,;])");
+    /// 12/2026 says when a sheet was drawn (#115). Behind the word SCALE the same numbers are a scale.
+    MONTH = new(r"^(?:0?[1-9]|1[0-2]) ?/ ?(?:19|20)\d\d$");
     SLASH = new(r"^\(?\d+(?:\.\d+)? ?/");
 }
 
@@ -20,7 +22,15 @@ pub struct Said {
     pub slash: bool,
 }
 
+/// A month and its year, and nothing else.
+pub fn is_month(text: &str) -> bool {
+    MONTH.is(text.trim())
+}
+
 pub fn scale_of(text: &str) -> Option<Said> {
+    if is_month(text) {
+        return None;
+    }
     let words = |to| Said {
         of: 1.0,
         to,
