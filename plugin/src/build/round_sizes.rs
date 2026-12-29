@@ -65,6 +65,12 @@ impl Solver<'_> {
             let own: Vec<(usize, usize)> = fits.iter().filter(|g| g.0 == a.id).copied().collect();
             let same = if own.is_empty() { fits } else { own };
             let Some(&(arc, size)) = same.first() else {
+                if let Some(round) = (!hidden).then(|| self.over_round(view, a)).flatten() {
+                    self.join_ends(view, &round);
+                    self.radii.push((view, round.clone()));
+                    out.push(round);
+                    continue;
+                }
                 if a.whole() && !hidden {
                     let at = format!("{}, {} in diameter", v.called(), measured(a.radius * 2.0));
                     return Err(Stop {

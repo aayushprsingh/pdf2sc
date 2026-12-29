@@ -5,6 +5,7 @@
 
 use super::lack::Open;
 use super::num::{Num, sizes_in};
+use super::over_round::outermost;
 use super::page::{Arc, P, View, dist, near};
 use super::sides::{place_on, runs};
 use super::{Gap, Given, Res, Stop, measured, stop};
@@ -183,7 +184,7 @@ impl<'a> Solver<'a> {
         place_on(&self.views[view], k, value)
     }
 
-    /// The view that a length belongs to: both of its ends stand at a line or a middle of it.
+    /// The view that a length belongs to: both of its ends stand at a line, a middle or the outermost point of a round of it.
     pub fn view_of(&self, p: P, q: P, k: usize) -> Option<usize> {
         let has = |v: &View, value: f64| {
             let straight = |(a, b): &(P, P)| near(a[k], b[k], 0.05) && near(a[k], value, 0.4);
@@ -197,6 +198,9 @@ impl<'a> Solver<'a> {
                 || v.lines
                     .iter()
                     .any(|(a, b)| near(a[k], value, 0.4) || near(b[k], value, 0.4))
+                || v.arcs
+                    .iter()
+                    .any(|c| outermost(c, k).any(|at| near(at, value, 0.4)))
                 || super::side_drill::between_dashed(v, k, value)
         };
         let away = |v: &View| {
