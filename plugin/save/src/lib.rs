@@ -15,6 +15,9 @@ mod edges;
 mod features;
 #[path = "../../importer/src/formula.rs"]
 mod formula;
+#[allow(dead_code)] // the threads themselves are for SolidCraft, which only the importer can ask
+#[path = "../../importer/src/left_hand.rs"]
+mod left_hand;
 #[path = "../../importer/src/meet.rs"]
 mod meet;
 #[path = "../../importer/src/model.rs"]
@@ -251,6 +254,9 @@ pub fn ready(
         more: why.more,
         odd: why.odd,
     })?;
+    // Nobody can try here whether SolidCraft makes a left-hand thread, so each one is marked.
+    let why = "Open the PDF itself in SolidCraft to get the thread.";
+    let threads = left_hand::make(&mut built, 0, |_, _| Err(why.into()));
     let name = |i: &usize| built.params.names.get(*i).cloned().flatten();
     let mut open: Vec<usize> = open.into_iter().filter(|i| name(i).is_some()).collect();
     // With what the importer's part.rs asks by itself, such as the drill of a thread.
@@ -265,7 +271,8 @@ pub fn ready(
     let long = READ.map(|k| tidy((high[k] - low[k]) / by, digits).to_string());
     let not = built.odd.iter().chain(&built.not);
     let not = not.filter(|t| !of_the_sheet(t));
-    let not = not.cloned().collect();
+    let lost = threads.lost.into_iter().map(|[row, _]| row);
+    let not = not.cloned().chain(lost).collect();
     Ok(Ready {
         measures: format!("{} {sign}", long.join(" x ")),
         assumed: built.assumed.clone(),

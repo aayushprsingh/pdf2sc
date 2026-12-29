@@ -97,7 +97,7 @@ mod unit_tests;
 mod without;
 mod words;
 
-use compare::{Host, compare};
+use compare::{Host, compare, has_threads};
 use design::{FIRST, More, design};
 use features::written;
 use part::{Built, Why};
@@ -184,8 +184,9 @@ fn built(
     let unit = tried.unit.clone();
     let made = left_hand::make(&mut tried.built, FIRST, |built, threads| {
         let more = whole(&with(built, threads, &unit, String::new()));
-        compare(host, &more, &built.body, &built.solid)?;
-        left_hand::has(host, threads)
+        let made = compare(host, &more, &built.body, &built.solid);
+        let made = made.and_then(|()| has_threads(host, threads));
+        made.map_err(|why| format!("SolidCraft does not show it: {why}."))
     });
     tried.guesses.left_hand = [made.made, made.lost];
     let built = &tried.built;

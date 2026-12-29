@@ -3,7 +3,6 @@
 //! Provenance: original code; the fields are those that SolidCraft 0.76.0 writes itself after its command `solid.thread`.
 
 use crate::ask::Question;
-use crate::compare::Host;
 use crate::cutters::on_part;
 use crate::model::{Curve, Feature, How};
 use crate::part::{Built, Params};
@@ -223,8 +222,8 @@ pub struct Made {
     pub lost: Vec<[String; 2]>,
 }
 
-/// The threads that SolidCraft can make. `works`: whether it builds the part with these features, and then has so many left-hand
-/// threads. Every other one is marked at its size.
+/// The threads that SolidCraft can make. `works`: whether it builds the part with these features and has the threads then, or a
+/// sentence that says why not. Every other one is marked at its size.
 pub fn make(
     built: &mut Built,
     first: u64,
@@ -237,14 +236,14 @@ pub fn make(
     }
     let holes: Vec<&Left> = all.iter().filter(|l| l.can()).collect();
     let threads =
-        features(built, &holes, first).ok_or("the wall of its hole is not known".to_string());
+        features(built, &holes, first).ok_or("The wall of its hole was not found.".to_string());
     let threads = threads.and_then(|t| works(built, &t).map(|()| t));
     let is_made = threads.is_ok() && !holes.is_empty();
     // Why there is none, for a hole that could have one.
     let mut why = String::new();
     match threads {
         Ok(features) => out.features = features,
-        Err(its) => why = format!(" SolidCraft does not show it: {its}."),
+        Err(its) => why = format!(" {its}"),
     }
     for left in &all {
         match &left.at {
@@ -295,24 +294,6 @@ impl Params {
             ask: question.short.clone(),
             whole: question.whole.clone(),
         });
-    }
-}
-
-/// Whether SolidCraft made these features in the design that it was given last. It says of each only whether it has a fault: an
-/// importer may not ask it about threads. That they are left-hand is seen in `tests/charts/whole`.
-pub fn has(host: &mut dyn Host, threads: &[Value]) -> Result<(), String> {
-    let reply = host.run("document.inspect", &json!({}))?;
-    let steps = reply["timeline"].as_array().map_or(&[][..], Vec::as_slice);
-    let is_made = |t: &Value| {
-        let step = steps.iter().find(|s| s["id"] == t["id"]);
-        step.is_some_and(|s| {
-            s["type"] == "ThreadFeature" && s["error"].is_null() && s["warning"].is_null()
-        })
-    };
-    if threads.iter().all(is_made) {
-        Ok(())
-    } else {
-        Err("it did not make the thread".into())
     }
 }
 

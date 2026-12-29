@@ -47,6 +47,24 @@ fn place(v: &Value) -> Option<P3> {
     Some([n(0)?, n(1)?, n(2)?])
 }
 
+/// Whether SolidCraft made these features in the design that it was given last. It says of each only whether it has a fault: an
+/// importer may not ask it about threads. That they are left-hand is seen in `tests/charts/whole`.
+pub fn has_threads(host: &mut dyn Host, threads: &[Value]) -> Result<(), String> {
+    let reply = host.run("document.inspect", &json!({}))?;
+    let steps = reply["timeline"].as_array().map_or(&[][..], Vec::as_slice);
+    let is_made = |t: &Value| {
+        let step = steps.iter().find(|s| s["id"] == t["id"]);
+        step.is_some_and(|s| {
+            s["type"] == "ThreadFeature" && s["error"].is_null() && s["warning"].is_null()
+        })
+    };
+    if threads.iter().all(is_made) {
+        Ok(())
+    } else {
+        Err("it did not make the thread".into())
+    }
+}
+
 /// What SolidCraft makes of it is the part, or what is wrong with it.
 pub fn compare(host: &mut dyn Host, design: &str, body: &str, solid: &Solid) -> Result<(), String> {
     host.stage(design)?;
