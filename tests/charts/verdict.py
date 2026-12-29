@@ -41,12 +41,23 @@ def left_out(sizes):
     return {words.replace(" ", ""): why for words, why in sizes.get("left", [])}
 
 
+def in_unit(sizes, unit):
+    """The sizes in the unit of the case. The reader names its own when the sheet says one: Ø8 mm alone is 8, and the unit is mm."""
+    if sizes.get("unit") in (None, unit):
+        return sizes
+    by = 25.4 if unit == "mm" else 1 / 25.4
+    turned = lambda s: s if s.get("kind") == "angle" or s.get("value") is None else {
+        **s, "value": s["value"] * by, "tolerance": s["tolerance"] and [n and n * by for n in s["tolerance"]]}
+    return {**sizes, "sizes": [turned(s) for s in sizes["sizes"]]}
+
+
 def of_shape(labels, sizes, number=0):
     """A case with a shape, by itself or as box `number` of a large sheet."""
     view = labels["views"][number]
     wants = [z for z in labels["sizes"] if z["view"] == number]
     if "refused" in sizes:
         return ("missed" if wants else "right"), f"the file is refused: {sizes['refused']}"
+    sizes = in_unit(sizes, labels["unit"])
     left = left_out(sizes)
     rows = []
     for state, want, why, marked, tied in compare(wants, sizes["sizes"] + sizes["notes"], view["box"]):

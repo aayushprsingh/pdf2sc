@@ -3,10 +3,13 @@
 
 use crate::part::part;
 use crate::points::ROW;
+use crate::said_tests::{onto, text};
+use crate::sizes::{Source, read};
 use crate::tests::{MODEL, StandIn};
 use crate::tried::{Answers, Doubt};
 use crate::unit_tests::{read_in, sheet};
 use crate::{Want, open};
+use pdf2sc_reader::Drawing;
 use serde_json::Value;
 
 /// The design and the report, when the person wants this on a doubt.
@@ -81,4 +84,24 @@ fn what_can_mislead_is_still_asked() {
         assert!(first.starts_with("No part: it"), "{name}: {first}");
         assert!(first.contains("mm"), "{name}: {first}");
     }
+}
+
+/// A size that names the other unit speaks against the guess: there is no part that is 25.4 times wrong in one place (#301).
+#[test]
+fn a_size_in_the_other_unit_gives_no_part() {
+    let bytes = onto(sheet("one-sign"), &text("1.375 IN", 0));
+    let drawing = Drawing::open(bytes).expect("a PDF");
+    let page = drawing.read(0).expect("a page");
+    let sizes = page.sizes().expect("its sizes");
+    let asks = sizes.sizes.iter().filter(|s| !s.doubts.is_empty());
+    let asks: Vec<_> = asks.map(|s| s.text.as_str()).collect();
+    assert_eq!(asks, ["1.375 in"]);
+    let source = Source {
+        name: "x.pdf",
+        sha256: &"a".repeat(64),
+        pages: 1,
+    };
+    let why = read(&page, &sizes, &source, None, Doubt::Build).err();
+    let why = why.expect("no part").rule;
+    assert_eq!(why, "its signs for mm and for inches do not agree");
 }

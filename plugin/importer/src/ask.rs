@@ -105,6 +105,7 @@ fn ask(doubt: &Doubt) -> String {
         return plain.into();
     }
     match doubt {
+        Doubt::OwnUnit(u) => format!("it is in {u}: are the others too?"),
         Doubt::OtherUnit(u) => format!("is it in {u}?"),
         Doubt::Unread(s) | Doubt::BehindCount(s) | Doubt::Left(s) | Doubt::Row(s) => {
             format!("what does \"{}\" mean?", t(s))

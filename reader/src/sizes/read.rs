@@ -22,6 +22,7 @@ use super::ground::Ground;
 use super::join::{Candidate, Candidates, Drawn, Item, candidates};
 use super::letters::{strange, tidy, upper};
 use super::notes::in_lists;
+use super::odd_unit::doubt_odd_units;
 use super::own::of_sheet;
 use super::page_lines::drawn_of;
 use super::pairs::pairs_of;
@@ -291,6 +292,9 @@ pub fn read_page(
     }
     let strokes = drawn_beside(page, &mut items);
     across_circles(&items, &mut got, &drawn, &ground);
+    if unit.is_none() {
+        doubt_odd_units(&mut items, marks);
+    }
     let counts = Counts::new(
         &ground,
         &drawn.pairs,

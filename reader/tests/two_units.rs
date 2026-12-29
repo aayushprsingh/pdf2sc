@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::drawn::sizes_of;
+use common::drawn::{length, sizes_of};
 use common::{text, with};
 use pdf2sc_reader::sizes::{Doubt, Sizes, Unit};
 
@@ -137,4 +137,27 @@ fn no_size_loses_its_number_to_the_other_unit() {
         "{all:#?}"
     );
     assert!(all.sizes.iter().all(|s| s.value.is_some()), "{all:#?}");
+}
+
+/// One size names its unit, and the sheet names none for the others (#301): only that size asks. When most of them name the same
+/// one, it is that of the sheet.
+#[test]
+fn a_size_with_a_unit_of_its_own_asks_when_the_sheet_names_none() {
+    let line = |(i, said): (usize, &&str)| length(said, 60.0, 340.0 - 60.0 * i as f64, 100.0);
+    let asks = |all: &[&str], more: &str| {
+        let lines: String = all.iter().enumerate().map(line).collect();
+        let mut sizes = sizes_of(&with(&(lines + more))).sizes;
+        sizes.sort_by(|a, b| a.at[1].total_cmp(&b.at[1]));
+        let own = |d: &Doubt| matches!(d, Doubt::OwnUnit(_));
+        let asks: Vec<bool> = sizes.iter().map(|s| s.doubts.iter().any(own)).collect();
+        assert_eq!(asks.len(), all.len(), "{sizes:?}");
+        asks
+    };
+    assert_eq!(asks(&["40", "1.375 IN"], ""), [false, true]);
+    assert_eq!(asks(&["1.500", "20 mm"], ""), [false, true]);
+    assert_eq!(asks(&["20 mm"], ""), [false]);
+    assert_eq!(asks(&["20 mm", "30 mm", "40"], ""), [false; 3]);
+    assert_eq!(asks(&["40", "50"], ""), [false; 2]);
+    let named = text("ALL DIMENSIONS IN MM", 60.0, 60.0);
+    assert_eq!(asks(&["40", "20 mm"], &named), [false; 2]);
 }

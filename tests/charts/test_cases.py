@@ -137,6 +137,15 @@ class Verdict(unittest.TestCase):
         row = lambda reason, marked: verdict.one_word([("wrong", self.WANT, reason, marked, None)])[0]
         self.assertEqual([row("a note: 40", False), row("a note: 40", True), row("value 4", False)], ["missed", "asked", "wrong"])
 
+    def test_a_size_is_compared_in_the_unit_that_the_reader_names(self):
+        found = lambda unit: {"unit": unit, "sizes": [{"kind": "length", "value": 8.0, "tolerance": [0.1, None]}, {"kind": "angle", "value": 45.0, "tolerance": None}]}
+        length, angle = verdict.in_unit(found("mm"), "inch")["sizes"]
+        self.assertAlmostEqual(length["value"], 0.314961, 6)
+        self.assertAlmostEqual(length["tolerance"][0], 0.003937, 6)
+        self.assertEqual(angle["value"], 45.0)
+        for same in (found("inch"), found(None)):  # without a named unit nobody knows which one the 8 has
+            self.assertEqual(verdict.in_unit(same, "inch"), same)
+
     def test_worse_and_better_both_show(self):
         known, right, missed = {"a": ("missed", "right", "x")}, verdict_of("right"), verdict_of("missed")
         self.assertEqual(known_cases.against(known, {"a": missed, "b": right}, {"a": right}), [])

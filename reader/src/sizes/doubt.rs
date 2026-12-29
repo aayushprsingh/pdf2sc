@@ -34,6 +34,8 @@ pub enum Doubt {
     NoValue(String),
     /// The number has a unit that the drawing is not set to.
     OtherUnit(Unit),
+    /// It has this unit at its number, and the sheet names none for the others.
+    OwnUnit(Unit),
     /// A letter of it cannot be read.
     Strange,
     OddSign,
@@ -218,6 +220,10 @@ impl fmt::Display for Doubt {
             Self::OtherUnit(u) => {
                 write!(f, "It says {u}, but the drawing is set to the other unit.")
             }
+            Self::OwnUnit(u) => write!(
+                f,
+                "It says {u}, and the drawing does not name the unit of its other sizes. Look which unit they have."
+            ),
             Self::Unread(t) => write!(f, "Not read: {t}."),
             Self::Among(t) => write!(f, "Other words stand beside it: {t}."),
             Self::Word(word) => word.fmt(f),
