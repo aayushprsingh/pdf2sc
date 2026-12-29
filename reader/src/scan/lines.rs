@@ -5,7 +5,7 @@
 use super::closed::closed;
 use super::fit::{Circle, Sums, minus};
 use super::grey::{Grey, Ink};
-use super::joined::{absorbed, joined};
+use super::joined::{absorbed, flattened, joined};
 use super::sharp::sharpened;
 use super::split::split;
 use super::thin::Chain;
@@ -217,6 +217,7 @@ impl Sight<'_> {
                 break;
             }
         }
+        flattened(&mut strokes, &mut bows, slip, self);
         absorbed(&mut strokes, &mut bows, slip);
         closed(&mut strokes, &mut bows, self.ink, slip);
         strokes.retain(|s| s.long() > 0.2 * cap);

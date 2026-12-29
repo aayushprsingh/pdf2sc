@@ -88,6 +88,40 @@ pub fn joined(mut all: Vec<Stroke>, slip: f64, gap: f64, sight: &Sight) -> Vec<S
     out.collect()
 }
 
+/// A short arc that is hardly bent and lies in a straight line, right at its end, is more of that line: where an arrow covers a side, what
+/// is left of it there is not quite straight.
+pub fn flattened(strokes: &mut [Stroke], bows: &mut Vec<Bow>, slip: f64, sight: &Sight) {
+    bows.retain(|b| {
+        let some = [0.0, 0.25, 0.5, 0.75, 1.0].map(|k| b.at(k));
+        let long = b.sweep * b.circle.radius;
+        if b.is_whole() || long > 12.0 * slip {
+            return true;
+        }
+        let line = strokes.iter_mut().find(|l| {
+            let r = Reach::of(l);
+            let on = some.map(|p| dot(minus(p, r.at), r.way));
+            let low = on.iter().copied().fold(f64::MAX, f64::min);
+            let high = on.iter().copied().fold(f64::MIN, f64::max);
+            let gap = (low - r.s[1]).max(r.s[0] - high);
+            let between = [r.s[1].min(high), r.s[0].max(low)];
+            let near = gap < 4.0 * slip
+                || gap < 0.8 * sight.cap && sight.is_dark(between.map(|s| r.end(s)));
+            near && l.long() > 0.8 * long
+                && alike(l.weight, b.weight)
+                && some.iter().all(|p| r.off(*p) < 1.2 * slip)
+        });
+        let Some(line) = line else {
+            return true;
+        };
+        let r = Reach::of(line);
+        let on = some.map(|p| dot(minus(p, r.at), r.way));
+        let low = on.iter().copied().fold(r.s[0], f64::min);
+        let high = on.iter().copied().fold(r.s[1], f64::max);
+        (line.a, line.b) = (r.end(low), r.end(high));
+        false
+    });
+}
+
 /// Short straight pieces that lie on the circle of an arc, right at its end, are more of it: where other lines touch it, it falls
 /// into pieces that are too short to be round.
 pub fn absorbed(strokes: &mut Vec<Stroke>, bows: &mut [Bow], slip: f64) {
