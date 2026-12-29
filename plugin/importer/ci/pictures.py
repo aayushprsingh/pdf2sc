@@ -31,7 +31,8 @@ def of_looks(host):
     box = sorted(body["bbox"]["max"][k] - body["bbox"]["min"][k] for k in range(3))
     assert abs(body["volume_mm3"] / right["volume_mm3"] - 1) < 1e-6, (body, right)
     assert all(abs(a - b) < 1e-6 for a, b in zip(box, sorted(right["box_mm"]))), (body, right)
-    assert reply["loss_report"]["summary"].startswith("The part is built, but nobody has checked it yet."), reply
+    summary = reply["loss_report"]["summary"]
+    assert summary.startswith("Built, but ") and "measured from the lines" in summary, reply
     print("two-tones.png: built with its volume and box", flush=True)
 
 

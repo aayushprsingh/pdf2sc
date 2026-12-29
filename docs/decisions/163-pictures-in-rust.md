@@ -38,7 +38,7 @@ At 150 dpi the page reads four sizes more. It has more wrong ones at each. No wr
 
 ## From lines to a part
 
-- **What was measured.** Of the 15 made-up sheets that give a part as a PDF, 6 give one as a picture of 100 dpi, 11 at 150 and 9 at 200. In SolidCraft each of these parts had the volume and the box of the one from the PDF. Of the 21 pictures of a user one gives its part, with the unit chosen and the thickness typed.
+- **What was measured.** Of the 16 made-up sheets that give a part as a PDF, 7 give one as a picture of 100 dpi, 11 at 150 and 9 at 200. In SolidCraft each of these parts had the volume and the box of the one from the PDF. Of the 21 pictures of a user one gives its part, with the unit chosen and the thickness typed; two of its sizes are measured from the lines, and say so.
 - **What most often stands in the way:** a letter that was not read is taken for a small view, one length or round is not found, or the part is of a kind that the builder does not make.
 - **Sharp or round.** A corner of wide lines that is sharp in the drawing is a little round in the picture. It is taken as sharp when there is ink where its two sides cross. A true round of a size close to the width of the line can become a sharp corner by that: a round of 0.7 mm at 100 dpi sometimes did, one of 1 mm did not.
 
