@@ -11,6 +11,7 @@ pub mod kinds;
 pub mod scale;
 #[cfg(test)]
 mod tests;
+mod told;
 
 use super::flat::is_flat;
 use super::given::{Turn, sizes_of};
