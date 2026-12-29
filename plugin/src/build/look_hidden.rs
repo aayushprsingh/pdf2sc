@@ -1,13 +1,15 @@
 //! A sheet without any hidden line. Its maker left them out, so that none stands in a view says nothing. The built part may
 //! then have hidden lines, but each has to lie where another view shows an edge or the side of a round: so every place that
-//! the builder made has been seen somewhere. A sheet with hidden lines in one view has them all, and there this counts not.
+//! the builder made has been seen somewhere. A CAD program can also leave them out of one view alone (#188): the same counts for a
+//! view without any, and the person is told which one it is. Decision: docs/decisions/201-assumed.md.
 //! Provenance: original code; plane geometry.
 
 use super::explain::way;
-use super::look::{Built, NEAR};
+use super::look::{Built, NEAR, built};
 use super::page::{Line, near};
 use super::sheet::{Lines, Sheet};
 use super::sides::{place_on, runs};
+use serde_json::Value;
 
 pub const ASSUMED: &str =
     "the drawing shows no hidden lines, so what none of its views shows was taken as not there";
@@ -19,6 +21,27 @@ pub fn none(l: &Lines) -> bool {
 /// Whether no view of the sheet has a hidden line.
 pub fn bare(sheet: &Sheet) -> bool {
     sheet.views.iter().all(|v| none(&v.hidden))
+}
+
+/// The views that alone are drawn without their hidden lines, where the part has some: the row of the report for each. Not a
+/// section, which has none as a rule. `shots`: the answers to the questions of look.rs, and the part has passed the look.
+pub fn left_off(sheet: &Sheet, shots: &[Value]) -> Vec<String> {
+    let Ok((_, built)) = built(sheet, shots) else {
+        return Vec::new();
+    };
+    if bare(sheet) {
+        return Vec::new();
+    }
+    let is_cut = |i: usize| sheet.section.is_some_and(|s| s.view == i);
+    let pairs = built.iter().zip(&sheet.views).enumerate();
+    let alone = pairs.filter(|(i, (part, on))| {
+        !is_cut(*i) && none(&on.hidden) && !part.hidden.all_on(&[&part.seen])
+    });
+    let told = |(_, (part, _)): (usize, (&Built, _))| {
+        let view = part.view.called();
+        format!("{view} is drawn without its hidden lines")
+    };
+    alone.map(told).collect()
 }
 
 /// Whether each hidden line of this view of the built part lies where another view has a line that is seen, or at a floor that the
