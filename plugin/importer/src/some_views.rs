@@ -7,8 +7,8 @@ use crate::ask::Question;
 use crate::compare::are_alike;
 use crate::part::Why;
 use crate::sizes::Read;
-use crate::tried::{TWO, Tried};
-use pdf2sc_plugin::build::readings::{Reading, readings};
+use crate::tried::{TWO, Tried, two as or_plate};
+use pdf2sc_plugin::build::readings::{Misfit, Reading, readings};
 use pdf2sc_plugin::build::views::{NO_LINE_UP, NOT_CHOSEN};
 
 /// The rows of the report about a part that was read so. Each begins as those about what was assumed.
@@ -17,14 +17,18 @@ pub const ENLARGED: &str = "Assumed: the sizes at an enlarged view are for the v
 /// How the text about what was left out begins. The person has chosen nothing.
 const LEFT_OUT: &str = "what was taken for no view of this part: ";
 
+const ONLY_SOME: &str = "Not every shape on the sheet lines up, so only those that do were taken as its views. If these are the wrong ones, open the file again and type the right numbers into \"Which views\".";
+
 type Made = (Vec<[String; 2]>, Tried);
 
 /// What the ways say when none makes a part.
 pub enum Against {
     /// Two parts that fit equally well.
     Two(Why),
-    /// The views that fit in no way, in words.
-    Misfits(Vec<String>),
+    /// The only way there is, and what it lacks.
+    Lacks(Why),
+    /// The views that fit in no way.
+    Misfits(Vec<Misfit>),
 }
 
 impl Against {
@@ -33,12 +37,40 @@ impl Against {
         match self {
             Against::Two(why) => why,
             // Any other reason says more than where a view stands.
+            Against::Lacks(why) if first.rule == NO_LINE_UP => Why {
+                more: format!("{} {ONLY_SOME}", why.more).trim().into(),
+                ..why
+            },
             Against::Misfits(all) if first.rule == NO_LINE_UP && !all.is_empty() => Why {
-                about: format!("{}; {}", all.join("; "), first.about),
+                about: format!("{}; {}", in_a_row(&all), first.about),
                 ..first
             },
-            Against::Misfits(_) => first,
+            Against::Lacks(_) | Against::Misfits(_) => first,
         }
+    }
+}
+
+fn in_a_row(all: &[Misfit]) -> String {
+    let texts: Vec<&str> = all.iter().map(|m| m.text.as_str()).collect();
+    texts.join("; ")
+}
+
+/// Whether the one flat plate that was made of a sheet can stand although the views do not line up. `why`: what they lack. Not when some
+/// of the views make another part, and not when a view has sizes that are not those of the plate: then two parts are on the sheet.
+pub fn against_the_plate(
+    plate: &Tried,
+    why: &Why,
+    by_views: Option<Result<Made, Against>>,
+) -> Option<Why> {
+    match by_views? {
+        Ok((_, made)) => {
+            (!are_alike(&made.built.solid, &plate.built.solid)).then(|| or_plate(&made, plate))
+        }
+        Err(Against::Two(two)) => Some(two),
+        Err(Against::Misfits(all)) if all.iter().any(|m| m.of_another) => {
+            Some(Against::Misfits(all).or(why.clone()))
+        }
+        Err(_) => None,
     }
 }
 
@@ -83,9 +115,15 @@ pub fn some_views(
         return None;
     }
     let mut found: Option<Made> = None;
+    let mut lacks = Vec::new();
     for way in ways {
-        let (rows, Ok(made)) = go(read_so(read, way)) else {
-            continue;
+        let (rows, made) = go(read_so(read, way));
+        let made = match made {
+            Ok(made) => made,
+            Err(why) => {
+                lacks.push(why);
+                continue;
+            }
         };
         match &found {
             Some((_, first)) if !are_alike(&first.built.solid, &made.built.solid) => {
@@ -95,7 +133,9 @@ pub fn some_views(
             None => found = Some((rows, in_words(made))),
         }
     }
-    Some(found.ok_or(Against::Misfits(against)))
+    let is_only = against.is_empty() && lacks.len() == 1;
+    let only = lacks.pop().filter(|_| is_only);
+    Some(found.ok_or_else(|| only.map_or(Against::Misfits(against), Against::Lacks)))
 }
 
 fn two(one: &Tried, other: &Tried) -> Why {

@@ -84,10 +84,7 @@ mod tests {
     use super::*;
 
     fn heap(lines: &[[f64; 4]]) -> Heap {
-        let lines: Vec<Line> = lines
-            .iter()
-            .map(|l| ([l[0], l[1]], [l[2], l[3]]))
-            .collect();
+        let lines: Vec<Line> = lines.iter().map(|l| ([l[0], l[1]], [l[2], l[3]])).collect();
         let spots: Vec<P> = lines.iter().flat_map(|l| [l.0, l.1]).collect();
         Heap {
             bounds: super::super::page::bounds(&spots),

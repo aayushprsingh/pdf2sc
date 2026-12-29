@@ -10,11 +10,12 @@ use crate::guesses::{Guesses, misfit};
 use crate::part::{Built, Why, part};
 use crate::report::Said;
 use crate::sizes::Read;
-use crate::some_views::some_views;
+use crate::some_views::{against_the_plate, some_views};
 use crate::texts::asks_for_more;
 use crate::thoughts::large;
 use crate::words::plain;
 use pdf2sc_plugin::answers::ONE_VIEW;
+use pdf2sc_plugin::build::views::NO_LINE_UP;
 use pdf2sc_plugin::file::Unit;
 use pdf2sc_plugin::measure::tidy;
 use pdf2sc_plugin::unit_named::Named;
@@ -156,65 +157,72 @@ fn or_a_plate(views: &Why, plate: Why) -> Why {
 
 /// The part that these sizes make, or why there is none. `asides`: what stands on the sheet and is in no size.
 /// First the rows of the report about the thickness that was typed: it has them with a part and without.
-/// When all shapes of the sheet together make none, only some of them may be its views (some_views.rs).
+/// When all shapes of the sheet together do not line up, only some of them may be its views (some_views.rs).
 pub fn tried(
     read: Read,
     typed: Answers,
     asides: &[Aside],
 ) -> (Vec<[String; 2]>, Result<Tried, Why>) {
-    let (rows, first) = by_all_shapes(read.clone(), typed, asides);
-    let why = match first {
-        Err(why) if typed.doubt == Doubt::Build => why,
-        _ => return (rows, first),
+    let (rows, first, views) = by_all_shapes(read.clone(), typed, asides);
+    let some = || {
+        some_views(&read, &|read| {
+            let (rows, read) = answered(read, typed.thickness, Way::Views, asides);
+            (rows, read.and_then(|read| made(read, asides)))
+        })
     };
-    let go = |read: Read| {
-        let (rows, read) = answered(read, typed.thickness, Way::Views, asides);
-        (rows, read.and_then(|read| made(read, asides)))
-    };
-    match some_views(&read, &go) {
-        Some(Ok((rows, made))) => (rows, Ok(made)),
-        Some(Err(more)) => (rows, Err(more.or(why))),
-        None => (rows, Err(why)),
+    match (first, views) {
+        (Ok(plate), Some(why)) if why.rule == NO_LINE_UP => {
+            let better = against_the_plate(&plate, &why, some());
+            (rows, better.map_or(Ok(plate), Err))
+        }
+        (Err(why), _) if typed.doubt == Doubt::Build => match some() {
+            Some(Ok((rows, made))) => (rows, Ok(made)),
+            Some(Err(more)) => (rows, Err(more.or(why))),
+            None => (rows, Err(why)),
+        },
+        (first, _) => (rows, first),
     }
 }
 
+/// The same from all shapes on the sheet. Last: why the views alone make no part, when it is a plate all the same.
 fn by_all_shapes(
     read: Read,
     typed: Answers,
     asides: &[Aside],
-) -> (Vec<[String; 2]>, Result<Tried, Why>) {
+) -> (Vec<[String; 2]>, Result<Tried, Why>, Option<Why>) {
     let go = |read: Read, way: Way| {
         let (rows, read) = answered(read, typed.thickness, way, asides);
         (rows, read.and_then(|read| made(read, asides)))
     };
     if typed.doubt == Doubt::Stop {
-        return go(read, Way::Ask);
+        let (rows, made) = go(read, Way::Ask);
+        return (rows, made, None);
     }
     let (rows, views) = go(read.clone(), Way::Views);
     if views.as_ref().is_ok_and(|v| v.guesses.steps == 0) {
-        return (rows, views);
+        return (rows, views, None);
     }
     let (other_rows, plate) = go(read, Way::Plate);
     match (views, plate) {
         (Ok(views), Ok(mut plate)) => {
             let is_one = are_alike(&views.built.solid, &plate.built.solid);
             if !is_one && !plate.guesses.edges_only {
-                return (rows, Ok(views));
+                return (rows, Ok(views), None);
             }
             match views.guesses.steps.cmp(&plate.guesses.steps) {
-                std::cmp::Ordering::Equal if !is_one => (rows, Err(two(&views, &plate))),
+                std::cmp::Ordering::Equal if !is_one => (rows, Err(two(&views, &plate)), None),
                 std::cmp::Ordering::Greater => {
                     let more = "With more guesses its views make another part.";
                     plate.guesses.misfit = (!is_one).then(|| more.into());
-                    (other_rows, Ok(plate))
+                    (other_rows, Ok(plate), None)
                 }
-                _ => (rows, Ok(views)),
+                _ => (rows, Ok(views), None),
             }
         }
-        (Ok(views), Err(_)) => (rows, Ok(views)),
+        (Ok(views), Err(_)) => (rows, Ok(views), None),
         (Err(why), Ok(mut plate)) => {
             plate.guesses.misfit = Some(misfit(&why));
-            (other_rows, Ok(plate))
+            (other_rows, Ok(plate), Some(why))
         }
         // Only the thickness is missing in the plate: that is what the person can say.
         (Err(views), Err(plate)) if lacks_thickness(&plate) => {
@@ -224,8 +232,8 @@ fn by_all_shapes(
             } else {
                 or_a_plate(&views, plate)
             };
-            (other_rows, Err(why))
+            (other_rows, Err(why), None)
         }
-        (Err(why), Err(_)) => (rows, Err(why)),
+        (Err(why), Err(_)) => (rows, Err(why), None),
     }
 }

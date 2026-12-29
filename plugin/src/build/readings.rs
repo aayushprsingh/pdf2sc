@@ -32,6 +32,23 @@ pub struct Reading {
     pub told: Vec<String>,
     /// The sizes that stand at a detail, by their numbers, and were put to the view that it enlarges.
     pub moved: Vec<usize>,
+    /// The enlarged views themselves.
+    enlarged: Vec<usize>,
+}
+
+/// A view that fits in no way to read the sheet.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Misfit {
+    /// Which one, by its place on the sheet, and why.
+    pub text: String,
+    /// It has sizes in the scale of the others and is as long as none of them: it can be of another part.
+    pub of_another: bool,
+}
+
+impl Misfit {
+    fn new(text: String, of_another: bool) -> Self {
+        Misfit { text, of_another }
+    }
 }
 
 /// What the ways are made from.
@@ -183,27 +200,34 @@ impl<'a> Sheet<'a> {
     }
 
     /// Why this shape can not be left out: it says something about the part that the others do not have.
-    fn against(&self, i: usize, way: &[usize], scale: Option<f64>) -> Option<String> {
+    fn against(&self, i: usize, way: &[usize], scale: Option<f64>) -> Option<Misfit> {
         let at = self.at(i);
         let its = &self.shapes()[i];
-        if way.iter().any(|v| may_be_moved(&self.shapes()[*v], its)) {
-            return Some(format!(
+        // Those of a second part line up with each other.
+        let mut others = self.views().into_iter();
+        let has_own = others.any(|k| k != i && !way.contains(&k) && belong(&self.shapes()[k], its));
+        if !has_own && way.iter().any(|v| may_be_moved(&self.shapes()[*v], its)) {
+            let text = format!(
                 "the view {at} is as wide or as high as another one and stands out of line with it"
-            ));
+            );
+            return Some(Misfit::new(text, false));
         }
         let own = self.scale(&[i]);
         let is_other = matches!((own, scale), (Some(a), Some(b)) if !near(a / b, 1.0, SAME));
         (self.has_size(i) && !is_other).then(|| {
-            format!("the view {at} has sizes of its own and lines up with none of the others")
+            let text =
+                format!("the view {at} has sizes of its own and lines up with none of the others");
+            Misfit::new(text, true)
         })
     }
 
-    fn reading(&self, way: &[usize]) -> Result<Reading, String> {
+    fn reading(&self, way: &[usize]) -> Result<Reading, Misfit> {
         let scale = self.scale(way);
         let mut out = Reading {
             file: self.file.clone(),
             told: Vec::new(),
             moved: Vec::new(),
+            enlarged: Vec::new(),
         };
         for i in self.views().into_iter().filter(|i| !way.contains(i)) {
             if let Some(why) = self.against(i, way, scale) {
@@ -231,6 +255,7 @@ impl<'a> Sheet<'a> {
                         crate::measure::tidy(1.0 / place.by, 1),
                     ));
                     out.moved.extend(mine);
+                    out.enlarged.push(i);
                 }
                 None => out.told.push(format!(
                     "The view {at} is drawn in another scale. It was left out, with its sizes"
@@ -241,7 +266,8 @@ impl<'a> Sheet<'a> {
         if out.moved.is_empty() || self.is_numbered_alike(&out.file) {
             Ok(out)
         } else {
-            Err("the sizes of an enlarged view change which lines are edges".into())
+            let text = "the sizes of an enlarged view change which lines are edges";
+            Err(Misfit::new(text.into(), false))
         }
     }
 
@@ -266,8 +292,8 @@ impl<'a> Sheet<'a> {
 
 /// The ways to read a sheet whose shapes are not all views of one part, the likeliest first; and which view fits in none of them, in
 /// words. Nobody has chosen views yet, and a picture has no lines to go by.
-pub fn readings(file: &File) -> (Vec<Reading>, Vec<String>) {
-    let (mut all, mut against) = (Vec::new(), BTreeSet::new());
+pub fn readings(file: &File) -> (Vec<Reading>, Vec<Misfit>) {
+    let (mut all, mut against) = (Vec::<Reading>::new(), BTreeSet::new());
     let is_open = file.picked.is_empty() && file.plate.is_none() && !file.drawing.is_picture();
     let Some(sheet) = is_open.then(|| Sheet::new(file).ok()).flatten() else {
         return (all, Vec::new());
@@ -276,6 +302,11 @@ pub fn readings(file: &File) -> (Vec<Reading>, Vec<String>) {
         return (all, Vec::new());
     }
     for way in sheet.ways().iter().take(WAYS) {
+        // What enlarges a piece of the part is not the part.
+        let is_piece = |one: &Reading| way.iter().all(|i| one.enlarged.contains(i));
+        if all.iter().any(is_piece) {
+            continue;
+        }
         match sheet.reading(way) {
             Ok(one) => all.push(one),
             Err(why) => {
