@@ -5,9 +5,10 @@
 use super::given::Note;
 use super::lack::Open;
 use super::page::{Arc, P, View, near};
+use super::thread_depth::{deep_told, fits_in};
 use super::threads::{NOT_LISTED, Tap};
 use super::unplaced::{EQUAL, OFF, equal, own};
-use super::{Given, Stop, stop};
+use super::{Given, Res, Stop, stop};
 use crate::file::{Kind, Unit};
 use crate::measure::tidy;
 
@@ -22,7 +23,7 @@ pub fn measured_drill(
     note: &Note,
     tap: &Tap,
     sizes: &mut [Given],
-) -> Option<String> {
+) -> Res<Option<Vec<String>>> {
     let its = |s: &&mut Given| {
         let free = s.measured && s.kind == Kind::Diameter && s.tap.is_none();
         let at = views.iter().find_map(|v| Some((v, own(v, s)?)));
@@ -31,19 +32,28 @@ pub fn measured_drill(
                 tap.typical || equal(v, arc, |_| true).len() == note.count as usize
             })
     };
-    let hole = sizes.iter_mut().find(its)?;
+    let Some(hole) = sizes.iter_mut().find(its) else {
+        return Ok(None);
+    };
     hole.through |= tap.through;
+    fits_in(note, hole)?;
+    if hole.depth.is_none() {
+        hole.depth.clone_from(&note.depth);
+    }
+    hole.noted &= hole.depth.is_none();
     hole.tap = Some(Tap {
         text: tidy(hole.value, 4),
         drill: hole.value,
         unit: Unit::Mm,
         ..tap.clone()
     });
-    Some(format!(
+    let drill = format!(
         "the drill of the thread {}, {}: neither the drawing nor a table of ours says it, and the hole is as large as the lines show it",
         tap.name,
         hole.name()
-    ))
+    );
+    let told = [Some(drill), deep_told(note, hole)];
+    Ok(Some(told.into_iter().flatten().collect()))
 }
 
 /// The question about this thread, and which round would answer it. `found`: the only holes that fit the thread, as their view, the

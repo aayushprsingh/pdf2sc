@@ -17,7 +17,11 @@ jobs:
       - run: python3 scripts/test_check.py
       - run: python3 scripts/test_download.py
       - run: python3 scripts/test_text_only.py
+      - run: python3 tests/sheets/test_make.py
+      - run: python3 tests/sheets/test_judge.py
       - run: python3 scripts/check.py
+      # The list of free drawings with a model (#115). The run over the drawings themselves needs their sources: no part of CI.
+      - run: python3 tools/roundtrip/test_free_sheets.py
   # "Send a drawing": the page, the Worker and the fetching side in Cloudflare's local simulator, no account.
   send:
     needs: changes
@@ -194,6 +198,8 @@ jobs:
         run: solidcraft-cli plugin test target/pdf2sc-open --require-cases
       - name: The part of each drawing has the volume and the sizes that are known, or there is none and a reason
         run: python3 plugin/importer/ci/test_import.py target/pdf2sc-open "$RUNNER_TEMP/import"
+      - name: Untidy made-up sheets, each part in each style, against the list of what is not right yet (#266)
+        run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/made-up"
       - name: The same texts, lines and sizes as the page's own reader
         run: |
           sh web/build.sh "$RUNNER_TEMP/page"

@@ -3,7 +3,40 @@
 //! Provenance: original code.
 
 use crate::part::Why;
-use pdf2sc_reader::sizes::NoSizes;
+use crate::words::plain;
+use pdf2sc_plugin::build::views::{NO_LINE_UP, SMALL_SHAPE};
+use pdf2sc_reader::Page;
+use pdf2sc_reader::sizes::{NoSizes, Sizes};
+
+/// The reason of the importer itself (reasons.txt).
+const PICTURES: &str = "views that are pictures";
+/// What the builder says when what is left of such a sheet is no set of views.
+const NO_VIEWS: [&str; 6] = [
+    NO_LINE_UP,
+    SMALL_SHAPE,
+    "two views on the same side",
+    "two outlines, and no third view that says what belongs together",
+    "no views found",
+    "no outlines that the sizes belong to",
+];
+
+/// Why the views make no part, when sizes end at pictures: the edges of the part are in those then, and the lines that are left are
+/// something else (#188). A shaded picture can also lie behind lines that are edges, so the first reason is told too.
+pub fn in_pictures(why: Why, page: &Page, sizes: &Sizes) -> Why {
+    let Some([there, all]) = page.sizes_at_pictures(sizes) else {
+        return why;
+    };
+    if !NO_VIEWS.contains(&why.rule.as_str()) {
+        return why;
+    }
+    Why {
+        more: format!(
+            "{there} of the {all} sizes at lines end at a picture, and what stands in a picture is not read. Some CAD programs save shaded views as pictures. By the lines alone: {}.",
+            plain(&why.rule).0
+        ),
+        ..Why::new(PICTURES)
+    }
+}
 
 pub fn why(why: &NoSizes) -> Why {
     let (rule, more) = match why {

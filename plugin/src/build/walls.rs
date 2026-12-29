@@ -6,10 +6,12 @@
 use super::outer::Loop;
 use super::page::{Arc, Line, dist, near};
 use super::places::{Round, Solver};
+use super::prism::Prism;
 use super::sides::{page_at, runs, toward};
+use super::thread_depth::UNCLEAR;
 use super::unseen::hole;
 use super::windows::{covered, crossings};
-use super::{Given, Res};
+use super::{Given, Res, stop};
 
 /// Points: two places that are one.
 pub const NEAR: f64 = 0.6;
@@ -163,6 +165,25 @@ fn goes_on(
         }
     }
     None
+}
+
+impl Prism<'_> {
+    /// The depth in the note of a thread can be that of the thread alone. A view that shows the hole from face to face says so, and
+    /// then it is a question. `deep`: that depth, and how far it is to the other face.
+    pub fn as_deep_as_drawn(&self, view: usize, round: &Round, [deep, room]: [f64; 2]) -> Res<()> {
+        let given = &self.solver.sizes[round.given];
+        if given.tap.is_none() || deep > room - 1e-6 {
+            return Ok(());
+        }
+        let shown = goes_on(&self.solver, &self.loops, self.hatched, view, round);
+        shown.map_or(Ok(()), |by| {
+            let about = format!(
+                "{}, and {by} shows its walls from face to face",
+                given.name()
+            );
+            Err(stop(UNCLEAR, &about))
+        })
+    }
 }
 
 /// What was assumed about a hole that nobody says to go through, or the question how deep it is.

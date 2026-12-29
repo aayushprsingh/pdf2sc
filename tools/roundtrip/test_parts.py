@@ -1,7 +1,7 @@
 """Sheets as shops draw them, built in SolidCraft: python3 test_parts.py <package folder> <scratch folder> [solidcraft-cli]
 
 Two parts on one sheet, of which the person chooses one (#102); a picture of the part (#103); one size for equal rounds (#127); a
-hole that only another view shows to go through (#128); notes about chamfers (#104); diameters that are drawn alike (#107); a
+hole that only another view shows to go through (#128); a thread with a depth (#74); notes about chamfers (#104); diameters that are drawn alike (#107); a
 bore and its thread that only dashed lines show; a frame that ends far from the edge of the page. All sheets are made up.
 Each part has to have the volume of school arithmetic and its box. The same without SolidCraft: plugin/tests/several.rs,
 through.rs and bores.rs. Original code."""
@@ -91,6 +91,17 @@ def plate(r, *more):
     sizes = [across(80, x, x + 240, 300), down(40, y, y + 120, 60), across(30, x, x + 90, 130), down(20, y, y + 60, 370), across(10, 440, 470, 300)]
     return sheet(sizes + list(more), box(x, y, x + 240, y + 120) + box(440, y, 470, y + 120), arcs=[[x + 90, y + 60, r, 0, FULL]],
                  dashed=[[440, y + 60 + off, 470, y + 60 + off] for off in (-r, r)])
+
+
+def tapped(text, deep):
+    """The same plate with a view from above and a thread, its walls so many mm deep and with a floor."""
+    file = plate(3.75, note(text, "thread", 200, 200))
+    solid, hidden = file["drawing"]["lines"]
+    solid["lines"] += box(100, 60, 340, 90)
+    end, up = 440 + K * deep, 90 - K * deep
+    hidden["lines"] = [[440, y, end, y] for y in (206.25, 213.75)] + [[end, 206.25, end, 213.75]]
+    hidden["lines"] += [[x, 90, x, up] for x in (186.25, 193.75)] + [[186.25, up, 193.75, up]]
+    return file
 
 
 def with_hole(*more, words=None, lines=(), arcs=(), walls=(201, 219)):
@@ -200,6 +211,9 @@ CASES = {
     "the pin of two parts": (two_parts, "2 and 4", rod(6, 40), (6, 6, 40), "what you did not choose: view 1"),
     "beside a picture": (with_picture, "", BAR, (20, 40, 80), "a picture of the part, seen aslant"),
     "a thread that a view shows": (lambda: plate(3.75, note("M3", "thread", 200, 200)), "", 32000 - rod(2.5, 10), (10, 40, 80), "goes through: the drawing does not say it"),
+    "a thread with one depth": (lambda: tapped("M3 x 6 DEEP", 6), "", 32000 - rod(2.5, 6), (10, 40, 80), "the drill can go deeper than the thread"),
+    "a thread and a drill with a depth": (lambda: tapped("M3 6 DEEP, DRILL 8 DEEP", 8), "", 32000 - rod(2.5, 8), (10, 40, 80), "(8 mm deep) deep"),
+    "a thread with a depth and a drill through": (lambda: plate(3.75, note("M3 6 DEEP, DRILL THRU", "thread", 200, 200)), "", 32000 - rod(2.5, 10), (10, 40, 80), ", through"),
     "a hole that a view shows": (lambda: plate(9, ring("diameter", 6, 190, 210, 9)), "", 32000 - rod(6, 10), (10, 40, 80), "goes through: the drawing does not say it"),
     "a hole beside a window": (lambda: beside_a_window("THRU"), "", 32000 - rod(6, 10) - 20 * 6 * 10, (10, 40, 80), "window"),
     "a hole between two others": (lambda: between_two_holes("THRU"), "", 32000 - rod(6, 10) - 2 * rod(12, 10), (10, 40, 80), "a plate of"),
@@ -262,6 +276,7 @@ def asked(host):
     once = two_rounds()
     once["dimensions"][3]["count"] = 1
     said(once, "", "Do all of them have this size?")
+    said(plate(3.75, note("M3 x 6 DEEP", "thread", 200, 200)), "", "a thread with a depth that is not clear")
     short = plate(9, ring("diameter", 6, 190, 210, 9))
     hidden = next(g for g in short["drawing"]["lines"] if g["dash"] == "dash")
     hidden["lines"] = [[a, b, c - 10, d] for a, b, c, d in hidden["lines"]]

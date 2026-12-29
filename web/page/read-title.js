@@ -5,7 +5,7 @@
 import { changesOf, DATE, statement } from "./read-general.js";
 import { boxOf } from "./read-near.js";
 import { middle } from "./read-texts.js";
-import { scaleOf } from "./read-unit.js";
+import { isMonth, scaleOf } from "./read-unit.js";
 import { strange, tidy } from "./read-words.js";
 
 const NO = String.raw`(?:(?:NO|NR|NUMBER|NUMMER)\b\.?|#)`;
@@ -33,7 +33,7 @@ const FITS = {
 // SEE NOTE 1, AS NOTED, TBD: no value, it stands somewhere else or nowhere yet.
 const POINTER = /^(?:(?:SEE|SIEHE|REFER TO)(?= |$)|(?:AS )?(?:NOTED|SPECIFIED)\b|(?:AS )?PER (?:NOTES?|LIST|BOM|TABLE)\b|NOTES? ?\d*$|TB[ADC]$|TO BE (?:ADVISED|ANNOUNCED|CONFIRMED|DECIDED|DEFINED|DETERMINED)\b)/i;
 const NOTE = /(?:NOTES?|HINWEIS|ANMERKUNG)(?: NO\.?)? ?(\d{1,2})$/i;
-const fits = (field, t) => t.length <= 200 && FITS[field](t) && !/±/.test(t) && !DATE.test(t) && !strange(t);
+const fits = (field, t) => t.length <= 200 && FITS[field](t) && !/±/.test(t) && !DATE.test(t) && !isMonth(t) && !strange(t);
 
 // The lines around a place, as a box; null when one side is open.
 function cellAt([x, y], { level, upright }) {

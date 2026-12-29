@@ -4,9 +4,10 @@
 #[path = "../../tests/common/mod.rs"]
 mod common;
 
-use common::sheet::{Drawing, across, box_of, clamp, down, round};
+use common::sheet::{Drawing, across, box_of, clamp, down, round, tapped_plate};
 use pdf2sc_page::make::{look, save};
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
+use pdf2sc_plugin::build::thread_depth::{CAN_BE_DEEPER, UNCLEAR};
 use serde_json::{Value, json};
 use std::f64::consts::TAU;
 
@@ -106,6 +107,30 @@ fn a_hole_in_the_middle_is_marked_and_a_no_is_kept() {
     let why = can["check"][0]["why"].as_str().unwrap();
     assert!(why.contains("drawn in the middle of its view"), "{why}");
     asks_for_a_place(&said(&file, json!({"not_in_the_middle": true})));
+}
+
+#[test]
+fn a_thread_with_one_depth_is_marked_at_its_note() {
+    // The page has six sizes. The depth in the note is none of them, so no number of it may reach the page.
+    let mut file = tapped_plate(6.0, "M3 x 6 DEEP").file();
+    let can = said(&file, json!({}));
+    assert_eq!(can["state"], "can", "{can}");
+    let checks = can["check"].as_array().unwrap();
+    let sizes: Vec<_> = checks.iter().map(|c| c["size"].as_u64()).collect();
+    assert_eq!(sizes, [Some(5)], "{can}");
+    let why = checks[0]["why"].as_str().unwrap();
+    assert!(why.contains(CAN_BE_DEEPER), "{why}");
+    file["dimensions"][5]["confirmed"] = json!(false);
+    assert_eq!(said(&file, json!({}))["open"], json!([5]));
+    // The walls go on to the other face.
+    let cannot = said(&tapped_plate(10.0, "M3 x 6 DEEP").file(), json!({}));
+    assert_eq!(cannot["rule"], UNCLEAR, "{cannot}");
+    assert_eq!(cannot["sizes"], json!([5]), "{cannot}");
+    // Deeper than the plate: the numbers named are again those of the page.
+    let cannot = said(&tapped_plate(10.0, "M3 x 14 DEEP").file(), json!({}));
+    let on_page = |i: &Value| i.as_u64().is_some_and(|i| i < 6);
+    let sizes = cannot["sizes"].as_array().unwrap();
+    assert!(!sizes.is_empty() && sizes.iter().all(on_page), "{cannot}");
 }
 
 /// The page marks it as the importer does (#201): in its own list, and at the size in the saved design.

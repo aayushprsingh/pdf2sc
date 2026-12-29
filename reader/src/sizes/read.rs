@@ -229,10 +229,12 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
     let mut ground = Ground::new(page);
     let mut runs = runs_of(&mut ground);
     let ground = ground;
-    let mut sheet = sheet_of(&ground, &runs);
     let arrows = arrows_of(&ground);
+    let tips: Vec<_> = arrows.all.iter().map(|a| a.tip).collect();
+    let mut sheet = sheet_of(&ground, &runs, &tips);
     let boxed = |why: &Option<Why>| matches!(why, Some(Why::Table | Why::Zone));
     if sheet.others.iter().any(boxed) {
+        none::keep_balloons(&mut sheet, &tips, &runs);
         none::no_cells(&pairs_of(&ground, &arrows, &runs).pairs, &mut sheet);
     }
     let Named {
@@ -354,9 +356,7 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
         sizes.push(size);
         at.push(round_at);
     }
-    for i in loose {
-        sheet.others[i] = Some(Why::Note);
-    }
+    (loose.into_iter()).for_each(|i: usize| sheet.others[i] = Some(Why::Note));
     from_picture(&mut sizes, page);
     count_circles(&mut sizes, &at, &drawn.circles);
     order(&mut sizes);

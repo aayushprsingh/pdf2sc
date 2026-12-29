@@ -15,8 +15,9 @@ use super::side_walls::{
     side_pointed,
 };
 use super::sides::{roles, runs, toward};
-use super::threads::Thread;
-use super::unplaced::{OFF, WHICH_ROUND, Wanted, drill_told, fitting, open_rounds, own, tapped};
+use super::thread_depth::UNCLEAR;
+use super::threads::{Thread, drill_told};
+use super::unplaced::{OFF, WHICH_ROUND, Wanted, fitting, open_rounds, own, tapped};
 use super::{Given, Res, stop};
 use crate::file::Kind;
 use std::collections::BTreeSet;
@@ -317,6 +318,10 @@ fn find(views: &[View], groups: &[Group], sizes: &Sizes, scale: Option<f64>) -> 
         }
         if !note.confirmed {
             return Err(stop("a size that nobody has confirmed", &name));
+        }
+        if note.depth.is_some() {
+            let about = format!("{name}, and the views show its walls from face to face");
+            return Err(stop(UNCLEAR, &about));
         }
         let all_pointed = chosen.own.is_some()
             && note.count == 1

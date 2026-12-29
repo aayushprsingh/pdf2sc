@@ -7,6 +7,7 @@ use super::geometry::{
     along, around, back, box_of, cross, dot, grown, middle, minus, to_segment, unit,
 };
 use super::ground::{Ground, Shape};
+use super::half_heads::halves;
 use super::near::Near;
 use crate::shapes::{Point, distance};
 use std::f64::consts::FRAC_1_SQRT_2;
@@ -64,7 +65,7 @@ pub fn line_of(ground: &Ground, a: &Arrow) -> Option<Point> {
 }
 
 /// The round line of an angle that goes through the tip and the back of a head.
-fn round_of(ground: &Ground, a: &Arrow) -> Option<usize> {
+pub fn round_of(ground: &Ground, a: &Arrow) -> Option<usize> {
     let arcs = ground.arcs_in(around(a.tip, 0.5)).into_iter();
     arcs.filter(|(_, arc)| {
         let on = |s: f64| (distance(along(a.tip, a.way, -s), arc.centre) - arc.radius).abs() < 0.5;
@@ -308,6 +309,8 @@ pub fn arrows_of(ground: &Ground) -> Arrows {
             }
         }
     };
+    // First: a square half looks like a whole head that lies a little askew.
+    keep(halves(ground), &mut tips);
     keep(filled(ground), &mut tips);
     keep(outlined(ground, &ends), &mut tips);
     keep(open(ground, &ends, &tips), &mut tips);

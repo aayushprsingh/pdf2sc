@@ -39,7 +39,7 @@ from units import INCH, MARK, MEASURE, SHOP, near, the_unit_is_chosen, unit_shee
 HOLES = ("inspect.holes", {})
 # What stands in notes, in the unit of the sheet; the drill of the shop sheet is on no drawing and is the usual one.
 DRILL = 0.089
-IN_NOTES = {"block": [12], SHOP: [0.25, DRILL]} | {name: more for name, (*_, more) in BY_EDGES.items()}
+IN_NOTES = {"block": [12], "tapped_block": [12], SHOP: [0.25, DRILL]} | {name: more for name, (*_, more) in BY_EDGES.items()}
 SHOP_BOX = [n * INCH for n in (shop.WIDE, shop.DEEP, shop.TOP + shop.ROUND)]
 ORIGINAL = "Original drawing (does not change)"  # plugin/src/mark.rs
 ROW = 68  # letters that SolidCraft's report shows for sure (src/report.rs)

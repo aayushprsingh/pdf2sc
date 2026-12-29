@@ -8,6 +8,7 @@ use crate::nothing;
 use crate::part::Why;
 use crate::sheet::{far, general, known, lines, title};
 use crate::unit::{self, Choice, Taken};
+use pdf2sc_plugin::build::in_line::set_in_line;
 use pdf2sc_plugin::build::true_scale::no_scale_in_two;
 use pdf2sc_plugin::file::{self, File, UnitFrom};
 use pdf2sc_plugin::unit_named::Named;
@@ -246,6 +247,15 @@ pub fn read(
     )
 }
 
+/// The row about views that were set in line.
+pub const OUT_OF_LINE: &str = "Assumed: a view a little out of line belongs to the others";
+
+/// The same with what stands behind it. It is said with a part and without one.
+pub fn out_of_line(moved: &[String]) -> [String; 2] {
+    let more = "Look whether it shows the same part: if not, the part is wrong, or the reason why there is none.";
+    [OUT_OF_LINE.into(), format!("{}. {more}", moved.join(". "))]
+}
+
 /// The same in this unit, also when there are no sizes.
 pub fn read_in(
     page: &Page,
@@ -330,7 +340,22 @@ pub fn read_in(
     file.texts
         .extend(no_scale_in_two(&places.collect::<Vec<_>>()));
     file.unread = Some(sizes.bare.clone());
+    // The depth in the note of a thread is as sure as the note, and as the unit.
+    for i in 0..file.dimensions.len() {
+        let note = file.dimensions[i].note_of(&file);
+        let Some(note) = note else { continue };
+        let its = list.doubts.get(&note).cloned().unwrap_or_default();
+        let its: Vec<Question> = its.into_iter().chain(list.unit_doubt.clone()).collect();
+        if !its.is_empty() {
+            file.dimensions[i].doubtful = true;
+            list.doubts.insert(i, its);
+        }
+    }
     (file.unusable, file.counted) = (list.unusable, list.counted);
+    let moved = set_in_line(&mut file);
+    if !moved.is_empty() {
+        about.push(out_of_line(&moved));
+    }
     Ok(Read {
         file,
         doubts: list.doubts,

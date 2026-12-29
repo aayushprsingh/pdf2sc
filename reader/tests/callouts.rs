@@ -41,6 +41,48 @@ fn typ_belongs_to_the_one_chamfer_beside_it() {
     }
 }
 
+/// `4 PLCS` right below a thread or a chamfer says how many there are. Where it can be for something else it only asks.
+#[test]
+fn a_count_below_a_thread_belongs_to_it() {
+    for (note, count, said) in [
+        ("M6 X 1 - 6H", "4 PLCS", "M6 X 1 - 6H 4 PLCS"),
+        ("M6 X 1", "\\(4 PLACES\\)", "M6 X 1 (4 PLACES)"),
+        ("1/4-20 UNC", "4 HOLES", "1/4-20 UNC 4 HOLES"),
+    ] {
+        let all = read(&(text(note, 100.0, 200.0) + &text(count, 104.0, 187.0)));
+        let [thread] = &all.notes[..] else {
+            panic!("{note}: {:?}", all.notes);
+        };
+        assert_eq!((thread.text.as_str(), thread.count), (said, 4));
+        assert!(thread.doubts.is_empty(), "{note}: {:?}", thread.doubts);
+    }
+    let chamfer = text("2 X 45\\260", 100.0, 200.0) + &text("4 PLCS", 104.0, 187.0);
+    assert_eq!(notes(&read(&chamfer)), ["2 X 45° 4 PLCS"]);
+
+    let thread = text("M6 X 1", 100.0, 200.0);
+    let count = text("4 PLCS", 104.0, 187.0);
+    for more in [
+        // A dimension line between the two rows, and another note as near.
+        thread.clone() + DIMENSION + &count,
+        thread.clone() + &count + &text("M8 X 1", 100.0, 174.0),
+        // It says its own count, or stands below the count, or far above it.
+        text("2X M6 X 1", 100.0, 200.0) + &count,
+        text("1X M6 X 1", 100.0, 200.0) + &count,
+        text("M6 X 1", 100.0, 174.0) + &count,
+        text("M6 X 1", 100.0, 212.0) + &count,
+        // Letters of another size are another note.
+        thread.clone() + &count.replace("/F1 10", "/F1 7"),
+        // More than a count.
+        thread + &text("4 PLCS DRILLED", 104.0, 187.0),
+    ] {
+        let all = read(&more);
+        let joined = notes(&all)
+            .iter()
+            .any(|n| n.contains("M6") && n.contains("PLCS"));
+        assert!(!joined, "{more}: {:?}", notes(&all));
+    }
+}
+
 /// A Ø as lines, before a number that begins at x: a round of short strokes, and a line through it.
 fn sign(x: f64, y: f64) -> String {
     let (x, y) = (x - 6.0, y + 3.5);

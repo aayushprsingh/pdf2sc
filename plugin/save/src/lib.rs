@@ -81,6 +81,7 @@ use pdf2sc_plugin::build::num::{named, sizes_in};
 use pdf2sc_plugin::build::page::Line;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::build::sides::READ;
+use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
 use pdf2sc_plugin::file::{File, Unit};
 use pdf2sc_plugin::measure::tidy;
 use pdf2sc_plugin::sketches::{Sketches, title};
@@ -212,7 +213,14 @@ pub fn ready(
     middle: bool,
 ) -> Result<Ready, Why> {
     let open = confirmed(&mut file);
-    let given = file.dimensions.len();
+    // The depths in the notes of threads stand behind the sizes of the page, which does not know them.
+    let given = file.dimensions.iter().filter(|d| !d.of_thread).count();
+    for i in given..file.dimensions.len() {
+        let its = file.dimensions[i].note_of(&file);
+        if let Some(why) = its.and_then(|n| doubts.get(&n)).cloned() {
+            doubts.insert(i, why);
+        }
+    }
     // Without a part the reason stands below, where all of them do.
     let taken = assume(&mut file, middle).unwrap_or_default();
     let mut measured = Vec::new();
@@ -226,7 +234,8 @@ pub fn ready(
         let text = |i: usize| file.dimensions[i].text.clone().unwrap_or_default();
         let is_taken = |t: &&String| t.starts_with(HOLE) || t.ends_with(AS_THE_EDGE);
         for told in plan.assumed.iter().filter(is_taken) {
-            if let Some(i) = sizes_in(told).next() {
+            let many = if told.ends_with(CAN_BE_DEEPER) { 2 } else { 1 };
+            for i in sizes_in(told).take(many) {
                 let all = doubts.entry(i).or_default();
                 all.push(format!("Taken so: {}.", named(told, text)));
             }
@@ -244,10 +253,11 @@ pub fn ready(
         odd: why.odd,
     })?;
     let name = |i: &usize| built.params.names.get(*i).cloned().flatten();
-    let open: Vec<usize> = open.into_iter().filter(|i| name(i).is_some()).collect();
+    let mut open: Vec<usize> = open.into_iter().filter(|i| name(i).is_some()).collect();
     // With what the importer's part.rs asks by itself, such as the drill of a thread.
     let check = built.params.asked.clone();
     unchecked(&mut built.params, &open);
+    open.retain(|i| *i < given);
     let [low, high] = built.solid.ends;
     let (by, sign, digits) = match unit {
         Some(Unit::Inch) => (25.4, "in", 4),

@@ -14,7 +14,8 @@ use super::num::named;
 use super::page::TOO_MANY;
 use super::places::NEARLY;
 use super::round_sizes::{ONE_OF_MORE, ONLY_DASHED};
-use super::threads::{COUNTS, NO_DEPTH, NOT_LISTED, RANGE, WORD};
+use super::thread_depth::UNCLEAR;
+use super::threads::{COUNTS, NOT_LISTED, RANGE, WORD};
 use super::unplaced::{PIECES, WHICH_ROUND};
 use super::unseen::NO_STEP;
 use super::views::{EITHER as EITHER_VIEW, NO_LINE_UP, NO_PROJECTION, NOT_THERE, SMALL_SHAPE};
@@ -98,8 +99,8 @@ pub fn advice(rule: &str) -> &'static str {
         COUNTS => {
             "How many holes have it? Correct the note, or how many times it is there, on the web page."
         }
-        NO_DEPTH => {
-            "How deep the drill goes in a thread with a depth, the builder does not know. When the thread goes through, write THRU into the note on the web page in place of the depth."
+        UNCLEAR => {
+            "Write the note on the web page with one depth for the thread and one for the drill, in the unit of the drawing, such as #4-40 .50 DEEP, DRILL .62 DEEP. When the hole goes through, write DRILL THRU."
         }
         WORD => {
             "Take the word out of the note on the web page when it changes nothing about the shape."

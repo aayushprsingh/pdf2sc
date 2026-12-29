@@ -25,6 +25,8 @@ mod features;
 #[cfg(test)]
 mod form_tests;
 mod formula;
+#[cfg(test)]
+mod in_line_tests;
 mod kept;
 mod mark;
 mod measured;
@@ -261,6 +263,10 @@ pub fn open(
                 }
                 Err(why) => {
                     look_at_unit(&mut report, &why);
+                    let why = match &sizes {
+                        Ok(sizes) => nothing::in_pictures(why, &page, sizes),
+                        Err(_) => why,
+                    };
                     report.no_part(&why, Some(&before), more.without(without(), Some(name)));
                 }
             }

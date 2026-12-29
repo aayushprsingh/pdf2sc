@@ -4,9 +4,11 @@
 
 **Why.** Shop drawings write `4X #4-40 UNC-2B THRU` and no drill. Until now such a hole was a diameter without a size, and the whole part was refused.
 
-**The table** is in [thread_table.rs](../../plugin/src/build/thread_table.rs): 20 inch threads from #0-80 to 1/2-20, 18 metric ones from M1.6 to M14.
+**The table** is in [thread_table.rs](../../plugin/src/build/thread_table.rs): 33 inch threads from #0-80 to 1-8, 18 metric ones from M1.6 to M14.
 - **From two public charts, read on 2026-12-27:** [Drill and Tap Chart](https://medesign.seas.upenn.edu/index.php/Guides.TapDrillChart), University of Pennsylvania, and [Tap & Drill Chart](https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L%20Tap%20Drill%20Chart.pdf), LittleMachineShop.com, pages 1 and 2.
-- **Only what stands in both, with the same drill.** 10-24 is #25 in one chart and #22 in the other, so it is a question.
+- **Only what stands in both, with the same drill,** for the metric threads and the inch ones as far as 1/2-20.
+- **13 more inch threads by a published standard** (proposed for [#74](https://github.com/mkinney/pdf2sc/issues/74)): [Screw Threads and Tap-Drill Sizes](https://nvlpubs.nist.gov/nistpubs/Legacy/CS/cs24-43.pdf), Commercial Standard CS24-43, National Bureau of Standards, 1943, tables 122 (pages 43 and 44) and 123 (pages 45 and 46), read on 2026-12-29. Taken is the drill that the standard and the second chart both have, or the only one of the standard: 9/16-18, 5/8-18 and 3/4-10. #10-24 is #25 in one chart and #22 in the other; only #25 lies between the least and the greatest minor diameter of the standard, .1449 and .1559 in.
+- **Left out:** 7/8-14, #3-48, #3-56, #1-64 and #1-72, where the drill of the chart is not one of the standard, and 1-14.
 - **The columns for 75 % of the thread.** The second chart also has a column for 50 % and recommends it for steel. A person who wants that changes the size.
 - **Charts differ.** A [third one](https://tameson.com/pages/tap-drill-chart) has 0.1 mm less for M8x1.25, M10x1.25, M12x1.75 and M14x2. For a drill that is no fault, but it is one more reason to show the number.
 - `M8` without a pitch is the coarse one ([ISO metric screw thread](https://en.wikipedia.org/wiki/ISO_metric_screw_thread)).
@@ -18,6 +20,10 @@
 - **The hole on the drawing has to be one of that thread:** drawn at the drill, the core or the outside. The builder compares them when it chooses the holes, by the scale in the file or else by the longest size, and again after building. A hole of another size is refused. It may be 2 % smaller than the core or larger than the outside, the share that a size and its marks may differ ([#2](2-web-page.md)). That is a share of the hole and not a length on the paper, which would be much on the part at 1:5.
 - **A hole that has its size already** and fits the thread as well, beside an open one that fits it: which one is meant is a question. When no open hole fits, the note is the one of the hole with the size.
 - **How many:** `4X` or `4-` before the thread (`4-1/4-20`) in the text of the note counts when the file has the note once, and that is said. Two different numbers are a question, and so is `1-1/4-20`, which can be a thread of 1 1/4 inches.
+- **A thread with a depth** (proposed for [#74](https://github.com/mkinney/pdf2sc/issues/74)):
+  - `.50 DEEP, DRILL .62 DEEP`: the hole is as deep as the drill. `.50 DEEP, DRILL THRU`: it goes through. Neither is marked.
+  - `.50 DEEP` alone: the hole is that deep, and it says "check this:", because the drill often goes deeper than the thread and nobody says how far. The depth is a parameter.
+  - A question: `THRU` and a depth without the word DRILL, two depths of one kind, a drill less deep than its thread, a depth in another unit, one that does not fit the size that the hole has itself, and views that show the hole from face to face though the note says less.
 - **A question, never an assumption:** a thread that is not in the table and has no drill, until the person says yes to [its drawn hole](#a-thread-that-no-table-has), a thread that is not said to go through and that no view shows [going through](102-one-part-of-a-sheet.md), another word in the note (`HELICOIL`), a thread that fits no group of equal holes or more than one.
 - The thread is not cut. The hole has the size of the drill and carries the name of the thread.
 
@@ -25,7 +31,7 @@
 
 **Proposed** in [#248](https://github.com/mkinney/pdf2sc/pull/248). It replaces the first line under "Dropped" for these threads only. The owner has decided since that [a diameter may be measured when the scale is sure, always marked "check this"](https://github.com/mkinney/pdf2sc/issues/201#issuecomment-8171675093). That this holds for the hole of a thread too is how this file reads it.
 
-- **When:** neither the note nor our table has a drill, such as `M16` or `#10-24`, and exactly one group of equal holes fits the thread and the count of the note.
+- **When:** neither the note nor our table has a drill, such as `M16` or `#3-48`, and exactly one group of equal holes fits the thread and the count of the note.
 - **What:** the hole as it is drawn, by [the rules for measuring](201-assumed.md) and only after the yes to [the list of missing sizes](201-asked.md). It says "check this:", and "Assumed" says that neither the drawing nor a table of ours has this drill.
 - **How wide it can be:** from the core of the thread to 2 % less than its outside. When nobody says the pitch, from 0.75 of the outside: no thread in our table goes deeper.
 - **Drawn at its outside** it stays a question, because the outside is no drill. Drawn at its core, the hole comes out a little smaller than a drill would make it. The drawing does not say which of the two it shows, so the person has to look.
@@ -56,6 +62,6 @@
 - To take the diameter from the paper. (Replaced for [threads that no table has](#a-thread-that-no-table-has).) A drawing shows a tapped hole at its drill, its core or its outside, and the paper is not true enough for any of them.
 - A rule in place of a table (the major diameter less the pitch). Both charts have numbers that differ from it, such as .0890 for #4-40, where it gives .0870.
 
-**Known gaps.** The drawn hole of a thread that no table has, in a turned part. Threads with a depth, pipe threads, and a depth that stands at a dimension line of its own.
+**Known gaps.** The drawn hole of a thread that no table has, in a turned part. Metric threads over M14 and pipe threads, for which no source was found that may be cited. A metric thread with a depth in a PDF, such as `M6 12 DEEP`: the reader takes it for a diameter that it cannot read, so it has to be written as a note on the web page. A depth that stands at a dimension line of its own.
 
 **Cost to change.** One row of a table for each thread.

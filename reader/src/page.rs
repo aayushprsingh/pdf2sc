@@ -38,6 +38,8 @@ pub struct Page {
     pub blots: Vec<[f64; 4]>,
     /// The boxes of what nobody looks into: pictures, and filled shapes with too many corners.
     pub opaque: Opaque,
+    /// The boxes of the pictures alone.
+    pub picture_boxes: Opaque,
     /// How many texts nobody sees, or not all of them, and how many pictures there are.
     pub unseen: usize,
     pub images: usize,
@@ -335,7 +337,9 @@ impl<'a> Device<'a> for Page {
         if !self.groups.contains(&Sight::Hidden) {
             let share = seen.area() / (self.width * self.height);
             self.pictured = self.pictured.max(share);
-            self.opaque.add([[seen.x0, seen.y0, seen.x1, seen.y1]]);
+            let its = [seen.x0, seen.y0, seen.x1, seen.y1];
+            self.opaque.add([its]);
+            self.picture_boxes.add([its]);
         }
     }
 

@@ -3,11 +3,11 @@
 //! Provenance: original code; the fields are those of SolidCraft's report for importers (docs/plugins.md, v0.75.0).
 
 use crate::doubts;
-use crate::kept::Kept;
+use crate::kept::{self, Kept};
 use crate::part::{Built, Params, Why};
 use crate::points::{ABOUT, LEFT, LOOK, Points, ROW};
 use crate::rows::{assumed, behind, left, of_topic, unread};
-use crate::sizes::Read;
+use crate::sizes::{OUT_OF_LINE, Read};
 use crate::thick;
 use crate::thoughts::{asked, behind_words, large, thoughts};
 use crate::unit::Against;
@@ -64,6 +64,11 @@ impl Said {
             unused: read.unused.clone(),
             material: read.file.drawing.title_block.material.clone(),
         }
+    }
+
+    /// The row about a view that was set in line. Without a part it counts too: the reason rests on it.
+    fn moved(&self) -> Option<&[String; 2]> {
+        self.about.iter().find(|a| a[0] == OUT_OF_LINE)
     }
 }
 
@@ -283,8 +288,20 @@ impl Report {
         let against = self.against.take();
         let can_be_why = against.as_ref().is_some_and(|a| a.can_be_why);
         let if_right = can_be_why.then(|| format!("If the unit is right: {}", next.said()));
-        let if_right = if_right.unwrap_or_default();
-        let more = [why.about.as_str(), &why.more, &if_right, next.more()].map(str::trim);
+        let if_same = kept.drawn.is_some().then(|| {
+            let next = kept::of_a_file(next);
+            format!("If the view that was set in line shows the same part: {next}")
+        });
+        let if_right = if_right.or(if_same).unwrap_or_default();
+        // The numbers of the views are those on the drawing, not those after one of them was moved.
+        let own = why.about.split("; on the sheet are ").next();
+        let own = own.filter(|about| !about.starts_with("on the sheet are "));
+        let own = own.unwrap_or_default();
+        let whole = match kept.drawn {
+            Some(_) => own,
+            None => &why.about,
+        };
+        let more = [whole, &why.more, &if_right, next.more()].map(str::trim);
         let more: Vec<&str> = more.into_iter().filter(|m| !m.is_empty()).collect();
         self.add(
             LEFT,
@@ -306,14 +323,21 @@ impl Report {
             kept.unit = None;
             kept.other_unit = !can_be_why;
         }
-        // A list of all views is no row, but for a file: its form asks for their numbers.
         let of_a_file = self.from == From::File;
-        let about = why.about.split("; on the sheet are ").next();
-        let about = about.filter(|_| !of_a_file).unwrap_or(&why.about);
-        if of_a_file || !about.contains("on the sheet are ") {
-            for row in behind_words("Look here: ", about, ROW) {
+        if let Some([row, more]) = said.and_then(Said::moved) {
+            self.add(LOOK, "drawing", row, more);
+        }
+        if let Some(drawn) = &kept.drawn {
+            next = Next::Other("look below whether the view that was set in line is of this part");
+            let row = "Is it of another part? Open this again and type which views to use";
+            self.add(LOOK, "drawing", row, &format!("{}.", large(drawn)));
+            for row in thoughts(drawn, ROW) {
                 self.add(LOOK, ABOUT, &row, "");
             }
+        }
+        // A list of all views is no row, but for a file: its form asks for their numbers.
+        for row in behind_words("Look here: ", if of_a_file { whole } else { own }, ROW) {
+            self.add(LOOK, ABOUT, &row, "");
         }
         self.typed();
         for (code, row, more) in kept.rows() {
