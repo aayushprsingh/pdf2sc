@@ -34,6 +34,10 @@ pub struct Trace {
     pub lines: Vec<Drawn>,
     pub bows: Vec<Bow>,
     pub arrows: Vec<Arrow>,
+    /// Dots at the ends of lines, with their radius.
+    pub dots: Vec<(Point, f64)>,
+    /// The ends of dimension lines that have no arrows.
+    pub bare: Vec<[Point; 2]>,
     pub said: Vec<Said>,
     pub pens: Pens,
     /// The boxes of shaded pictures of the part.
@@ -94,6 +98,15 @@ impl Trace {
             .iter()
             .map(|a| a.corners().into_iter().map(to).collect())
             .collect();
+        page.fills.extend(self.dots.iter().map(|(centre, radius)| {
+            let round = Circle {
+                centre: *centre,
+                radius: *radius,
+            };
+            let at = |k: i32| to(round.at(TAU * f64::from(k) / 12.0));
+            (0..12).map(at).collect()
+        }));
+        page.bare = self.bare.iter().map(|ends| ends.map(to)).collect();
         for s in &self.said {
             page.texts.push(Text {
                 text: s.text.clone(),

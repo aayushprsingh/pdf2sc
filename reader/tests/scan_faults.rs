@@ -93,6 +93,23 @@ fn asides(sheet: &common::Sheet) -> String {
     all.collect::<Vec<_>>().join("\n")
 }
 
+/// Heads that are wider than long, slashes, dots, and lines that only end: those ask, as an edge of the part looks the same.
+#[test]
+fn lines_that_end_without_slim_arrows_have_their_sizes() {
+    let wide = Made {
+        name: "very wide heads",
+        ends: End::Head(3.2, 5.4),
+        ..*made("plain")
+    };
+    let all = [&wide, made("slashes"), made("dots"), made("bare")];
+    for (sheet, look) in all.into_iter().zip(["clean", "gray", "noise", "tilt"]) {
+        let got = read(sheet, 200.0, look);
+        assert!(right(sheet, &got) >= 9, "{}: {got:?}", sheet.name);
+        let asks = got.sizes.iter().filter(|s| is_asked(s)).count();
+        assert!(sheet.name != "bare" || asks == got.sizes.len(), "{got:?}");
+    }
+}
+
 /// At 100 dpi the point of small letters has a pixel or two. It is read, or the size asks: 95.6 is never a plain 956.
 #[test]
 fn a_small_decimal_point_is_read_or_asked_about() {

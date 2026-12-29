@@ -6,9 +6,12 @@ use super::doubt::Doubt;
 use super::geometry::box_of;
 use crate::Page;
 use crate::scan::Doubtful;
+use crate::shapes::{Point, distance};
 
 /// So many signs of one text are named.
 const MOST: usize = 3;
+/// Points: so near a place is the same one.
+const SAME: f64 = 1.0;
 
 /// The signs of its text that were not clear.
 pub fn unclear(size: &mut Size, signs: &[Doubtful]) {
@@ -61,6 +64,10 @@ pub fn is_loose(points: usize, text: &str) -> bool {
 pub fn from_picture(sizes: &mut [Size], page: &Page) {
     if page.scanned.is_some() {
         for size in sizes {
+            let is_end = |p: &Point| size.points.iter().any(|q| distance(*p, *q) < SAME);
+            if page.bare.iter().any(|ends| ends.iter().any(is_end)) {
+                size.doubts.push(Doubt::NoArrows);
+            }
             size.doubts.push(Doubt::Picture);
         }
     }

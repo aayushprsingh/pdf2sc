@@ -122,6 +122,8 @@ pub enum Doubt {
     Sign(char, Option<char>),
     /// Two digits of it stand so far apart on the picture that a decimal point can be lost between them.
     LostPoint,
+    /// Its line on the picture ends without arrows, as an edge of the part does.
+    NoArrows,
     /// The file has comments that are not looked at.
     MoreComments,
     Hidden(String),
@@ -196,6 +198,9 @@ impl Doubt {
             Self::Picture => "Check this: it was read from a picture.",
             Self::LostPoint => {
                 "Two of its digits stand apart on the picture. Look whether there is a decimal point between them."
+            }
+            Self::NoArrows => {
+                "Its line has no arrows at its ends. Look whether it is a dimension line."
             }
             Self::MoreComments => {
                 "The file has comments that are not read: they are too many, or their place is not clear. One of them can change this size."

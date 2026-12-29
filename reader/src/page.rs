@@ -59,6 +59,8 @@ pub struct Page {
     pub scanned: Option<Vec<crate::scan::Doubtful>>,
     /// The boxes of what is as large as letters on a picture, and that nobody read.
     pub unread: Vec<[f64; 4]>,
+    /// On a picture: the two ends of each dimension line that has a number and no arrows.
+    pub bare: Vec<[Point; 2]>,
     pub(crate) too_much: bool,
     rows: Rows,
     numbered: Numbered,

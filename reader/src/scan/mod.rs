@@ -4,6 +4,7 @@
 
 mod arrows;
 mod axes;
+mod bare;
 mod beside;
 mod blunt;
 mod closed;
@@ -18,6 +19,7 @@ mod letters;
 mod lines;
 #[cfg(test)]
 mod looks;
+mod marks;
 mod meet;
 mod net;
 mod open;
@@ -183,6 +185,16 @@ fn traced(pic: &Grey, seen: Lettered, paper: u8) -> Result<sheet::Trace, Refusal
     let pens = pens::Pens::of(&found);
     let mut lines = pens::drawn(&found.strokes, &pens, cap);
     axes::centered(&mut lines, &found.bows, cap);
+    let (dots, mut tips) = marks::marked(
+        &mut lines,
+        &mut found.bows,
+        &mut arrows,
+        &said,
+        ink.ink,
+        cap,
+    );
+    tips.extend(arrows.iter().map(|a| a.tip));
+    let bare = bare::bare(&lines, &tips, &said, cap);
     // The bar of a fraction was taken out with its numbers, and the rules look for it.
     let width = lines.iter().map(|l| l.width).fold(f64::MAX, f64::min);
     lines.extend(bars.into_iter().map(|ends| pens::Drawn {
@@ -196,6 +208,8 @@ fn traced(pic: &Grey, seen: Lettered, paper: u8) -> Result<sheet::Trace, Refusal
         lines,
         bows: found.bows,
         arrows,
+        dots,
+        bare,
         said,
         pens,
         shaded,

@@ -10,6 +10,9 @@ use super::profile::{Profile, Ramp, profile, ramp};
 use crate::shapes::{Point, distance};
 use std::f64::consts::TAU;
 
+/// The shortest head, in parts of how wide it is.
+const WIDEST: f64 = 0.45;
+
 #[derive(Clone, Debug)]
 pub struct Arrow {
     pub tip: Point,
@@ -87,13 +90,17 @@ impl Look<'_> {
             }
         }
         let size = (back - zero).abs();
-        if size < 0.35 * cap || size > 3.4 * cap || (most > 1.02 * cap && size < 0.75 * most) {
-            return;
-        }
         // The tip stands at the middle of the line that it touches.
         let near = self.crossings.iter().copied();
         let near = near.filter(|c| (c - zero).abs() < 0.36 * cap);
         let stop = near.min_by(|a, b| (a - zero).abs().total_cmp(&(b - zero).abs()));
+        // A head that is as wide as long or wider can be a corner of the part: it has to touch a line.
+        let least = if stop.is_some() { WIDEST } else { 0.75 };
+        if !(0.35 * cap..=3.4 * cap).contains(&size)
+            || size < least * most && (most > 1.02 * cap || r.slope.abs() > 1.6)
+        {
+            return;
+        }
         let s = stop.unwrap_or(zero) - self.p.over;
         let way = self.p.way;
         self.found.push(Arrow {
@@ -125,7 +132,7 @@ impl Look<'_> {
         // It must rise or fall, and lie near to a straight line.
         if let Some(r) = ramp(&self.p.out, i, j)
             && r.fit > 0.6
-            && (0.1..1.6).contains(&r.slope.abs())
+            && (0.1..1.0 / WIDEST).contains(&r.slope.abs())
         {
             let (back, front) = if r.slope > 0.0 { (j, i) } else { (i, j) };
             self.keep(&r, back, Some(front), most);
