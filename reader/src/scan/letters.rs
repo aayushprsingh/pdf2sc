@@ -5,6 +5,7 @@
 use super::grey::{Grey, Ink, Piece, Pieces};
 use super::heights::{APART, heights};
 use super::net::NONE;
+use super::specks::Inked;
 use super::text::{Reader, Said};
 use super::tones::Tones;
 use super::ways::Lies;
@@ -49,9 +50,10 @@ fn is_number(text: &str) -> bool {
     2 * digits >= all && all <= LONG && !text.starts_with(['+', '-', '±'])
 }
 
-/// Two signs or more, and all of them are sure.
+/// Two signs or more, and all of them are sure. A point can be a speck, and says nothing here.
 fn is_plain(s: &Said) -> bool {
-    s.unsure.is_empty() && s.text.chars().nth(1).is_some() && !s.text.contains(NONE)
+    let is_sure = s.unsure.iter().all(|d| ".,:".contains(d.sign));
+    is_sure && s.text.chars().nth(1).is_some() && !s.text.contains(NONE)
 }
 
 /// One digit alone can be a part of the drawing: a 1 is the end of a line as well, and what is much higher or lower than the sizes
@@ -93,12 +95,12 @@ fn height_of_sizes(heights: &[f64], said: &[Said]) -> Option<f64> {
     Some(if is_near { first } else { own })
 }
 
-pub fn lettered(
-    pic: &Grey,
-    mut ink: Ink,
-    mut whole: Pieces,
-    paper: u8,
-) -> Result<Lettered, Refusal> {
+pub fn lettered(pic: &Grey, inked: Inked, paper: u8) -> Result<Lettered, Refusal> {
+    let Inked {
+        mut ink,
+        all: mut whole,
+        specked,
+    } = inked;
     let heights = heights(&whole.list);
     let first = *heights.first().ok_or(Refusal::NoNumbers)?;
     let shaded = shade::unshaded(pic, &mut ink, &mut whole, first);
@@ -128,6 +130,7 @@ pub fn lettered(
             pic,
             id: &all.id,
             paper,
+            specked,
         };
         let mut both = lies.clone();
         let rows = reader.rows(&view, &words.words, cap, &mut both);

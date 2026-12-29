@@ -369,7 +369,8 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
         }
         let c = if s.sure < LEAST { NONE } else { s.c };
         text.push(c);
-        if s.sure < SURE && c != NONE {
+        let can_be_speck = row.sheet.specked && ".,:".contains(c);
+        if (s.sure < SURE || can_be_speck) && c != NONE {
             let u = s.span.u0 as f64 + s.span.wide() as f64 / 2.0;
             let v = (row.line[0] + row.line[1]) / 2.0;
             unsure.push(Doubtful {

@@ -61,6 +61,29 @@ fn letters_that_nobody_read_are_named_with_their_place() {
     assert!(said.contains(want), "{said}");
 }
 
+/// An old scan in black and white, with sixty specks for each square inch: some are as large as a point.
+#[test]
+fn sizes_are_read_among_specks() {
+    for (name, dpi, least) in [
+        ("plain", 200.0, 7),
+        ("small print and points", 300.0, 7),
+        ("slashes", 200.0, 8),
+    ] {
+        let sheet = made(name);
+        assert!(right(sheet, &read(sheet, dpi, "specks")) >= least, "{name}");
+    }
+}
+
+/// With far too many of them it is refused, and the sentence says what to do.
+#[test]
+fn a_scan_that_is_full_of_specks_says_what_to_do() {
+    let clean = painted(made("plain").sheet().bytes(), 200.0);
+    let scan = clean.specked(9000.0, 200.0, 2, 7);
+    let shot = Shot::open(&scan.png());
+    let why = shot.and_then(|s| s.read()).err().map(|e| e.to_string());
+    assert!(why.is_some_and(|w| w.contains("Scan it again")));
+}
+
 /// When a shaded picture is taken out, the pieces behind it keep their numbers: a sign that is no letter by its size stays.
 #[test]
 fn a_tolerance_is_read_below_a_shaded_picture() {

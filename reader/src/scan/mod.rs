@@ -33,6 +33,7 @@ mod shade;
 mod sharp;
 mod sheet;
 mod signs;
+mod specks;
 mod split;
 mod square;
 #[doc(hidden)]
@@ -81,33 +82,39 @@ impl Shot {
 
     /// The page as the rules for the sizes know it, in points.
     pub fn read(&self) -> Result<Page, Refusal> {
+        self.look().map_err(|why| match why {
+            Refusal::TooMuch => Refusal::FullPicture,
+            why => why,
+        })
+    }
+
+    fn look(&self) -> Result<Page, Refusal> {
         let paper = self.pic.paper().ok_or(Refusal::Photo)?;
-        let ink = self.pic.ink(paper, REACH);
-        let all = ink.pieces().ok_or(Refusal::TooMuch)?;
-        let heights = heights::heights(&all.list);
+        let inked = specks::inked(&self.pic, paper, REACH).ok_or(Refusal::TooMuch)?;
+        let heights = heights::heights(&inked.all.list);
         let first = *heights.first().ok_or(Refusal::NoNumbers)?;
         let least = heights.iter().copied().fold(first, f64::min);
         let most = (MOST_PIXELS / self.pic.g.len() as f64).sqrt();
         let by = |cap: f64| (CAP / cap).min(3.0).min(most).max(1.0);
-        let lettered = |ink, all| letters::lettered(&self.pic, ink, all, paper);
+        let lettered = |inked| letters::lettered(&self.pic, inked, paper);
         // The letters of the sizes are to be large enough. With several heights, which ones those are is known when they are read.
         let (k, seen) = if heights.len() > 1 && by(least) > ENLARGED {
-            let seen = lettered(ink, all)?;
+            let seen = lettered(inked)?;
             let k = by(seen.cap);
             (k, (k <= ENLARGED).then_some(seen))
         } else if by(first) > ENLARGED {
-            drop((ink, all));
+            drop(inked);
             (by(first), None)
         } else {
-            (1.0, Some(lettered(ink, all)?))
+            (1.0, Some(lettered(inked)?))
         };
         let page = if let Some(seen) = seen {
             traced(&self.pic, seen, paper)?.page()
         } else {
             let large = self.pic.enlarged(k);
-            let ink = large.ink(paper, (REACH as f64 * k).round() as usize);
-            let all = ink.pieces().ok_or(Refusal::TooMuch)?;
-            let seen = letters::lettered(&large, ink, all, paper)?;
+            let reach = (REACH as f64 * k).round() as usize;
+            let inked = specks::inked(&large, paper, reach).ok_or(Refusal::TooMuch)?;
+            let seen = letters::lettered(&large, inked, paper)?;
             traced(&large, seen, paper)?.page()
         };
         if page.lines.is_empty() && page.arcs.is_empty() {
