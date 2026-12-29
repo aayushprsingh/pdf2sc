@@ -9,8 +9,9 @@ use crate::shapes::{Point, distance};
 
 /// Heights of a capital: a larger round is one.
 const LARGEST: f64 = 0.9;
-/// The place where the sides cross is at least so dark, as a part of how dark the round itself is.
-const INK: f64 = 0.5;
+/// The place where the sides cross is at least so dark, as a part of how dark the round itself is. Painted at 100 dpi a sharp corner has
+/// 0.42 or more, and a round of 1 mm at most 0.17.
+const INK: f64 = 0.4;
 
 /// The end of the line that goes on from the end of an arc: the number of the line, and whether it is its first end.
 fn side(strokes: &[Stroke], b: &Bow, share: f64, reach: f64) -> Option<(usize, bool)> {
@@ -34,7 +35,7 @@ pub fn squared(strokes: &mut [Stroke], bows: &mut Vec<Bow>, sight: &Sight) {
     let dark = |p: Point| sight.paper - sight.pic.between(p[0], p[1]);
     bows.retain(|b| {
         let Circle { radius, .. } = b.circle;
-        if b.is_whole() || radius > LARGEST * sight.cap || !(0.7..2.4).contains(&b.sweep) {
+        if b.is_whole() || radius > LARGEST * sight.cap || !(0.3..2.8).contains(&b.sweep) {
             return true;
         }
         let ends = [0.0, 1.0].map(|share| side(strokes, b, share, reach));
