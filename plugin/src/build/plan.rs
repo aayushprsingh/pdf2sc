@@ -283,6 +283,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let thick = all.thick.iter().map(|s| Marked::Thick(s.size, s.value));
     sheet.sizes.extend(thick);
     sheet.asked = draft.asked;
+    sheet.beyond = super::look_middle::beyond(d);
     // Of a plate the other views are left out, with their dashed lines.
     if bare(&sheet) && file.plate.is_none() {
         assumed.push(ASSUMED.into());

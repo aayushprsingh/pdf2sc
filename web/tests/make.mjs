@@ -38,7 +38,7 @@ async function way(h, file, answers, measures, finger = false) {
   assert.equal(now, "can");
   assert.equal(await h.text("make-said"), `The part: ${measures}`);
   await p.press("#make-save");
-  const name = file.split("/").at(-1).replace(/\.pdf$/, ".sc");
+  const name = file.split("/").at(-1).replace(/\.(pdf|png)$/, ".sc");
   const saved = await h.downloaded(name);
   assert.equal(saved.subarray(0, 2).toString(), "PK");
   await h.until(`${h.id("make-done")}.checkVisibility()`);
@@ -95,6 +95,27 @@ await test("the made ring-noted", WIDE, (h) => asked(h, "ring-noted", "BORE DEPT
 await test("the made ring-outside", WIDE, (h) => asked(h, "ring-outside", "BLIND"));
 await test("the made ring-comment", WIDE, (h) => asked(h, "ring-comment", "12 DEEP"));
 await test("the made ring-title", WIDE, (h) => asked(h, "ring-title", "BLIND RING"));
+
+// A clean picture of the screen, with each size in two units (tests/shots, #163): dropped, and there is the part. Nothing is
+// asked, the steps by hand stay closed, and each size is read as it stands there, no more and no fewer.
+async function shot(h, name, measures) {
+  const truth = JSON.parse(await readFile(root("tests/shots/truth.json"), "utf8"))[name.replace(/-\d+$/, "")];
+  const { presses } = await way(h, root(`tests/shots/${name}.png`), [], measures);
+  assert.equal(presses, 1, "drop, save");
+  assert.equal(await h.run(`${h.id("way")}.open || ${h.id("all-steps")}.open`), false, "neither which way is up nor the steps");
+  const engine = (await readFile(join(h.dir, "app.js"), "utf8")).match(/work\.js(\?v=[\w.-]+)?/)[0];
+  const read = await h.run(`import(new URL("${engine}", location.href).href).then(({ app }) => app.result.sizes.map((s) => [s.kind, s.value, s.count ?? 1].join(" ")).sort())`);
+  assert.deepEqual(read, truth.sizes.map((s) => [s.kind, s.value, s.count].join(" ")).sort());
+}
+await test("the picture shelf-bracket-100", WIDE, (h) => shot(h, "shelf-bracket-100", "60 x 50 x 40 mm"));
+await test("the picture shelf-bracket-150", WIDE, (h) => shot(h, "shelf-bracket-150", "60 x 50 x 40 mm"));
+await test("the picture shelf-bracket-200", WIDE, (h) => shot(h, "shelf-bracket-200", "60 x 50 x 40 mm"));
+await test("the picture hinge-block-100", WIDE, (h) => shot(h, "hinge-block-100", "70 x 45 x 24 mm"));
+await test("the picture hinge-block-150", WIDE, (h) => shot(h, "hinge-block-150", "70 x 45 x 24 mm"));
+await test("the picture hinge-block-200", WIDE, (h) => shot(h, "hinge-block-200", "70 x 45 x 24 mm"));
+await test("the picture drill-guide-100", WIDE, (h) => shot(h, "drill-guide-100", "60 x 30 x 40 mm"));
+await test("the picture drill-guide-150", WIDE, (h) => shot(h, "drill-guide-150", "60 x 30 x 40 mm"));
+await test("the picture drill-guide-200", WIDE, (h) => shot(h, "drill-guide-200", "60 x 30 x 40 mm"));
 
 // A size is missing. The page assumes it like the importer, or something on the sheet speaks against that (#201).
 async function assumed(h, name) {
@@ -324,4 +345,7 @@ await test("a picture has the steps by hand", WIDE, async (h) => {
   await h.until(`!${h.id("work")}.hidden && !${h.id("view")}.inert`);
   assert.equal(await visible(h, "make"), false);
   assert.equal(await visible(h, "step-1"), true);
+  // Letters of its title block look like digits: a digit alone at no line is no size.
+  const values = await h.run(`[...document.querySelectorAll("#list .row .v")].map((e) => e.textContent.trim())`);
+  assert.ok(values.length >= 11 && values.every((v) => !/^\d( mm|°)?$/.test(v) && v !== "?"), values.join());
 });

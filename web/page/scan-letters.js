@@ -12,7 +12,7 @@ export const UNKNOWN = "\ufffd";
 
 // A row as it is read, from left to right: the place (u, v) on it is the place at(u, v) of the picture. `down`: letters on
 // their side are read from above, level ones from the other end: the row stands on its head.
-function frameOf(word, down) {
+export function frameOf(word, down) {
   const { up, x0, y0, x1, y1 } = word;
   if (down && !up) return { w: x1 - x0 + 1, h: y1 - y0 + 1, at: (u, v) => [x1 - u, y1 - v], of: (p) => ({ u0: x1 - p.x1, u1: x1 - p.x0, v0: y1 - p.y1, v1: y1 - p.y0 }) };
   if (down) return { w: y1 - y0 + 1, h: x1 - x0 + 1, at: (u, v) => [x1 - v, y0 + u], of: (p) => ({ u0: p.y0 - y0, u1: p.y1 - y0, v0: x1 - p.x1, v1: x1 - p.x0 }) };

@@ -11,7 +11,7 @@ export async function startOcr(make, wasm, language) {
   const api = new core.TessBaseAPI();
   if (api.Init(null, "eng", 1, "/config") !== 0) throw new Error("the text recognition does not start");
   api.SetVariable("tessedit_pageseg_mode", "7"); // one row of text
-  return ({ w, h, g }) => {
+  const recognize = ({ w, h, g }) => {
     const head = new TextEncoder().encode(`P5\n${w} ${h}\n255\n`);
     const file = new Uint8Array(head.length + g.length);
     file.set(head);
@@ -23,4 +23,7 @@ export async function startOcr(make, wasm, language) {
     return (blocks ?? []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words.flatMap((o) => o.symbols))))
       .map(({ text, confidence, bbox }) => ({ text, confidence, x0: bbox.x0, x1: bbox.x1 })).filter(({ text }) => text.trim());
   };
+  // It learns the letters of a sheet as it goes. What it saw in one way of reading must not change the next one.
+  recognize.learn = (on) => api.SetVariable("classify_enable_learning", on ? "1" : "0");
+  return recognize;
 }

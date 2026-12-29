@@ -212,12 +212,12 @@ These drawings and the reader have the same author, so a good count here shows t
 A page without text that a program can read is read as a picture, on your computer:
 
 1. The paper is made even and the sheet is turned straight. A picture that is light on dark, as many screens are, is made dark on light.
-2. The page looks for a proof of which way is up: whole words, in the direction in which most letters and digits stand, and more than half of the digits of the numbers, also of those that stand at a dimension line. Numbers alone prove nothing, and how sure the text recognition is does not count. **Without a proof it shows the sheet and asks "Is this the right way up?"**, before it shows any size.
+2. The page looks for a proof of which way is up: whole words, in the direction in which most letters and digits stand, and more than half of the digits of the numbers, also of those that stand at a dimension line. Numbers alone prove nothing, and how sure the text recognition is does not count. **Without a proof it shows the sheet and asks "Is this the right way up?"**, before it shows any size. In [a clean picture](#a-clean-picture-of-the-screen) sizes in two units can be proof enough.
 3. What has the size of letters goes to the text recognition (Tesseract), row by row. Points, `Ø`, `±` and `°` are known by their shape. Each digit is compared a second time.
 4. The rest becomes lines, circles and arrow heads.
 5. The rules above join each number to its line.
 
-**A scan can be misread, so each size from it has a mark and needs a look of its own.** Its piece of the scan stands beside the number. A digit that can be another one is shown both ways, and so is a number that would fit its line better. The scale is asked; a unit that was read from a scan is filled in and marked "please check". A scan that names no unit and whose sizes are mostly fractions, as `7/8` and `2 1/8`, is taken as inches, and the page says why; one press changes it. When the page finds no unit on a scan, it says that it found none, not that there is none: look into the title block. "Confirm all that fit" never takes a size from a scan. A scale in the title block is said, and goes into your work only when you take it.
+**A scan can be misread, so each size from it has a mark and needs a look of its own**, but for one in two units on a clean picture that its line settles. Its piece of the scan stands beside the number. A digit that can be another one is shown both ways, and so is a number that would fit its line better. The scale is asked; a unit that was read from a scan is filled in and marked "please check". A scan that names no unit and whose sizes are mostly fractions, as `7/8` and `2 1/8`, is taken as inches, and the page says why; one press changes it. When the page finds no unit on a scan, it says that it found none, not that there is none: look into the title block. "Confirm all that fit" takes no size from a scan, but for such a one. A scale in the title block is said, and goes into your work only when you take it.
 
 The space in `1 3/8` is often lost. Then the page offers `1 3/8` first and `13/8` as the other reading, and when the scale is known, the length of the line decides. A single stroke in the gap between two arrows is read as `1`, and the row says so. When the page finds such a stroke in the gap of a line without arrows, it lists the line as one without a number.
 
@@ -237,9 +237,22 @@ What it cannot do:
 - surface signs, and tolerance frames that stand askew or on their side. In a level frame each cell that is not clear has a `?`. A row without a known symbol is no frame when its first cell reads as letters or a number, or when one of its sides is a dimension line with an arrow: it can be a chain of sizes or a table, and its numbers stay sizes;
 - a sheet whose small notes have far more letters than its sizes: then most sizes are missing;
 - straighten a photo that was not taken from straight above;
-- read a letter that touches a line. It says that something stands close to the number.
+- read a letter of a scan or a photo that touches a line. It says that something stands close to the number.
 
 Look over the whole drawing for sizes that are not in the list. How many it reads right, wrong and not at all: [the table](decisions/5-scans.md). `node web/tests/scans.mjs target/web-page target/smoke google-chrome 0 -v` measures the first row of it and lists what is not right.
+
+### A clean picture of the screen
+
+A screenshot of a drawing has one even light paper, and no noise. From such a picture the page can get the part by itself ([why](decisions/163-pictures.md)):
+
+1. A shaded picture of the part is taken off first. It is no view. The page says that it was left out.
+2. The long level and upright lines are cut out before the letters are looked for, so a line may touch or cross a number.
+3. **A size in two units**, such as `40 [1.575in]`, is read twice. That both say the same takes no doubt away. The size has no `?` only when its line settles it: the line is as long, the next number up or down would not fit it, and nothing else is in doubt. When one cannot be read, the other one gives it, with a `?`. When they differ, the page shows both. The first number gives the unit of the sheet.
+4. A number needs a dimension line, a leader or an extension line. On a sheet with sizes in two units a single number without one is no size.
+5. When at least three lengths, and at least three quarters of them all, say the same scale, the page sets it and says from how many.
+6. Its lines are measured to a part of a pixel, and go to the builder as those of a PDF do.
+
+When the lengths do not prove this reading, the picture is read as a scan too, and the better reading stays.
 
 ### A clean picture of one flat outline
 
