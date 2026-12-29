@@ -57,7 +57,7 @@ impl Lines {
     }
 
     /// Whether all places on these lines, but none near an end, are on one of the others.
-    fn all_on(&self, others: &[&Lines]) -> bool {
+    pub(super) fn all_on(&self, others: &[&Lines]) -> bool {
         let on = |p: P| others.iter().any(|o| o.has(p));
         let straight = |(a, b): &Line| {
             let at = |t: f64| [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -178,16 +178,39 @@ impl Built {
         all.iter().any(|l| l.has(p))
     }
 
-    /// Are there two places along the paper's k, at these ends of a size, that are as far apart as it says?
-    fn apart(&self, k: usize, ends: [f64; 2], value: f64) -> bool {
+    /// How far apart two places along the paper's k are, at these ends of a size: those that are nearest to what it says.
+    fn apart(&self, k: usize, ends: [f64; 2], value: f64) -> Option<f64> {
         let at = |e: f64| -> Vec<f64> {
             let there = |v: &&f64| near(self.place([**v, **v])[k], e, 0.9);
             self.places[k].iter().filter(there).copied().collect()
         };
         let (from, to) = (at(ends[0]), at(ends[1]));
-        let fits = |a: f64, b: f64| ((a - b).abs() - value).abs() <= 1.5 * AGREE;
-        from.iter().any(|a| to.iter().any(|b| fits(*a, *b)))
+        let all = from
+            .iter()
+            .flat_map(|a| to.iter().map(move |b| (a - b).abs()));
+        all.min_by(|a, b| (a - value).abs().total_cmp(&(b - value).abs()))
     }
+}
+
+/// The length on the part that is nearest to what a size says.
+fn nearest(built: &[Built], k: usize, ends: [f64; 2], value: f64) -> Option<f64> {
+    let all = built.iter().filter_map(|b| b.apart(k, ends, value));
+    all.min_by(|a, b| (a - value).abs().total_cmp(&(b - value).abs()))
+}
+
+/// The lengths that are not on the part as they are printed, but as they can be rounded, with how long they are there in mm.
+pub fn rounded(sheet: &Sheet, shots: &[Value]) -> Vec<(usize, f64)> {
+    let Ok((_, built)) = built(sheet, shots) else {
+        return Vec::new();
+    };
+    let all = sheet.sizes.iter().filter_map(|s| match s {
+        Marked::Length(size, value, k, ends) => {
+            let its = nearest(&built, *k, *ends, *value)?;
+            ((its - value).abs() > 1.5 * AGREE).then_some((*size, its))
+        }
+        _ => None,
+    });
+    all.collect()
 }
 
 /// Where in the design the part is built: in the active component.
@@ -265,7 +288,9 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
     for size in lengths.into_iter().chain(rounds) {
         let (size, fits) = match size {
             Marked::Length(size, value, k, ends) => {
-                (size, built.iter().any(|b| b.apart(*k, *ends, *value)))
+                let slack = sheet.slack(*size).max(1.5 * AGREE);
+                let its = nearest(&built, *k, *ends, *value);
+                (size, its.is_some_and(|i| (i - value).abs() <= slack))
             }
             Marked::Round(size, radius, centre, _) => {
                 let is = |b: &Built, (o, r): &(P, f64)| {
@@ -312,7 +337,10 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
             return wrong("has a hidden line on the drawing that the part does not have");
         }
         let cut = sheet.section.is_some_and(|s| s.view == i);
-        let left_out = bare && (sheet.side.is_some() || shown_elsewhere(i, &built, &sheet.asked));
+        // A floor that is only asked about would be among the hidden lines of a sheet that has some.
+        let floors: &[_] = if bare { &sheet.asked } else { &[] };
+        let left_out =
+            bare && sheet.side.is_some() || none(&on.hidden) && shown_elsewhere(i, &built, floors);
         // A hidden line behind one that is seen is not drawn.
         if !left_out && !cut && !part.hidden.all_on(&[&hidden, &seen]) {
             return wrong(if none(&on.hidden) {
@@ -326,7 +354,7 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
         if !middles
             .lines
             .iter()
-            .all(|l| on_middle(l, part, &built, side, thread))
+            .all(|l| on_middle(l, middles, part, &built, side, thread))
             || !middles.arcs.iter().all(|c| pitch(part, c))
         {
             return wrong("has a middle line where the part has no round");

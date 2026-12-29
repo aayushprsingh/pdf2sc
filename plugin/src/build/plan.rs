@@ -25,6 +25,7 @@ use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
 use super::prism::prism;
 use super::reference::{by_reference, only_for_reference};
+use super::rounded::by_its_print;
 use super::scale::{drawn_otherwise, on_part, scale};
 use super::sheet::{Marked, Section, Sheet};
 use super::sides::toward;
@@ -274,6 +275,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let thick = all.thick.iter().map(|s| Marked::Thick(s.size, s.value));
     sheet.sizes.extend(thick);
     sheet.asked = draft.asked;
+    sheet.rounded = by_its_print(file, &sizes);
     // Of a plate the other views are left out, with their dashed lines.
     if bare(&sheet) && file.plate.is_none() {
         assumed.push(ASSUMED.into());

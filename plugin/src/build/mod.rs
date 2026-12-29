@@ -69,6 +69,7 @@ mod plate_side;
 pub mod prism;
 pub mod reference;
 pub mod round_sizes;
+pub mod rounded;
 pub mod scale;
 pub mod sheet;
 pub mod sides;

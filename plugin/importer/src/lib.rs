@@ -26,6 +26,8 @@ mod features;
 mod form_tests;
 mod formula;
 mod kept;
+#[cfg(test)]
+mod let_pass_tests;
 mod mark;
 mod measured;
 #[cfg(test)]

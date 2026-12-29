@@ -37,6 +37,9 @@ pub fn spot(solver: &Solver, view: usize, p: P) -> Res<Spot> {
     Ok([along(0)?, along(1)?])
 }
 
+/// mm: so near to its round a corner is on it.
+const EXACT: f64 = 1e-7;
+
 struct Outline<'a> {
     solver: &'a Solver<'a>,
     view: usize,
@@ -88,15 +91,19 @@ impl Outline<'_> {
         for (arc, other, q) in sides {
             let Some(arc) = arc else { continue };
             let (c, r) = self.round(&arc)?;
+            let k = (0..2)
+                .find(|k| near(p[*k], q[*k], 0.1))
+                .filter(|_| other.is_none());
+            // A size to this corner can be rounded. Then the round says where it is, or the arc would not end there (#188).
+            let most = if k.is_some() { EXACT } else { AGREE };
             let wrong = match &at {
-                Ok(at) if (gap(at, &c) - r.value).abs() < AGREE => continue,
+                Ok(at) if (gap(at, &c) - r.value).abs() < most => continue,
                 Ok(at) => {
                     off(&Num::root(&[(1.0, &at[0].sub(&c[0])), (1.0, &at[1].sub(&c[1]))]).sub(&r))
                 }
                 Err(why) => why.clone(),
             };
-            let k = (0..2).find(|k| near(p[*k], q[*k], 0.1));
-            let (None, Some(k)) = (other, k) else {
+            let Some(k) = k else {
                 return Err(wrong);
             };
             let (_, side) = self.solver.place(self.view, k, p[k])?;

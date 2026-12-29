@@ -124,6 +124,9 @@ pub struct Sheet {
     /// Floors that no view shows and that the person is asked about (bites.rs): the axis, and how far along it on the page.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub asked: Vec<(usize, f64)>,
+    /// How far a length can be off by its last decimal, in mm, by its number in the file (rounded.rs).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rounded: Vec<(usize, f64)>,
 }
 
 impl Marked {
@@ -135,6 +138,11 @@ impl Marked {
 }
 
 impl Sheet {
+    pub fn slack(&self, size: usize) -> f64 {
+        let its = self.rounded.iter().find(|r| r.0 == size);
+        its.map_or(0.0, |r| r.1)
+    }
+
     pub fn new(
         groups: &[Group],
         views: Vec<View>,
@@ -171,6 +179,7 @@ impl Sheet {
             side,
             section,
             asked: Vec::new(),
+            rounded: Vec::new(),
         }
     }
 }
