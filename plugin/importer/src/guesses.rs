@@ -2,6 +2,7 @@
 //! guesses, and how the first line of the report and its first rows say them.
 //! Provenance: original code; which guesses are tried, and in which order, stands in tried.rs.
 
+use crate::odd_size::LeftOut;
 use crate::part::{Built, Why};
 use crate::points::{LEFT, LOOK, Points};
 use crate::rows::assumed;
@@ -16,6 +17,8 @@ const LINES: &str = "lines inside a view: a pocket, a rib or a step that no outl
 pub struct Guesses {
     /// The unit, by nothing but the way in which the numbers are written (unit.rs). Its row stands with those of the unit.
     pub unit: Option<&'static str>,
+    /// The one size that contradicts the others and does not fit its own lines (odd_size.rs).
+    pub left_out: Option<LeftOut>,
     /// It is one flat plate, and so thick: `10 mm`.
     pub plate: Option<String>,
     /// What speaks against the plate, as a sentence.
@@ -28,7 +31,7 @@ pub struct Guesses {
     pub equal: usize,
     /// Notes about a chamfer that do not say for how many edges they are, and are taken for all that are drawn that large.
     pub chamfers: usize,
-    /// How many of the four steps were needed: the middle, the lines, the plate, one odd line.
+    /// How many of the five steps were needed: the middle, the lines, the plate, one odd line, one odd size.
     pub steps: usize,
     /// All views beside that of the plate show only its edge.
     pub edges_only: bool,
@@ -92,7 +95,15 @@ impl Guesses {
                 "notes are taken for all chamfers that are drawn this large.",
             ),
         ];
+        let left = self.left_out.as_ref().map(|its| {
+            let (says, place, others) = (&its.says, &its.place, &its.others);
+            [
+                format!("{says} was left out, because it contradicts the other sizes."),
+                format!("It stands {place}, and they say {others} there."),
+            ]
+        });
         let begins = out.is_empty();
+        out.extend(left.into_iter().flatten());
         out.extend(more.into_iter().flatten());
         if let Some(first) = out.first_mut().filter(|_| begins) {
             *first = format!("Built, but {first}");
@@ -116,6 +127,19 @@ impl Guesses {
     /// The rows that come before all others, each short enough to be read whole.
     pub fn rows(&self, odd: Option<&str>) -> Points {
         let mut out = Points::default();
+        if let Some(its) = &self.left_out {
+            let more = its.whole();
+            let row = format!(
+                "One size contradicts the others and was left out: {}",
+                its.says
+            );
+            out.add(LEFT, "odd", &row, &more);
+            let row = format!(
+                "It stands {}, and the others say {} there",
+                its.place, its.others
+            );
+            out.add(LEFT, "odd", &row, &more);
+        }
         if let Some(odd) = odd {
             let more = format!(
                 "{odd}. All others fit, so the part is built without it. The sizes that lead to it say \"check this\" in Parameters. Look at this line first."

@@ -51,6 +51,7 @@ The part of a version is also the text of its release. Before a version is tagge
 - Needs SolidCraft 0.76.0 or newer.
 - An angle that the lengths of the drawing say too stops no part any more ([#148](https://github.com/mkinney/pdf2sc/issues/148)). It is compared with them: when it says something else there is no part, and the angle is named.
 - A word inside of a view that is drawn as lines, as thick as the edges, stops no part any more ([#148](https://github.com/mkinney/pdf2sc/issues/148)). It is not built, and its lines are named.
+- A PDF that is opened in SolidCraft is built too when one size contradicts the others and its own lines say that it is the wrong one ([decided](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200563031), [#301](https://github.com/mkinney/pdf2sc/issues/301)). That size is left out, the first line of the report names it, the name of the design begins with `CHECK:`, and each size that it contradicted says "check this". When it is not plain which one is wrong, and with "Stop and tell me", there is no part, as before.
 
 ## 0.1.0 - 2026-12-27
 

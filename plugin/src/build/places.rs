@@ -18,6 +18,7 @@ pub const AGREE: f64 = 0.004;
 pub const NO_SIZE: &str = "a place without a size";
 /// So little apart, in mm, two ways to one place can be from rounded numbers or a tolerance, and no size has to be wrong.
 const ROUNDED: f64 = 0.05;
+pub const APART: &str = "sizes that do not add up";
 pub const NEARLY: &str = "sizes that add up only nearly, as after rounding";
 
 /// A circle or an arc of a view with its size.
@@ -118,7 +119,7 @@ pub fn apart(off: &Num) -> Stop {
     let rule = if off.value.abs() <= ROUNDED {
         NEARLY
     } else {
-        "sizes that do not add up"
+        APART
     };
     stop(rule, &format!("{} differ by {by} mm", named.join(", ")))
 }

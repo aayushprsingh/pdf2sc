@@ -6,7 +6,7 @@ use super::Given;
 use super::diagonal::{aslant, ends};
 use super::page::{P, View, dist, near};
 use super::unplaced::{is_round, own};
-use crate::file::Kind;
+use crate::file::{File, Kind};
 
 /// Points of the paper: how far a length on the paper may be from what its number says. A length that is measured can be off by
 /// as much, because its ends are drawn no better.
@@ -152,6 +152,16 @@ pub fn is_against(text: &str) -> bool {
 /// The same for the value of the field "scale" of a title block: NONE alone says it there.
 pub fn is_no_scale(value: &str) -> bool {
     is_against(value) || is_against(&format!("{} {value}", LABEL[0]))
+}
+
+/// A text of the sheet that forbids to go by its lines, wherever it stands.
+pub fn against(file: &File) -> Option<&String> {
+    let sizes = file.dimensions.iter();
+    let texts = sizes.flat_map(|d| d.text.iter().chain(d.words.iter()));
+    let scale = file.drawing.title_block.scale.as_ref();
+    let mut all = texts.chain(&file.texts);
+    let field = || scale.filter(|t| is_no_scale(t));
+    all.find(|t| is_against(t)).or_else(field)
 }
 
 /// How far the nearest corner of a text is behind and below this one, and how far its middle is above the line of this one, all in
