@@ -238,6 +238,7 @@ pub fn read(
     sizes: &Sizes,
     source: &Source,
     choice: Option<&Choice>,
+    on_doubt: crate::tried::Doubt,
 ) -> Result<Read, Why> {
     if let Some(why) = page.no_sizes(sizes) {
         return Err(nothing::why(&why));
@@ -247,7 +248,7 @@ pub fn read(
         sizes,
         source,
         choice,
-        unit::taken(page, sizes, choice)?,
+        unit::taken(page, sizes, choice, on_doubt)?,
     )
 }
 
@@ -287,6 +288,7 @@ pub fn read_in(
     }
     let mut guesses = Guesses {
         of_the_sheet: !about.is_empty() || taken.told.is_some(),
+        unit: taken.is_guess.then(|| unit::word(taken.unit)),
         ..Guesses::default()
     };
     let per_point = scale.per_point.or(scale.per_words).filter(|p| *p > 0.0);

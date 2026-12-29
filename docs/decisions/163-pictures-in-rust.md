@@ -13,9 +13,11 @@ The one that invents least was to be taken. Compared on clean pictures: the draw
 | | Made up, 100 dpi: right / wrong | 150 dpi | 200 dpi | The 21 pictures: right / wrong |
 |---|---|---|---|---|
 | Own net, in the plugin | 125 / 10 | 139 / 7 | 145 / 3 | 193 / 12 |
-| The page's reader with Tesseract | 98 / 40 | 143 / 10 | 145 / 6 | 115 / 79 |
+| The page's reader with Tesseract, before [#287](https://github.com/mkinney/pdf2sc/pull/287) | 98 / 40 | 143 / 10 | 145 / 6 | 115 / 79 |
 
 At 150 dpi the page reads four sizes more. It has more wrong ones at each. No wrong size of the plugin is without a doubt of its own beside "read from a picture".
+
+The page reads clean pictures in a new way since then ([163-pictures.md](163-pictures.md)). That file counts 108 right, 62 wrong and 37 invented on the same 21 pictures, with a judge of its own; the table was not measured again. On its nine made-up pictures ([tests/shots](../../tests/README.md)) the page is ahead: it builds nine of nine parts, and the plugin none yet. The plugin does not read a second unit in brackets, `40 [1.575in]`, well. It says so and builds nothing.
 
 - **ocrs 0.14.0** (MIT or Apache-2.0) cannot be compared by sizes without the rest of our reader, so only its texts were: it found 226 of 322 numbers on the 21 pictures and 61 that are not there; the own net 271 and 44. On the made-up ones it found 101, 96 and 86 of 155; the own net 141, 146 and 146. It needs 745 to 903 MB of memory on a computer, and SolidCraft gives a plugin 128 MB. Its models are 12 MB, learned from pictures under CC BY-SA 4.0, and their own licence is not clear. Not taken.
 - **Tesseract as a part of the plugin** was not built. What is published is made for JavaScript and needs its functions, and building it for a plugin needs a second compiler with its library. It is wrong more often too. Not taken.
@@ -44,7 +46,7 @@ At 150 dpi the page reads four sizes more. It has more wrong ones at each. No wr
 
 ## Beside the page's JavaScript
 
-The lines, circles, arrows and letters of `web/page/scan*.js` are ported here, and the page still has its own. [#167](https://github.com/mkinney/pdf2sc/issues/167) moves the page to the Rust rules; the page's reader of pictures goes then. It stays until the Rust one also has what it lacks: a sheet that is folded, askew or photographed, the question which way is up, and tolerance frames.
+The lines, circles, arrows and letters of `web/page/scan*.js` are ported here, and the page still has its own. [#167](https://github.com/mkinney/pdf2sc/issues/167) moves the page to the Rust rules; the page's reader of pictures goes then. It stays until the Rust one also has what it lacks: a size in two units with brackets, a sheet that is folded, askew or photographed, the question which way is up, and tolerance frames.
 
 ## Dropped
 

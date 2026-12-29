@@ -3,7 +3,7 @@
 //! Provenance: original code; the limits are SolidCraft's (docs/plugins.md, user-storage, v0.68.0).
 
 use crate::assume::is_measured;
-use crate::build::chamfers;
+use crate::build::chamfer_note;
 use crate::build::deep::{Said, depth_of};
 use crate::build::plan::{Which, plan_with};
 use crate::build::thread_table::between;
@@ -216,7 +216,7 @@ impl Size {
         mut d: Dimension,
         drawing: &Drawing,
         tap: Option<&Tap>,
-        chamfer: Option<&chamfers::Said>,
+        chamfer: Option<&chamfer_note::Said>,
     ) -> Self {
         // "9 DEEP" at a hole is a size too, though the file has it as a note.
         let depth = drawing.unit.and_then(|u| depth_of(&d, u));

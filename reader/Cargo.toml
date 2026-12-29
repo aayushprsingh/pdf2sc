@@ -18,6 +18,8 @@ flate2 = "1"
 png = "0.18"
 zune-jpeg = { version = "0.5", default-features = false, features = ["std"] }
 image-webp = "0.2"
+# skrifa (MIT or Apache-2.0) reads the table of letters inside a font. hayro reads its fonts with the same one.
+skrifa = "0.50"
 
 # serde_json (MIT or Apache-2.0) prints what was found, for web/tests/readers.mjs and sizes.mjs.
 [dev-dependencies]

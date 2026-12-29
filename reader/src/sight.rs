@@ -26,6 +26,8 @@ pub struct Text {
     pub unsure: bool,
     /// When its letters are not all of one size: the pieces of one size each. Else it is empty.
     pub parts: Vec<Part>,
+    /// Its signs that only their shape in the font tells (own_letters.rs).
+    pub by_shape: Vec<char>,
 }
 
 impl Text {
@@ -73,6 +75,8 @@ pub struct Letter {
     pub height: f64,
     /// How long the unit of the font is along the row: the height, but for letters that are stretched.
     pub em: f64,
+    /// It is a sign that only its shape tells.
+    pub by_shape: bool,
 }
 
 /// The later one counts when two of them come together.
@@ -84,6 +88,10 @@ pub enum Sight {
 }
 
 impl Letter {
+    fn signs(&self) -> impl Iterator<Item = char> {
+        self.text.chars().filter(|_| self.by_shape)
+    }
+
     /// How much of it can be seen through this box.
     pub fn through(&self, clip: Rect) -> Sight {
         let ([x, y], [u, v]) = (self.at, self.along);
@@ -206,6 +214,7 @@ impl Rows {
                         None => row.parts.push(Part::of(&letter, place)),
                     }
                     text.push_str(&letter.text);
+                    row.seen.by_shape.extend(letter.signs());
                     row.to = row.end;
                     row.seen.unsure |= sight == Sight::Unsure;
                 }
@@ -225,6 +234,7 @@ impl Rows {
                 .collect(),
             seen: Text {
                 parts: Vec::new(),
+                by_shape: letter.signs().filter(|_| !hidden).collect(),
                 text: if hidden { String::new() } else { letter.text },
                 at: letter.at,
                 along: letter.along,

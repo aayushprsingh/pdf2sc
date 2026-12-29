@@ -149,6 +149,58 @@ fn what_is_missing_is_measured_and_marked() {
     assert_eq!(tried.built.params.checks.iter().filter(asks).count(), 1);
 }
 
+/// One note about a chamfer at a plate whose four corners are cut off that far. The guess has words of its own, not those of equal
+/// rounds, and it is taken with either choice.
+#[test]
+fn one_note_for_all_chamfers_is_named_as_that() {
+    let mut d = Drawing::new();
+    let [x0, x1, x2, x3] = [100.0, 112.0, 358.0, 370.0];
+    let [y0, y1, y2, y3] = [140.0, 152.0, 308.0, 320.0];
+    let around = [
+        [x1, y0],
+        [x2, y0],
+        [x3, y1],
+        [x3, y2],
+        [x2, y3],
+        [x1, y3],
+        [x0, y2],
+        [x0, y1],
+    ];
+    let edge = |i: usize| {
+        let (a, b) = (around[i], around[(i + 1) % 8]);
+        [a[0], a[1], b[0], b[1]]
+    };
+    d.solid.extend((0..8).map(edge));
+    d.solid.extend(box_of(440.0, y0, 476.0, y3));
+    d.solid.extend([y1, y2].map(|y| [440.0, y, 476.0, y]));
+    d.solid.extend(box_of(x0, 60.0, x3, 96.0));
+    d.solid.extend([x1, x2].map(|x| [x, 60.0, x, 96.0]));
+    d.sizes.extend([
+        across(90.0, x0, x3, 350.0),
+        down(60.0, y0, y3, 60.0),
+        across(12.0, 440.0, 476.0, 350.0),
+    ]);
+    d.notes.push(("4 X 45\u{b0}", "other", [108.0, 148.0]));
+    for doubt in [Doubt::Build, Doubt::Stop] {
+        let tried = made(&d, None, doubt).map_err(|w| w.rule);
+        let tried = tried.expect("a part");
+        // Each corner lacks a triangle of 4 x 4 mm.
+        is_about(tried.built.solid.volume(), (90.0 * 60.0 - 4.0 * 8.0) * 12.0);
+        let its = &tried.guesses;
+        assert_eq!((its.chamfers, its.equal, its.steps), (1, 0, 0));
+        assert_eq!(
+            its.line(None, 200).expect("a line"),
+            "Built, but 1 note is taken for all chamfers that are drawn this large."
+        );
+        let rows = its.rows(None).items();
+        assert_eq!(
+            rows[0]["title"],
+            "Guess: 1 note taken for all chamfers drawn this large"
+        );
+        assert_eq!(its.title(&tried.built, None), "CHECK: part");
+    }
+}
+
 /// With all its sizes the views need no guess, and nobody hears of a plate, also when a thickness was typed.
 #[test]
 fn no_guess_comes_before_all_others() {

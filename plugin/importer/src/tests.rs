@@ -35,7 +35,7 @@ pub fn read_from(bytes: Vec<u8>) -> Read {
         kind: "pdf",
     };
     let sizes = page.sizes().map_err(|e| e.to_string()).expect("its sizes");
-    read(&page, &sizes, &source, None).expect("read")
+    read(&page, &sizes, &source, None, crate::tried::Doubt::Build).expect("read")
 }
 
 pub fn built_from(bytes: Vec<u8>) -> Built {

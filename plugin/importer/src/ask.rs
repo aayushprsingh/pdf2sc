@@ -124,6 +124,7 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::Rough(s) => format!("is \"{}\" the same size?", t(s)),
         Doubt::OtherSays(s) => format!("the other unit says \"{}\"", t(s)),
         Doubt::MaybeCount(s) => format!("is \"{}\" how often it is there?", t(s)),
+        Doubt::ByShape(sign) => format!("is the sign {sign} right?"),
         Doubt::Circles { said, found } => format!("{said} places, but {found} circles are drawn"),
         Doubt::Where(place) => format!("is it a size? It stands {place}"),
         Doubt::Near(s) => format!("does \"{}\" belong to it?", t(s)),

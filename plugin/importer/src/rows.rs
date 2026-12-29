@@ -5,6 +5,7 @@ use crate::part::Params;
 use crate::points::ROW;
 use crate::thick::is_thickness;
 use crate::thoughts::large;
+use pdf2sc_plugin::build::alike::ONE_MIDDLE;
 use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::frame::of_the_sheet;
 use pdf2sc_reader::sizes::{Aside, Topic};
@@ -209,6 +210,8 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
         format!("{hole} goes through")
     } else if let Some((hole, _)) = text.split_once(HAS_FLOOR) {
         format!("{hole} has a floor, against ALL HOLES THROUGH")
+    } else if let Some((arcs, _)) = text.split_once(ONE_MIDDLE) {
+        arcs.into()
     } else if let Some((views, _)) = text.split_once(" projection, which the sheet does not say") {
         format!("{views} projection, by their edges")
     } else if let Some((size, _)) = text.split_once(" is both lengths of the chamfer ") {

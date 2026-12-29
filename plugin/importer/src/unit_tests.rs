@@ -6,6 +6,7 @@ use crate::part::{Why, part};
 use crate::points::ROW;
 use crate::sizes::{Read, Source, read};
 use crate::tests::{MODEL, StandIn, only_views};
+use crate::tried::Doubt;
 use crate::unit::Choice;
 use crate::{Then, Want, open};
 use pdf2sc_reader::Drawing;
@@ -23,6 +24,10 @@ fn truth() -> BTreeMap<String, Value> {
 }
 
 pub fn read_in(name: &str, chosen: Option<Unit>) -> Result<Read, Why> {
+    read_for(name, chosen, Doubt::Build)
+}
+
+pub fn read_for(name: &str, chosen: Option<Unit>, on_doubt: Doubt) -> Result<Read, Why> {
     let drawing = Drawing::open(sheet(name)).expect("a PDF");
     let page = drawing.read(0).expect("a page");
     let sizes = page.sizes_in(chosen).map_err(|e| e.to_string());
@@ -33,7 +38,13 @@ pub fn read_in(name: &str, chosen: Option<Unit>) -> Result<Read, Why> {
         kind: "pdf",
     };
     let choice = chosen.map(|unit| Choice::new(&page, unit).expect("its sizes"));
-    read(&page, &sizes.expect("its sizes"), &source, choice.as_ref())
+    read(
+        &page,
+        &sizes.expect("its sizes"),
+        &source,
+        choice.as_ref(),
+        on_doubt,
+    )
 }
 
 /// The volume and the box in mm, the box from the smallest side on.
@@ -95,7 +106,10 @@ fn a_likely_unit_is_to_be_checked_at_each_size() {
         assert!(sizes.iter().all(|s| *s == likely), "{name}: {sizes:?}");
         // The report asks it in one row. The rows of the sizes are for what is asked about one of them.
         let row = read.unit.as_ref().map_or("", |u| u[0].as_str());
-        assert_eq!(row.starts_with("Check the unit: "), likely, "{name}: {row}");
+        let is_asked = ["Check the unit: ", "Guess: the unit is "]
+            .iter()
+            .any(|b| row.starts_with(b));
+        assert_eq!(is_asked, likely, "{name}: {row}");
         assert!(row.chars().count() <= ROW, "{row}");
         let params = part(read).unwrap_or_else(|w| panic!("{}", w.rule)).params;
         if likely {

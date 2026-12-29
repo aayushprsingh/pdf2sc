@@ -96,6 +96,7 @@ impl Trace {
                 at: to(s.at),
                 along: s.way.map(|n| n as f64),
                 width: s.long * q,
+                by_shape: Vec::new(),
                 height: s.cap * q / CAPITAL,
                 unsure: false,
                 parts: Vec::new(),

@@ -12,7 +12,7 @@ use super::budget::Budget;
 use super::callouts::{callouts, is_harmless};
 use super::depth::depths_at_lines;
 use super::doubt::Doubt;
-use super::finish::{Whole, count_circles, finish, is_stray};
+use super::finish::{Whole, count_circles, finish, is_stray, order};
 use super::general::general_of;
 use super::geometry::{middle, round};
 use super::ground::Ground;
@@ -32,7 +32,7 @@ use super::times::Counts;
 use super::title::title_of;
 use super::unsaid::text_of;
 use super::words::read_drawn;
-use super::{Both, Left, Note, Size, Sizes, Unit, none, unit};
+use super::{Both, Left, Note, Sizes, Unit, none, unit};
 use crate::shapes::distance;
 use crate::{Page, Refusal};
 use std::collections::HashSet;
@@ -174,15 +174,19 @@ fn named(runs: &[Run], others: &[Option<Why>], ground: &Ground) -> Named {
     }
 }
 
-fn note(read: &Reading, r: &Run) -> Option<Note> {
+/// Nothing in the drawing is compared with a note, so nothing confirms a sign in it that only its shape tells.
+fn note(read: &Reading, r: &Run, ground: &Ground) -> Option<Note> {
     let Sort::Note(about) = read.sort else {
         return None;
     };
+    let signs = r.by_shape(&read.text, ground).into_iter();
     Some(Note {
         about,
         text: read.text.clone(),
         count: read.count,
-        doubts: read.doubts.clone(),
+        doubts: (read.doubts.iter().cloned())
+            .chain(signs.map(Doubt::ByShape))
+            .collect(),
         corners: r.corners(0.0).map(round),
         at: round(r.middle()),
     })
@@ -205,22 +209,6 @@ fn missed(runs: &[Run], others: &[Option<Why>], items: &[Item], ground: &Ground)
             }
         })
         .collect()
-}
-
-/// What does not fit or has no line stands first, then what needs a look; each from top to bottom.
-fn order(sizes: &mut [Size]) {
-    let worry = |s: &Size| match s.fits {
-        _ if s.points.is_empty() || s.value.is_none() => 0,
-        Some(false) => 0,
-        _ if s.doubts.is_empty() && !s.reference => 2,
-        _ => 1,
-    };
-    sizes.sort_by(|a, b| {
-        let by_place = a.at[1]
-            .total_cmp(&b.at[1])
-            .then(a.at[0].total_cmp(&b.at[0]));
-        worry(a).cmp(&worry(b)).then(by_place)
-    });
 }
 
 /// `chosen`: the unit that a person chose. The numbers are read in it, whatever the drawing names.
@@ -326,7 +314,7 @@ pub fn read(page: &Page, chosen: Option<Unit>) -> Result<Sizes, Refusal> {
     let mut loose = Vec::new();
     for (item, got) in items.iter().zip(&got) {
         let reads = [&item.main].into_iter().chain(&item.more);
-        notes.extend(reads.filter_map(|read| note(read, &item.run)));
+        notes.extend(reads.filter_map(|read| note(read, &item.run, &ground)));
         if !item.main.is_size() {
             continue;
         }

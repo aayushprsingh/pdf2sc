@@ -126,8 +126,16 @@ await test("the reading can be stopped", {}, async (h) => {
   assert.ok((await h.rows()).some((r) => /thickness/.test(r)));
 });
 
+await test("a clean picture that names its unit has its scale set", {}, async (h) => {
+  await h.choose(await scan(h, "sure.png", { ...PLATE, words: [[600, 60, 12, "ALL DIMENSIONS IN MM"], [600, 40, 12, "MATERIAL STEEL"]] }));
+  await ready(h);
+  assert.match(await h.text("reading-text"), /The scale is set: 5 of 5 lengths agree with each other/);
+  assert.equal((await saved(h)).drawing.unit, "mm");
+});
+
+// Two lengths are too few to prove a scale.
 await test("the button names the unit that it sets", {}, async (h) => {
-  await h.choose(await scan(h, "metric.png", { ...PLATE, words: [[600, 60, 12, "ALL DIMENSIONS IN MM"], [600, 40, 12, "MATERIAL STEEL"]] }));
+  await h.choose(await scan(h, "metric.png", { level: [120, 75], words: [[600, 60, 12, "ALL DIMENSIONS IN MM"], [600, 40, 12, "MATERIAL STEEL"]] }));
   await ready(h);
   assert.match(await h.text("use-lines"), /in millimeters$/);
   assert.equal(await h.text("unit-why"), "As the page read it from the scan, please check.");

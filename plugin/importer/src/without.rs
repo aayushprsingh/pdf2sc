@@ -7,6 +7,7 @@ use crate::kept::Kept;
 use crate::part::review;
 use crate::sheet::all_lines;
 use crate::sizes::{Read, Source, read_in};
+use crate::tried::Doubt;
 use crate::unit::{self, Choice, Taken, word};
 use pdf2sc_plugin::file::{self, File, Kind};
 use pdf2sc_plugin::sketches::Sketches;
@@ -95,8 +96,14 @@ fn likely(page: &Page, sizes: &Sizes) -> Unit {
 }
 
 /// `sizes`: as they were read for the part.
-pub fn without(page: &Page, sizes: &Sizes, source: &Source, choice: Option<&Choice>) -> Without {
-    let read = match unit::taken(page, sizes, choice) {
+pub fn without(
+    page: &Page,
+    sizes: &Sizes,
+    source: &Source,
+    choice: Option<&Choice>,
+    on_doubt: Doubt,
+) -> Without {
+    let read = match unit::taken(page, sizes, choice, on_doubt) {
         Ok(taken) => read_in(page, sizes, source, choice, taken),
         Err(why) if sizes.foreign.is_some() => Err(why),
         Err(_) => {
@@ -144,5 +151,6 @@ fn guess(unit: Unit) -> Taken {
         from: "default",
         doubt: Some(text),
         told: Some([row, more.into()]),
+        is_guess: false,
     }
 }

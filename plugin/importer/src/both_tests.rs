@@ -87,7 +87,8 @@ fn one_of_two_units_is_a_guess() {
             kind: "pdf",
         };
         let sizes = page.sizes().map_err(|e| e.to_string()).expect("sizes");
-        let read = read(&page, &sizes, &source, None).map_err(|w| w.rule);
+        let read =
+            read(&page, &sizes, &source, None, crate::tried::Doubt::Build).map_err(|w| w.rule);
         read.expect("read").guesses.of_the_sheet
     };
     assert!(guessed(&[[".39\"", "10 mm"], ["3.00\"", "76.20 mm"]]));

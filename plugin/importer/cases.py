@@ -84,9 +84,11 @@ def main(out):
     case("saved-sizes", opened(1), entry="saved", file="saved/plate.json")
     (out / "saved/other.json").write_text('{"a": 1}\n', encoding="utf-8")
     case("another-json", {"error": "unsupported"}, entry="saved", file="saved/other.json")
-    for name, unit, bodies in (("unit-open", None, 0), ("unit-chosen", "Millimeters", 1)):
+    # Only its whole numbers say mm: a guess, unless the person wants to be told, or says it (#188).
+    of_the_unit = (("unit-guessed", {}, 1), ("unit-open", {"if_missing": "Stop and tell me"}, 0), ("unit-chosen", {"unit": "Millimeters"}, 1))
+    for name, params, bodies in of_the_unit:
         shutil.copyfile(TESTS / "unit/one-sign.pdf", out / f"{name}.pdf")
-        case(name, opened(bodies), **({"params": {"unit": unit}} if unit else {}))
+        case(name, opened(bodies), **({"params": params} if params else {}))
     (out / "three-pages.pdf").write_bytes(pdf(LINE, count=3))
     case("three-pages", opened(0, summary=f"This is page 1 of 3. There is no part yet. Next: {PAGE}mark its sizes by hand."))
     # A picture never says for sure which unit its numbers have, so it is chosen.

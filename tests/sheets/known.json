@@ -16,6 +16,9 @@
  "block/angle": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688? It asks which of two lines a size belongs to, at four sizes"},
  "bracket/hand": {"is": "marked", "why": "It asks which of two lines a size belongs to, at 60, at 14 and at 8"},
  "block/hand": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688?"},
- "*/no-table": {"is": "question", "why": "The PDF does not name its letters, so no size is understood (#272 reads those that the font itself names). For some sheets the report says that the numbers are drawn as lines, which is not true (#269)"},
+ "pin/no-table": {"is": "question", "why": "Neither the PDF nor its font names the letters, so no size is understood"},
+ "plate/no-table": {"is": "question", "why": "Neither the PDF nor its font names the letters, so no size is understood. The report says that the numbers are drawn as lines, which is not true (#269)"},
+ "bracket/no-table": {"is": "question", "why": "The font names its letters, and all are read. No part: four sizes are not joined to their lines"},
+ "block/no-table": {"is": "marked", "why": "The font names its letters. It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688? It asks which of two lines a size belongs to, at four sizes"},
  "*/lines": {"is": "question", "why": "No text at the sizes: the numbers are drawn as lines, and the importer reads only text"}
 }
