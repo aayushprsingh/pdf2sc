@@ -1,4 +1,4 @@
-//! The plan of a part in plain words, which the person reads before anything is built.
+//! A plan in plain words: what will be built, what was assumed for it, and what not.
 //! Provenance: original code.
 
 use super::frame::with_frame;

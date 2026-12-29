@@ -34,6 +34,8 @@ pub struct Page {
     /// A line without a pen was drawn as a thin filled box.
     pub lines: Vec<([Point; 2], Option<Pen>)>,
     pub arcs: Vec<(Arc, Pen)>,
+    /// Only their color says which lines are thinner than the edges (by_color.rs).
+    pub by_color: bool,
     pub fills: Vec<Vec<Point>>,
     /// The boxes of small filled shapes with too many corners to be kept: a letter that is drawn is one.
     pub blots: Vec<[f64; 4]>,
@@ -251,7 +253,7 @@ impl<'a> Device<'a> for Page {
             self.draw(
                 run,
                 fill,
-                stroke.map(|s| Pen::of(s, props.transform)),
+                stroke.map(|s| Pen::of(s, props.transform, &props.paint)),
                 sight,
             );
         }

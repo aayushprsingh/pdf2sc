@@ -268,7 +268,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     if side.is_none() {
         each_depth_used(&sizes, &draft.steps)?;
     }
-    over.extend(passed_over(groups, &known, &views, &threads, cut)?);
+    let [other, by_color] = passed_over(groups, &known, &views, &threads, cut)?;
+    over.extend(other);
+    assumed.extend(by_color);
     if file.plate.is_some() {
         over.extend(views.iter().filter_map(|v| hidden_in_face(v, &threads)));
     }

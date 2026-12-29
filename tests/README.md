@@ -141,4 +141,41 @@ The [round trip](../tools/roundtrip/README.md) makes its drawings while it runs,
 
 **Twelve drawings, nine of other people and three of our own, that have a 3D model of the same part** ([#115](https://github.com/mkinney/pdf2sc/issues/115)) are not here either: [free-sheets.json](../tools/roundtrip/free-sheets.json) has the source, the licence, the sums and the volume of each, and [one command](../tools/roundtrip/README.md#free-drawings-with-their-models) fetches and builds them.
 
+## Models that are not ours
+
+STEP files of other people, for the whole way from the part to the part (#8): [tools/roundtrip/test_models.py](../tools/roundtrip/test_models.py). They come from [tangency-labs/models](https://github.com/tangency-labs/models), unchanged. [models/SHA256SUMS](models/SHA256SUMS) has the sum of each, the same as in the model's own note, and the test checks it.
+
+**They are proposed there, not accepted yet.** On 2026-12-27 the folder `step/` of the main branch (commit `57abdd6f71c4202fcda78d19dcfdb54dde80a7a9`) held no model, only a README. All 14 STEP models stood in open pull requests; the commit in each row is the last one of its pull request. The licence was read in three places: the file `LICENSE` is CC0 1.0, the README says that who opens a pull request releases its files under CC0-1.0, and the text of each pull request here says "Released under CC0-1.0". The model's own note names no other licence.
+
+| File | What it shows | Source: commit and path | SHA-256 | Licence |
+|---|---|---|---|---|
+| [models/filleted-boss-grid.step](models/filleted-boss-grid.step) | a plate with 8 x 8 round bosses, each with a fillet at its foot and round its top; 0.9 MB | [`092000093f46aa41e2c3a06cde91b1b656568477`](https://github.com/tangency-labs/models/tree/092000093f46aa41e2c3a06cde91b1b656568477/step/filleted-boss-grid), `step/filleted-boss-grid/filleted-boss-grid.step` | `842505915f16ab26d83cf85c16a58f5fdbdaf255aa859934fb739a7ac8696efa` | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [models/sliver-faces.step](models/sliver-faces.step) | a block whose side has four steps of 0.001 mm and less; 17 KB | [`11eb06a0c2949cb9c6cfb747f027540801faed62`](https://github.com/tangency-labs/models/tree/11eb06a0c2949cb9c6cfb747f027540801faed62/step/sliver-faces), `step/sliver-faces/sliver-faces.step` | `366d369d959049f085c1d7954a7c4cee7b7c077df73f36d4177a4b04ed3777a3` | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+What becomes of them today: both are refused, none is built, and none comes out as another part.
+
+| Model | Full drawing | On a sheet with gaps |
+|---|---|---|
+| filleted-boss-grid | refused: "free, ball or ring faces" (#98) | not finished within a minute |
+| sliver-faces | refused: "a step or an offset too small to be seen" (#99) | the builder and the plugin refuse: "a side that no view shows" (#78) |
+
+The other 12 are not here. A test needs one closed body that a drawing with a few views can describe, in a file of at most 1 MB:
+
+| Model | Why not |
+|---|---|
+| large-assembly-700 | an assembly, 700 bodies |
+| large-assembly-1200 | an assembly, 1200 bodies; 1.2 MB |
+| component-tree-650 | an assembly, 500 bodies |
+| nested-rotated-assembly | an assembly, 32 bodies |
+| tessellated-brep-mix | an assembly, 3 bodies, one of them only triangles |
+| closed-edge-vertex-offsets | five open surfaces, no solid body |
+| untrimmed-surface-body | an open surface, no solid body |
+| vertices-off-curves | an open surface of free-form faces, no solid body |
+| spline-profile-prism | its outline is a free curve |
+| twisted-sweep-tube | free-form surfaces: a slot that twists |
+| coil-flush-cylinder | free-form surfaces: a coil; 1.6 MB |
+| toothed-plate-50k-faces | 46 MB, 50,002 faces |
+
+None of the 14 is a weapon or a part of one.
+
 The browser tests make their other drawings while they run ([web/tests/files.mjs](../web/tests/files.mjs)), also the photos that hold a place ([web/tests/photos.mjs](../web/tests/photos.mjs)): the place is invented.

@@ -16,6 +16,8 @@ use crate::file::Kind;
 /// The width of the lines that were taken out: narrower than any line of a sheet. So the builder treats them as the thin lines
 /// of another sheet. What is inside of a view and belongs to no size is named, and a view among them is a question.
 pub const LOOSE: f64 = -1.0;
+/// The same for the lines that only their color made thinner than the edges (#188). Each of them that could be an edge is told.
+pub const COLORED: f64 = -3.0;
 
 impl Chosen {
     /// A refusal with what the sheet itself has to do with it.
@@ -53,6 +55,17 @@ fn told(why: Stop) -> Stop {
         format!("{equal}; {}", why.about)
     };
     Stop { about, ..why }
+}
+
+/// Lines that only their color made thinner than the edges (#188) are treated as those that `split` takes out: an edge can have
+/// the color of the sizes too, and then a row under "Assumed" says so.
+pub fn loosen(groups: &mut [Group]) {
+    let whole = groups.iter().filter(|g| !g.dash).map(|g| g.width);
+    let widest = whole.fold(0.0, f64::max);
+    let is_thinner = |g: &&mut Group| !g.dash && 0.0 < g.width && g.width < widest;
+    for group in groups.iter_mut().filter(is_thinner) {
+        group.width = COLORED;
+    }
 }
 
 /// Whether all whole lines are equally wide and some of them belong to the sizes. The round line of a marked angle is taken out of

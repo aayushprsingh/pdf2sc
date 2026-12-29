@@ -98,6 +98,9 @@ pub struct File {
     /// The sizes that were seen on the sheet and left out, because no number or no line was found. Never in a file.
     #[serde(skip)]
     pub unusable: Vec<Unusable>,
+    /// All whole lines are equally wide on the sheet, and the importer has made some thinner for their color alone. Never in a file.
+    #[serde(skip)]
+    pub by_color: bool,
 }
 
 #[derive(Clone, Deserialize)]

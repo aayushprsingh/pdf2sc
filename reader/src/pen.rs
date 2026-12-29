@@ -1,18 +1,23 @@
 //! The pen of a stroke, from the way that the file sets it.
 //! Provenance: original code on the public interface of hayro-interpret (MIT or Apache-2.0).
 
-use hayro_interpret::StrokeProps;
 use hayro_interpret::kurbo::Affine;
+use hayro_interpret::{Paint, StrokeProps};
+
+/// Red, green and blue.
+pub type Color = [u8; 3];
 
 /// How a stroke is drawn: its width in points, and "none", "dash" or "chain" (as in linework.js).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Pen {
     pub width: f64,
     pub dash: &'static str,
+    /// None for a pattern.
+    pub color: Option<Color>,
 }
 
 impl Pen {
-    pub(crate) fn of(props: &StrokeProps, transform: Affine) -> Self {
+    pub(crate) fn of(props: &StrokeProps, transform: Affine, paint: &Paint<'_>) -> Self {
         let scale = transform.determinant().abs().sqrt();
         let mut long: Vec<i64> = props
             .dash_array
@@ -28,6 +33,13 @@ impl Pen {
                 (true, _) => "none",
                 (false, 1) => "dash",
                 _ => "chain",
+            },
+            color: match paint {
+                Paint::Color(c) => {
+                    let [r, g, b, _] = c.to_rgba().to_rgba8();
+                    Some([r, g, b])
+                }
+                Paint::Pattern(_) => None,
             },
         }
     }
