@@ -18,12 +18,14 @@ mod lines;
 #[cfg(test)]
 mod looks;
 mod meet;
+mod mirror;
 mod net;
 mod open;
 #[cfg(feature = "picture")]
 mod paint;
 mod pens;
 mod profile;
+mod rejoined;
 mod rounds;
 mod shade;
 mod sharp;

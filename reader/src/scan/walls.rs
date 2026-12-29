@@ -3,19 +3,20 @@
 //! Provenance: original code.
 
 use super::fit::{cross, dot, minus};
+use super::mirror::whole;
 use super::pens::Drawn;
+use super::rejoined::joined;
 use crate::shapes::{Point, distance};
 
 /// Heights of a capital: the largest gap at the end of a dashed line, how far a center line goes past the walls, and how far off a line
 /// can be.
-const GAP: f64 = 0.55;
+pub const GAP: f64 = 0.55;
 const OUT: f64 = 1.6;
-const OFF: f64 = 0.12;
+pub const OFF: f64 = 0.12;
 /// The longest first dash.
 const STUB: f64 = 0.7;
-/// The largest gap where another line crosses, and how far that one goes on.
-const CROSSED: f64 = 1.2;
-const PAST: f64 = 0.3;
+/// So far a line goes on that crosses another one.
+pub const PAST: f64 = 0.3;
 
 /// Where `l` or its longer self meets the line `other`: how far along `l` from its first end, when it does so between the ends of the other.
 fn meets(l: &Drawn, other: &Drawn, slack: f64) -> Option<f64> {
@@ -69,57 +70,16 @@ fn with_stubs(lines: &mut Vec<Drawn>, cap: f64) {
     lines.retain(|_| !gone.next().unwrap_or(false));
 }
 
-/// Does this line cross the wall between these two places, and go on at both sides? The floor of a blind hole ends at the wall.
-fn crosses(l: &Drawn, from: Point, way: Point, [low, high]: [f64; 2], cap: f64) -> bool {
-    let ends = l.ends.map(|p| minus(p, from));
-    let off = ends.map(|p| cross(way, p));
-    let past = off[0].min(off[1]) < -PAST * cap && off[0].max(off[1]) > PAST * cap;
-    let at = ends.map(|p| dot(way, p));
-    let on = at[0] + (at[1] - at[0]) * off[0] / (off[0] - off[1]);
-    past && (low - OFF * cap..high + OFF * cap).contains(&on)
-}
-
-/// Pieces of one dashed line that stand in one row with a gap as between its dashes are one, and with a larger one when another line
-/// crosses it there: so much ink was taken for the other one.
-fn joined(lines: &mut Vec<Drawn>, cap: f64) {
-    let mut k = 0;
-    while k < lines.len() {
-        let l = lines[k];
-        let long = distance(l.ends[0], l.ends[1]);
-        let way = minus(l.ends[1], l.ends[0]).map(|v| v / long.max(1e-9));
-        let next = lines.iter().enumerate().find_map(|(i, o)| {
-            if i == k || l.dash == "none" || o.dash == "none" || o.width != l.width {
-                return None;
-            }
-            let ends = o.ends.map(|p| minus(p, l.ends[0]));
-            if ends.iter().any(|p| cross(way, *p).abs() > OFF * cap) {
-                return None;
-            }
-            let at = ends.map(|p| dot(way, p));
-            let (low, high) = (at[0].min(at[1]), at[0].max(at[1]));
-            let gap = if low > 0.5 * long {
-                [long, low]
-            } else {
-                [high, 0.0]
-            };
-            let wide = gap[1] - gap[0];
-            let crossed = || lines.iter().any(|c| crosses(c, l.ends[0], way, gap, cap));
-            let near = wide < GAP * cap || wide < CROSSED * cap && crossed();
-            (near && wide > -GAP * cap).then_some((i, low.min(0.0), high.max(long)))
-        });
-        let Some((i, low, high)) = next else {
-            k += 1;
-            continue;
-        };
-        let chain = l.dash == "chain" || lines[i].dash == "chain";
-        lines[k] = Drawn {
-            ends: [low, high].map(|s| [0, 1].map(|j| l.ends[0][j] + way[j] * s)),
-            width: l.width,
-            dash: if chain { "chain" } else { "dash" },
-        };
-        lines.remove(i);
-        k = 0;
-    }
+/// Does this end of the wall stand at an edge, or one gap before it?
+pub fn is_at_edge(l: &Drawn, end: usize, lines: &[Drawn], cap: f64) -> bool {
+    let long = distance(l.ends[0], l.ends[1]);
+    let at = if end == 0 { 0.0 } else { long };
+    let edges = lines
+        .iter()
+        .filter(|o| o.dash == "none" && o.width > l.width);
+    edges
+        .filter_map(|o| meets(l, o, OFF * cap))
+        .any(|e| (e - at).abs() < GAP * cap)
 }
 
 /// Where a line ends says what it is, also when others cross it and its dashes look odd: a hidden wall goes from edge to edge, and a
@@ -145,7 +105,20 @@ fn by_ends(lines: &mut [Drawn], cap: f64) {
         let inner = met
             .iter()
             .filter(|(e, o)| edge(o) && (past..long - past).contains(e));
-        if l.dash == "chain" && is_at(0.0, gap, true) && is_at(long, gap, true) {
+        // The ends of a center line can stand apart from it, behind the edges.
+        let way = minus(l.ends[1], l.ends[0]).map(|v| v / long.max(1e-9));
+        let goes_on = all
+            .iter()
+            .filter(|o| o.dash == "none" && !edge(o))
+            .any(|o| {
+                let ends = o.ends.map(|p| minus(p, l.ends[0]));
+                let out = |u: f64| (-u).max(u - long);
+                ends.iter().all(|p| cross(way, *p).abs() < OFF * cap)
+                    && ends
+                        .iter()
+                        .all(|p| (0.0..OUT * cap).contains(&out(dot(way, *p))))
+            });
+        if l.dash == "chain" && !goes_on && is_at(0.0, gap, true) && is_at(long, gap, true) {
             l.dash = "dash";
         } else if l.dash == "dash"
             && inner.count() > 1
@@ -251,9 +224,17 @@ pub fn walls(lines: &mut Vec<Drawn>, cap: f64) {
     if lines.iter().filter(|l| l.dash == "dash").count() > MOST {
         return;
     }
-    joined(lines, cap);
-    with_stubs(lines, cap);
+    // A stub can close the gap to the next piece.
+    for _ in 0..4 {
+        let before = lines.len();
+        joined(lines, cap);
+        with_stubs(lines, cap);
+        if lines.len() == before {
+            break;
+        }
+    }
     by_ends(lines, cap);
+    whole(lines, cap);
     reached(lines, cap);
     centered(lines, cap);
 }
@@ -332,11 +313,14 @@ mod tests {
         let mut all = plate(100.0);
         all[2].dash = "chain";
         all[3].ends = [[300.0, 200.0], [300.0, 80.0]];
+        // Its ends stand apart behind the edges.
+        all.push(line([100.0, 180.0], [100.0, 100.0], 1.0, "chain"));
         // It ends inside of the part: nothing says that it is no center line.
         all.push(line([350.0, 200.0], [350.0, 140.0], 1.0, "chain"));
+        all.push(line([100.0, 92.0], [100.0, 80.0], 1.0, "none"));
         walls(&mut all, 24.0);
-        let dashes: Vec<&str> = all[2..].iter().map(|l| l.dash).collect();
-        assert_eq!(dashes, ["dash", "chain", "chain"]);
+        let dashes: Vec<&str> = all[2..6].iter().map(|l| l.dash).collect();
+        assert_eq!(dashes, ["dash", "chain", "chain", "chain"]);
     }
 
     #[test]

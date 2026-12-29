@@ -13,6 +13,8 @@ use std::collections::HashSet;
 const SHOWN: usize = 3;
 /// Heights of a capital: so far the next sign of a row can be.
 const GAP: f64 = 0.6;
+/// Millimeters: inches with three digits prove a number that is so near.
+const PROOF: f64 = 0.03;
 
 /// The first size of a text with a second one in brackets, how many signs it has, and what stands behind the bracket.
 fn parted(text: &str) -> Option<(usize, &str)> {
@@ -43,10 +45,18 @@ fn half_step(number: &str) -> f64 {
     0.5 * 10_f64.powi(-(digits as i32))
 }
 
+/// The number at the end of the first size, without its signs.
+fn number_of(first: &str) -> Option<f64> {
+    digits_of(first)?.parse().ok()
+}
+
+fn digits_of(first: &str) -> Option<&str> {
+    first.rsplit([' ', 'Ø', 'R', 'X', '×']).next()
+}
+
 /// Do both say the same length, as exactly as they are written?
 fn agree(first: &str, more: &str) -> Option<bool> {
-    let own = first.rsplit([' ', 'Ø', 'R', 'X', '×']).next()?;
-    let value: f64 = own.parse().ok()?;
+    let (own, value) = (digits_of(first)?, number_of(first)?);
     let (other, unit) = second(more)?;
     let digits: String = more
         .chars()
@@ -56,6 +66,23 @@ fn agree(first: &str, more: &str) -> Option<bool> {
     let first_unit = if unit > 1.0 { 1.0 } else { 25.4 };
     let slip = half_step(own) * first_unit + half_step(&digits) * unit;
     Some((value * first_unit - other * unit).abs() <= 1.05 * slip)
+}
+
+/// 14?.551in: a line runs through the bracket. It can be a digit as well, so the inches behind it have to say the same as the number
+/// before it, with three digits or more.
+fn proved(text: &str) -> Option<usize> {
+    let (first, more) = text.split_once(NONE)?;
+    let digits: String = more
+        .chars()
+        .take_while(|c| "0123456789.".contains(*c))
+        .collect();
+    let long = digits.split_once('.')?.1.len() > 2;
+    let inches: f64 = format!("0{digits}").parse().ok()?;
+    let first = first.trim_end();
+    parted(&format!("{first}["))?;
+    // Not only as near as a rounded 14 is.
+    let same = (number_of(first)? - 25.4 * inches).abs() < PROOF;
+    (long && same).then(|| first.chars().count())
 }
 
 /// What no sign explains right behind the closing bracket is an arrow or the end of a line.
@@ -79,6 +106,11 @@ pub fn told(said: &mut [Said], list: &[Piece], taken: &mut HashSet<u16>) {
         without_tail(s);
         let text = s.text.clone();
         let Some((n, more)) = parted(&text) else {
+            if let Some(n) = proved(&text) {
+                s.cut(n);
+                s.doubt_at(n - 1);
+                rest_of(s, list, taken);
+            }
             continue;
         };
         let first: String = text.chars().take(n).collect();
@@ -182,6 +214,8 @@ mod tests {
             ("Ø8[0.\u{fffd}315in]", "Ø8"),
             ("14 L0.551i\u{fffd}]", "14"),
             ("R15[", "R15"),
+            ("14\u{fffd}.551iI\u{fffd}]", "14"),
+            ("14\u{fffd}0.551in]", "14"),
         ] {
             let (s, _) = last(text, &[]);
             assert_eq!(s.text, first, "{text}");
@@ -201,6 +235,10 @@ mod tests {
 
     #[test]
     fn what_is_no_size_or_stands_on_another_sheet_stays() {
+        // 14?.5 can be 145.5, and 14 mm are not 0.571 in.
+        for text in ["14\u{fffd}.5", "14\u{fffd}.571in]"] {
+            assert_eq!(last(text, &[]).0.text, text);
+        }
         for text in ["1\u{fffd}[0.787in]", "SEE LIST", "A[1.5\u{fffd}", "20"] {
             assert_eq!(last(text, &[]).0.text, text);
         }
