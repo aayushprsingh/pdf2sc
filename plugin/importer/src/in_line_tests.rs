@@ -5,7 +5,7 @@ use crate::both_tests::common::drawn::{leader, length};
 use crate::both_tests::common::{text, with};
 use crate::points::ROW;
 use crate::saved;
-use crate::tests::{MODEL, StandIn, built_from};
+use crate::tests::{MODEL, StandIn, built_from, read_from};
 use crate::{Opened, open};
 use serde_json::{Value, json};
 use std::f64::consts::PI;
@@ -32,6 +32,20 @@ fn row(opened: &Opened) -> Option<String> {
     let mut its = items.filter(|i| i["title"] == ROW_SAYS);
     its.next()
         .map(|i| i["message"].as_str().expect("a text").to_string())
+}
+
+/// It counts as a guess for the name of the design (guesses.rs). The name alone proves nothing here: this pin has "CHECK: " anyway,
+/// because no line of it is dashed.
+#[test]
+fn it_counts_as_a_guess_from_a_pdf_and_from_a_file() {
+    for (by, counts) in [(0.0, false), (6.0, true)] {
+        let read = read_from(pin(by));
+        assert_eq!(read.guesses.of_the_sheet, counts, "{by}");
+    }
+    for (options, counts) in [(json!({}), true), (json!({"views": "1"}), false)] {
+        let (read, _) = saved::read(&saved_pin(40.0), &options).expect("read");
+        assert_eq!(read.guesses.of_the_sheet, counts, "{options}");
+    }
 }
 
 #[test]

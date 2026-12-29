@@ -225,6 +225,6 @@ mod tests {
         assert!(named(&mut other, &asides, steel.as_ref()).is_empty());
         let rows = include_str!("reasons.txt").lines();
         let rows = rows.filter(|r| r.contains(&format!("| {NOT_FOUND} |")));
-        assert_eq!(rows.count(), 3, "the rows of reasons.txt");
+        assert_eq!(rows.count(), 4, "the rows of reasons.txt");
     }
 }

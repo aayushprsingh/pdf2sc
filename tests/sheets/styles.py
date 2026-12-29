@@ -42,6 +42,10 @@ BASE = {
     "angle": "third", "names_angle": True, "angle_symbol": [True, False], "names_unit": True, "tolerance": [True, True, False],
     # What else is on it, by its name in ASIDES (asides.py); how often each
     "asides": (),
+    # Its letters. "font": of our own (letters.py), inside of the PDF; "lines": strokes, "filled": shapes, and no text. `hand`: whose hand it is,
+    # none is a plotter; `pen`: how wide its line is, in sizes. `named`: does the PDF say which letter each shape of the font is, and
+    # `own_table`: does the font itself? `block_letters`: another kind in the title block.
+    "letters": "helvetica", "hand": None, "pen": (0.07, 0.11), "named": True, "own_table": True, "block_letters": None,
 }
 
 STYLES = {
@@ -55,6 +59,11 @@ STYLES = {
     "colour": {"about": "coloured sizes, and short notes that are not level", "asides": ("aslant note", "aslant note"),
                "ink_sizes": [(0, 0, 0.8), (0.8, 0, 0), (0, 0.45, 0.1), (0.6, 0, 0.6)], "ink_centre": [(0, 0, 0), (0.8, 0, 0), (0.4, 0.4, 0.4)],
                "ink_hidden": [(0, 0, 0), (0, 0, 0), (0.4, 0.4, 0.4)]},
+    "hand": {"about": "a font that looks like lettering by hand", "letters": "font", "hand": (0, 1)},
+    "no-table": {"about": "a font whose letters the PDF does not name: a person reads them, a copy of the text is nonsense", "letters": "font", "named": False,
+                 "hand": [None, None, 0.5], "own_table": [True, False]},
+    "lines": {"about": "letters as strokes or as filled shapes, plain or by hand, and no text; sometimes the title block is text",
+              "letters": ["lines", "lines", "filled"], "hand": [None, None, 0.25, 0.75], "block_letters": [None, None, "helvetica"]},
 }
 
 

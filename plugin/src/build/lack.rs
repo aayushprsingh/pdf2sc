@@ -183,7 +183,7 @@ impl Sheet<'_> {
             return Err("it is drawn in another width of line, so it can be only a mark".into());
         }
         if self.unread.is_none() {
-            return Err("the file of sizes does not say what else stands on the drawing".into());
+            return Err("the file lacks the notes".into());
         }
         if let Some(text) = self.against() {
             return Err(format!("on the drawing stands \"{}\"", short(text, 40)));

@@ -1,16 +1,16 @@
-//! "Build it though one line does not fit" as the person ticks it, or does not (#201), on made-up angles whose view from above has one line that
-//! does not fit the front view.
+//! One line that does not fit the others (#201, #188), on made-up angles whose view from above has one line that does not fit the front
+//! view: with "Build it" there is a part that says so, with "Stop" a question.
 //! Provenance: original code.
 
-use crate::answers::{Answers, answered};
 use crate::answers_tests::common::sheet::{Drawing, angle};
 use crate::answers_tests::said;
-use crate::part::{Built, ODD, Why, part};
+use crate::part::{Built, ODD, Why};
 use crate::sizes::Read;
 use crate::tests::StandIn;
+use crate::tried::{Answers, Doubt, tried};
 use pdf2sc_plugin::file::read;
 
-fn made(d: &Drawing, despite: bool) -> Result<Built, Why> {
+fn made(d: &Drawing, guess: bool) -> Result<Built, Why> {
     let mut file = d.file();
     for size in file["dimensions"].as_array_mut().expect("sizes") {
         size["confirmed"] = true.into();
@@ -23,12 +23,13 @@ fn made(d: &Drawing, despite: bool) -> Result<Built, Why> {
         unused: Vec::new(),
         unit: None,
         about: Vec::new(),
+        guesses: Default::default(),
     };
     let typed = Answers {
-        despite,
+        doubt: if guess { Doubt::Build } else { Doubt::Stop },
         ..Answers::default()
     };
-    answered(read, typed, &[]).1.and_then(part)
+    tried(read, typed, &[]).1.map(|t| t.built)
 }
 
 const VOLUME: f64 = (60.0 * 6.0 + 34.0 * 6.0) * 30.0;
@@ -41,7 +42,7 @@ fn asked(built: &Built) -> Vec<String> {
 }
 
 #[test]
-fn a_line_too_many_is_named_and_only_a_yes_builds_the_part() {
+fn a_line_too_many_is_named_with_the_part_and_without() {
     let d = angle(false, &[6.0], &[]);
     let why = made(&d, false).err().expect("a question");
     assert_eq!(why.rule, ODD);
@@ -60,7 +61,7 @@ fn a_line_too_many_is_named_and_only_a_yes_builds_the_part() {
 }
 
 #[test]
-fn a_yes_changes_nothing_when_more_is_wrong_or_all_fits() {
+fn no_part_is_built_when_more_is_wrong() {
     let two = made(&angle(false, &[6.0], &[6.0]), true);
     let why = two.err().expect("no part");
     assert_eq!(
@@ -77,9 +78,9 @@ fn a_yes_changes_nothing_when_more_is_wrong_or_all_fits() {
     assert!(good.not.is_empty() && good.params.checks.is_empty());
 }
 
-/// SolidCraft can fill in the tick of the last drawing. So the line is the first thing to read, and a tick without use is said.
+/// The line is the first thing to read, and what is not the matter has no row.
 #[test]
-fn the_line_is_the_first_row_and_a_tick_without_use_has_one() {
+fn the_line_is_said_first_and_the_name_says_check() {
     let open = |d: &Drawing| {
         let mut file = d.file();
         for size in file["dimensions"].as_array_mut().expect("sizes") {
@@ -88,31 +89,29 @@ fn the_line_is_the_first_row_and_a_tick_without_use_has_one() {
         let bytes = file.to_string().into_bytes();
         let solid = made(d, true).ok().map(|b| b.solid);
         let mut host = solid.as_ref().map(StandIn::new).unwrap_or_default();
-        let out = crate::saved::open(&bytes, "{\"odd_line\": true}", &mut host).expect("opened");
+        let out = crate::saved::open(&bytes, "{}", &mut host).expect("opened");
         let items = out.report["items"].as_array().expect("rows").clone();
-        (items, said(&out.design, &out.report).2)
+        (items, said(&out.design, &out.report))
     };
-    let not_used = |rows: &[String]| {
-        let row = "\"Build it though one line does not fit\" is ticked, and was not used";
-        rows.iter().any(|r| r == row)
-    };
-    let (items, rows) = open(&angle(false, &[6.0], &[]));
+    let (items, (design, summary, rows)) = open(&angle(false, &[6.0], &[]));
+    let line = "Built although one line does not fit: View 2 (from above) has a line that no other view shows.";
+    assert!(summary.starts_with(line), "{summary}");
+    let name = design["name"].as_str().expect("a name");
+    assert!(name.starts_with("CHECK: "), "{name}");
     let first = [
-        "One line does not fit the others: look at it first",
+        "One line that does not fit the others",
         "View 2 (from above) has a line that no other view shows",
-        "It is 30 mm long, and 6 mm from the left end of the view",
     ];
-    assert_eq!(rows[..3], first, "{rows:#?}");
+    assert_eq!(rows[..2], first, "{rows:#?}");
     let behind = items[0]["message"].as_str().expect("a text");
-    assert!(
-        behind.contains("left over from another drawing"),
-        "{behind}"
-    );
+    let place = "It is 30 mm long, and 6 mm from the left end of the view.";
+    assert!(behind.contains(place), "{behind}");
     assert_eq!(items[0]["severity"], "dropped");
-    assert!(!not_used(&rows), "{rows:#?}");
-    // All fits, or more than one line is wrong.
-    for d in [angle(true, &[6.0], &[34.0]), angle(false, &[6.0], &[6.0])] {
-        let (_, rows) = open(&d);
-        assert!(not_used(&rows), "{rows:#?}");
-    }
+    // All fits: nothing is said of it. More than one line is wrong: no part.
+    let (_, (_, summary, rows)) = open(&angle(true, &[6.0], &[34.0]));
+    assert!(rows.iter().all(|r| !r.contains("not fit")), "{rows:#?}");
+    assert!(summary.starts_with("The part is built"), "{summary}");
+    let (_, (_, _, rows)) = open(&angle(false, &[6.0], &[6.0]));
+    assert!(rows[0].starts_with("No part: "), "{rows:#?}");
+    assert!(rows.iter().all(|r| !r.contains("not used")), "{rows:#?}");
 }

@@ -1,7 +1,8 @@
-//! Why no size was found on a sheet. It is a picture, its letters are drawn as lines, or its texts are not understood: a person has
-//! to do something else for each of them (#187).
+//! Why no size was found on a sheet. It is a picture, its letters are drawn as lines, its numbers were not joined to what they
+//! measure, or its texts are not understood: a person has to do something else for each of them (#187, #188).
 //! Provenance: original code; when the letters are looked for is the rule of `isDrawn` in `web/page/read-drawn.js`.
 
+use super::at_ends::numbers_at_lines;
 use super::drawn::letters_drawn;
 use super::letters::strange;
 use super::unsaid::shown;
@@ -21,6 +22,9 @@ pub enum NoSizes {
     Picture,
     /// Its numbers are strokes or filled shapes.
     Drawn,
+    /// Its numbers are text, and it is not known what they measure: a few of them. The letters that are drawn are others, as in
+    /// a logo.
+    NotJoined { texts: Vec<String> },
     /// The texts that have a number, a few of them. `strange`: the file does not say which letters some of its signs are.
     NotUnderstood { texts: Vec<String>, strange: bool },
     /// There is nothing on it that a size could be.
@@ -41,7 +45,11 @@ impl Page {
             return Some(NoSizes::Picture);
         }
         if self.scanned.is_none() && self.texts.len() < FEW && letters_drawn(self) {
-            return Some(NoSizes::Drawn);
+            let Some(texts) = numbers_at_lines(self) else {
+                return Some(NoSizes::Drawn);
+            };
+            let texts = texts.into_iter().take(MOST).map(shown).collect();
+            return Some(NoSizes::NotJoined { texts });
         }
         if !read.is_empty() {
             return None;

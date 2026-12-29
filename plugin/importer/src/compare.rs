@@ -3,7 +3,7 @@
 //! Provenance: original code against SolidCraft's interface for importers (wit/plugin.wit) and the replies of its commands
 //! `inspect.measure` and `model.edges` (v0.75.0).
 
-use crate::edges::{Skin, Spot};
+use crate::edges::{Piece, Skin, Spot};
 use crate::solid::{P3, Solid};
 use serde_json::{Value, json};
 
@@ -20,6 +20,27 @@ const PLACE: f64 = 1e-3;
 /// A share of the length of all edges, and of the volume, which is only counted roughly here.
 const LENGTH: f64 = 1e-4;
 const VOLUME: f64 = 0.01;
+
+/// mm: the same place, when it was measured once and given another time.
+const NEAR: f64 = 0.1;
+
+/// Whether two ways through one drawing make the same part.
+pub fn are_alike(a: &Solid, b: &Solid) -> bool {
+    let all = |s: &Solid| {
+        let skin = Skin::new(s);
+        let (edges, low) = (skin.edges()?, skin.ends()?[0]);
+        let one = |p: &Piece| {
+            let at = p.path.at((p.from + p.to) / 2.0);
+            [at[0] - low[0], at[1] - low[1], at[2] - low[2], p.long()]
+        };
+        Some(edges.iter().map(one).collect::<Vec<[f64; 4]>>())
+    };
+    let (Some(a), Some(b)) = (all(a), all(b)) else {
+        return false;
+    };
+    let is = |p: &[f64; 4], q: &[f64; 4]| (0..4).all(|k| (p[k] - q[k]).abs() < NEAR);
+    a.len() == b.len() && a.iter().all(|p| b.iter().any(|q| is(p, q)))
+}
 
 fn place(v: &Value) -> Option<P3> {
     let n = |k: usize| v.get(k)?.as_f64();

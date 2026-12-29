@@ -1,12 +1,12 @@
 //! A drawing all the way to the design, with a stand-in for SolidCraft that says what the part has, or something else.
 //! What SolidCraft itself makes of it is in ci/test_import.py. Original code.
 
-use crate::answers::Answers;
 use crate::compare::Host;
 use crate::edges::Skin;
 use crate::part::{Built, part};
 use crate::sizes::{Read, Source, read};
 use crate::solid::Solid;
+use crate::tried::{AT_FIRST, Answers, BUILD, Doubt, STOP};
 use crate::{Opened, Then, Want, open};
 use pdf2sc_plugin::{file, mark::NAME};
 use pdf2sc_reader::Drawing;
@@ -25,7 +25,7 @@ fn built() -> Built {
     built_from(sheet())
 }
 
-pub fn built_from(bytes: Vec<u8>) -> Built {
+pub fn read_from(bytes: Vec<u8>) -> Read {
     let drawing = Drawing::open(bytes).expect("a PDF");
     let page = drawing.read(0).expect("a page");
     let source = Source {
@@ -35,7 +35,11 @@ pub fn built_from(bytes: Vec<u8>) -> Built {
         kind: "pdf",
     };
     let sizes = page.sizes().map_err(|e| e.to_string()).expect("its sizes");
-    part(read(&page, &sizes, &source, None).expect("read")).expect("a part")
+    read(&page, &sizes, &source, None).expect("read")
+}
+
+pub fn built_from(bytes: Vec<u8>) -> Built {
+    part(read_from(bytes)).expect("a part")
 }
 
 /// What the form has when nothing is typed.
@@ -44,10 +48,7 @@ pub const MODEL: Want = Want {
     unit: None,
     answers: Answers {
         thickness: None,
-        middle: false,
-        plate: false,
-        measure: false,
-        despite: false,
+        doubt: AT_FIRST,
     },
 };
 pub const REVIEW: Want = Want {
@@ -286,16 +287,27 @@ fn the_choice_is_that_of_the_manifest() {
     let all: Vec<Want> = all.iter().map(read).collect();
     assert_eq!(all, [MODEL, REVIEW]);
     assert_eq!(Want::new(""), MODEL);
-    let names = [
-        "how_thick",
-        "is_flat_plate",
-        "measure",
-        "middle",
-        "odd_line",
-    ];
-    assert!(names.iter().all(|n| fields[*n].is_object()));
-    let typed = Want::new(r#"{"how_thick": 9.525, "middle": true}"#).answers;
-    assert_eq!((typed.thickness, typed.middle), (Some(9.525), true));
+    // One choice for all that is missing or does not fit, in both forms, and what is chosen at first is the constant (#188).
+    let entries = manifest["runtime"]["entries"].as_array().expect("entries");
+    for entry in entries {
+        let fields = &entry["input_schema"]["properties"];
+        assert!(fields["how_thick"].is_object());
+        let its = &fields["if_missing"];
+        assert_eq!(its["enum"], json!([BUILD, STOP]));
+        let read = |v: &Value| {
+            Want::new(&json!({"if_missing": v}).to_string())
+                .answers
+                .doubt
+        };
+        assert_eq!(read(&its["default"]), AT_FIRST);
+        assert_eq!(
+            [read(&json!(BUILD)), read(&json!(STOP))],
+            [Doubt::Build, Doubt::Stop]
+        );
+    }
+    assert_eq!(Answers::default().doubt, AT_FIRST);
+    let typed = Want::new(&json!({"how_thick": 9.525, "if_missing": STOP}).to_string()).answers;
+    assert_eq!((typed.thickness, typed.doubt), (Some(9.525), Doubt::Stop));
     // One below zero is kept, so that it is said. SolidCraft may write a field that is left empty as 0.
     let below = Want::new(r#"{"how_thick": -3}"#).answers;
     assert_eq!(below.thickness, Some(-3.0));
@@ -315,6 +327,7 @@ fn a_plate_has_its_volume() {
         unused: Vec::new(),
         unit: None,
         about: Vec::new(),
+        guesses: Default::default(),
     };
     let built = part(read).map_err(|w| w.rule).expect("a part");
     let round = |d: f64, long: f64| std::f64::consts::FRAC_PI_4 * d * d * long;

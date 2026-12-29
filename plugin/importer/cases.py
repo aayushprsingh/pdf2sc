@@ -77,7 +77,7 @@ def main(out):
     case("review-first", opened(0), params={"then": "Review first"})
     # What the drawing does not say is typed into the form (#188).
     shutil.copyfile(TESTS / DRAWINGS["plate"][0], out / "typed.pdf")
-    case("typed", opened(1), params={"how_thick": 10, "middle": True})
+    case("typed", opened(1), params={"how_thick": 10})
     # `plugin test` takes each tests/*.json as a case, so a file to open lies in a folder of its own.
     (out / "saved").mkdir(exist_ok=True)
     shutil.copyfile(SAVED, out / "saved/plate.json")

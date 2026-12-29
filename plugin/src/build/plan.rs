@@ -33,7 +33,7 @@ use super::steps::Step;
 use super::threads::Tap;
 use super::turned::{hatching, turned_roles, without_marks};
 use super::unseen::no_word_against;
-use super::unused::{each_depth_used, left_out};
+use super::unused::{Left, each_depth_used, left_out};
 use super::views::{Chosen, NO_PROJECTION};
 use super::which_end::{Ends, the_one_that_fits};
 use super::{Given, Res, Stop, stop};
@@ -64,6 +64,9 @@ pub struct Plan {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub left_off: Vec<usize>,
     pub sheet: Sheet,
+    /// The texts of the sheet that `not` names, whole.
+    #[serde(skip)]
+    pub texts: Vec<String>,
     #[serde(skip)]
     pub roles: BTreeMap<usize, String>,
     /// The notes about a thread that became the size of a hole.
@@ -255,7 +258,12 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         }
     }
     let aside = said_aside(&views, &all.aside, side.is_some())?;
-    let mut not = left_out(file, chosen, &sizes, aside, &draft.steps, &taken);
+    let set_aside: Vec<&Given> = all.aside.iter().map(|a| &a.0).collect();
+    let aside = (set_aside.as_slice(), aside);
+    let Left {
+        rows: mut not,
+        texts,
+    } = left_out(file, chosen, &sizes, aside, &draft.steps, &taken);
     not.extend(draft.not);
     let marked: Vec<Given> = known.into_iter().chain(chosen.others.clone()).collect();
     let beside = beside_the_views(&left.loose, &marked, &views, &threads, page);
@@ -282,6 +290,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     Ok(Plan {
         framed,
         not,
+        texts,
         over,
         otherwise: otherwise.into_iter().map(|o| o.size).collect(),
         assumed,

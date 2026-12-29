@@ -1,10 +1,10 @@
 //! A round cut into the lip of a slot, from the sizes to the look at the part (#201): on a sheet without hidden lines its floor is
 //! what the person is asked about. The sheet is made up. Original code.
 
-use crate::answers::{Answers, answered};
 use crate::answers_tests::common::sheet::{Drawing, clamp};
-use crate::part::{Built, Why, part};
+use crate::part::{Built, Why};
 use crate::sizes::Read;
+use crate::tried::{Answers, tried};
 use serde_json::json;
 use std::f64::consts::PI;
 
@@ -19,8 +19,9 @@ fn built(d: &Drawing) -> Result<Built, Why> {
         unused: Vec::new(),
         unit: None,
         about: Vec::new(),
+        guesses: Default::default(),
     };
-    answered(read, Answers::default(), &[]).1.and_then(part)
+    tried(read, Answers::default(), &[]).1.map(|t| t.built)
 }
 
 #[test]

@@ -10,6 +10,7 @@ import math
 import os
 import pathlib
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,8 @@ import unittest
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import font  # noqa: E402
+import letters  # noqa: E402
 import make  # noqa: E402
 import solid  # noqa: E402
 from paper import apart  # noqa: E402
@@ -143,12 +146,35 @@ class Sheets(unittest.TestCase):
                 self.assertTrue(apart(a, b), (a, b))
 
     def words(self, s, labels):
-        """Each piece of text in the PDF stands in a label."""
-        found = [re.sub(r"\\(.)", r"\1", t) for t in re.findall(r"\(((?:[^()\\]|\\.)*)\) Tj", "\n".join(s.out))]
+        """Each piece of text in the PDF stands in a label; and where letters are no text, there is ink at each size."""
+        drawn = "\n".join(s.out)
+        found = [re.sub(r"\\(.)", r"\1", t) for t in re.findall(r"\(((?:[^()\\]|\\.)*)\) Tj", drawn)]
+        letter = {font.code(c): c for c in [" ", *letters.ALL]}
+        found += ["".join(letter[int(t[i:i + 4], 16)] for i in range(0, len(t), 4)) for t in re.findall(r"<([0-9A-F]+)> Tj", drawn)]
         said = json.dumps([labels["sizes"], labels["others"]], ensure_ascii=False)
         for words in found:
             self.assertIn(words, said)
-        self.assertGreater(len(found), len(labels["sizes"]))
+        if s.letters in ("helvetica", "font"):
+            self.assertGreater(len(found), len(labels["sizes"]))
+            return
+        inked = [s.shown(float(x), float(y)) for x, y in re.findall(r"(-?[\d.]+) (-?[\d.]+) [ml]\b", drawn)]
+        for one in labels["sizes"]:
+            a, b, c, d = one["box"]
+            self.assertGreaterEqual(sum(a <= x <= c and b <= y <= d for x, y in inked), 2 * len(one["text"].replace(" ", "")), one)
+
+    def test_the_font(self):
+        """Its tables have the sums that they say, and with its table of letters each letter leads to its shape."""
+        for own_table in (True, False):
+            data, wide = font.font(0.5, 0.09, own_table)
+            self.assertEqual(font.total(data), 0xB1B0AFBA)
+            rows = [struct.unpack(">4sIII", data[12 + 16 * i:28 + 16 * i]) for i in range(struct.unpack(">H", data[4:6])[0])]
+            tables = {name.decode(): data[at:at + long] for name, _, at, long in rows}
+            for name, said, at, long in rows:
+                if name != b"head":  # it holds the sum of the whole
+                    self.assertEqual(font.total(data[at:at + long]), said, name)
+            self.assertEqual("cmap" in tables, own_table)
+            self.assertEqual(len(tables["hmtx"]), 4 * len(wide))
+            self.assertEqual(struct.unpack(">I", tables["loca"][-4:])[0], len(tables["glyf"]))
 
     def test_the_pdf_can_be_read(self):
         """The table of the file leads to each object, and the page has its size."""

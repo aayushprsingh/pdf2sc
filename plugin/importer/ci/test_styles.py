@@ -26,7 +26,7 @@ WORKERS = 4
 KNOWN = ROOT / "tests/sheets/known.json"
 # Which projection each part has in the style "angle", and whether the symbol for it is there: all four are in the test.
 ANGLES = {"washer": ("third", True), "bushing": ("first", True), "pin": ("third", False), "plate": ("first", False), "bracket": ("first", True),
-          "block": ("first", False)}
+          "block": ("third", True)}
 
 
 def seed_of(part, style):
@@ -40,13 +40,13 @@ def seed_of(part, style):
     raise ValueError(f"{part}: no seed under 100 has {ANGLES[part]}")
 
 
-def one(host, path):
+def one(host, path, names_unit):
     """(its state, what the report says first)"""
     truth = json.loads(path.with_suffix(".truth.json").read_text(encoding="utf-8"))
     reply, (measured, holes, listed) = host.open(path, MEASURE, HOLES, LIST)
     report = reply["loss_report"]
     marks = [p["name"] for p in listed["parameters"] if p["comment"].startswith(MARK)]
-    now = state(measured, holes, truth, len(marks), reply.get("errors"))
+    now = state(measured, holes, truth, marks, reply.get("errors"), names_unit)
     if now == "question":
         rows = [i["title"] for i in report["items"]]
         assert rows and rows[0].startswith("No part: "), (path.name, "no part and no reason", report)
@@ -64,15 +64,16 @@ def main(package, scratch, cli="solidcraft-cli"):
     for i in range(WORKERS):
         hosts.put(Importer(cli, pathlib.Path(package).resolve(), scratch / f"host-{i}"))
 
-    def tried(path):
+    def tried(name, path):
+        part, style = name.split("/")
         host = hosts.get()
         try:
-            return one(host, path)
+            return one(host, path, looks(style, Luck(f"{part}/{style}/{seed_of(part, style)}"))["names_unit"])
         finally:
             hosts.put(host)
 
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
-        results = dict(zip(paths, pool.map(tried, paths.values())))
+        results = dict(zip(paths, pool.map(tried, paths, paths.values())))
     for name, (now, why) in results.items():
         print(f"{name} ({paths[name].name}): {now}. {why}")
     rows, count = table(results, PARTS, STYLES)

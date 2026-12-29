@@ -24,10 +24,10 @@
 - **Known fault in 0.1.0: a wrong part without a word.** A thin three-cornered bar is built as a full square bar, with twice its volume ([#78](https://github.com/mkinney/pdf2sc/issues/78); repaired after 0.1.0, with [#86](https://github.com/mkinney/pdf2sc/pull/86)).
 - **Building from any other scan or photo.** Its sizes can become parameters, but [no part is built](docs/plugin.md#what-it-builds).
 - **Handwriting and small hand lettering.** On two sheets of a US Navy book, [6 of 32 sizes](docs/decisions/5-scans.md) were right.
-- **Pockets, threads that do not go through, angles that the shape needs** ([#74](https://github.com/mkinney/pdf2sc/issues/74)). Threads are never cut: the hole gets the size of the drill.
-- **Tolerance frames (GD&T).** They are not used, and a symbol can be shown wrong without a mark ([#111](https://github.com/mkinney/pdf2sc/issues/111)).
+- **Pockets, pipe threads, angles that the shape needs** ([#74](https://github.com/mkinney/pdf2sc/issues/74)). Threads are never cut: the hole gets the size of the drill. **The plugin 0.1.0 also refuses** a thread that does not go through. The version after it, which is not released, builds its hole when the note says how deep it is.
+- **Tolerance frames (GD&T)** ([#56](https://github.com/mkinney/pdf2sc/issues/56)). The page shows them, with a `?` at what it could not read for sure. They are not saved, and not used for the part.
 - **A file with several sheets as several parts** ([#37](https://github.com/mkinney/pdf2sc/issues/37)).
-- **A test in SolidCraft's window.** The plugin was tested with [the command line only](docs/plugin.md#build-and-test).
+- **A full test in SolidCraft's window.** The tests that run with each change use the command line. A few drawings were opened by hand in the window: [what was tried there, and what not](docs/plugin.md#not-tested).
 
 When the plugin does not understand a drawing, it is meant to say why and build nothing. [All numbers, and what may still go wrong](docs/results.md).
 
@@ -62,7 +62,7 @@ By programs, without a window, on 2026-12-29 and again with each change:
 | Page | Chrome 159 | all tests |
 | Page | Firefox 162 and WebKit 27.2, the engine of Safari, on Linux, as large as a desktop and as a phone | a drawing is opened, read, confirmed, saved and opened again; one scan, as large as a desktop only |
 
-Not tested: the window of SolidCraft, Safari itself, a real phone, Windows 11, a Mac with an Intel processor.
+Not tested by these programs: the window of SolidCraft, Safari itself, a real phone, Windows 11, a Mac with an Intel processor.
 
 ## Is your PDF from a CAD program?
 

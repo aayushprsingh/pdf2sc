@@ -4,6 +4,7 @@
 //! likelier one, stands in `reader/`.
 
 use crate::ask::Question;
+use crate::guesses::Guesses;
 use crate::nothing;
 use crate::part::Why;
 use crate::sheet::{far, general, known, lines, title};
@@ -31,6 +32,7 @@ pub struct Source<'a> {
     pub kind: &'static str,
 }
 
+#[derive(Clone)]
 pub struct Read {
     pub file: File,
     /// Why a size is not sure, by its number in the file.
@@ -41,6 +43,8 @@ pub struct Read {
     pub unit: Option<[String; 2]>,
     /// What else is not sure about the whole drawing: the row of the report, and what stands behind it.
     pub about: Vec<[String; 2]>,
+    /// What the importer took by itself, because the drawing does not say it.
+    pub guesses: Guesses,
 }
 
 impl Read {
@@ -281,6 +285,10 @@ pub fn read_in(
             "No word on the sheet names it. If the symbol is wrong, the part is mirrored.".into(),
         ]);
     }
+    let mut guesses = Guesses {
+        of_the_sheet: !about.is_empty() || taken.told.is_some(),
+        ..Guesses::default()
+    };
     let per_point = scale.per_point.or(scale.per_words).filter(|p| *p > 0.0);
     let mut list = List {
         all: Vec::new(),
@@ -355,6 +363,7 @@ pub fn read_in(
     let moved = set_in_line(&mut file);
     if !moved.is_empty() {
         about.push(out_of_line(&moved));
+        guesses.of_the_sheet = true;
     }
     Ok(Read {
         file,
@@ -362,5 +371,6 @@ pub fn read_in(
         unused: list.unused,
         unit: taken.told,
         about,
+        guesses,
     })
 }

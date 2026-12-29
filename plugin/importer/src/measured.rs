@@ -1,13 +1,14 @@
-//! "Measure what is missing" in the form that SolidCraft shows before it opens the drawing (#201): without the tick the report has all
-//! missing sizes in one list, with what the lines say; with it they are in the part, each with "?? check this:".
+//! The sizes that no text gives and the lines show (#201): with "Stop and tell me" the report has all of them in one list, with what the
+//! lines say; else they are in the part, each with "?? check this:".
 //! Provenance: original code; what is measured, `plugin/src/measured.rs` says.
 
-use crate::answers::{Answers, long};
+use crate::answers::long;
 use crate::ask::Question;
 use crate::part::Why;
 use crate::points::ROW;
 use crate::sizes::Read;
 use crate::thoughts::listed;
+use crate::tried::Way;
 use pdf2sc_plugin::answers::{ONE_VIEW, has_thickness, missing, thick};
 use pdf2sc_plugin::assume::Taken;
 use pdf2sc_plugin::build::Stop;
@@ -84,28 +85,19 @@ fn shown(file: &File, new: &[Taken]) -> Vec<String> {
     out
 }
 
-/// Puts the measured sizes to the others, or asks for the tick. The row is for a tick that changes nothing. `no_lines`: it is known
-/// that the lines do not show them.
+/// Puts the measured sizes to the others, or asks. `no_lines`: it is known that the lines do not show them.
 pub fn measured(
     mut read: Read,
-    typed: Answers,
+    thickness: Option<f64>,
+    way: Way,
     no_lines: bool,
-) -> Result<(Read, Option<[String; 2]>), Why> {
+) -> Result<Read, Why> {
     let lacks = missing(&mut read.file).is_err();
-    let all =
-        (lacks && !no_lines).then(|| with_any_thickness(&mut read.file, typed.thickness).ok());
+    let all = (lacks && !no_lines).then(|| with_any_thickness(&mut read.file, thickness).ok());
     let Some((new, is_open)) = all.flatten() else {
-        let row = [
-            "\"Measure what is missing\" is ticked, and nothing was measured",
-            if lacks {
-                "The lines of this drawing do not give what is missing."
-            } else {
-                "The part does not need this tick."
-            },
-        ];
-        return Ok((read, typed.measure.then(|| row.map(String::from))));
+        return Ok(read);
     };
-    if !typed.measure {
+    if way == Way::Ask {
         let all = listed(new.iter().map(|t| called(&read.file, t.size)));
         let shown = shown(&read.file, &new).join(" ");
         let about = match new.len() {
@@ -114,7 +106,7 @@ pub fn measured(
         };
         let more = format!("What the lines show, one by one: {all}.");
         // All that is missing is said at once.
-        let is_typed = typed.thickness.is_some_and(|mm| mm > 0.0);
+        let is_typed = thickness.is_some_and(|mm| mm > 0.0);
         let about = if is_open && !is_typed {
             format!("How thick it is was not found either: type it too. {about}")
         } else {
@@ -126,9 +118,11 @@ pub fn measured(
             ..Why::new(LINES)
         });
     }
+    read.guesses.steps += usize::from(!new.is_empty());
+    read.guesses.measured += new.len();
     for t in new {
         let ask = Question::new(t.ask, t.whole);
         read.doubts.entry(t.size).or_default().push(ask);
     }
-    Ok((read, None))
+    Ok(read)
 }

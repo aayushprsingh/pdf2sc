@@ -22,7 +22,7 @@ ROOT = HERE.parents[2]
 sys.path[:0] = [str(ROOT / "plugin/ci"), str(ROOT / "tests/drawings"), str(ROOT / "tools/roundtrip"), str(HERE)]
 import flat  # noqa: E402
 import shop  # noqa: E402
-from asked import asks  # noqa: E402
+from asked import STOP, asks, names_what_it_lacks  # noqa: E402
 from assumed import assumes  # noqa: E402
 from bevel import has_its_bevel  # noqa: E402
 from both_units import both_units  # noqa: E402
@@ -41,6 +41,7 @@ HOLES = ("inspect.holes", {})
 DRILL = 0.089
 IN_NOTES = {"block": [12], "tapped_block": [12], SHOP: [0.25, DRILL]} | {name: more for name, (*_, more) in BY_EDGES.items()}
 SHOP_BOX = [n * INCH for n in (shop.WIDE, shop.DEEP, shop.TOP + shop.ROUND)]
+PIN = "drawings/03-shaft.pdf"
 ORIGINAL = "Original drawing (does not change)"  # plugin/src/mark.rs
 ROW = 68  # letters that SolidCraft's report shows for sure (src/report.rs)
 
@@ -97,7 +98,9 @@ def is_built(host, name, path, volume, box, drawn, unit=1):
     reply, (measured, holes, listed) = host.open(path, MEASURE, HOLES, LIST)
     report = reply["loss_report"]
     assert not reply.get("errors"), (name, reply)
-    assert report["summary"].startswith("The part is built, but nobody has checked it yet."), (name, report)
+    # What was guessed is the first line, and nothing else is called a guess.
+    begins = "Built, but " if any(i["code"] == "guess" for i in report["items"]) else "The part is built, but nobody has checked it yet."
+    assert report["summary"].startswith(begins), (name, report)
     got, its = volume_and_box(name, measured)
     assert near(got, volume), (name, got, volume)
     assert all(near(a, b) for a, b in zip(its, box)), (name, its, box)
@@ -126,6 +129,21 @@ def is_built(host, name, path, volume, box, drawn, unit=1):
     return len(sizes)
 
 
+def the_step_pin(host):
+    """No text gives its largest diameter, 1.75 inch: measured and marked with the choice at first, a question with STOP."""
+    path = ROOT / "tests" / PIN
+    right = math.pi / 4 * (1**2 * 2.5 + 1.75**2 * 1.75 + 0.75**2 * 1.75) * INCH**3
+    reply, (measured, listed) = host.open(path, MEASURE, LIST)
+    got, box = volume_and_box(PIN, measured)
+    assert near(got, right) and all(near(a, b) for a, b in zip(sorted(box), (1.75 * INCH, 1.75 * INCH, 6 * INCH))), (got, right, box)
+    marked = [p["value"] for p in without_unit(PIN, listed) if p["comment"].startswith(MARK)]
+    assert len(marked) == 1 and near(marked[0], 1.75 * INCH), marked
+    assert reply["loss_report"]["summary"].startswith("Built, but 1 size was missing: it is measured from the lines."), reply
+    reply, (measured,) = host.open(path, MEASURE, **STOP)
+    assert not measured["bodies"] and "its lines show them" in reply["loss_report"]["items"][0]["title"], reply
+    print(f"{PIN}: {got:.3f} mm3 with one diameter measured and marked, and a question with Stop", flush=True)
+
+
 def review_first(host, name, path, needed):
     """All sizes, and no part."""
     reply, (measured, listed) = host.open(path, MEASURE, LIST, then="Review first")
@@ -141,11 +159,12 @@ def wrong_numbers(host, name, draw, scratch):
     for right, wrong, data in with_a_wrong_number(draw):
         path = scratch / f"{name}-{count}-{wrong}-for-{right}.pdf"
         path.write_bytes(data)
-        reply, (measured,) = host.open(path, MEASURE)
-        assert not measured["bodies"] and reply["loss_report"]["items"][0]["title"].startswith("No part: "), (path.name, reply)
+        for options in ({}, STOP):
+            reply, (measured,) = host.open(path, MEASURE, **options)
+            assert not measured["bodies"] and reply["loss_report"]["items"][0]["title"].startswith("No part: "), (path.name, options, reply)
         count += 1
     assert count > 4, (name, count)
-    print(f"{name}: no part with a wrong number at any of {count} places", flush=True)
+    print(f"{name}: no part with a wrong number at any of {count} places, whatever is chosen", flush=True)
 
 
 def says_what_is_not_used(host, scratch):
@@ -165,13 +184,13 @@ def says_what_is_not_used(host, scratch):
             reply, (measured,) = host.open(path, MEASURE, then=then)
             report = reply["loss_report"]
             assert len(measured["bodies"]) == bodies, (path.name, then, report)
-            assert any(i["code"] == code and words in i["title"] for i in report["items"]), (path.name, then, report)
+            assert any(i["code"] == code and words in i["title"] + i["message"] for i in report["items"]), (path.name, then, report)
             assert "Next: check the points below " in report["summary"], (path.name, then, report)
         print(f"the plate with more on it, {code}: said", flush=True)
 
 
 def asks_on_a_full_sheet(host, scratch):
-    """More notes than the report has rows: each doubtful size is asked about all the same, and the first line has their number."""
+    """More notes than anybody reads: they are one row, each doubtful size is asked about all the same, and the first line has their number."""
     count, data = overfull()
     path = scratch / "overfull.pdf"
     path.write_bytes(data)
@@ -182,8 +201,9 @@ def asks_on_a_full_sheet(host, scratch):
         assert len(measured["bodies"]) == bodies and len(marked) == 2, (then, report["summary"], marked)
         assert marked == asked(report), (then, marked, asked(report))
         assert f" 2 of its {len(sizes)} sizes are doubtful: " in report["summary"], (then, report["summary"])
-        named = sum("PAINT " in i["title"] for i in report["items"])
-        assert any(i["title"].startswith(f"{count - named} more points") for i in report["items"]), (then, named)
+        # All that was only left out as text is one row, behind all others.
+        *others, last = report["items"]
+        assert last["code"] == "notes" and not any("PAINT " in i["message"] for i in others), (then, report)
     print(f"the plate with {count} notes: both doubtful sizes are asked about", flush=True)
 
 
@@ -229,13 +249,13 @@ def typed_answers(host, scratch):
     path = ROOT / "tests/drawings/01-plate.pdf"
     face = 130 * 80 - math.pi / 4 * (32**2 + 4 * 9**2)
     for thick in (10, 9.525):
-        typed = {"how_thick": thick, "middle": True}
+        typed = {"how_thick": thick}
         reply, (measured, listed) = host.open(path, MEASURE, LIST, **typed)
         report = reply["loss_report"]
         got, box = volume_and_box("typed", measured)
         assert near(got, thick * face), (got, thick * face)
         assert all(near(a, b) for a, b in zip(sorted(box), sorted((130, 80, thick)))), box
-        assert report["summary"].startswith("The part is built, but nobody has checked it yet."), report
+        assert report["summary"].startswith("Built, but ") and measured["bodies"], report
         # The sheet says ALL HOLES THROUGH, so nobody is asked.
         assert not any("go through?" in i["title"] or "ALL HOLES" in i["title"] for i in report["items"]), report
         assert any(i["title"] == f"Thickness {thick} mm: you typed it, no size says it" for i in report["items"]), report
@@ -249,7 +269,7 @@ def typed_answers(host, scratch):
         assert near(volume_and_box("changed", changed)[0], 12 * face), changed
         first, second = map(pictures, saved)
         assert first == second and [(c["name"], c["visible"]) for c in second] == [(ORIGINAL, False)], [c["name"] for c in second]
-    for options in ({}, {"middle": True}):
+    for options in ({}, STOP):
         reply, (measured,) = host.open(path, MEASURE, **options)
         assert not measured["bodies"] and "type its thickness." in reply["loss_report"]["summary"], (options, reply)
     print(f"the plate from one side: {10 * face:.3f} mm3 with 10 typed, and asked about when it is not", flush=True)
@@ -319,6 +339,8 @@ def main(package, scratch, cli="solidcraft-cli"):
     for name, why in samples.items():
         if why is None and name.startswith("unit/"):
             unit_sheet(host, name, plates[pathlib.Path(name).stem])
+        elif name == PIN:
+            the_step_pin(host)
         elif why is None:
             assert name == SHOP or name in BY_EDGES, f"{name}: its volume is not known here"
             path = ROOT / "tests" / name
@@ -332,6 +354,7 @@ def main(package, scratch, cli="solidcraft-cli"):
     goes_through(host, scratch, MEASURE, LIST)
     assumes(host, scratch, MEASURE)
     asks(host, scratch, MEASURE)
+    names_what_it_lacks(host, scratch, MEASURE)
     has_its_bevel(host, scratch, MEASURE)
     both_units(host, scratch, MEASURE)
     depth_and_thickness(host, scratch)

@@ -2,8 +2,10 @@
 //! other numbers are from it, with sizes in the design and without. Original code.
 
 use crate::points::ROW;
+use crate::sizes::{Source, read};
 use crate::tests::{MODEL, REVIEW, StandIn};
 use crate::{Want, open};
+use pdf2sc_reader::Drawing;
 use pdf2sc_reader::sizes::Unit;
 use serde_json::Value;
 
@@ -70,6 +72,26 @@ fn the_report_says_which_unit_was_taken_and_the_largest_difference() {
             assert!(note.is_some_and(|n| n.starts_with(start)), "{note:?}");
         }
     }
+}
+
+/// Nobody says which of the two counts, so the name of the part begins with "CHECK: ". With a part: ci/both_units.py.
+#[test]
+fn one_of_two_units_is_a_guess() {
+    let guessed = |sizes: &[[&str; 2]]| {
+        let drawing = Drawing::open(sheet(sizes)).expect("a PDF");
+        let page = drawing.read(0).expect("a page");
+        let source = Source {
+            name: "x.pdf",
+            sha256: &"a".repeat(64),
+            pages: 1,
+            kind: "pdf",
+        };
+        let sizes = page.sizes().map_err(|e| e.to_string()).expect("sizes");
+        let read = read(&page, &sizes, &source, None).map_err(|w| w.rule);
+        read.expect("read").guesses.of_the_sheet
+    };
+    assert!(guessed(&[[".39\"", "10 mm"], ["3.00\"", "76.20 mm"]]));
+    assert!(!guessed(&[["2.00\"", ""], ["3.00\"", ""]]));
 }
 
 /// The choice of a person is no reason to hide it.

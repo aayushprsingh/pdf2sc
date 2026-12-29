@@ -25,6 +25,7 @@ mod features;
 #[cfg(test)]
 mod form_tests;
 mod formula;
+mod guesses;
 #[cfg(test)]
 mod in_line_tests;
 mod kept;
@@ -36,6 +37,8 @@ mod meet;
 mod model;
 #[cfg(test)]
 mod mouth_tests;
+#[cfg(test)]
+mod named_tests;
 mod nothing;
 #[cfg(test)]
 mod odd_tests;
@@ -63,25 +66,29 @@ mod solid;
 mod surfaces;
 #[cfg(test)]
 mod tests;
+mod texts;
 mod thick;
 mod thoughts;
+mod tried;
+#[cfg(test)]
+mod tried_tests;
 mod unit;
 #[cfg(test)]
 mod unit_tests;
 mod without;
 mod words;
 
-use answers::{Answers, answered};
 use compare::{Host, compare};
 use design::{FIRST, More, design};
 use features::written;
 use opened::{Seen, seen};
-use part::{Built, Why};
+use part::Why;
 use pdf2sc_reader::sizes::{Aside, Unit};
 use pdf2sc_reader::{Page, Refusal};
 use report::Report;
 use serde_json::Value;
-use sizes::{Read, Source, read};
+use sizes::{Source, read};
+use tried::{Answers, Tried, tried};
 use unit::Choice;
 use without::Without;
 
@@ -133,29 +140,31 @@ pub struct Opened {
     pub report: Value,
 }
 
-/// The part from these sizes, once SolidCraft has built it as they say. `whole`: the design with it, for that look.
+/// The design of this part, once SolidCraft has built it as its sizes say. `whole`: the design with it, for that look. `name`: that
+/// of the drawing.
 fn built(
-    read: Read,
+    tried: &Tried,
+    name: Option<&str>,
     whole: &dyn Fn(&More) -> String,
     host: &mut dyn Host,
-) -> Result<(More, Built), Why> {
-    let unit = read.unit_named();
-    let built = part::part(read)?;
+) -> Result<More, Why> {
+    let built = &tried.built;
     let made = written(&built.features, &built.params.names, &built.body, FIRST);
     let params = [built.params.all.as_slice(), &made.params].concat();
     let more = More {
         params,
-        unit,
+        unit: tried.unit.clone(),
         features: made.features,
         body: Some(built.body.clone()),
         from: Some(built.solid.ends[0][0]),
+        title: tried.guesses.title(built, name),
         ..More::default()
     };
     compare(host, &whole(&more), &built.body, &built.solid).map_err(|why| Why {
         more: format!("What it made was not kept: {why}."),
         ..Why::new("SolidCraft makes something else from its sizes")
     })?;
-    Ok((more, built))
+    Ok(more)
 }
 
 /// Is there no part for the same reason when nobody chooses a unit? Then the choice is not why.
@@ -171,8 +180,7 @@ fn in_each_unit(
     let made = match want.then {
         Then::Review => plain.and_then(part::review).map(drop),
         Then::Model => plain
-            .and_then(|read| answered(read, want.answers, asides).1)
-            .and_then(part::part)
+            .and_then(|read| tried(read, want.answers, asides).1)
             .map(drop),
     };
     made.is_err_and(|its| its.rule == why.rule)
@@ -248,17 +256,15 @@ pub fn open(
         }
         (Ok(read), Then::Model) => {
             let before = report::Said::new(&read);
-            let (typed, read) = answered(read, want.answers, &report.asides);
+            let (typed, made) = tried(read, want.answers, &report.asides);
             report.typed = typed;
-            let made = read.and_then(|read| {
-                let said = report::Said::new(&read);
-                built(read, &|more| whole(more, None), host).map(|made| (said, made))
+            let made = made.and_then(|tried| {
+                let with = built(&tried, Some(name), &|more| whole(more, None), host)?;
+                Ok((tried, with))
             });
-            let its = made.as_ref().ok().map(|(_, (_, built))| built);
-            report.typed.extend(want.answers.despite_unused(its));
             match made {
-                Ok((said, (with, built))) => {
-                    report.part(&said, &built);
+                Ok((tried, with)) => {
+                    report.part(&tried);
                     more = with;
                 }
                 Err(why) => {

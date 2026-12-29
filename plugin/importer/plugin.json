@@ -29,32 +29,12 @@
               "x-solidcraft-section": "Leave these as they are, unless a report tells you",
               "x-solidcraft-visible-when": {"field": "then", "eq": "Create the model"}
             },
-            "is_flat_plate": {
-              "type": "boolean",
-              "title": "One flat plate, cut right through",
-              "description": "Tick it when the part is one flat plate, cut right through. It is made from one view, and you are told what the others show. The report says whether to type the thickness too.",
-              "default": false,
-              "x-solidcraft-visible-when": {"field": "then", "eq": "Create the model"}
-            },
-            "measure": {
-              "type": "boolean",
-              "title": "Measure what is missing",
-              "description": "Tick it when you were told that sizes are missing. They are taken from the lines of the drawing, and each one says \"check this\" in Parameters.",
-              "default": false,
-              "x-solidcraft-visible-when": {"field": "then", "eq": "Create the model"}
-            },
-            "middle": {
-              "type": "boolean",
-              "title": "Holes without a place: in the middle",
-              "description": "Tick it when a hole or a length that is drawn in the middle is meant to be there, and no size says so.",
-              "default": false,
-              "x-solidcraft-visible-when": {"field": "then", "eq": "Create the model"}
-            },
-            "odd_line": {
-              "type": "boolean",
-              "title": "Build it though one line does not fit",
-              "description": "Tick it only when you were told that one line does not fit the others, and you have looked at it. What it is about says \"check this\" in Parameters.",
-              "default": false,
+            "if_missing": {
+              "type": "string",
+              "title": "When something is missing or does not fit",
+              "description": "Build it: as few guesses as give a part, each marked \"check this\" in Parameters. Stop: no part, and the report says what to do. A hole in the middle and up to 40 missing lengths are taken either way, and marked.",
+              "enum": ["Build it, and mark each guess", "Stop and tell me"],
+              "default": "Build it, and mark each guess",
               "x-solidcraft-visible-when": {"field": "then", "eq": "Create the model"}
             },
             "then": {
@@ -94,29 +74,12 @@
               "description": "Type it only when the report says that it was not found, or tells you to. Else leave it empty.",
               "x-solidcraft-section": "Leave these as they are, unless a report tells you"
             },
-            "is_flat_plate": {
-              "type": "boolean",
-              "title": "One flat plate, cut right through",
-              "description": "Tick it when the part is one flat plate, cut right through. It is made from one view, and you are told what the others show. The report says whether to type the thickness too.",
-              "default": false
-            },
-            "measure": {
-              "type": "boolean",
-              "title": "Measure what is missing",
-              "description": "Tick it when you were told that sizes are missing. They are taken from the lines of the drawing, and each one says \"check this\" in Parameters.",
-              "default": false
-            },
-            "middle": {
-              "type": "boolean",
-              "title": "Holes without a place: in the middle",
-              "description": "Tick it when a hole or a length that is drawn in the middle is meant to be there, and no size says so.",
-              "default": false
-            },
-            "odd_line": {
-              "type": "boolean",
-              "title": "Build it though one line does not fit",
-              "description": "Tick it only when you were told that one line does not fit the others, and you have looked at it. What it is about says \"check this\" in Parameters.",
-              "default": false
+            "if_missing": {
+              "type": "string",
+              "title": "When something is missing or does not fit",
+              "description": "Build it: as few guesses as give a part, each marked \"check this\" in Parameters. Stop: no part, and the report says what to do. A hole in the middle and up to 40 missing lengths are taken either way, and marked.",
+              "enum": ["Build it, and mark each guess", "Stop and tell me"],
+              "default": "Build it, and mark each guess"
             },
             "views": {
               "type": "string",

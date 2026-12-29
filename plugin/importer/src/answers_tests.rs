@@ -1,14 +1,14 @@
 //! A plate that is drawn from one side, with what the person types into the form (#148, #188), and a file that the web page saved.
 //! With SolidCraft itself: ci/test_import.py. Original code.
 
-use crate::answers::{Answers, answered};
 use crate::part::{Built, part};
 use crate::sizes::{Read, Source, read};
 use crate::tests::{MODEL, StandIn};
+use crate::tried::{Answers, Doubt, tried};
 use crate::{Opened, Want, open, saved};
 use pdf2sc_plugin::mark::NAME;
 use pdf2sc_reader::Drawing;
-use pdf2sc_reader::sizes::{Doubt, Kind, Sizes};
+use pdf2sc_reader::sizes::{Doubt as Unsure, Kind, Sizes};
 use serde_json::{Value, json};
 use std::f64::consts::FRAC_PI_4;
 
@@ -50,8 +50,8 @@ fn as_read() -> Read {
 }
 
 fn built(typed: Answers) -> Built {
-    let read = answered(as_read(), typed, &[]).1.map_err(|w| w.rule);
-    part(read.expect("enough")).expect("a part")
+    let made = tried(as_read(), typed, &[]).1.map_err(|w| w.rule);
+    made.expect("a part").built
 }
 
 fn opened(want: Want, host: &mut StandIn) -> (Value, String, Vec<String>) {
@@ -69,23 +69,29 @@ pub fn said(design: &str, report: &Value) -> (Value, String, Vec<String>) {
     (design, summary, rows.collect())
 }
 
-fn typed(thickness: Option<f64>, middle: bool) -> Want {
-    let answers = Answers {
-        thickness,
-        middle,
-        ..Answers::default()
-    };
+/// `guess`: "Build it, and mark each guess".
+fn typed(thickness: Option<f64>, guess: bool) -> Want {
+    let doubt = if guess { Doubt::Build } else { Doubt::Stop };
+    let answers = Answers { thickness, doubt };
     Want { answers, ..MODEL }
 }
 
 #[test]
-fn both_answers_give_the_plate() {
+fn the_thickness_alone_gives_the_plate_with_its_guesses_marked() {
     let want = typed(Some(THICK), true);
     let built = built(want.answers);
     let got = built.solid.volume();
     assert!((got / volume(THICK) - 1.0).abs() < 1e-3, "{got}");
     let (design, summary, rows) = opened(want, &mut StandIn::new(&built.solid));
-    assert!(summary.starts_with("The part is built"), "{summary}");
+    let line = "Built, but 1 size was missing: it is measured from the lines. 1 place was missing: it is taken as in the middle.";
+    assert!(summary.starts_with(line), "{summary}");
+    assert_eq!(design["name"], "CHECK: x");
+    for row in [
+        "Guess: 1 size measured from the lines",
+        "Guess: 1 place taken as in the middle",
+    ] {
+        assert!(rows.iter().any(|r| r == row), "{rows:#?}");
+    }
     assert_eq!(design["canvases"][0]["name"], NAME);
     assert_eq!(design["canvases"][0]["visible"], false);
     let params = design["params"].as_array().expect("parameters");
@@ -98,7 +104,7 @@ fn both_answers_give_the_plate() {
     };
     assert!(!rows.iter().any(asks), "{rows:#?}");
     // Its original lies outside of the view that Fit makes, and nobody finds it alone.
-    let row = "To see the drawing: press its eye, choose the view Top, and zoom out";
+    let row = "To see the drawing: press its eye, then Top, and zoom out";
     assert!(rows.iter().any(|r| r == row), "{rows:#?}");
     // Only some four letters of a comment are in sight.
     let marked = params.iter().filter_map(|p| p["comment"].as_str());
@@ -131,21 +137,24 @@ fn a_text_that_can_speak_against_all_holes_through_is_named_once() {
         let mut host = StandIn::new(&its.solid);
         let Opened { design, report } = open(bytes, "x.pdf", want, &mut host).expect("opened");
         let (_, summary, rows) = said(&design, &report);
-        assert!(summary.starts_with("The part is built"), "{rows:#?}");
+        assert!(summary.starts_with("Built, but "), "{rows:#?}");
         let asks = rows.iter().any(|r| r.contains("go through?"));
         assert_eq!(asks, text != EDGES, "{rows:#?}");
+        // A text that speaks against nothing is only left out, with the others behind their row.
         let named: Vec<&String> = rows.iter().filter(|r| r.contains(text)).collect();
-        assert_eq!(named.len(), 1, "{rows:#?}");
+        assert!(named.len() <= 1, "{rows:#?}");
         let end = "\", which can speak against ALL HOLES THROUGH";
-        assert_eq!(named[0].ends_with(end), asks, "{rows:#?}");
+        assert_eq!(named.iter().any(|r| r.ends_with(end)), asks, "{rows:#?}");
+        let all = report["items"].to_string();
+        assert!(all.contains(&text.replace('"', "\\\"")), "{all}");
     }
 }
 
 #[test]
 fn a_missing_answer_is_named_with_what_to_do() {
     let mut host = StandIn::new(&built(typed(Some(THICK), true).answers).solid);
-    for middle in [false, true] {
-        let (want, next) = (typed(None, middle), "type its thickness.");
+    for guess in [false, true] {
+        let (want, next) = (typed(None, guess), "type its thickness.");
         let (design, summary, rows) = opened(want, &mut host);
         assert!(summary.contains(next), "{want:?}: {summary}");
         assert!(rows[0].starts_with("No part: "), "{rows:#?}");
@@ -178,6 +187,7 @@ fn a_saved_file_gives_the_part_without_a_sheet() {
         unused: Vec::new(),
         unit: None,
         about: Vec::new(),
+        guesses: Default::default(),
     };
     let built = part(read).map_err(|w| w.rule).expect("a part");
     let mut host = StandIn::new(&built.solid);
@@ -248,13 +258,14 @@ fn deep(depth: &str, thickness: f64) -> (Value, String, Vec<String>, f64) {
         unused: Vec::new(),
         unit: None,
         about: Vec::new(),
+        guesses: Default::default(),
     };
     let answers = Answers {
         thickness: Some(thickness),
         ..Answers::default()
     };
-    let solid = match answered(read, answers, &[]).1.and_then(part) {
-        Ok(made) => made.solid,
+    let solid = match tried(read, answers, &[]).1 {
+        Ok(made) => made.built.solid,
         Err(_) => built(typed(Some(THICK), true).answers).solid,
     };
     let options = json!({"how_thick": thickness}).to_string();
@@ -303,12 +314,12 @@ fn a_thickness_below_zero_is_said() {
     assert_eq!(rows[0], "No part: the thickness that you typed is below 0.");
 }
 
-/// The hole of 32 is drawn in the middle, and no text says so. Nobody has to tick it (#201).
+/// The hole of 32 is drawn in the middle, and no text says so. Nobody has to say yes to it (#201).
 #[test]
 fn what_is_drawn_in_the_middle_is_put_there_and_marked() {
     let typed = Answers {
         thickness: Some(THICK),
-        ..Answers::default()
+        doubt: Doubt::Stop,
     };
     let built = built(typed);
     assert!((built.solid.volume() / volume(THICK) - 1.0).abs() < 1e-3);
@@ -331,7 +342,7 @@ fn what_is_drawn_in_the_middle_is_put_there_and_marked() {
         let mut read = as_read();
         read.file.texts.push("DO NOT SCALE".into());
         let typed = Answers { thickness, ..typed };
-        let why = answered(read, typed, &[]).1.err().expect("a question");
+        let why = tried(read, typed, &[]).1.err().expect("a question");
         assert_eq!(why.rule, rule);
         assert!(why.about.contains("meant to be in the middle?"));
     }
@@ -349,7 +360,7 @@ fn what_was_seen_and_not_used_reaches_the_rule() {
             let mut one = s.sizes.iter().find(|s| s.kind == Kind::Length).cloned();
             let one = one.as_mut().expect("a length");
             (one.text, one.value) = ("500".into(), value);
-            one.doubts = vec![Doubt::NotJoined, Doubt::Near(near.into())];
+            one.doubts = vec![Unsure::NotJoined, Unsure::Near(near.into())];
             one.others.clear();
             one.points.clear();
             s.sizes.push(one.clone());

@@ -58,6 +58,7 @@ class Title:
         self.high = self.body + (30 if self.symbol else 0)
 
     def draw(self, s, right, low):
+        same, s.letters = s.letters, s.look["block_letters"] or s.letters
         x, top, line = right - self.wide, low + self.body, 0.7
         self.box = x, low, right, low + self.high
         s.path([(x, low), (right, low), (right, low + self.high), (x, low + self.high)], line, close=True)
@@ -81,6 +82,7 @@ class Title:
         if self.symbol:
             put = symbol(s, right - 66, top + 7, 16, self.symbol)
             s.is_other("projection symbol", put, self.symbol)
+        s.letters = same
 
 
 def frame(s, look):

@@ -202,7 +202,7 @@ pub fn hidden_in_face(v: &View, threads: &[Threaded]) -> Option<String> {
     let what = if many == 1 { "line" } else { "lines" };
     (many > 0).then(|| {
         format!(
-            "{many} dashed {what} inside of {}, though you said that it is one flat plate (if something is cut from behind there, this is not the whole part)",
+            "{many} dashed {what} inside of {}, though it was made as one flat plate (if something is cut from behind there, this is not the whole part)",
             v.called()
         )
     })
