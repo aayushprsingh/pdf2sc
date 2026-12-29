@@ -7,9 +7,8 @@ use super::look::NEAR;
 use super::num::Num;
 use super::page::{Role, near};
 use super::plan::Plan;
-use super::steps::Step;
+use super::straight::is_as_drawn;
 use super::which_side::the_one_that_is_seen;
-use std::collections::BTreeSet;
 
 /// The radii in mm of the edges that are seen from the left and from the right end.
 pub type Ends = [Vec<f64>; 2];
@@ -56,29 +55,11 @@ fn fits(plan: &Plan) -> bool {
     })
 }
 
-/// Whether the part is one outline, drawn out straight, and all that is cut goes right through it. It is its own mirror image then, so
-/// the views make the same part in both projections (#188): only which way it lies can be another.
-fn is_straight(steps: &[Step]) -> bool {
-    let (mut planes, mut bodies) = (BTreeSet::new(), 0);
-    for (command, args) in steps {
-        match command.as_str() {
-            "sketch.create" => {
-                planes.insert(args["plane"].to_string());
-            }
-            "solid.extrude" if args["operation"] == "new" => bodies += 1,
-            "solid.extrude" if args["operation"] == "cut" && args["through_all"] == true => {}
-            other if other.starts_with("sketch.") => {}
-            _ => return false,
-        }
-    }
-    bodies == 1 && planes.len() == 1
-}
-
-/// The one of two plans, for both projections, that is right whichever of them the sheet has: of a straight part either. Else the one
-/// that the views themselves show; of a turned part the one whose end views show what is there. None when that is not the same part,
-/// or when neither fits.
+/// The one of two plans, for both projections, that is right: of a straight part one whose views are drawn as they would be seen
+/// (straight.rs). Else the one that the views themselves show; of a turned part the one whose end views show what is there. None when
+/// that is not the same part, or when neither fits.
 pub fn the_one_that_fits(both: [Plan; 2]) -> Option<Plan> {
-    if let Some(i) = both.iter().position(|p| is_straight(&p.steps)) {
+    if let Some(i) = both.iter().position(is_as_drawn) {
         return both.into_iter().nth(i);
     }
     let steps = |p: &Plan| serde_json::to_string(&p.steps).ok();
@@ -89,47 +70,4 @@ pub fn the_one_that_fits(both: [Plan; 2]) -> Option<Plan> {
         return None;
     }
     both.into_iter().find(fits)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::{Value, json};
-
-    fn sketch(plane: &str) -> Step {
-        ("sketch.create".into(), json!({"plane": plane}))
-    }
-
-    fn solid(command: &str, args: Value) -> Step {
-        (command.into(), args)
-    }
-
-    /// An outline that is drawn out along Z.
-    fn body() -> Vec<Step> {
-        let circle = ("sketch.circle.center".into(), json!({}));
-        let new = json!({"operation": "new", "distance": "10 mm"});
-        vec![sketch("XY"), circle, solid("solid.extrude", new)]
-    }
-
-    #[test]
-    fn only_what_goes_right_through_one_way_is_straight() {
-        let with = |more: [Step; 2]| is_straight(&[body(), more.to_vec()].concat());
-        let through = json!({"operation": "cut", "through_all": true});
-        assert!(is_straight(&body()));
-        assert!(with([
-            sketch("XY"),
-            solid("solid.extrude", through.clone())
-        ]));
-        // Across, with a floor, a boss, a second outline that the first is cut down to, a groove around it.
-        assert!(!with([sketch("XZ"), solid("solid.extrude", through)]));
-        for other in [
-            json!({"operation": "cut", "distance": "4 mm"}),
-            json!({"operation": "join", "distance": "4 mm"}),
-            json!({"operation": "intersect", "distance": "4 mm"}),
-        ] {
-            assert!(!with([sketch("XY"), solid("solid.extrude", other)]));
-        }
-        assert!(!with([sketch("XY"), solid("solid.revolve", json!({}))]));
-        assert!(!is_straight(&[]));
-    }
 }

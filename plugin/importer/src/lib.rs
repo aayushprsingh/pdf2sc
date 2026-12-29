@@ -47,6 +47,8 @@ mod report;
 mod rows;
 #[cfg(test)]
 mod said_tests;
+#[cfg(test)]
+mod same_part_tests;
 pub mod saved;
 #[cfg(test)]
 mod saved_tests;
