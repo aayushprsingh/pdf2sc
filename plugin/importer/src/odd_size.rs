@@ -1,8 +1,9 @@
 //! Sizes that contradict each other, and the drawing itself says which one is off (#301, slice 9): its lines are not as long as its
-//! number says, in the scale that the other sizes of its view prove. For "Build it" that one size is left out, as one for reference,
-//! and the part is built from the others. The report has a row about it, the name of the design begins with `CHECK: `, and each
-//! size that it contradicted says "check this". When the lines do not single out one size, nothing changes: no part, and the reason.
-//! Decision: docs/decisions/301-outline.md (proposed). Provenance: original code; which size does not fit its lines, only
+//! number says, in the scale that the other sizes of its view prove. For "Build it" that one size can be left out, as one for
+//! reference, and the part built from the others. The report then has a row about it, the name of the design begins with `CHECK: `,
+//! and each size that it contradicted says "check this". When the lines do not single out one size, nothing changes: no part, and
+//! the reason. **Proposed, and off** (`LEAVE_OUT`): today a sheet with a wrong number never gives a part, and
+//! `ci/test_import.py` holds that. Only the owner can change it. Decision: docs/decisions/301-outline.md (proposed). Provenance: original code; which size does not fit its lines, only
 //! `plugin/src/body.rs` says.
 
 use crate::answers::long;
@@ -13,6 +14,8 @@ use pdf2sc_plugin::build::num::sizes_in;
 use pdf2sc_plugin::build::plan::plan;
 use pdf2sc_plugin::general::Role;
 
+/// **The one place** that says whether "Build it" leaves such a size out by itself. Off until the owner says yes.
+pub const LEAVE_OUT: bool = false;
 /// The reason of the builder that this answers (reasons.txt).
 const NOT_ADDING_UP: &str = "sizes that do not add up";
 /// The row of the report, before the size.

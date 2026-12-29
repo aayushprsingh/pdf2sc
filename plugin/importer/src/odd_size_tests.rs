@@ -8,7 +8,7 @@ use crate::odd_size::{LEFT_OUT, without_odd};
 use crate::part::Why;
 use crate::sizes::Read;
 use crate::tests::StandIn;
-use crate::tried::{Answers, Doubt, STOP, Tried, tried};
+use crate::tried::{Answers, Doubt, Tried, tried, tried_with};
 use serde_json::{Value, json};
 
 /// The angle of 60 x 40 x 30 mm, 6 mm thick, 3 points for a mm, in three views that fit each other.
@@ -51,7 +51,7 @@ fn made(d: &Drawing, doubt: Doubt) -> Result<Tried, Why> {
         thickness: None,
         doubt,
     };
-    tried(read(d), answers, &[]).1
+    tried_with(read(d), answers, &[], true).1
 }
 
 fn is_about(got: f64, right: f64) {
@@ -84,39 +84,28 @@ fn the_size_that_its_own_lines_speak_against_is_left_out_and_the_part_is_built()
 }
 
 #[test]
-fn the_report_and_the_name_of_the_design_say_it() {
+fn it_is_off_until_the_owner_says_yes_and_stop_and_tell_me_never_does_it() {
+    // What a person gets today: no part, and the reason. A test in ci/test_import.py holds the same with SolidCraft itself.
     let d = with_one_more(50.0);
-    let solid = made(&d, Doubt::Build).expect("a part").built.solid;
-    let mut host = StandIn::new(&solid);
-    let out = crate::saved::open(&bytes(&d), "{}", &mut host).expect("opened");
-    let (design, _, rows): (Value, String, Vec<String>) = said(&out.design, &out.report);
-    let name = design["name"].as_str().unwrap_or_default();
-    assert!(name.starts_with("CHECK: "), "{name}");
-    let row = format!("{LEFT_OUT}: 50 mm");
-    assert!(rows.contains(&row), "{rows:?}");
+    let answers = Answers {
+        thickness: None,
+        doubt: Doubt::Build,
+    };
+    let why = tried(read(&d), answers, &[]).1.err().expect("no part");
+    assert_eq!(why.rule, "sizes that do not add up");
+    let out = crate::saved::open(&bytes(&d), "{}", &mut StandIn::default()).expect("opened");
+    let (_, _, rows): (Value, String, Vec<String>) = said(&out.design, &out.report);
+    assert_eq!(rows[0], "No part: some of its sizes do not add up.");
+    // Also when it is switched on.
+    let why = made(&d, Doubt::Stop).err().expect("no part");
+    assert_eq!(why.rule, "sizes that do not add up");
 }
 
 #[test]
-fn stop_and_tell_me_builds_nothing_and_names_the_sizes() {
-    let why = made(&with_one_more(50.0), Doubt::Stop)
-        .err()
-        .expect("no part");
-    assert_eq!(why.rule, "sizes that do not add up");
-    let options = json!({"if_missing": STOP}).to_string();
-    let out = crate::saved::open(
-        &bytes(&with_one_more(50.0)),
-        &options,
-        &mut StandIn::default(),
-    );
-    let (design, _, _) = said(
-        &out.as_ref().expect("opened").design,
-        &out.as_ref().expect("opened").report,
-    );
-    assert!(
-        design["features"]
-            .as_array()
-            .is_none_or(|all| all.iter().all(|f| f["type"] != "extrude"))
-    );
+fn the_name_of_the_design_says_that_something_is_to_check() {
+    let tried = made(&with_one_more(50.0), Doubt::Build).expect("a part");
+    let title = tried.guesses.title(&tried.built, Some("angle.pdf"));
+    assert!(title.starts_with("CHECK: "), "{title}");
 }
 
 #[test]
