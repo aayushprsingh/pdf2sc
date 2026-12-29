@@ -150,6 +150,22 @@ fn the_numbers_of_an_inspection_plan_are_no_sizes() {
 }
 
 #[test]
+fn view_detail_and_section_letters_make_no_size_doubtful() {
+    let mut s = length("40", 60.0, 220.0, 80.0);
+    s += &text("VIEW C", 450.0, 100.0);
+    s += &text("C", 102.0, 240.0);
+    s += &text("DETAIL B", 450.0, 120.0);
+    s += &text("B", 130.0, 220.0);
+    s += &text("SECTION A-A", 450.0, 140.0);
+    s += "200 180 m 200 280 l S\n";
+    s += &text("A", 196.0, 168.0);
+    s += &text("A", 196.0, 286.0);
+    let all = read(&s);
+    others_are_sure(&all);
+    assert!(common::drawn::one(&all, "40").sure());
+}
+
+#[test]
 fn a_dimension_line_without_a_number_is_told() {
     assert!(read("").bare.is_empty());
     let all = read(&length("", 60.0, 200.0, 80.0));

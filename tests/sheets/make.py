@@ -1,0 +1,145 @@
+"""Makes one untidy test sheet, with all that is true about it beside it (#266):
+
+python3 -I tests/sheets/make.py <part> <style> [--seed 0] [--out folder]    three files: .pdf, .truth.json, .labels.json
+python3 -I tests/sheets/make.py --list                                      the parts and the styles
+
+truth.json is the part: its unit, volume, box, middle and holes in mm. labels.json is the sheet: each view with its box and from
+where it is seen, each size with its words, its value and what it measures, and all that is no view. README.md beside this file
+says how to read them. The same part, style and seed give the same bytes, on each computer. Original code, no packages.
+"""
+
+import argparse
+import json
+import pathlib
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from asides import beside  # noqa: E402
+from drawn import View  # noqa: E402
+from paper import Paper, apart, around, pen  # noqa: E402
+from parts import PARTS  # noqa: E402
+from styles import STYLES, Luck, looks  # noqa: E402
+from title import MARGIN, NOTES, Title, fields, frame, notes  # noqa: E402
+
+FORMAT = "pdf2sc made-up sheet, 1"
+PAPERS = {"mm": ((842, 595), (1191, 842)), "inch": ((792, 612), (1224, 792))}  # A4 and A3, Letter and Tabloid
+SCALES = {"mm": ((5, "5:1"), (2, "2:1"), (1, "1:1"), (0.5, "1:2")), "inch": ((4, "4:1"), (2, "2:1"), (1, "1:1"), (0.5, "1:2"), (0.25, "1:4"))}
+
+
+def moved(box, x, y):
+    return box[0] + x, box[1] + y, box[2] + x, box[3] + y
+
+
+def placed(views, reach, space, angle):
+    """The views in line, as the angle of projection has them, so that nothing that belongs to one is in the way of another: where the
+    lower left corner of each goes."""
+    at = {"front": (0.0, 0.0)}
+    front = reach["front"]
+    side = next(n for n in views if n in ("left", "right"))
+    at[side] = front[2] + space - reach[side][0], 0.0
+    if "above" in views:
+        way = 1 if angle == "third" else -1
+        y = front[3] + space - reach["above"][1] if way > 0 else front[1] - space - reach["above"][3]
+        while not apart(moved(reach["above"], 0, y), moved(reach[side], *at[side]), space / 2):
+            y += way * 4
+        at["above"] = 0.0, y
+    return at
+
+
+def attempt(part, look, words, paper, scale, name):
+    """The sheet on this paper in this scale, or none when it has no room."""
+    s, (times, scale) = Paper(*paper, look), scale
+    k = times * (pen.MM if part.unit == "mm" else pen.INCH)
+    luck = Luck(f"{words}/sheet")
+    names = [{"side": "right" if look["angle"] == "third" else "left"}.get(v, v) for v in part.views]
+    asked = {n: [one for one in part.sizes if one.view == v] for n, v in zip(names, part.views)}
+    scratch = Paper(*paper, look)
+    views, reach = {}, {}
+    for n in names:
+        views[n] = View(scratch, part, n, asked[n], k)
+        scratch.measure()
+        views[n].draw()
+        reach[n] = scratch.reach
+    at = placed(names, reach, look["space"], look["angle"])
+    whole = around(*(moved(reach[n], *at[n]) for n in names))
+    title = Title(look, fields(part, look, scale, luck), s.width)
+    some = [luck.pick(NOTES[i::2]) for i in range(int(luck.between(0, 2.99)))]
+    lines = 12 * (len(some) + 1) + 6 if some else 0
+    low = MARGIN + (title.high + lines if title.form == "strip" else max(title.high, lines)) + 10
+    room = s.width - 2 * MARGIN - 16 - (whole[2] - whole[0]), s.height - MARGIN - 8 - low - (whole[3] - whole[1])
+    if min(room) < 0:
+        return None
+    x, y = MARGIN + 8 + room[0] * luck.between(0.1, 0.6) - whole[0], low + room[1] * luck.between(0.3, 0.7) - whole[1]
+    frame(s, look)
+    title.draw(s, s.width - MARGIN, MARGIN)
+    if some:
+        notes(s, some, MARGIN + 10, MARGIN + 8 + (title.high if title.form == "strip" else 0))
+    for n in names:
+        views[n].s, views[n].x, views[n].y = s, at[n][0] + x, at[n][1] + y
+        views[n].draw()
+    taken = [moved(reach[n], at[n][0] + x, at[n][1] + y) for n in names]
+    taken.append((MARGIN, MARGIN, s.width - MARGIN, low - 10) if title.form == "strip" else title.box)
+    if some:
+        taken.append((MARGIN, MARGIN, MARGIN + 180, MARGIN + 8 + lines))
+    if not beside(s, part, look["asides"], taken, (MARGIN + 8, MARGIN + 8, s.width - MARGIN - 8, s.height - MARGIN - 8), words, luck):
+        return None
+    s.labels = {"format": FORMAT, "made": name, "page": {"width": s.width, "height": s.height, "unit": "point", "from": "top left"},
+                "unit": part.unit, "projection": look["angle"], "scale": scale, "points_per_unit": round(k, 6), **s.labels}
+    return s
+
+
+def sheet(part, style, seed=0):
+    """(the sheet, the truth of its part)"""
+    words = f"{part}/{style}/{seed}"
+    look, made = looks(style, Luck(words)), PARTS[part]()
+    for paper in PAPERS[made.unit]:
+        for scale in SCALES[made.unit]:
+            if scale[0] < 1 and paper == PAPERS[made.unit][0]:
+                continue  # larger paper before a smaller scale
+            if s := attempt(made, look, words, paper, scale, {"part": part, "style": style, "seed": seed}):
+                return s, made.truth()
+    raise ValueError(f"{words}: no paper has room for it")
+
+
+def in_lines(value, deep=2, pad=""):
+    """JSON with one line for each view, size and thing, so that a person can compare it with the sheet."""
+    if deep and value and isinstance(value, dict):
+        rows = [f"{pad} {json.dumps(k)}: {in_lines(v, deep - 1, pad + ' ')}" for k, v in value.items()]
+        return "{\n" + ",\n".join(rows) + f"\n{pad}}}"
+    if deep and value and isinstance(value, list) and isinstance(value[0], dict):
+        return "[\n" + ",\n".join(f"{pad} {json.dumps(v, ensure_ascii=False)}" for v in value) + f"\n{pad}]"
+    return json.dumps(value, ensure_ascii=False)
+
+
+def write(out, part, style, seed=0):
+    """The three files; gives the path of the PDF."""
+    s, truth = sheet(part, style, seed)
+    out = pathlib.Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{part}-{style}-{seed}.pdf"
+    path.write_bytes(s.pdf())
+    for what, said in (("truth", truth), ("labels", s.labels)):
+        path.with_suffix(f".{what}.json").write_text(in_lines(said) + "\n", encoding="utf-8")
+    return path
+
+
+def main():
+    ask = argparse.ArgumentParser(description="Makes one made-up test sheet, the truth of its part, and the labels of all that is on it.")
+    ask.add_argument("part", nargs="?", choices=PARTS)
+    ask.add_argument("style", nargs="?", choices=STYLES)
+    ask.add_argument("--seed", type=int, default=0, help="another number, another look of the same style")
+    ask.add_argument("--out", default="target/sheets", help="the folder, by default target/sheets")
+    ask.add_argument("--list", action="store_true", help="the parts and the styles")
+    said = ask.parse_args()
+    if said.list:
+        for title, some in (("Parts", {n: p().about for n, p in PARTS.items()}), ("Styles", {n: s["about"] for n, s in STYLES.items()})):
+            print(f"{title}:", *(f"  {n:10} {about}" for n, about in some.items()), sep="\n")
+    elif said.part and said.style:
+        print(write(said.out, said.part, said.style, said.seed))
+    else:
+        ask.error("name a part and a style, or --list")
+
+
+if __name__ == "__main__":
+    main()

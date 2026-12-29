@@ -1,0 +1,91 @@
+"""Does the judge of the made-up sheets (#266) see a wrong part? python3 tests/sheets/test_judge.py
+
+Each part is handed to it as SolidCraft would measure it: as it is, set down another way, as its mirror image, and with one thing
+wrong. Original code, no packages.
+"""
+
+import copy
+import pathlib
+import sys
+import unittest
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from judge import against, is_the_part, state, turns  # noqa: E402
+from parts import PARTS  # noqa: E402
+
+
+def measured(truth, turn=lambda p: list(p)):
+    """What inspect.measure and inspect.holes say about this part when it is turned so. A counterbore is a field of its hole."""
+    ends = [turn((0, 0, 0)), turn(truth["box_mm"])]
+    body = {"volume_mm3": truth["volume_mm3"], "center_of_mass": turn(truth["center_of_mass_mm"]),
+            "bbox": {"min": [min(n) for n in zip(*ends)], "max": [max(n) for n in zip(*ends)]}}
+    holes = []
+    for h in truth["holes_mm"]:
+        a, b = turn(h["from"]), turn(h["to"])
+        long = sum((y - x) ** 2 for x, y in zip(a, b)) ** 0.5
+        holes.append({"center": b, "axis": [(x - y) / long for x, y in zip(a, b)], "diameter": h["diameter"]})
+    return {"bodies": [body]}, {"holes": holes}
+
+
+def mirrored(p):
+    return [p[0], -p[1], p[2]]
+
+
+class Judge(unittest.TestCase):
+    def test_right(self):
+        ways = list(turns())
+        self.assertEqual(len(ways), 24)
+        for name, part in PARTS.items():
+            truth = part().truth()
+            for turn in ways:
+                self.assertTrue(is_the_part(*measured(truth, turn), truth), name)
+
+    def test_mirror(self):
+        """Only a part that is its own mirror image may pass."""
+        for name, part in PARTS.items():
+            truth = part().truth()
+            self.assertEqual(is_the_part(*measured(truth, mirrored), truth), name not in ("bracket", "block"), name)
+
+    def test_one_thing_wrong(self):
+        truth = PARTS["plate"]().truth()
+        for change in (lambda b, h: b["bodies"][0].update(volume_mm3=truth["volume_mm3"] * 1.0001),
+                       lambda b, h: b["bodies"].append(b["bodies"][0]),
+                       lambda b, h: h["holes"].pop(),
+                       lambda b, h: h["holes"][0].update(diameter=7.2),
+                       lambda b, h: h["holes"][0]["center"].__setitem__(0, 20),
+                       lambda b, h: h["holes"][0].update(axis=[1, 0, 0])):
+            body, holes = copy.deepcopy(measured(truth))
+            change(body, holes)
+            self.assertFalse(is_the_part(body, holes, truth))
+
+    def test_a_counterbore_in_its_hole(self):
+        truth = PARTS["block"]().truth()
+        body, holes = measured(truth)
+        wide = holes["holes"].pop()
+        holes["holes"][0].update(center=wide["center"], counterbore={"diameter": wide["diameter"], "depth": 9.525})
+        self.assertTrue(is_the_part(body, holes, truth))
+        holes["holes"][0]["counterbore"]["diameter"] += 0.1
+        self.assertFalse(is_the_part(body, holes, truth))
+
+    def test_states(self):
+        truth = PARTS["bracket"]().truth()
+        good, bad = measured(truth), measured(truth, mirrored)
+        self.assertEqual([state(*good, truth, 0), state(*good, truth, 2)], ["right", "marked"])
+        self.assertEqual([state(*bad, truth, 0), state(*bad, truth, 1)], ["wrong", "wrong, marked"])
+        self.assertEqual(state(*good, truth, 0, errors=["a feature failed"]), "wrong")
+        self.assertEqual(state({"bodies": []}, {"holes": []}, truth, 0), "question")
+
+    def test_the_list(self):
+        def said(now, listed=None):
+            return against({"a": {"is": listed, "why": "x"}} if listed else {}, {"a": (now, "")})
+        self.assertEqual([said("right"), said("question", "question")], [[], []])
+        self.assertIn("worse", said("question")[0])
+        self.assertIn("better", said("right", "question")[0])
+        self.assertIn("WRONG", said("wrong")[0])
+        self.assertEqual(len(said("wrong", "wrong")), 2, "an unmarked wrong part is never known")
+        self.assertTrue(against({"b": {"is": "question"}}, {}))
+
+
+if __name__ == "__main__":
+    unittest.main()

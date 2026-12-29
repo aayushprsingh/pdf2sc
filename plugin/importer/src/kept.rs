@@ -21,6 +21,15 @@ pub struct Kept {
     pub unit_doubt: bool,
     /// The person chose another unit than the drawing says, and that is not why there is no part.
     pub other_unit: bool,
+    /// Of a file in which a view was set in line: all views as they are drawn, with the numbers to choose them by.
+    pub drawn: Option<String>,
+}
+
+/// The page reads the drawing again, not the file.
+pub fn of_a_file(next: Next) -> String {
+    next.said()
+        .replace("open this PDF again", "open this file again")
+        .replace("open this PDF on", "open your drawing on")
 }
 
 fn many(n: usize, one: &str) -> String {
@@ -75,11 +84,7 @@ impl Kept {
             Next::There(what) if what.contains("which views to use") => {
                 "open this file again, and type which views to use.".into()
             }
-            // The page reads the drawing again, not the file.
-            next => next
-                .said()
-                .replace("open this PDF again", "open this file again")
-                .replace("open this PDF on", "open your drawing on"),
+            next => of_a_file(next),
         };
         format!("{} Next: {next}", self.how_of_a_file())
     }

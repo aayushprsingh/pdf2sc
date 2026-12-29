@@ -2,6 +2,8 @@
 
 Each drawing in this repository has a row here. No row, no drawing.
 
+Untidy made-up sheets, each with its known part, are made by one command and not kept here: [sheets/README.md](sheets/README.md).
+
 | File | What it shows | Source, figure and page | Licence |
 |---|---|---|---|
 | [../docs/page.png](../docs/page.png) | the web page with its example, a mounting plate in two views | made up, drawn by [web/example.py](../web/example.py); no real part | Apache-2.0, as this repository |

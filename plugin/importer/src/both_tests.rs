@@ -8,7 +8,7 @@ use pdf2sc_reader::sizes::Unit;
 use serde_json::Value;
 
 #[path = "../../../reader/tests/common/mod.rs"]
-mod common;
+pub mod common;
 
 /// Lengths below each other, each with one number above the other one.
 fn sheet(sizes: &[[&str; 2]]) -> Vec<u8> {

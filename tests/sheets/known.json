@@ -1,0 +1,17 @@
+{
+ "block/tidy": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688? It asks which of two lines a size belongs to, at four sizes"},
+ "block/marks": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688? It asks which of two lines a size belongs to, at four sizes"},
+ "block/pictures": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688?"},
+ "block/colour": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688?"},
+ "bracket/pictures": {"is": "marked", "why": "It asks what sign stands before 16 and before 14. There is none: both are lengths"},
+ "bracket/colour": {"is": "marked", "why": "It asks which of two lines a size belongs to, at 60 and at 14"},
+ "washer/no-unit": {"is": "marked", "why": "No word names the unit. It was taken from other signs, and the report asks to check it"},
+ "bushing/no-unit": {"is": "marked", "why": "No word names the unit. It was taken from other signs, and the report asks to check it"},
+ "plate/no-unit": {"is": "marked", "why": "No word names the unit. It was taken from other signs, and the report asks to check it"},
+ "bracket/no-unit": {"is": "marked", "why": "No word names the unit. It was taken from other signs, and the report asks to check it. It asks which of two lines a size belongs to, at 60 and at 14"},
+ "block/no-unit": {"is": "marked", "why": "No word names the unit. It was taken from other signs, and the report asks to check it. It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688?"},
+ "pin/no-unit": {"is": "question", "why": "No part: some sizes were not found, but its lines show them. All sizes stand on the sheet"},
+ "plate/angle": {"is": "question", "why": "First angle, and nothing says so. No part: it could be a flat plate, but the drawing does not say so"},
+ "bracket/angle": {"is": "question", "why": "First angle by its symbol. No part: one length stands at no view of the part"},
+ "block/angle": {"is": "question", "why": "First angle, and nothing says so. No part: it does not say if it is first or third angle projection"}
+}

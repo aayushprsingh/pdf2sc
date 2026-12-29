@@ -6,10 +6,12 @@ use crate::answers::{Answers, answered};
 use crate::ask::Question;
 use crate::compare::Host;
 use crate::design::{More, design};
+use crate::kept::Kept;
 use crate::report::{Report, Said};
-use crate::sizes::Read;
+use crate::sizes::{Read, out_of_line};
 use crate::without::Without;
 use crate::{Opened, built};
+use pdf2sc_plugin::build::in_line::{numbered, set_in_line};
 use pdf2sc_plugin::build::views;
 use pdf2sc_plugin::file::{self, Refused};
 use serde_json::Value;
@@ -17,14 +19,18 @@ use serde_json::Value;
 /// One more than such a file may have: no more of it is read, and it is refused.
 pub const MOST_BYTES: u64 = file::MAX_BYTES as u64 + 1;
 
-/// The file, with the views that the person chose, and what the person doubted on the page.
-fn read(bytes: &[u8], options: &Value) -> Result<Read, String> {
+/// The file, with the views that the person chose, and what the person doubted on the page. Also all views with their numbers, when
+/// one was set in line: only the person can say that it is of another part.
+fn read(bytes: &[u8], options: &Value) -> Result<(Read, Option<String>), String> {
     let mut file = file::read(bytes).map_err(|why| {
         let (Refused::Broken(why) | Refused::NotForUs(why)) = why;
         why
     })?;
     let text = options.get("views").and_then(Value::as_str);
     file.picked = views::typed(text.unwrap_or_default())?;
+    let drawn = numbered(&file);
+    let moved = set_in_line(&mut file);
+    let drawn = drawn.filter(|_| !moved.is_empty());
     let doubtful = file
         .dimensions
         .iter()
@@ -35,13 +41,17 @@ fn read(bytes: &[u8], options: &Value) -> Result<Read, String> {
         "It was marked so on the web page.",
     );
     let doubts = doubtful.map(|(i, _)| (i, vec![ask.clone()])).collect();
-    Ok(Read {
+    let read = Read {
         file,
         doubts,
         unused: Vec::new(),
         unit: None,
-        about: Vec::new(),
-    })
+        about: (!moved.is_empty())
+            .then(|| out_of_line(&moved))
+            .into_iter()
+            .collect(),
+    };
+    Ok((read, drawn))
 }
 
 /// `options`: as the form has them. An error is a sentence for the person.
@@ -49,7 +59,7 @@ pub fn open(bytes: &[u8], options: &str, host: &mut dyn Host) -> Result<Opened, 
     let options: Value = serde_json::from_str(options).unwrap_or_default();
     let mut report = Report::of_a_file();
     let mut more = More::default();
-    let sizes = read(bytes, &options)?;
+    let (sizes, _) = read(bytes, &options)?;
     let said = Said::new(&sizes);
     let whole = |more: &More| design(None, None, more).to_string();
     let answers = Answers::new(&options);
@@ -68,13 +78,10 @@ pub fn open(bytes: &[u8], options: &str, host: &mut dyn Host) -> Result<Opened, 
         }
         Err(why) => {
             // The person confirmed these sizes, and can draw with them.
-            let again = read(bytes, &options)?;
+            let (again, drawn) = read(bytes, &options)?;
             let name = again.file.drawing.file_name.clone();
-            report.no_part(
-                &why,
-                Some(&said),
-                more.without(Without::new(again), name.as_deref()),
-            );
+            let kept = more.without(Without::new(again), name.as_deref());
+            report.no_part(&why, Some(&said), Kept { drawn, ..kept });
         }
     }
     Ok(Opened {
