@@ -49,7 +49,7 @@ pub fn steps(long: f64) -> Vec<f64> {
 }
 
 impl Lines {
-    fn has(&self, p: P) -> bool {
+    pub fn has(&self, p: P) -> bool {
         self.lines.iter().any(|l| beside(p, l) < NEAR)
             || self
                 .arcs

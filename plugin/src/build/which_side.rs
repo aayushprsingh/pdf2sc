@@ -9,9 +9,9 @@ use super::sheet::Shown;
 use super::sides::{place_on, runs, toward};
 
 /// Points: how far apart two places of one edge may be drawn in two views.
-const SAME: f64 = 0.3;
+pub const SAME: f64 = 0.3;
 /// Points: two places that are as near to the eye.
-const DEEP: f64 = 1.0;
+pub const DEEP: f64 = 1.0;
 
 /// The full lines that run from end to end of a view, not along its sides: across which way of the paper, and where.
 fn edges(shown: &Shown) -> Vec<(usize, f64)> {
@@ -31,7 +31,7 @@ fn edges(shown: &Shown) -> Vec<(usize, f64)> {
 }
 
 /// How near to the eye this line comes within `SAME` of a place. Its points: that place, and how near they are.
-fn nearest((a, b): &Line, at: f64) -> Option<f64> {
+pub fn nearest((a, b): &Line, at: f64) -> Option<f64> {
     let (low, high) = (a[0].min(b[0]), a[0].max(b[0]));
     let (from, to) = (low.max(at - SAME), high.min(at + SAME));
     if from > to {

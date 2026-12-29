@@ -11,7 +11,6 @@
  "bracket/no-unit": {"is": "marked", "why": "No word names the unit. It was taken from other signs, and the report asks to check it. It asks which of two lines a size belongs to, at 60 and at 14"},
  "block/no-unit": {"is": "marked", "why": "No word names the unit. It was taken from other signs, and the report asks to check it. It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688?"},
  "pin/no-unit": {"is": "marked", "why": "No word names the unit. It was taken from other signs, and the report asks to check it. The diameter 16 was not found as a size of its own, though it stands on the sheet: it is measured from the lines. It asks at 10 if 16 changes it, and which of two lines it belongs to"},
- "plate/angle": {"is": "marked", "why": "First angle, and nothing says so. It is built as one flat plate, and the report asks if .375, at the view of its edge, is how thick it is"},
  "bracket/angle": {"is": "question", "why": "First angle by its symbol. No part: one length stands at no view of the part"},
  "block/angle": {"is": "marked", "why": "It asks at the counterbored hole, whose leader ends at the larger circle: which of two circles does .406 mean, and does \"THRU\" belong to .688? It asks which of two lines a size belongs to, at four sizes"},
  "bracket/hand": {"is": "marked", "why": "It asks which of two lines a size belongs to, at 60, at 14 and at 8"},

@@ -84,6 +84,7 @@ mod side_walls;
 pub mod sides;
 pub mod speaks;
 pub mod steps;
+mod straight;
 pub mod strokes;
 mod sure_scale;
 pub mod thread_depth;

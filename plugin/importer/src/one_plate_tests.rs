@@ -23,7 +23,7 @@ pub fn volume(thick: f64) -> f64 {
 }
 
 /// The sheet with all sizes confirmed, after this change to its JSON.
-fn changed(d: &Drawing, change: impl FnOnce(&mut Value)) -> Vec<u8> {
+pub fn changed(d: &Drawing, change: impl FnOnce(&mut Value)) -> Vec<u8> {
     let mut file = d.file();
     for size in file["dimensions"].as_array_mut().expect("sizes") {
         size["confirmed"] = json!(true);
@@ -36,7 +36,7 @@ fn opened(options: Value) -> (Value, String, Vec<String>, Option<f64>) {
     opened_from(&sheet(), options)
 }
 
-fn opened_from(bytes: &[u8], options: Value) -> (Value, String, Vec<String>, Option<f64>) {
+pub fn opened_from(bytes: &[u8], options: Value) -> (Value, String, Vec<String>, Option<f64>) {
     let read = crate::sizes::Read {
         file: pdf2sc_plugin::file::read(bytes).expect("a file"),
         doubts: Default::default(),
