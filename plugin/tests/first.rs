@@ -48,11 +48,9 @@ fn how_the_views_stand_comes_before_a_plate_that_loses_a_step() {
     let (rule, its) = asked(&mut file, &ALL);
     assert_eq!(rule, "the sheet does not name its projection");
     assert!(matches!(its, First::Reason));
-    // Where all other views show only its edge, a yes loses nothing.
+    // An angle bar is the same part in both projections: nothing is asked.
     let mut file = seen(&angle(true, &[6.0], &[34.0]), false);
-    let (rule, its) = asked(&mut file, &ALL);
-    assert_eq!(rule, "the sheet does not name its projection");
-    assert!(matches!(its, First::Plate(plate) if plate.edges_only));
+    assert!(take_all(&mut file, true).1.is_none());
 }
 
 #[test]

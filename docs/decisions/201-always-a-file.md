@@ -33,6 +33,7 @@ A view that is not sure is called "?? check this: size of view 3". That is so fo
 ## Turned parts as strangers draw them
 
 - **Which end a view shows,** on a sheet that does not name its projection. The solid is the same either way, as far as the side view shows it: on a sheet without hidden lines, a recess in one end that is as wide as a step is not seen, and the result then only says "Assumed: nothing is hidden". When both ways give the same steps, and the circles of each end view are exactly those that are seen from that end, the part is built and nothing is asked (`plugin/src/build/which_end.rs`). When the circles fit no end, it stays a question.
+- **A part that is one outline drawn out straight,** with nothing but cuts that go right through, such as a standing pin, a plate with holes or an angle bar ([#188](https://github.com/mkinney/pdf2sc/issues/188)). It is its own mirror image, so both projections make the same part, and nothing is asked. Only which way it lies in the design can be another: it is taken as in third angle when both make it so. A floor, a step or anything else that one side alone has stays a question.
 - **A diameter beside the end view,** with a straight dimension line above, below or beside it, counts for the circle that is as wide there.
 - **A bore that only the end view shows,** on a sheet without any hidden line, goes through: the next part.
 
