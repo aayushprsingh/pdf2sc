@@ -9,7 +9,8 @@ A generator, [tests/sheets](../../tests/sheets/README.md), makes a test sheet fr
 - **The views follow from the solid.** A part is a few bodies that are added and cut away. Which edges a view shows, and which of them are dashed, is computed from these bodies, and so are the volume, the middle of mass and the holes. So a sheet cannot show another part than its truth.
 - **A sheet is made when it is needed,** not kept: the same part, style and seed give the same bytes.
 - **The format of the labels** is `pdf2sc made-up sheet, 1`, described in the [README](../../tests/sheets/README.md). Something that reads it can depend on it; a change of what a field means gets the next number.
-- **Python without packages,** as for the other test drawings, and their pen, [pen.py](../../tests/drawings/pen.py). No new library. The letters are Helvetica, which each PDF program has by itself; its widths are Adobe's public metrics.
+- **Python without packages,** as for the other test drawings, and their pen, [pen.py](../../tests/drawings/pen.py). No new library. The letters are Helvetica, which each PDF program has by itself, where the style asks for nothing else; its widths are Adobe's public metrics.
+- **Letters of our own.** Where a style needs other letters, they come from one alphabet that was thought out for it as strokes of a pen, [letters.py](../../tests/sheets/letters.py). It is drawn as lines, or made into a small TrueType font inside of the PDF, [font.py](../../tests/sheets/font.py), after the public OpenType specification. So no font of others is needed, and no licence.
 - **Clean room.** Nothing is traced, copied or resized. A trouble of a private sheet is taken over in words only. No part, size, text, logo or layout comes from one.
 
 - **The judge compares the part, not the reading:** volume, box, middle of mass and each hole, in any of the 24 ways that a part can stand. The mirror image is a wrong part, because a misread projection makes just that.

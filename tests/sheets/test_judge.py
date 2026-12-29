@@ -71,10 +71,15 @@ class Judge(unittest.TestCase):
     def test_states(self):
         truth = PARTS["bracket"]().truth()
         good, bad = measured(truth), measured(truth, mirrored)
-        self.assertEqual([state(*good, truth, 0), state(*good, truth, 2)], ["right", "marked"])
-        self.assertEqual([state(*bad, truth, 0), state(*bad, truth, 1)], ["wrong", "wrong, marked"])
-        self.assertEqual(state(*good, truth, 0, errors=["a feature failed"]), "wrong")
-        self.assertEqual(state({"bodies": []}, {"holes": []}, truth, 0), "question")
+        self.assertEqual([state(*good, truth, []), state(*good, truth, ["a"])], ["right", "marked"])
+        self.assertEqual([state(*bad, truth, []), state(*bad, truth, ["a"])], ["wrong", "wrong, marked"])
+        self.assertEqual(state(*good, truth, [], errors=["a feature failed"]), "wrong")
+        self.assertEqual(state({"bodies": []}, {"holes": []}, truth, []), "question")
+
+    def test_a_guessed_unit(self):
+        """A sheet that names no unit is only right with a mark at the unit, whatever else is marked."""
+        truth = PARTS["block"]().truth()
+        self.assertEqual([state(*measured(truth), truth, marks, names_unit=False) for marks in ([], ["total_width"], ["drawing_unit"])], ["wrong", "wrong", "marked"])
 
     def test_the_list(self):
         def said(now, listed=None):
@@ -85,6 +90,13 @@ class Judge(unittest.TestCase):
         self.assertIn("WRONG", said("wrong")[0])
         self.assertEqual(len(said("wrong", "wrong")), 2, "an unmarked wrong part is never known")
         self.assertTrue(against({"b": {"is": "question"}}, {}))
+
+    def test_a_row_for_a_whole_style(self):
+        """Each part is held to it by itself, and a row of its own goes before it."""
+        known = {"*/s": {"is": "question"}, "b/s": {"is": "marked"}}
+        self.assertEqual(against(known, {"a/s": ("question", ""), "b/s": ("marked", "")}), [])
+        self.assertIn("better", against(known, {"a/s": ("right", ""), "b/s": ("marked", "")})[0])
+        self.assertIn("no sheet", against(known, {"a/t": ("right", "")})[0])
 
 
 if __name__ == "__main__":
