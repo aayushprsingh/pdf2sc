@@ -64,8 +64,8 @@ def bar():
     return s, 20 * (80 * 10 + 30 * 10), (80, 20, 40)
 
 
-def block(deep=f" {DEEP}12"):
-    """A block with a step, and a hole that ends in it. `deep`: what stands behind its diameter."""
+def block(deep=f" {DEEP}12", hole=f"{DIA}10", drill=10):
+    """A block with a step, and a hole that ends in it. `deep`: what stands behind its diameter; `drill`: how wide it is on the part."""
     s = sheet("STEPPED BLOCK").view(*FRONT)
     s.edge([(0, 0), (90, 0), (90, 30), (50, 30), (50, 18), (0, 18)], close=True)
     dashed(s, ((65, 30), (65, 18)), ((75, 30), (75, 18)), ((65, 18), (75, 18)))
@@ -81,10 +81,15 @@ def block(deep=f" {DEEP}12"):
     box(s, 90, 40)
     s.edge([(50, 0), (50, 40)])
     s.hole(70, 20, 10)
-    s.leader(70, 20, 5, 40, 40, f"{DIA}10{deep}", 10, drop=60)
+    s.leader(70, 20, 5, 40, 40, f"{hole}{deep}", drill, drop=60)
     s.across((70, 40), (90, 40), 34, "20", 20)
     s.across((0, 0), (0, 20), 34, "20", 20)
-    return s, 40 * (90 * 18 + 40 * 12) - rod(10, 12), (90, 40, 30)
+    return s, 40 * (90 * 18 + 40 * 12) - rod(drill, 12), (90, 40, 30)
+
+
+def tapped_block():
+    """The same with a thread that says how deep it is. Its drill is the one of plugin/src/build/thread_table.rs."""
+    return block(" 12 DEEP", "7/16-14 UNC", 0.368 * 25.4)
 
 
 def pin():
@@ -276,7 +281,7 @@ def with_an_unclear_size():
         yield words, s.pdf()
 
 
-SHEETS = {f.__name__: f for f in (plate, bar, block, pin, bush, cover)}
+SHEETS = {f.__name__: f for f in (plate, bar, block, tapped_block, pin, bush, cover)}
 
 
 def one_view(deep):

@@ -318,7 +318,7 @@ fn a_drill_in_the_note_is_no_assumption_and_an_unknown_thread_is_one_question() 
     assert!(!text.contains("Assumed"), "{text}");
     for (note, words) in [
         ("M6x0.5 THRU", "not in the table of tap drills (\"M6x0.5\""),
-        ("M6 x 12 DEEP", "not said to go through"),
+        ("M6 THRU 12 DEEP", "a thread with a depth that is not clear"),
         ("M6 HELICOIL THRU", "\"HELICOIL\""),
     ] {
         let text = told(&threaded(note));
@@ -343,7 +343,7 @@ fn the_shop_sheet_is_a_part_with_all_that_was_taken_for_granted() {
         "the wide end of a counterbore",
         "Assumed: ",
         "because TYP stands beside it",
-        ".0890 in is the usual one for 75 % of the thread, from two public tables",
+        ".0890 in is the usual one for about 75 % of the thread, from public tables",
         "Not built: ",
         "which the drawing has for reference only",
         "17 lines of the sheet (its frame",

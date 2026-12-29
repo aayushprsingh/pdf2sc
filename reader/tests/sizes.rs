@@ -6,7 +6,7 @@ mod common;
 use common::drawn::{arm, leader, length, one, others_are_sure, read, round, sizes_of, two};
 use common::{text, with};
 use pdf2sc_reader::Refusal;
-use pdf2sc_reader::sizes::{Doubt, Kind, Sizes, State, Unit};
+use pdf2sc_reader::sizes::{About, Doubt, Kind, Sizes, State, Unit};
 
 #[test]
 fn plain_lengths_are_sure_and_give_the_scale() {
@@ -337,5 +337,15 @@ fn what_cannot_be_read_at_a_hole_stays_as_it_stands() {
         let hole = one(&all, &said.replace("\\330", "Ø"));
         assert_eq!((hole.kind, hole.value), (Kind::Diameter, None));
         assert!(hole.others.is_empty() && !hole.sure(), "{hole:?}");
+    }
+}
+
+/// The builder takes the depth from the text of the note (#74).
+#[test]
+fn an_inch_thread_with_its_depth_is_one_note() {
+    for said in ["#4-40 UNC-2B .50 DEEP", "1/4-20 UNC .50 DEEP, DRILL THRU"] {
+        let all = read(&leader(said, 100.0, 200.0, 12.0));
+        let notes: Vec<_> = all.notes.iter().map(|n| (n.about, &n.text[..])).collect();
+        assert_eq!(notes, [(About::Thread, said)]);
     }
 }

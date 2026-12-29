@@ -262,14 +262,14 @@ pub enum About {
     Other,
 }
 
-#[derive(Deserialize, PartialEq, Eq)]
+#[derive(Deserialize, Clone, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum Who {
     Person,
     Reader,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct ReadBy {
     pub who: Who,
@@ -326,9 +326,10 @@ pub struct Dimension {
     #[serde(deserialize_with = "given")]
     pub corrected_from: Option<First>,
     pub confirmed: bool,
-    /// This hole is drawn in the middle, and was put there (assume.rs). No text says it. Never in a file.
-    #[serde(skip)]
+    #[serde(skip)] // Never in a file: drawn in the middle, and put there (assume.rs).
     pub in_the_middle: bool,
+    #[serde(skip)] // Nor this: the depth in the text of a note about a thread (thread_depth.rs).
+    pub of_thread: bool,
 }
 
 /// Why a file is not taken.
@@ -385,7 +386,7 @@ pub fn read(bytes: &[u8]) -> Result<File, Refused> {
             short(detail, 160)
         ))
     };
-    let file: File = serde_json::from_slice(bytes).map_err(|e| changed(&e.to_string()))?;
+    let mut file: File = serde_json::from_slice(bytes).map_err(|e| changed(&e.to_string()))?;
     rules::check(&file).map_err(|e| changed(&e))?;
     if file.dimensions.len() > crate::MAX_ROWS {
         return Err(Refused::NotForUs(format!(
@@ -394,5 +395,6 @@ pub fn read(bytes: &[u8]) -> Result<File, Refused> {
             crate::MAX_ROWS
         )));
     }
+    crate::build::thread_depth::own_sizes(&mut file);
     Ok(file)
 }

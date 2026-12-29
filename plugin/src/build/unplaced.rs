@@ -8,7 +8,8 @@ use super::given::{Note, Sizes};
 use super::look_thread::{EITHER, shown_as, with_size};
 use super::no_drill::{measured_drill, without_drill};
 use super::page::{Arc, P, View, circle, dist, near};
-use super::threads::{Tap, Thread};
+use super::thread_depth::{deep_told, fits_in};
+use super::threads::{Tap, Thread, drill_told};
 use super::{Given, Res, stop};
 use crate::file::Kind;
 
@@ -160,22 +161,10 @@ pub fn tapped(note: &Note, tap: &Tap) -> Given {
         through: tap.through,
         count: note.count,
         typical: tap.typical,
+        depth: note.depth.clone(),
         tap: Some(tap.clone()),
         ..Given::new(note.size, Kind::Diameter)
     }
-}
-
-/// What is said about a drill that the drawing does not name.
-pub fn drill_told(tap: &Tap, hole: &Given) -> Option<String> {
-    tap.assumed.then(|| {
-        format!(
-            "the drill of the thread {}, {}: the drawing does not say it, and {} {} is the usual one for 75 % of the thread, from two public tables",
-            tap.name,
-            hole.name(),
-            tap.text,
-            tap.unit.sign()
-        )
-    })
 }
 
 /// The question about a thread whose hole is drawn with a gap, or in pieces that do not go on from one to the next: no size on
@@ -253,13 +242,18 @@ pub fn placed(views: &[View], sizes: &Sizes, scale: Option<f64>) -> Res<(Vec<Giv
     for note in &sizes.threads {
         in_pieces(views, &open, note, &out, scale)?;
         if let Thread::NoDrill(tap) = &note.thread
-            && let Some(text) = measured_drill(views, note, tap, &mut out)
+            && let Some(text) = measured_drill(views, note, tap, &mut out)?
         {
-            told.push(text);
+            told.extend(text);
             continue;
         }
         // A thread at holes that have their size, or on a part without holes, stays a note.
         if !open.iter().any(|o| o.whole) {
+            if let Thread::Hole(tap) = &note.thread
+                && let Some(s) = with_size(&out, note, tap)
+            {
+                fits_in(note, s)?;
+            }
             continue;
         }
         let name = format!("{{{}}}", note.size);
@@ -279,10 +273,11 @@ pub fn placed(views: &[View], sizes: &Sizes, scale: Option<f64>) -> Res<(Vec<Giv
             return Err(stop("a size that nobody has confirmed", &name));
         }
         let mut hole = tapped(note, tap);
-        hole.noted = sizes.noted;
+        hole.noted = sizes.noted && hole.depth.is_none();
         let found = fitting(&open, &wanted(note, tap), scale);
         if let Some(s) = with_size(&out, note, tap) {
             if found.is_empty() {
+                fits_in(note, s)?;
                 continue; // The note is the one of that hole.
             }
             return Err(stop(EITHER, &format!("{name}, {}", s.name())));
@@ -302,6 +297,7 @@ pub fn placed(views: &[View], sizes: &Sizes, scale: Option<f64>) -> Res<(Vec<Giv
             told.push(by_typ(&hole.name(), hole.count as usize));
         }
         told.extend(drill_told(tap, &hole));
+        told.extend(deep_told(note, &hole));
         out.push(hole);
     }
     Ok((out, told))

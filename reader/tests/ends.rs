@@ -1,4 +1,5 @@
-//! Dimension lines with other ends than a filled arrow (#201): a head drawn as an outline, a V beyond the end of the line, a dot.
+//! Dimension lines with other ends than a filled arrow (#201): a head drawn as an outline, a V beyond the end of the line, a dot,
+//! and half of a filled head on one side of its line (#188).
 //! What only looks like one is none. Original code.
 
 mod common;
@@ -35,6 +36,21 @@ fn dot(x: f64, y: f64, _: f64) -> (String, f64) {
     (round(x, y, 1.2).replace("c S\n", "c f\n"), 0.0)
 }
 
+/// Half of a head: from its foot on the line the back goes out to a corner that stands `back` points behind the tip.
+fn half(x: f64, y: f64, way: f64, back: f64) -> (String, f64) {
+    let (foot, corner) = (x - way * 4.7, x - way * back);
+    let path = format!("{x} {y} m {corner} {} l {foot} {y} l h f\n", y + 1.4 * way);
+    (path, 4.7)
+}
+
+fn slanted_half(x: f64, y: f64, way: f64) -> (String, f64) {
+    half(x, y, way, 7.0)
+}
+
+fn square_half(x: f64, y: f64, way: f64) -> (String, f64) {
+    half(x, y, way, 4.7)
+}
+
 /// `cut`: what the ends touch is drawn too.
 fn length(number: &str, [x, y, long]: [f64; 3], end: End, cut: bool) -> String {
     let (left, a) = end(x, y, -1.0);
@@ -48,11 +64,13 @@ fn length(number: &str, [x, y, long]: [f64; 3], end: End, cut: bool) -> String {
     out + &text(number, x + long / 2.0 - 5.0, y + 3.0)
 }
 
-const ENDS: [(&str, End); 4] = [
+const ENDS: [(&str, End); 6] = [
     ("an outline", head),
     ("a small outline", small_head),
     ("a V beyond the end", beyond),
     ("a dot", dot),
+    ("a slanted half head", slanted_half),
+    ("a square half head", square_half),
 ];
 
 fn is_at_a_line(all: &Sizes, number: &str) -> bool {
@@ -110,7 +128,54 @@ fn a_triangle_that_stands_on_a_line_is_no_end() {
     assert!(!is_at_a_line(&all, "70"), "{all:#?}");
 }
 
-/// A hole that is painted black is no dot, however a line ends in its middle.
+/// A leader with half a head points at its round, and the arrows of a narrow place stand outside of it.
+#[test]
+fn a_half_head_points_at_a_round_and_at_a_narrow_place() {
+    let (head, back) = slanted_half(330.0, 200.0, -1.0);
+    let leader = format!("{} 200 m 370 200 l S\n{head}", 330.0 + back);
+    let mut more = round(300.0, 200.0, 30.0) + &leader + &text("R15", 373.0, 196.5);
+    // 10 wide, with the number behind the line of the right arrow.
+    for (x, way) in [(100.0, 1.0), (120.0, -1.0)] {
+        let (head, back) = slanted_half(x, 150.0, way);
+        let line = format!("{} 150 m {} 150 l S\n", x - way * back, x - way * 20.0);
+        more += &(head + &line + &format!("{x} 120 m {x} 154 l S\n"));
+    }
+    let all = read(&(more + &text("10", 143.0, 146.5)));
+    others_are_sure(&all);
+    let (round, narrow) = (one(&all, "R15"), one(&all, "10"));
+    assert_eq!((round.kind, round.fits), (Kind::Radius, Some(true)));
+    assert_eq!((narrow.kind, narrow.fits), (Kind::Length, Some(true)));
+    assert!(round.sure() && narrow.sure(), "{all:#?}");
+}
+
+/// A filled wedge as long as it is high, such as the sign of a weld, lies on a line too.
+#[test]
+fn a_filled_wedge_on_a_line_is_no_end() {
+    let wedge: End = |x, y, way| {
+        let foot = x - way * 4.7;
+        let path = format!("{x} {y} m {foot} {} l {foot} {y} l h f\n", y + 4.7);
+        (path, 4.7)
+    };
+    let all = read(&length("70", [60.0, 200.0, 140.0], wedge, true));
+    assert!(!is_at_a_line(&all, "70"), "{all:#?}");
+}
+
+/// Pieces of a filled shape lie on lines too: one that is thinner than any head, and one that runs far back past its foot.
+#[test]
+fn a_filled_sliver_on_a_line_is_no_end() {
+    let thin: End = |x, y, way| {
+        let (foot, corner) = (x - way * 4.7, x - way * 6.5);
+        let path = format!("{x} {y} m {corner} {} l {foot} {y} l h f\n", y + 0.45);
+        (path, 4.7)
+    };
+    let swept: End = |x, y, way| half(x, y, way, 10.5);
+    for end in [thin, swept] {
+        let all = read(&length("70", [60.0, 200.0, 140.0], end, true));
+        assert!(!is_at_a_line(&all, "70"), "{all:#?}");
+    }
+}
+
+/// A hole that is painted black is no dot,however a line ends in its middle.
 #[test]
 fn a_large_filled_round_is_no_end() {
     let hole: End = |x, y, _| (round(x, y, 6.0).replace("c S\n", "c f\n"), 0.0);

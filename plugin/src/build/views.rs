@@ -9,7 +9,6 @@ use super::given::{Turn, groups};
 use super::heaps::{Heap, heaps, line_up, numbered};
 use super::one_width;
 use super::page::{Arc, Group, Line, MOST, P, bounds, dist, near, outlines};
-use super::pictures::pictures;
 use super::scale::on_part;
 use super::{Given, Res, Stop, stop};
 use crate::file::{About, Dimension, File, Kind};
@@ -226,7 +225,7 @@ impl Chosen {
         } else if out.by_person {
             out.pick(file, &sizes)?;
         } else {
-            out.no_pictures(file, &sizes);
+            out.no_views(file, &sizes);
         }
         Ok(out)
     }
@@ -304,20 +303,6 @@ impl Chosen {
             let what = "which have no place on the drawing, so that nobody knows whether they are for this part";
             self.told.push(format!("{}, {what}", names(sizes)));
         }
-    }
-
-    /// Leaves out what is sure to be a picture of the part (pictures.rs), and names it.
-    fn no_pictures(&mut self, file: &File, sizes: &[Given]) {
-        let gone = pictures(&self.shapes, sizes);
-        if gone.is_empty() {
-            return;
-        }
-        for i in &gone {
-            let at = place(self.shapes[*i].bounds, self.page);
-            let text = format!("a picture of the part, seen aslant, {at}");
-            self.told.push(on_part(&text, &file.drawing));
-        }
-        self.leave(&gone);
     }
 
     /// All views with their numbers, and which of them line up.

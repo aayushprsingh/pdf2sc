@@ -9,8 +9,9 @@ use super::look_thread::shown_as;
 use super::num::Num;
 use super::page::{Arc, Group, P, TOUCH, View, circle, dist, near};
 use super::round_sizes::ONLY_DASHED;
-use super::threads::Thread;
-use super::unplaced::{drill_told, marks, tapped};
+use super::thread_depth::deep_told;
+use super::threads::{Thread, drill_told};
+use super::unplaced::{marks, tapped};
 use super::unseen::beside_an_end;
 use super::{Given, Res, measured, stop};
 use crate::file::Kind;
@@ -295,6 +296,7 @@ pub fn threads_inside(
         let mut hole = tapped(note, tap);
         hole.points = marks(middle, radius);
         told.extend(drill_told(tap, &hole));
+        told.extend(deep_told(note, &hole));
         sizes.push(hole);
     }
     Ok(())

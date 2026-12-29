@@ -125,4 +125,6 @@ Ten sheets from documents of the US government, and two more as scans only ([#11
 
 The [round trip](../tools/roundtrip/README.md) makes its drawings while it runs, too. Its parts of the [FreeCAD library](https://github.com/FreeCAD/FreeCAD-library) (CC-BY 3.0) are not here, and neither are their drawings: [sources.json](../tools/roundtrip/sources.json) names each of the 1417 with its authors and commit. [library.json](../tools/roundtrip/library.json) names the 100 of the first trial.
 
+**Twelve drawings, nine of other people and three of our own, that have a 3D model of the same part** ([#115](https://github.com/mkinney/pdf2sc/issues/115)) are not here either: [free-sheets.json](../tools/roundtrip/free-sheets.json) has the source, the licence, the sums and the volume of each, and [one command](../tools/roundtrip/README.md#free-drawings-with-their-models) fetches and builds them.
+
 The browser tests make their other drawings while they run ([web/tests/files.mjs](../web/tests/files.mjs)), also the photos that hold a place ([web/tests/photos.mjs](../web/tests/photos.mjs)): the place is invented.

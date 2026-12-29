@@ -15,6 +15,7 @@ more lines than a simple part has | it has more lines than a simple part | yours
 more lines close to each other than the builder can look through | it has too many lines close to each other | yourself
 # Which views are the part.
 views that do not line up with one front view | its views do not line up with each other | there: save its sizes. Then open that file here, and type which views to use
+views that are pictures | its views may be pictures, and only lines are read here | other: save the PDF again with its views as lines, not shaded, and open that one
 two views on the same side | two of its views show the same side | there: save its sizes. Then open that file here, and type which views to use
 a small shape that lines up with no view | it is not clear if a small shape is a view of the part | there: save its sizes. Then open that file here, and type which views to use
 a view that is not on the sheet | a view that was chosen is not on the sheet | there: save its sizes. Then open that file here, and type which views to use
@@ -113,7 +114,7 @@ a depth and a hole that differ in how many times | a depth and its hole have dif
 a thread that is not in the table of tap drills | the drill of one thread was not found | there: write the drill into the note of the thread
 a drill that is not between the core and the outside of its thread | one drill does not fit its thread | there: check the note of the thread
 a thread with more than one number of holes | it is not clear how many holes have one thread | there: say how many places have the size that is named below
-a thread that is not said to go through | it was not found if one thread goes through | there: write THRU into the note of the thread, if it goes through
+a thread with a depth that is not clear | it is not clear how deep the hole of one thread is | there: write one depth for the thread and one for its drill into the note
 a word at a thread that the builder does not know | a word in the note of a thread is not understood | there: check the note of the thread
 a thread that fits no group of equal holes | it is not clear which holes have one thread | there: say how many places have the size that is named below
 a thread that fits a hole with its size and another one that has none | it is not clear which hole has one thread | there: mark the hole without a size

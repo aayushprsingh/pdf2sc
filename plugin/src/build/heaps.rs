@@ -60,7 +60,7 @@ pub fn heaps(group: &Group) -> Vec<Heap> {
 }
 
 impl Heap {
-    fn size(&self) -> f64 {
+    pub fn size(&self) -> f64 {
         let b = self.bounds;
         (b[2] - b[0]).max(b[3] - b[1])
     }

@@ -1,0 +1,48 @@
+{
+ "sources": {
+  "edm": {
+   "by": "https://github.com/mkinney/cam-tools-and-fixtures",
+   "licence": "MIT",
+   "licence_page": "https://github.com/mkinney/cam-tools-and-fixtures/blob/a4a15b71cec47dc97c30c28b3d806f2b20dafb9c/LICENSE",
+   "words": "samples/edm-validation/README.md: \"Free to use.\"",
+   "files": "https://raw.githubusercontent.com/mkinney/cam-tools-and-fixtures/a4a15b71cec47dc97c30c28b3d806f2b20dafb9c/samples/edm-validation/"
+  },
+  "nist": {
+   "by": "https://www.nist.gov/el/systems-integration-division-73400/mbe-pmi-validation-and-conformance-testing/download-free-cad",
+   "licence": "public domain",
+   "licence_page": "https://www.nist.gov/document/nist-d2mi-modelszip",
+   "words": "README.txt in the file: \"the results are not subject to copyright protection and are in the public domain\"",
+   "zip": "https://www.nist.gov/document/nist-d2mi-modelszip",
+   "sha256": "f20e36fb68633129dfedadf209ba4836bb0e42e18f12e7a2c28140ecdfb26cf3",
+   "files": "NIST-D2MI-Models/"
+  },
+  "kbd2600": {
+   "by": "https://github.com/carson-wright/kbd2600",
+   "licence": "CC0-1.0",
+   "licence_page": "https://github.com/carson-wright/kbd2600/blob/2662679affe7799229176da2101d871f09fb34be/LICENSE",
+   "words": "LICENSE: \"CC0 1.0 Universal\"",
+   "files": "https://raw.githubusercontent.com/carson-wright/kbd2600/2662679affe7799229176da2101d871f09fb34be/"
+  },
+  "flyback": {
+   "by": "https://github.com/ChengminLi/AI-PCB-layout",
+   "licence": "CC-BY-4.0",
+   "licence_page": "https://github.com/ChengminLi/AI-PCB-layout/blob/e1b9a64ac9ac306647fa30094932fb792d17e373/LICENSE",
+   "words": "README.md: \"This work is licensed under the Creative Commons Attribution 4.0 International License\"",
+   "files": "https://raw.githubusercontent.com/ChengminLi/AI-PCB-layout/e1b9a64ac9ac306647fa30094932fb792d17e373/examples/emc-flyback-demo/outputs/case/"
+  }
+ },
+ "sheets": [
+  {"what": "a square plate with a square window", "source": "edm", "drawing": "edm-test-square.pdf", "drawing_sha256": "c976354a7ca2579ec534715f98a6665bc0426d94f08c4d69e1100a7583db2920", "model": "edm-test-square.step", "model_sha256": "330d8b280e3f1d7b4e66ba234342ade85d51f03e8abc4d274b6e9ab6f552bdbc", "volume_mm3": 15000.0, "box_mm": [10.0, 40.0, 40.0]},
+  {"what": "a block with combs, slits and scallops", "source": "edm", "drawing": "edm-test-2axis.pdf", "drawing_sha256": "7472b2c33975777d98a9070ae303305e4007c5dc2e284f791f4219db6e27768f", "model": "edm-test-2axis.step", "model_sha256": "1665064b2af512f13bb6129e23401a8059cf493a2bdac9f568badf448b3436e8", "volume_mm3": 39710.466, "box_mm": [20.0, 40.0, 60.0]},
+  {"what": "a block with tapered walls and holes", "source": "edm", "drawing": "edm-test-taper.pdf", "drawing_sha256": "5096fb6330d449d3bbbf8cd9bee67b1739b9d39dddaee80b9cddd58f6e7ed568", "model": "edm-test-taper.step", "model_sha256": "60e6320b79600ebdebbda217970e0a9bbe62365245c94105b371cfaa63ad3f0e", "volume_mm3": 22309.353, "box_mm": [20.0, 30.0, 50.0]},
+  {"what": "a turned spacer, inches, in section", "source": "nist", "drawing": "827-9999-905.pdf", "drawing_sha256": "2d057a43340d0d30dba6f06bc931d54a57d2bd11885006dd265f1c3997aed6f2", "model": "827-9999-905.stp", "model_sha256": "a0619330351df8a333376a3b69838c0fe02ee41307e924d36b77c26ec1f71254", "volume_mm3": 272.275, "box_mm": [5.5626, 5.5626, 25.273]},
+  {"what": "a heat sink, inches, three pages", "source": "nist", "drawing": "827-9999-906.pdf", "drawing_sha256": "a955c0fc0823aae7ea8545891c78732dd709c70b3c11a71938e854b27c867766", "model": "827-9999-906.stp", "model_sha256": "1327cf9c4668b1d5bf15553ba4bba803abe93d1aa55d716eafedfa3daf6ac443", "volume_mm3": 22869.366, "box_mm": [19.5072, 69.5452, 102.5398]},
+  {"what": "a keyboard case, its top", "source": "kbd2600", "drawing": "DRAWINGS/2021-01-003.pdf", "drawing_sha256": "e00994fef12b2c765b42d80b75b8f19d9ac4021944116082c42c45c4b131a2ee", "model": "CAD FILES/STEP/2021-01-003.stp", "model_sha256": "4f8683c92c6106376453e7241b075fd8cbde2fb485839286b86596a01cce29bd", "volume_mm3": 247639.85, "box_mm": [19.05, 129.0, 361.95]},
+  {"what": "a keyboard plate with many windows", "source": "kbd2600", "drawing": "DRAWINGS/2021-01-004.pdf", "drawing_sha256": "919055d8092b732e30181407469fdaeca0dd0c0ca7f52682bf921995a2a0eb36", "model": "CAD FILES/STEP/2021-01-004.stp", "model_sha256": "0c68957fa2f6a52a2c8b7055760dfd746388e87751d717823a4fcad63e3e7fb2", "volume_mm3": 23815.354, "box_mm": [1.5, 107.15, 287.65]},
+  {"what": "a weight with a pocket and a groove", "source": "kbd2600", "drawing": "DRAWINGS/2021-01-006.pdf", "drawing_sha256": "495ea40bcfd7bc297be09dcaf8027363ac5c4ae23201a29037ce9f53fbf7074e", "model": "CAD FILES/STEP/2021-01-006.stp", "model_sha256": "92f65ad2f8c2529474e83a665e31048030e21d35a35b5c169a640f561d6ee9b1", "volume_mm3": 155737.336, "box_mm": [14.0841, 69.8498, 240.45]},
+  {"what": "a long strip, its front", "source": "kbd2600", "drawing": "DRAWINGS/2021-01-007.pdf", "drawing_sha256": "69f4706dcd81dad9eac8e3f946b2b5078c51aa8bf8972441144e6e8bc4486f57", "model": "CAD FILES/STEP/2021-01-007.stp", "model_sha256": "77894ffaf2a87f11b36ec04b15345ef91395222c869eb085dded8e0a71da9b00", "volume_mm3": 13484.918, "box_mm": [3.0, 12.7, 355.6]},
+  {"what": "a long strip, its back", "source": "kbd2600", "drawing": "DRAWINGS/2021-01-008.pdf", "drawing_sha256": "9dcc5f1a9d7192eb2b64a390766c4c1dc3c03f328c6ac1acc567321aa55752b9", "model": "CAD FILES/STEP/2021-01-008.stp", "model_sha256": "ee5b4c9d2b4f21f2fbbf985fdc55f729f110d504eaa51d9647d1bf6c13c1e8c4", "volume_mm3": 13484.124, "box_mm": [3.0, 12.7, 355.6]},
+  {"what": "a small mount, details at 3:1", "source": "kbd2600", "drawing": "DRAWINGS/2021-01-011.pdf", "drawing_sha256": "311c5f8207b3d87bd61a692ace9a5fa89aefebdfec8b2e2a829177d814873c21", "model": "CAD FILES/STEP/2021-01-011.stp", "model_sha256": "d7392f2c691cadd507627de28d54cb95351113fdb986b98af269e36af50c15a2", "volume_mm3": 1065.39, "box_mm": [2.52, 16.6, 30.1]},
+  {"what": "a case bent from sheet", "source": "flyback", "drawing": "EMC_flyback_case_revD_drawing.pdf", "drawing_sha256": "25a52b887cafdd3186827ea553ed130c1d3c5d0e3f386f73776856a11f78bc99", "model": "EMC_flyback_case_revD.step", "model_sha256": "d3e88715883309620f606c4f5168cb37054396a99a00b048ea9e893261d406f5", "volume_mm3": 43474.01, "box_mm": [33.0, 94.0, 112.0]}
+ ]
+}

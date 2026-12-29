@@ -303,6 +303,37 @@ pub fn round_corner() -> Drawing {
     d
 }
 
+/// A plate of 80 x 40 x 10 mm in three views, 3 points for a mm, with a hole for M3 in its middle. In the two other views its walls
+/// are hidden lines, so many mm from the front, with a floor when they end inside.
+pub fn tapped_plate(deep: f64, note: &'static str) -> Drawing {
+    let (r, x, y) = (3.75, 100.0, 150.0);
+    let mut d = Drawing::new();
+    d.solid.extend(box_of(x, y, x + 240.0, y + 120.0));
+    d.solid.extend(box_of(440.0, y, 470.0, y + 120.0));
+    d.solid.extend(box_of(x, 60.0, x + 240.0, 90.0));
+    let c = [x + 90.0, y + 60.0];
+    d.arcs.push([c[0], c[1], r, 0.0, std::f64::consts::TAU]);
+    let (right, up) = (440.0 + 3.0 * deep, 90.0 - 3.0 * deep);
+    for off in [-r, r] {
+        d.dashed.push([440.0, c[1] + off, right, c[1] + off]);
+        d.dashed.push([c[0] + off, 90.0, c[0] + off, up]);
+    }
+    if deep < 10.0 {
+        d.dashed.push([right, c[1] - r, right, c[1] + r]);
+        d.dashed.push([c[0] - r, up, c[0] + r, up]);
+    }
+    d.sizes.extend([
+        across(80.0, x, x + 240.0, 300.0),
+        down(40.0, y, y + 120.0, 60.0),
+        across(30.0, x, c[0], 130.0),
+        down(20.0, y, c[1], 370.0),
+        across(10.0, 440.0, 470.0, 300.0),
+    ]);
+    let at = [c[0] + 10.0, c[1] - 10.0];
+    d.notes.push((note, "thread", at));
+    d
+}
+
 /// 100 x 50 x 60 mm, 3 points for a mm, with a slot from the right: a post at the left with a lip of 10 mm on top, which goes 40 mm
 /// to the right. A round of `r` is cut into the edge of the lip. The sheet has no hidden lines. `placed`: with the size from the
 /// front to its middle. The size of the round is the last one.

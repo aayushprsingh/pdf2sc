@@ -81,8 +81,12 @@ export function named(words, marks) {
   return { unit, units: words.length || (marks.mm && marks.inch) ? ["mm", "inch"] : [] };
 }
 
+// A month and its year, and nothing else: 12/2026 says when a sheet was drawn (#115). Behind the word SCALE it is a scale.
+export const isMonth = (text) => /^(?:0?[1-9]|1[0-2]) ?\/ ?(?:19|20)\d\d$/.test(text.trim());
+
 // A scale in words: {of, to, text}: `of` on the paper for `to` of the part. null: none, or not to scale.
 export function scaleOf(text) {
+  if (isMonth(text)) return null;
   if (/\b(?:FULL SIZE|FULL SCALE)\b/i.test(text)) return { of: 1, to: 1, text: text.trim() };
   if (/\bHALF (?:SIZE|SCALE)\b/i.test(text)) return { of: 1, to: 2, text: text.trim() };
   const m = text.match(/^(?:.*\bSCALE\b ?[:=]? ?|\(?)(\d+(?:\.\d+)?) ?[:/] ?(\d+(?:\.\d+)?)\)?(?=$|[ ,;])/i);

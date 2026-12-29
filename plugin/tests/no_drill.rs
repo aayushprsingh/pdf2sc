@@ -9,6 +9,7 @@ use common::{set, size};
 use pdf2sc_plugin::assume::assume;
 use pdf2sc_plugin::build::Stop;
 use pdf2sc_plugin::build::plan::{Plan, Which, plan_with};
+use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
 use pdf2sc_plugin::build::threads::NOT_LISTED;
 use pdf2sc_plugin::file::{File, Kind, read};
 use pdf2sc_plugin::measured::measure;
@@ -74,11 +75,8 @@ fn question(d: &Drawing) -> Stop {
 
 #[test]
 fn a_thread_that_no_table_has_gets_its_drawn_hole() {
-    // The table has no M16, and nobody says its pitch. Of #10-24 the two tables have two drills.
-    for (wide, note, name) in [
-        (14.0, "M16 THRU", "M16"),
-        (4.0, "#10-24 UNC THRU", "#10-24"),
-    ] {
+    // The table has no M16, and nobody says its pitch, and no #3-48.
+    for (wide, note, name) in [(14.0, "M16 THRU", "M16"), (2.1, "#3-48 UNC THRU", "#3-48")] {
         let (value, plan) = drilled(&plate(1, wide, note));
         assert_eq!(value, wide);
         let will = plan.will.join("; ");
@@ -91,6 +89,19 @@ fn a_thread_that_no_table_has_gets_its_drawn_hole() {
         // The note is no size: the measured one is.
         assert!(plan.taps.is_empty());
     }
+}
+
+#[test]
+fn a_measured_drill_gets_the_depth_of_the_note() {
+    let (value, plan) = drilled(&plate(1, 14.0, "M16 x 5 DEEP"));
+    assert_eq!(value, 14.0);
+    let will = plan.will.join("; ");
+    assert!(
+        will.contains("for the thread M16") && !will.contains("through"),
+        "{will}"
+    );
+    let told = plan.assumed.join("; ");
+    assert!(told.contains(CAN_BE_DEEPER), "{told}");
 }
 
 #[test]

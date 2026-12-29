@@ -3,14 +3,19 @@
 //! "Drill and Tap Chart", University of Pennsylvania, https://medesign.seas.upenn.edu/index.php/Guides.TapDrillChart
 //! and "Tap & Drill Chart", LittleMachineShop.com, pages 1 and 2,
 //! https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L%20Tap%20Drill%20Chart.pdf (it also gives the major
-//! diameters). Only threads that stand in both, with one drill, are here: 10-24 is #25 in the one and #22 in the other.
+//! diameters). The metric threads and the inch ones as far as 1/2-20 stand in both, with one drill.
+//! The inch threads behind these have theirs by "Screw Threads and Tap-Drill Sizes", Commercial Standard CS24-43, National Bureau of
+//! Standards, 1943, https://nvlpubs.nist.gov/nistpubs/Legacy/CS/cs24-43.pdf, read 2026-12-29: tables 122 (pages 43 and 44, coarse)
+//! and 123 (pages 45 and 46, fine). It is the drill that the standard and the second chart both have, or the only one that the
+//! standard has: 9/16-18, 5/8-18 and 3/4-10. Of 10-24 the first chart has #25 and the second #22, and only #25 lies between the
+//! least and the greatest minor diameter of the standard, .1449 and .1559 in.
 //! That M8 alone has the coarse pitch, which pitch that is, and that 6H is a nut and 6g a screw:
 //! https://en.wikipedia.org/wiki/ISO_metric_screw_thread, read 2026-12-27. The core of a thread, 1.082532 pitches less than
 //! its outside: the same page, and https://en.wikipedia.org/wiki/Unified_Thread_Standard, which also has the outside of a
 //! numbered size, 0.060 in and 0.013 in more for each number. Read 2026-12-27.
 
 /// Size, threads for an inch, major diameter and tap drill in inches.
-pub const INCH: [(&str, &str, f64, &str); 20] = [
+pub const INCH: [(&str, &str, f64, &str); 33] = [
     ("0", "80", 0.060, ".0469"),
     ("2", "56", 0.086, ".0700"),
     ("2", "64", 0.086, ".0700"),
@@ -31,6 +36,19 @@ pub const INCH: [(&str, &str, f64, &str); 20] = [
     ("3/8", "24", 0.375, ".3320"),
     ("1/2", "13", 0.500, ".4219"),
     ("1/2", "20", 0.500, ".4531"),
+    ("5", "40", 0.125, ".1015"),
+    ("5", "44", 0.125, ".1040"),
+    ("10", "24", 0.190, ".1495"),
+    ("7/16", "14", 0.4375, ".3680"),
+    ("7/16", "20", 0.4375, ".3906"),
+    ("9/16", "12", 0.5625, ".4844"),
+    ("9/16", "18", 0.5625, ".5062"),
+    ("5/8", "11", 0.625, ".5312"),
+    ("5/8", "18", 0.625, ".5709"),
+    ("3/4", "10", 0.750, ".6496"),
+    ("3/4", "16", 0.750, ".6875"),
+    ("7/8", "9", 0.875, ".7656"),
+    ("1", "8", 1.000, ".8750"),
 ];
 /// Nominal diameter, pitch, whether it is the coarse one, and tap drill, in mm.
 pub const METRIC: [(f64, f64, bool, &str); 18] = [
@@ -87,7 +105,9 @@ mod tests {
     #[test]
     fn every_drill_is_a_number_between_the_core_and_the_outside() {
         for (size, threads, major, drill) in INCH {
-            assert!((outside(size).unwrap() - major).abs() < 1e-9, "{size}");
+            // 1 is one inch in the table, and a number to `outside`.
+            let inches = if size == "1" { "1." } else { size };
+            assert!((outside(inches).unwrap() - major).abs() < 1e-9, "{size}");
             let (drill, threads) = (decimal_of(drill).unwrap(), decimal_of(threads).unwrap());
             let core = core(major, 1.0 / threads);
             assert!(between(core, major, drill), "{size}-{threads}");

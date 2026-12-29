@@ -122,7 +122,14 @@ fn how_far(file: &File, why: &Stop) -> Option<Value> {
 /// The question that this reason comes to, or the reason.
 fn stopped(asked: &Asked, file: &mut File, why: &Stop) -> Value {
     let rule = why.rule.as_str();
-    let mut sizes: Vec<usize> = sizes_in(&why.about).collect();
+    // The page has no number for the depth in the note of a thread: there the note is meant.
+    let on_page = |i: usize| file.dimensions.get(i)?.note_of(file);
+    let mut sizes: Vec<usize> = Vec::new();
+    for i in sizes_in(&why.about).map(|i| on_page(i).unwrap_or(i)) {
+        if !sizes.contains(&i) {
+            sizes.push(i);
+        }
+    }
     if rule == TOO_DEEP {
         // The number that the person has typed is the first one to look at.
         sizes.sort_by_key(|i| !file.dimensions.get(*i).is_some_and(is_thickness));

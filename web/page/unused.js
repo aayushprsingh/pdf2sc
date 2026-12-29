@@ -3,6 +3,7 @@
 // for what the page's own reader finds; it goes when that library reads for the page (#167). Original code.
 
 import { WHY } from "./general.js";
+import { isMonth } from "./read-unit.js";
 import { readable, tidy } from "./read-words.js";
 
 const LONG = 120; // letters of one text
@@ -41,7 +42,7 @@ const isIdle = (text) => IDLE.some((test) => test.test(text));
 const isField = (text, title) => Object.values(title ?? {}).some(({ text: value }) => value && !saysMore(value) && text.endsWith(value) && !/\d/.test(text.slice(0, -value.length)));
 
 function inTitle(text, { title, scale }) {
-  if (OF_SHEET.test(text) || BY.test(text) || isField(text, title)) return false;
+  if (OF_SHEET.test(text) || isMonth(text) || BY.test(text) || isField(text, title)) return false;
   const rest = scale.said ? text.replace(SCALE, " ").trim() : text; // what stands beside the scale is looked at alone
   // What speaks of the shape is looked for in all of it: 1/4" STEEL looks like a scale too.
   return /\d/.test(rest) || words(rest) > 2 || speaks(text);

@@ -81,6 +81,7 @@ pub mod speaks;
 pub mod steps;
 pub mod strokes;
 mod sure_scale;
+pub mod thread_depth;
 pub mod thread_table;
 pub mod threads;
 pub mod tolerances;
