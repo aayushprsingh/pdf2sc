@@ -39,6 +39,12 @@ const PRINT: [&str; 4] = [
     "HOLES ARE FREE OF CHIPS AND THREADS ARE OILED BY HAND WHEN THE PARTS LEAVE THE SHOP FOR THE STORE",
 ];
 
+/// Faces as of a picture in 3D, with a line around each.
+pub const FACES: &str =
+    "0.62 g 0.2 G 400 170 90 60 re B 0.75 g 400 230 m 430 255 l 520 255 l 490 230 l b
+0.5 g 490 170 m 520 195 l 520 255 l 490 230 l b 0 g 0 G
+";
+
 const PLAIN: Made = Made {
     name: "plain",
     size: 10.0,
@@ -169,9 +175,7 @@ impl Made {
             out += &print(line, 40.0, 150.0 - 11.0 * k as f64, self.small);
         }
         if self.shaded {
-            // Faces as of a picture in 3D, with a line around each.
-            out += "0.62 g 0.2 G 400 170 90 60 re B 0.75 g 400 230 m 430 255 l 520 255 l 490 230 l b\n";
-            out += "0.5 g 490 170 m 520 195 l 520 255 l 490 230 l b 0 g 0 G\n";
+            out += FACES;
         }
         Sheet {
             content: out,

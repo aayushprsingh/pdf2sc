@@ -188,12 +188,14 @@ pub fn letters(ink: &Ink, whole: &Pieces, cap: f64) -> Option<Pieces> {
     for (own, old) in cut.id.iter().zip(&whole.id) {
         from[usize::from(*own)] = *old;
     }
+    // By its number, not by its place: the pieces of shaded pictures are out of the list.
+    let mut pixels = vec![0; usize::from(u16::MAX) + 1];
+    for o in &whole.list {
+        pixels[usize::from(o.id)] = o.n;
+    }
     let id = &cut.id;
     cut.list.retain(|p| {
-        let old = usize::from(from[usize::from(p.id)]).checked_sub(1);
-        let same = old
-            .and_then(|k| whole.list.get(k))
-            .is_some_and(|o| o.n == p.n);
+        let same = pixels[usize::from(from[usize::from(p.id)])] == p.n;
         let [w, h] = [p.wide(), p.high()].map(|n| n as f64 / cap);
         let is_letter = |v: f64| (0.8..1.25).contains(&v);
         // A point is small.

@@ -8,7 +8,7 @@ mod faulty;
 #[path = "common/worn.rs"]
 mod worn;
 
-use faulty::{Made, made};
+use faulty::{End, FACES, Made, length, made};
 use pdf2sc_reader::scan::Shot;
 use pdf2sc_reader::sizes::{Doubt, Size, Sizes, Unit};
 use worn::{painted, worn};
@@ -59,6 +59,29 @@ fn letters_that_nobody_read_are_named_with_their_place() {
     let said = asides(&sheet);
     let want = "could not be read: at the top right.";
     assert!(said.contains(want), "{said}");
+}
+
+/// When a shaded picture is taken out, the pieces behind it keep their numbers: a sign that is no letter by its size stays.
+#[test]
+fn a_tolerance_is_read_below_a_shaded_picture() {
+    let mut sheet = made("plain").sheet();
+    sheet.content = format!("0.6 w q 1 0 0 1 0 250 cm {FACES} Q\n");
+    for (i, number) in ["40", "62", "85", "96"].into_iter().enumerate() {
+        let text = format!("{number} \\2610.2");
+        let at = [60.0, 400.0 - 60.0 * i as f64];
+        sheet.content += &length(&text, at, 200.0, End::Head(7.0, 2.4), 10.0);
+    }
+    let shot = Shot::open(&painted(sheet.bytes(), 200.0).png());
+    let page = shot.and_then(|s| s.read()).unwrap();
+    let got = page.sizes_in(Some(Unit::Mm)).unwrap();
+    let mut all: Vec<_> = got
+        .sizes
+        .iter()
+        .map(|s| (s.value, s.tolerance.map(|t| t.upper)))
+        .collect();
+    all.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let want = [40.0, 62.0, 85.0, 96.0].map(|v| (Some(v), Some(0.2)));
+    assert_eq!(all, want);
 }
 
 /// What the report says besides the sizes.
