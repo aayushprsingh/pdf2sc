@@ -2,15 +2,16 @@
 //! a sign that cannot be read. A row that says nothing is given back: it was lines.
 //! Provenance: original code; how pieces above each other and gaps are taken follows `web/page/scan-letters.js`, of this repository.
 
+use super::is_text::is_text;
 use super::net::{NONE, Net, SIGNS};
 use super::sheet::Doubtful;
 use super::signs::{Frame, Sheet, Span, Way};
 use super::words::Word;
 
 /// A sign is sure when the net gives it at least this much.
-const SURE: f32 = 0.97;
+pub const SURE: f32 = 0.97;
 /// Below this it is not read at all.
-const LEAST: f32 = 0.5;
+pub const LEAST: f32 = 0.5;
 /// So much of a capital letter is a gap between two words, whose letters stand close.
 const WORD_GAP: f64 = 0.33;
 /// The same beside a number.
@@ -24,8 +25,6 @@ const TWINS: [&str; 15] = [
 
 /// Signs that can be wider than they are high.
 const WIDE: &str = "MWmwØ-=±+%&\u{fffd}";
-/// A ring of any size reads as one of these: a hole does.
-const RINGS: &str = "0OoDQCcGU()°.-|";
 
 pub struct Reader {
     net: Net,
@@ -76,9 +75,6 @@ impl Said {
         });
     }
 }
-
-/// So sure is one sign that stands alone and on its side.
-const SURE_ALONE: f32 = 0.99;
 
 fn is_mark(c: char) -> bool {
     ".,±Ø°+-/x×".contains(c)
@@ -329,22 +325,8 @@ fn meant(signs: &mut [Sign]) {
 }
 
 fn said(signs: &[Sign], row: &Row) -> Option<Said> {
-    let read = signs.iter().filter(|s| s.c != NONE && s.sure >= LEAST);
-    let known = read.clone().filter(|s| s.c.is_alphanumeric()).count();
-    // A bar alone is a dash of a line, and where most is no sign, nothing is.
-    let ring = signs.iter().all(|s| RINGS.contains(s.c));
-    // One or two letters on their side are the ends of a hatching.
-    let digit = signs.iter().any(|s| s.c.is_ascii_digit());
-    let hatched = row.frame.way[0] == 0 && !digit && known < 3;
-    // One stroke or letter alone, and not sure, is more often the end of a line than a text.
-    // On its side it is that, or an arrow, also when it looks like a digit.
-    let sideways = row.frame.way[0] == 0;
-    let stray = matches!(signs, [s] if s.sure < SURE && !('2'..='9').contains(&s.c)
-        || sideways && s.sure < SURE_ALONE);
-    // The center cross of a small hole is a stroke between two dashes. A letter there is the old mark of a datum.
-    let letter = signs.iter().any(|s| s.c.is_alphabetic());
-    let cross = matches!(signs, [a, _, .., b] if a.c == '-' && b.c == '-') && !letter;
-    if cross || stray || known == 0 || 2 * read.count() <= signs.len() || ring || hatched {
+    let all: Vec<(char, f32)> = signs.iter().map(|s| (s.c, s.sure)).collect();
+    if !is_text(&all, row.frame.way[0] == 0) {
         return None;
     }
     let mut text = String::new();

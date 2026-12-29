@@ -1,12 +1,14 @@
 //! Small pictures, painted here, for what screenshots of CAD programs do to lines: each was seen on a drawing that somebody sent.
 //! Original code. Whole sheets are in tests/looks.
 
-use super::fit::Circle;
+use super::arrows::Arrow;
+use super::fit::{Circle, Sums};
 use super::grey::{Grey, Ink};
-use super::lines::{Found, Sight};
+use super::joined::flattened;
+use super::lines::{Bow, Found, Sight, Stroke};
 use super::pens::{Pens, drawn};
 use super::thin::thinned;
-use super::tidy::{Slack, cornered, levelled};
+use super::tidy::{Slack, cornered, levelled, tipped};
 use crate::shapes::{Point, distance};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -185,4 +187,61 @@ fn a_1_beside_a_line_stays() {
     let one = (Line([103.5, 100.0], [103.5, 123.0]), 3.0);
     let all = letters(&[side, one]);
     assert_eq!(all.len(), 1, "{all:?}");
+}
+
+fn stroke(a: Point, b: Point) -> Stroke {
+    Stroke {
+        a,
+        b,
+        weight: Some(2.0),
+        sums: Sums::of(&[a, b]),
+    }
+}
+
+/// The ink of an arrow smears over the edge that it stands on, so its tip is found some pixels behind that. A slanted line is no such edge.
+#[test]
+fn the_tip_of_an_arrow_goes_to_the_edge_that_it_stands_on() {
+    let slack = Slack::of(CAP);
+    let tip = |edge: Stroke| {
+        let mut all = [Arrow::at([105.0, 100.0], [1.0, 0.0], 20.0)];
+        tipped(
+            &mut all,
+            &[stroke([20.0, 100.0], [105.0, 100.0]), edge],
+            &slack,
+        );
+        all[0].tip
+    };
+    assert_eq!(tip(stroke([110.0, 40.0], [110.0, 160.0])), [110.0, 100.0]);
+    assert_eq!(tip(stroke([172.0, 40.0], [52.0, 160.0])), [105.0, 100.0]);
+}
+
+/// What is left of a side beside an arrow is hardly bent, and no round corner.
+#[test]
+fn a_nearly_straight_arc_behind_a_side_is_more_of_it() {
+    let pic = painted(&[]);
+    let ink = pic.ink(255, 3);
+    let sight = Sight {
+        pic: &pic,
+        ink: &ink,
+        paper: 255.0,
+        cap: CAP,
+    };
+    let left = |radius: f64, long: f64| {
+        let circle = Circle {
+            centre: [202.0, 100.0 + radius],
+            radius,
+        };
+        let mut bows = vec![Bow {
+            circle,
+            from: -FRAC_PI_2,
+            sweep: long / radius,
+            weight: Some(2.0),
+        }];
+        let mut sides = [stroke([60.0, 100.0], [200.0, 100.0])];
+        flattened(&mut sides, &mut bows, sight.slip(), &sight);
+        (bows.len(), sides[0].b[0])
+    };
+    let (bows, end) = left(150.0, 15.0);
+    assert!(bows == 0 && (end - 217.0).abs() < 0.5, "{bows} {end}");
+    assert_eq!(left(10.0, 15.0), (1, 200.0));
 }

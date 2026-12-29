@@ -330,6 +330,20 @@ pub fn arrows_on_bows(ink: Layers, bows: &mut [Bow], cap: f64) -> Vec<Arrow> {
 }
 
 impl Arrow {
+    #[cfg(test)]
+    pub fn at(tip: Point, way: Point, long: f64) -> Self {
+        Self {
+            tip,
+            way,
+            long,
+            wide: long / 3.0,
+            line: 2.0,
+            stop: true,
+            fit: 0.0,
+            s: 0.0,
+        }
+    }
+
     /// Behind an arrow there is only its line. Where a line touches a circle the ink grows in the same way, but then both go on.
     fn ends(&self, ink: &Ink, cap: f64) -> bool {
         let half = self.wide / 2.0;

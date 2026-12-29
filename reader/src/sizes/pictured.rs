@@ -21,10 +21,14 @@ pub fn unclear(size: &mut Size, signs: &[Doubtful]) {
     if is_lost_space(&size.text) {
         size.doubts.push(Doubt::Sign('/', None));
     }
-    // 2. was 2.2, and its last digit is lost.
-    if let Some(point) = size.text.chars().last().filter(|c| ".,".contains(*c)) {
+    if let Some(point) = open_end(&size.text) {
         size.doubts.push(Doubt::Sign(point, None));
     }
+}
+
+/// 2. was 2.2, and its last digit is lost.
+fn open_end(text: &str) -> Option<char> {
+    text.chars().last().filter(|c| ".,".contains(*c))
 }
 
 /// The space of 2 1/2 is often lost, and no shop drawing writes 21/2 for a length.
@@ -60,6 +64,13 @@ pub fn from_picture(sizes: &mut [Size], page: &Page) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_number_that_ends_with_a_point_has_lost_a_digit() {
+        assert_eq!(open_end("Ø2."), Some('.'));
+        assert_eq!(open_end("2,"), Some(','));
+        assert_eq!(open_end("2.2"), None);
+    }
 
     #[test]
     fn a_fraction_of_more_than_one_has_lost_its_space() {

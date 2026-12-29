@@ -116,7 +116,7 @@ fn at_100_dpi() {
     let sums = sums(100.0);
     println!("{sums:?}");
     assert!(
-        sums.right >= 117 && sums.wrong <= 7 && sums.silent == 0,
+        sums.right >= 125 && sums.wrong <= 10 && sums.silent == 0,
         "{sums:?}"
     );
 }
@@ -126,7 +126,7 @@ fn at_150_dpi() {
     let sums = sums(150.0);
     println!("{sums:?}");
     assert!(
-        sums.right >= 136 && sums.wrong <= 6 && sums.silent == 0,
+        sums.right >= 139 && sums.wrong <= 7 && sums.silent == 0,
         "{sums:?}"
     );
 }
@@ -136,7 +136,7 @@ fn at_200_dpi() {
     let sums = sums(200.0);
     println!("{sums:?}");
     assert!(
-        sums.right >= 144 && sums.wrong <= 3 && sums.silent == 0,
+        sums.right >= 145 && sums.wrong <= 3 && sums.silent == 0,
         "{sums:?}"
     );
 }

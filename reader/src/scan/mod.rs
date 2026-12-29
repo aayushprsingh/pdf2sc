@@ -10,6 +10,7 @@ mod closed;
 mod fit;
 mod grey;
 mod heavy;
+mod is_text;
 mod joined;
 mod leader;
 mod lines;
