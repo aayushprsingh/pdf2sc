@@ -2,14 +2,15 @@
 //! others would be left out in silence. The two axes of a sheet, which cross a whole view, are named and passed over (#201).
 //! Provenance: original code; plane geometry.
 
+use super::axes::{are_axes, is_measured_from};
 use super::frame::place;
 use super::page::{Group, Line, P, TOUCH, View, bounds, dist, near};
 use super::side_drill::SideHole;
 use super::sides::place_on;
-use super::{Res, stop};
+use super::{Given, Res, stop};
 
 /// Points: a line that is less inside of a view only ends at it.
-const INSIDE: f64 = 2.0;
+pub const INSIDE: f64 = 2.0;
 
 /// How much of a line lies inside of a view.
 pub fn inside((a, b): Line, v: &View) -> f64 {
@@ -57,22 +58,12 @@ fn has_round((a, b): Line, own: usize, views: &[View], side: &[SideHole]) -> boo
     on_side || near(a[k], middle, 1.0) || views.iter().any(elsewhere)
 }
 
-/// Whether these are two middle lines, one level and one upright, and each crosses the whole view: the axes that a sheet measures
-/// from. One alone can be the only trace of a hole that the builder does not see, and so can a third one.
-fn axes(lines: &[Line], v: &View) -> bool {
-    let crosses = |l: &Line, k: usize| {
-        let [low, high] = [[v.x0, v.x1], [v.y0, v.y1]][k];
-        let level = near(l.0[1 - k], l.1[1 - k], 0.05);
-        level && l.0[k].min(l.1[k]) < low - 1.0 && high + 1.0 < l.0[k].max(l.1[k])
-    };
-    matches!(lines, [a, b] if (0..2).any(|k| crosses(a, k) && crosses(b, 1 - k)))
-}
-
 /// The question about the first line that goes on beyond a view and has no reason to. `cut`: a view is a section, and the line
-/// where it is cut runs across another one. Comes back with what is passed over.
+/// where it is cut runs across another one. `sizes`: those of the part. Comes back with what is passed over.
 pub fn no_line_beyond(
     groups: &[Group],
     views: &[View],
+    sizes: &[Given],
     side: &[SideHole],
     page: [f64; 4],
     cut: bool,
@@ -101,7 +92,9 @@ pub fn no_line_beyond(
             }
         }
         if let Some(first) = loose.first() {
-            if !axes(&loose, v) {
+            // One of them through the middle of the view has its reason, and what sizes are measured from has one too.
+            let known = |l: &Line| v.axes.contains(l) && is_measured_from(*l, sizes);
+            if !are_axes(&loose, v) && !loose.iter().all(known) {
                 return Err(stop("a middle line where no round is", &spot(first)));
             }
             over.push(format!(

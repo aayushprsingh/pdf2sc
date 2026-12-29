@@ -25,7 +25,7 @@ const OFF: f64 = 0.05;
 
 /// The circle that both arcs are a part of, when the ends and the middle of each lie on it (#188). A short arc has a radius and a
 /// middle that are off by much more than its places are.
-fn one_circle(a: &Arc, b: &Arc) -> Option<(P, f64)> {
+pub fn one_circle(a: &Arc, b: &Arc) -> Option<(P, f64)> {
     if a.whole() || b.whole() {
         return None;
     }

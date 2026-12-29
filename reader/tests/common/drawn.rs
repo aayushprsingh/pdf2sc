@@ -79,3 +79,26 @@ pub fn others_are_sure(all: &Sizes) {
         assert!(one(all, text).sure(), "{text}: {:?}", one(all, text).doubts);
     }
 }
+
+/// The digits 0 to 5 as strokes, 8 points high.
+pub fn strokes(digits: &str, x: f64, y: f64) -> String {
+    let forms = [
+        "00 40 48 08 00",
+        "06 28 20",
+        "08 48 44 04 00 40",
+        "08 48 24 44 40 00",
+        "08 04 44 48 40",
+        "48 08 04 44 40 00",
+    ];
+    let mut out = String::from("0.5 w\n");
+    for (i, d) in digits.chars().enumerate() {
+        let form = forms[d.to_digit(6).expect("0 to 5") as usize];
+        for (k, p) in form.split(' ').enumerate() {
+            let at = |n: usize| f64::from(p.as_bytes()[n] - b'0');
+            let (u, v) = (x + 6.0 * i as f64 + at(0), y + at(1));
+            out += &format!("{u} {v} {} ", if k == 0 { 'm' } else { 'l' });
+        }
+        out += "S\n";
+    }
+    out
+}

@@ -193,6 +193,7 @@ impl<'a> Solver<'a> {
                 .iter()
                 .chain(&v.dashed)
                 .chain(&v.middles)
+                .chain(&v.axes)
                 .any(straight)
                 || v.arcs.iter().chain(&v.dashed_arcs).any(arc)
                 || v.lines

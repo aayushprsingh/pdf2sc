@@ -108,6 +108,37 @@ def aslant(s, part, x, y, luck):
     return words
 
 
+def table(s, part, x, y, luck):
+    """The table of the part: sizes for its letters, or the list of what an assembly is made of."""
+    size, high = 9, luck.between(15, 20)
+    columns = [max(s.wide(words, size) for words in column) + luck.between(12, 22) for column in zip(*part.table)]
+    wide, rows = sum(columns), len(part.table)
+    for i in range(rows + 1):
+        s.line(x, y + i * high, x + wide, y + i * high, 1.2 if i in (0, rows) else 0.6)
+    at = x
+    for j, column in enumerate((*columns, 0)):
+        s.line(at, y, at, y + rows * high, 1.2 if j in (0, len(columns)) else 0.6)
+        for i, row in enumerate(part.table if column else ()):
+            s.put(at + (column - s.wide(row[j], size)) / 2, y + (rows - 1 - i) * high + (high - CAP * size) / 2, row[j], size)
+        at += column
+    return [list(row) for row in part.table]
+
+
+def balloons(view):
+    """The number of each part of an assembly in a circle over its view, with a line to the part."""
+    s, r, top = view.s, 1.1 * view.look["size"], view.box()[3] + view.look["lift"] + 12
+    s.ink((0, 0, 0))
+    for i, point in enumerate(view.part.items, 1):
+        x, y = view.flat(point)
+        u, v = x + 14, top
+        far = math.dist((u, v), (x, y))
+        s.ring(u, v, r, 0.7)
+        s.line(x, y, u + (x - u) * r / far, v + (y - v) * r / far, view.look["thin"])
+        s.path([(x + 1.6 * math.cos(math.radians(30 * n)), y + 1.6 * math.sin(math.radians(30 * n))) for n in range(12)], 0, close=True, fill=True)
+        s.put(u - s.wide(str(i)) / 2, v - CAP / 2 * s.size, str(i))
+        s.is_other("small symbol", (u - r, v - r, u + r, v + r), str(i), "balloon")
+
+
 def eye_of(luck):
     """Where the eye of a picture stands: in front of the part, to one side, and above."""
     return luck.pick([1, -1]) * luck.between(0.6, 0.9), -1.0, luck.between(0.55, 0.8)
@@ -162,7 +193,19 @@ def shaded_picture(s, part, x, y, luck):
 
 
 # The names that a style uses, and what the labels call them.
-ASIDES = {"logo": logo, "stamp": stamp, "small symbol": small_symbol, "aslant note": aslant, "line picture": line_picture, "shaded picture": shaded_picture}
+ASIDES = {"logo": logo, "stamp": stamp, "small symbol": small_symbol, "aslant note": aslant, "line picture": line_picture, "shaded picture": shaded_picture,
+          "table": table}
+
+
+def free(reach, taken, room, luck):
+    """How far to move something that reaches so far, so that it stands on a free place inside of the box `room`; none when there is no place."""
+    a, b, c, d = reach
+    wide, high = room[2] - room[0] - (c - a), room[3] - room[1] - (d - b)
+    for _ in range(400 if min(wide, high) > 0 else 0):
+        x, y = room[0] + luck.between(0, 1) * wide, room[1] + luck.between(0, 1) * high
+        if all(apart((x, y, x + c - a, y + d - b), other, 7) for other in taken):
+            return x - a, y - b
+    return None
 
 
 def beside(s, part, some, taken, room, words, luck):
@@ -171,18 +214,10 @@ def beside(s, part, some, taken, room, words, luck):
         draw = lambda paper, x, y: ASIDES[name](paper, part, x, y, Luck(f"{words}/{n}/{name}"))
         scratch = Paper(s.width, s.height, s.look)
         draw(scratch, 0, 0)
-        a, b, c, d = scratch.reach
-        wide, high = room[2] - room[0] - (c - a), room[3] - room[1] - (d - b)
-        if min(wide, high) <= 0:
+        if not (at := free(scratch.reach, taken, room, luck)):
             return False
-        for _ in range(400):
-            x, y = room[0] + luck.between(0, 1) * wide, room[1] + luck.between(0, 1) * high
-            box = x, y, x + c - a, y + d - b
-            if all(apart(box, other, 7) for other in taken):
-                break
-        else:
-            return False
-        said = draw(s, x - a, y - b)
+        box = tuple(n + at[i % 2] for i, n in enumerate(scratch.reach))
+        said = draw(s, *at)
         s.is_other(name, box, *(said if isinstance(said, tuple) else (said,)))
         taken.append(box)
     return True

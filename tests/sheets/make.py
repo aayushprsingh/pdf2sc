@@ -1,6 +1,6 @@
 """Makes one untidy test sheet, with all that is true about it beside it (#266):
 
-python3 -I tests/sheets/make.py <part> <style> [--seed 0] [--out folder]    three files: .pdf, .truth.json, .labels.json
+python3 -I tests/sheets/make.py <part> <style> [--seed 0] [--out folder]    three files: .pdf or .png, .truth.json, .labels.json
 python3 -I tests/sheets/make.py --list                                      the parts and the styles
 
 truth.json is the part: its unit, volume, box, middle and holes in mm. labels.json is the sheet: each view with its box and from
@@ -15,13 +15,17 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from asides import beside  # noqa: E402
+from asides import balloons, beside, free  # noqa: E402
+from cuts import LETTERS, Broken, Cut, Detail, broken, plane, small_size, trace  # noqa: E402
 from drawn import View  # noqa: E402
 from paper import Paper, apart, around, pen  # noqa: E402
-from parts import PARTS  # noqa: E402
-from styles import STYLES, Luck, looks  # noqa: E402
+from more_parts import PARTS as SINGLE  # noqa: E402
+from raster import picture  # noqa: E402
+from styles import STYLES, Luck, looks, sheet_name  # noqa: E402
 from title import MARGIN, NOTES, Title, fields, frame, notes  # noqa: E402
+from unfit import ASSEMBLIES, CHANGES  # noqa: E402
 
+PARTS = {**SINGLE, **ASSEMBLIES}
 FORMAT = "pdf2sc made-up sheet, 1"
 PAPERS = {"mm": ((842, 595), (1191, 842)), "inch": ((792, 612), (1224, 792))}  # A4 and A3, Letter and Tabloid
 SCALES = {"mm": ((5, "5:1"), (2, "2:1"), (1, "1:1"), (0.5, "1:2")), "inch": ((4, "4:1"), (2, "2:1"), (1, "1:1"), (0.5, "1:2"), (0.25, "1:4"))}
@@ -47,19 +51,68 @@ def placed(views, reach, space, angle):
     return at
 
 
+# What a part has to have for a style with this in its look.
+NEEDS = {"section": lambda part: part.section, "detail": small_size, "broken": broken,
+         "count": lambda part: any(getattr(one, "count", 1) > 1 for one in part.sizes)}
+
+
+def fits(part, style):
+    """Can this part have this style? A solid pin has no section, and a washer is not long. An assembly has a style of its own."""
+    return bool(PARTS[part]().items) == STYLES[style].get("assembly", False) and all(need(PARTS[part]()) for name, need in NEEDS.items() if STYLES[style].get(name))
+
+
+def small_set(is_question=lambda name: False):
+    """Pairs in which each part and each style is there. Where there is a choice, a sheet that gives a part goes before one that gives a
+    question, because more can get worse there, and then the part that was there less often."""
+    found = []
+    for i, style in enumerate(STYLES):
+        may = [part for part in PARTS if fits(part, style)]
+        times = lambda part: sum(p == part for p, _ in found)
+        found.append((min(may, key=lambda p: (is_question(f"{p}/{style}"), times(p), (may.index(p) - i) % len(may))), style))
+    there = {part for part, _ in found}
+    return found + [(part, next(style for style in STYLES if fits(part, style))) for part in PARTS if part not in there]
+
+
+def one_view(s, part, look, name, asked, k, letter):
+    """The view with this name, as the style has it."""
+    if look["section"] and (at := plane(part, name)) is not None:
+        return Cut(s, part, name, asked, k, at, letter)
+    if look["broken"] and name in ("front", "above"):
+        return Broken(s, part, name, asked, k, broken(part))
+    return View(s, part, name, asked, k)
+
+
 def attempt(part, look, words, paper, scale, name):
     """The sheet on this paper in this scale, or none when it has no room."""
     s, (times, scale) = Paper(*paper, look), scale
     k = times * (pen.MM if part.unit == "mm" else pen.INCH)
     luck = Luck(f"{words}/sheet")
+    letter = LETTERS[int(luck.chance.random() * len(LETTERS))] if look["section"] or look["detail"] else ""
+    small = small_size(part) if look["detail"] else None
     names = [{"side": "right" if look["angle"] == "third" else "left"}.get(v, v) for v in part.views]
-    asked = {n: [one for one in part.sizes if one.view == v] for n, v in zip(names, part.views)}
+    asked = {n: [one for one in part.sizes if one.view == v and one is not small] for n, v in zip(names, part.views)}
     scratch = Paper(*paper, look)
     views, reach = {}, {}
     for n in names:
-        views[n] = View(scratch, part, n, asked[n], k)
-        scratch.measure()
+        views[n] = one_view(scratch, part, look, n, asked[n], k, letter)
+    cut = next((v for v in views.values() if isinstance(v, Cut)), None)
+    host = cut and views["front" if cut.name != "front" else "above" if "above" in views else names[-1]]
+    if small:
+        parent = views[next(n for n, v in zip(names, part.views) if v == small.view)]
+        more = look["detail"] * times
+        zoom = Detail(scratch, part, parent, small, look["detail"], letter, f"{more:g}:1" if more >= 1 else f"1:{1 / more:g}")
+
+    def draw(n):
         views[n].draw()
+        if views[n] is host:
+            trace(host, cut, letter)
+        if part.items and n == "front":
+            balloons(views[n])
+        return not small or views[n] is not parent or zoom.mark(parent)
+
+    for n in names:
+        if not draw(n):
+            return None
         reach[n] = scratch.reach
     at = placed(names, reach, look["space"], look["angle"])
     whole = around(*(moved(reach[n], *at[n]) for n in names))
@@ -77,11 +130,19 @@ def attempt(part, look, words, paper, scale, name):
         notes(s, some, MARGIN + 10, MARGIN + 8 + (title.high if title.form == "strip" else 0))
     for n in names:
         views[n].s, views[n].x, views[n].y = s, at[n][0] + x, at[n][1] + y
-        views[n].draw()
+        if not draw(n):
+            return None
     taken = [moved(reach[n], at[n][0] + x, at[n][1] + y) for n in names]
     taken.append((MARGIN, MARGIN, s.width - MARGIN, low - 10) if title.form == "strip" else title.box)
     if some:
         taken.append((MARGIN, MARGIN, MARGIN + 180, MARGIN + 8 + lines))
+    if small:
+        zoom.draw()
+        if not (to := free(scratch.reach, taken, (MARGIN + 8, MARGIN + 8, s.width - MARGIN - 8, s.height - MARGIN - 8), luck)):
+            return None
+        taken.append(moved(scratch.reach, *to))
+        zoom.s, zoom.x, zoom.y = s, *to
+        zoom.draw()
     if not beside(s, part, look["asides"], taken, (MARGIN + 8, MARGIN + 8, s.width - MARGIN - 8, s.height - MARGIN - 8), words, luck):
         return None
     s.labels = {"format": FORMAT, "made": name, "page": {"width": s.width, "height": s.height, "unit": "point", "from": "top left"},
@@ -91,14 +152,21 @@ def attempt(part, look, words, paper, scale, name):
 
 def sheet(part, style, seed=0):
     """(the sheet, the truth of its part)"""
-    words = f"{part}/{style}/{seed}"
+    words = sheet_name(part, style, seed)
     look, made = looks(style, Luck(words)), PARTS[part]()
+    if not fits(part, style):
+        raise ValueError(f"{part}: this part has nothing for the style {style}")
+    truth, must_ask = made.truth(), "it shows several parts put together" if made.items else None
+    if look["wrong"]:
+        made, must_ask = CHANGES[look["wrong"]](made, Luck(f"{words}/wrong"))
+    if made.table:  # there is no one part
+        truth = {name: truth[name] for name in ("title", "unit")}
     for paper in PAPERS[made.unit]:
         for scale in SCALES[made.unit]:
             if scale[0] < 1 and paper == PAPERS[made.unit][0]:
                 continue  # larger paper before a smaller scale
             if s := attempt(made, look, words, paper, scale, {"part": part, "style": style, "seed": seed}):
-                return s, made.truth()
+                return s, {**truth, **({"must_ask": must_ask} if must_ask else {})}
     raise ValueError(f"{words}: no paper has room for it")
 
 
@@ -113,12 +181,18 @@ def in_lines(value, deep=2, pad=""):
 
 
 def write(out, part, style, seed=0):
-    """The three files; gives the path of the PDF."""
+    """The three files; gives the path of the sheet, a PDF or a PNG."""
     s, truth = sheet(part, style, seed)
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"{part}-{style}-{seed}.pdf"
-    path.write_bytes(s.pdf())
+    path = out / f"{part}-{style}-{seed}"
+    if s.look["picture"]:
+        words = f"{part}/{style}/{seed}/picture"
+        data, end, s.labels["picture"] = picture(s, words, Luck(words))
+    else:
+        data, end = s.pdf(), ".pdf"
+    path = path.with_suffix(end)
+    path.write_bytes(data)
     for what, said in (("truth", truth), ("labels", s.labels)):
         path.with_suffix(f".{what}.json").write_text(in_lines(said) + "\n", encoding="utf-8")
     return path
@@ -136,6 +210,8 @@ def main():
         for title, some in (("Parts", {n: p().about for n, p in PARTS.items()}), ("Styles", {n: s["about"] for n, s in STYLES.items()})):
             print(f"{title}:", *(f"  {n:10} {about}" for n, about in some.items()), sep="\n")
     elif said.part and said.style:
+        if not fits(said.part, said.style):
+            ask.error(f"the part {said.part} has nothing for the style {said.style}")
         print(write(said.out, said.part, said.style, said.seed))
     else:
         ask.error("name a part and a style, or --list")

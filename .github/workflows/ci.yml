@@ -238,8 +238,6 @@ jobs:
         run: solidcraft-cli plugin test target/pdf2sc-open --require-cases
       - name: The part of each drawing has the volume and the sizes that are known, or there is none and a reason
         run: python3 plugin/importer/ci/test_import.py target/pdf2sc-open "$RUNNER_TEMP/import"
-      - name: Untidy made-up sheets, each part in each style, against the list of what is not right yet (#266)
-        run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/made-up"
       # For a person who wants to try it in the window.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -249,6 +247,10 @@ jobs:
             !target/pdf2sc-open/tests/
           if-no-files-found: error
           retention-days: 30
+      # Last, because a change of the reader makes it red more often than the others.
+      # All pairs run once a day: made-up-sheets.yml.
+      - name: Untidy made-up sheets, each part once and each style once, against the list of what is not right yet (#266)
+        run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/made-up" --small
   # The same file on the other systems that people have (#130), with solidcraft-cli from its official release.
   systems:
     needs: pack

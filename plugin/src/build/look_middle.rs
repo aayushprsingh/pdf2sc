@@ -4,11 +4,15 @@
 
 use super::look::{Built, NEAR, steps};
 use super::page::{Arc, Line, P, dist, near};
+use super::sheet::Lines;
 use super::sides::{place_on, runs, toward};
 use crate::file::Drawing;
 
 /// Points that a middle line goes on past its round: 2 mm on a sheet.
 const BEYOND: f64 = 7.0;
+/// Radii of a round: a long cross in its middle goes no farther (#188).
+const CROSS: f64 = 3.0;
+
 /// Points of the longer side of a small sheet, 297 mm.
 const SHEET: f64 = 842.0;
 
@@ -29,11 +33,13 @@ pub fn usual() -> f64 {
 }
 
 /// Does the middle line belong to a round of the built part, and end where that ends? Either it goes through
-/// the middle of a circle, or it runs between the two sides of a round that another view shows as a circle.
-/// Or it runs between the walls of one of `holes`, which are seen only from the side (look.rs). `side`: the side view of a
-/// turned part. `thread`: how far the thread at a place of the page goes. `beyond`: how far a middle line goes on past its round.
+/// the middle of a circle, there also as one arm of a long cross that is even about it, or it runs between the two sides of a round
+/// that another view shows as a circle. Or it runs between the walls of one of `holes`, which are seen only from the side (look.rs).
+/// `marks`: the middle lines of its view. `side`: the side view of a turned part. `thread`: how far the thread at a place of the
+/// page goes. `beyond`: how far a middle line goes on past its round.
 pub fn on_middle(
     line: &Line,
+    marks: &Lines,
     part: &Built,
     all: &[Built],
     (side, holes): (bool, &[(usize, f64, f64)]),
@@ -47,7 +53,16 @@ pub fn on_middle(
     let through = |(c, r): &(P, f64)| {
         let c = part.place(*c);
         let far = thread(c).max(r * part.scale) + beyond;
-        across(c) < NEAR && dist(a, c) < far && dist(b, c) < far
+        let reach = dist(a, c).max(dist(b, c));
+        let there = |p: P| [2.0 * c[0] - p[0], 2.0 * c[1] - p[1]];
+        let is_even = || {
+            let mirrored = Lines {
+                lines: vec![(there(a), there(b))],
+                arcs: Vec::new(),
+            };
+            mirrored.all_on(&[marks])
+        };
+        across(c) < NEAR && (reach < far || reach < CROSS * r * part.scale + beyond && is_even())
     };
     let v = &part.view;
     let axis = side && near(a[1], b[1], 0.1) && near(a[1], (v.y0 + v.y1) / 2.0, 0.6);

@@ -113,6 +113,11 @@ impl Ground {
     /// The same whatever the order in which a program wrote its lines and texts, and from whichever end a line was drawn. What
     /// lies more than the page's own size outside of it is left out.
     pub fn new(page: &Page) -> Self {
+        Self::without(page, &HashSet::new())
+    }
+
+    /// The same without these texts of the page.
+    pub fn without(page: &Page, known: &HashSet<usize>) -> Self {
         let (width, height) = (page.width, page.height);
         let far = width.max(height);
         let area = [-far, -far, width + far, height + far];
@@ -169,6 +174,9 @@ impl Ground {
         let mut texts: Vec<Text> = page
             .texts
             .iter()
+            .enumerate()
+            .filter(|(i, _)| !known.contains(i))
+            .map(|(_, t)| t)
             .filter(|t| {
                 let end = [0, 1].map(|i| t.at[i] + t.along[i] * t.width);
                 on(area, t.at) && on(area, end)
@@ -182,7 +190,7 @@ impl Ground {
         let mut ground = Self {
             width,
             height,
-            far: page.texts.len() - texts.len(),
+            far: page.texts.len() - known.len() - texts.len(),
             lines,
             arcs,
             fills,
