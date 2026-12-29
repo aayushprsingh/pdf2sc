@@ -22,6 +22,8 @@ pub struct Doubtful {
     pub at: Point,
     pub sign: char,
     pub other: Option<char>,
+    /// It does not stand in the text: there is room for it, and it can be lost.
+    pub lost: bool,
 }
 
 /// All that was found on a picture, in its own pixels.

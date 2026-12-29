@@ -44,3 +44,12 @@ fn sizes_are_read_beside_much_small_print() {
         assert_eq!(right(sheet, &read(sheet, 150.0, look)), 10, "{name}");
     }
 }
+
+/// At 100 dpi the point of small letters has a pixel or two. It is read, or the size asks: 95.6 is never a plain 956.
+#[test]
+fn a_small_decimal_point_is_read_or_asked_about() {
+    let sheet = made("points without a scale");
+    for (look, least) in [("clean", 7), ("tilt", 4)] {
+        assert!(right(sheet, &read(sheet, 100.0, look)) >= least, "{look}");
+    }
+}

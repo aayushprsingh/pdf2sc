@@ -15,7 +15,12 @@ pub fn unclear(size: &mut Size, signs: &[Doubtful]) {
     let [x0, y0, x1, y1] = box_of(&size.corners);
     let on = |d: &&Doubtful| (x0..=x1).contains(&d.at[0]) && (y0..=y1).contains(&d.at[1]);
     let all = signs.iter().filter(on);
-    let mut out: Vec<Doubt> = all.map(|d| Doubt::Sign(d.sign, d.other)).collect();
+    let mut out: Vec<Doubt> = all
+        .map(|d| match d.lost {
+            true => Doubt::LostPoint,
+            false => Doubt::Sign(d.sign, d.other),
+        })
+        .collect();
     out.dedup();
     size.doubts.extend(out.into_iter().take(MOST));
     if is_lost_space(&size.text) {

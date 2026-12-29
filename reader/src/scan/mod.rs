@@ -24,6 +24,7 @@ mod open;
 #[cfg(feature = "picture")]
 mod paint;
 mod pens;
+mod points;
 mod profile;
 mod rounds;
 mod shade;
@@ -144,7 +145,9 @@ fn traced(pic: &Grey, seen: Lettered, paper: u8) -> Result<sheet::Trace, Refusal
         said,
         cap,
         shaded,
+        lies,
     } = seen;
+    lies.upright()?;
     let is_line = |i: usize| lines[i] != 0;
     let look = Look { pic, paper, cap };
     let follow = |ink: &Ink| {

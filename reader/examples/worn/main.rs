@@ -19,7 +19,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const DPI: [f64; 4] = [100.0, 150.0, 200.0, 300.0];
-const THREADS: usize = 12;
+const THREADS: usize = 8;
 
 /// One size as it is meant.
 #[derive(Clone)]
@@ -190,8 +190,8 @@ fn main() {
     let each = args.iter().any(|a| a == "--each");
     let (dpi, look, only) = (of("--dpi"), of("--look"), of("--only"));
     let is = |want: &Option<String>, own: &str| want.as_ref().is_none_or(|w| own == w);
-    let mut cases = cases();
-    cases.retain(|c| only.as_ref().is_none_or(|o| c.name.contains(o.as_str())));
+    let mut cases: Vec<(u64, Case)> = (7..).zip(cases()).collect();
+    cases.retain(|(_, c)| only.as_ref().is_none_or(|o| c.name.contains(o.as_str())));
     let dpis = DPI.iter().filter(|d| is(&dpi, &d.to_string()));
     let work = dpis.flat_map(|d| (0..cases.len()).map(|c| (c, *d)));
     let work: Vec<(usize, f64)> = work.collect();
@@ -199,10 +199,11 @@ fn main() {
     let done: Mutex<Vec<Read>> = Mutex::default();
     let some = || {
         while let Some((c, dpi)) = work.get(next.fetch_add(1, Ordering::Relaxed)) {
-            let clean = worn::painted(cases[*c].pdf.clone(), *dpi);
+            let (seed, case) = &cases[*c];
+            let clean = worn::painted(case.pdf.clone(), *dpi);
             for l in worn::LOOKS.into_iter().filter(|l| is(&look, l)) {
-                let png = worn::worn(&clean, l, *dpi, 7 + *c as u64).png();
-                let (sums, said) = count(&cases[*c], &png);
+                let png = worn::worn(&clean, l, *dpi, *seed).png();
+                let (sums, said) = count(case, &png);
                 done.lock().unwrap().push((*c, *dpi, l, sums, said));
             }
         }
@@ -212,7 +213,7 @@ fn main() {
     done.sort_by(|a, b| (a.0, a.2).cmp(&(b.0, b.2)).then(a.1.total_cmp(&b.1)));
     let mut by: [BTreeMap<String, Sums>; 4] = Default::default();
     for (c, dpi, look, sums, said) in &done {
-        let name = &cases[*c].name;
+        let name = &cases[*c].1.name;
         let keys = ["all".into(), format!("{dpi:3} dpi"), (*look).into()];
         for (by, key) in by.iter_mut().zip(keys.into_iter().chain([name.clone()])) {
             by.entry(key).or_default().add(sums);

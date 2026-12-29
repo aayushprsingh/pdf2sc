@@ -34,6 +34,8 @@ pub struct Lettered {
     pub cap: f64,
     /// The boxes of shaded pictures.
     pub shaded: Vec<[usize; 4]>,
+    /// How the sheet lies. A first look at small letters does not say that for sure.
+    pub lies: Lies,
 }
 
 /// A plain number, as a size is. One with a sign before it is a tolerance.
@@ -46,6 +48,17 @@ fn is_number(text: &str) -> bool {
 /// Two signs or more, and all of them are sure.
 fn is_plain(s: &Said) -> bool {
     s.unsure.is_empty() && s.text.chars().nth(1).is_some() && !s.text.contains(NONE)
+}
+
+/// One digit alone can be a part of the drawing: a 1 is the end of a line as well, and what is much higher or lower than the sizes
+/// can be two arcs.
+fn doubt_alone(said: &mut [Said], cap: f64) {
+    for s in said.iter_mut().filter(|s| s.text.chars().count() == 1) {
+        let as_high = s.cap < APART * cap && cap < APART * s.cap;
+        if s.text == "1" || !as_high {
+            s.doubt(true);
+        }
+    }
 }
 
 /// The height that most numbers have, or a larger one with nearly as many. `heights`: the most common one of all letters first. That
@@ -124,9 +137,9 @@ pub fn lettered(
         said.extend(mine);
         read_out(&mut whole, &all, &words.taken);
     }
-    lies.upright()?;
     let cap = height_of_sizes(&heights, &said).unwrap_or(first);
     beside::cut(&mut said, &ink, &whole.id);
+    doubt_alone(&mut said, cap);
     Ok(Lettered {
         ink,
         lines: whole.id,
@@ -134,6 +147,7 @@ pub fn lettered(
         said,
         cap,
         shaded,
+        lies,
     })
 }
 
@@ -243,5 +257,14 @@ mod tests {
         assert_eq!(height_of_sizes(&[18.0, 27.0], &all), Some(18.0));
         assert_eq!(height_of_sizes(&[10.0, 24.0], &all[..40]), Some(10.0));
         assert_eq!(height_of_sizes(&[], &[]), None);
+    }
+
+    #[test]
+    fn one_digit_alone_is_sure_only_when_it_is_no_stroke_and_as_high_as_the_sizes() {
+        let of = [("1", 20.0), ("8", 40.0), ("8", 20.0), ("18", 40.0)];
+        let mut all = of.map(|(t, cap)| said(t, cap));
+        doubt_alone(&mut all, 20.0);
+        let asks = all.map(|s| !s.unsure.is_empty());
+        assert_eq!(asks, [true, true, false, false]);
     }
 }

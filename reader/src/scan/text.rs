@@ -33,12 +33,12 @@ pub struct Reader {
 
 /// One sign of a row.
 #[derive(Clone, Debug)]
-struct Sign {
-    c: char,
+pub(super) struct Sign {
+    pub c: char,
     sure: f32,
     /// What else it can be.
     other: Option<char>,
-    span: Span,
+    pub span: Span,
     ids: Vec<u16>,
 }
 
@@ -72,6 +72,7 @@ impl Said {
             at: [self.at[0] + a * u - b * v, self.at[1] + b * u + a * v],
             sign,
             other: None,
+            lost: false,
         });
     }
 }
@@ -86,17 +87,17 @@ fn median(mut all: Vec<usize>) -> Option<usize> {
 }
 
 /// The row as it is read, while its signs are looked at.
-struct Row<'a> {
-    sheet: &'a Sheet<'a>,
+pub(super) struct Row<'a> {
+    pub sheet: &'a Sheet<'a>,
     frame: Frame,
     /// Where the letters end and where they stand.
-    line: [f64; 2],
-    cap: f64,
+    pub line: [f64; 2],
+    pub cap: f64,
 }
 
 impl Row<'_> {
     /// A place on the row in the picture.
-    fn place(&self, u: f64, v: f64) -> [f64; 2] {
+    pub fn place(&self, u: f64, v: f64) -> [f64; 2] {
         let [a, b] = self.frame.way.map(|n| n as f64);
         let (x, y) = (self.frame.x as f64, self.frame.y as f64);
         [x + a * u - b * v, y + b * u + a * v]
@@ -352,6 +353,9 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
             if fraction || s.span.u0 as f64 - b.span.u1 as f64 - 1.0 > least * row.cap {
                 text.push(' ');
             }
+            if digits && row.has_room(b, s) {
+                unsure.push(row.lost_point(b, s));
+            }
         }
         let c = if s.sure < LEAST { NONE } else { s.c };
         text.push(c);
@@ -362,6 +366,7 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
                 at: row.place(u, v),
                 sign: c,
                 other: s.other,
+                lost: false,
             });
         }
         before = Some(s);

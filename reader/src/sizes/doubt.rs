@@ -120,6 +120,8 @@ pub enum Doubt {
     Picture,
     /// A sign of it that was not clear on the picture, and what else it can be.
     Sign(char, Option<char>),
+    /// Two digits of it stand so far apart on the picture that a decimal point can be lost between them.
+    LostPoint,
     /// The file has comments that are not looked at.
     MoreComments,
     Hidden(String),
@@ -192,6 +194,9 @@ impl Doubt {
             Self::Crowd => "So many texts stand around it that nobody can tell which belong to it.",
             Self::Frame => "A tolerance frame stands at it, and is not read.",
             Self::Picture => "Check this: it was read from a picture.",
+            Self::LostPoint => {
+                "Two of its digits stand apart on the picture. Look whether there is a decimal point between them."
+            }
             Self::MoreComments => {
                 "The file has comments that are not read: they are too many, or their place is not clear. One of them can change this size."
             }

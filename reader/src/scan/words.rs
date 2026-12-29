@@ -5,6 +5,9 @@
 use super::grey::Piece;
 use std::collections::{HashMap, HashSet};
 
+/// Squares of a capital's height: a decimal point is at least so large. Finer ink is dust.
+const POINT: f64 = 0.006;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Role {
     Letter,
@@ -41,7 +44,8 @@ pub struct Words {
 fn role_of(p: &Piece, cap: f64) -> Option<Role> {
     let (w, h) = (p.wide() as f64, p.high() as f64);
     let (long, short) = (w.max(h), w.min(h));
-    if p.n < 4 {
+    // The point of small letters has only a pixel or two.
+    if (p.n as f64) < POINT * cap * cap {
         return None;
     }
     if long > 1.75 * cap {
