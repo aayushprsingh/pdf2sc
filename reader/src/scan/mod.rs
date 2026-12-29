@@ -13,6 +13,8 @@ mod heavy;
 mod joined;
 mod leader;
 mod lines;
+#[cfg(test)]
+mod looks;
 mod meet;
 mod net;
 mod open;

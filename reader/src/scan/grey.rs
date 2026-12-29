@@ -224,7 +224,7 @@ impl Ink {
     }
 
     /// Puts back what a stroke crosses of a line that was taken out, so that a line through a number does not cut it in halves.
-    /// Where more than this is side by side it is no stroke of a letter: an arrow.
+    /// Where more than this lies at the line on both sides it is no stroke of a letter: an arrow.
     fn crossed(&self, b: &mut [u8], most: usize) {
         let mut back: Vec<usize> = Vec::new();
         // A speck beside the line is no stroke, and the barb of an arrow does not reach so far.
@@ -252,26 +252,30 @@ impl Ink {
                 let through = |u: usize| {
                     let i = v * across + u * along;
                     let gone = |i: usize| self.b[i] == 1 && b[i] == 0;
-                    if !gone(i) || b[i - across] == 0 || !goes_on(b, u, v - 1, false) {
+                    if !gone(i) || b[i - across] == 0 {
                         return None;
                     }
                     let n = (0..=most.min(wide - v - 1)).find(|n| !gone(i + n * across))?;
                     let is = v + n < wide && b[i + n * across] == 1;
-                    (is && goes_on(b, u, v + n, true)).then_some(n)
+                    let deep = is && goes_on(b, u, v - 1, false) && goes_on(b, u, v + n, true);
+                    is.then_some((n, deep))
                 };
                 let mut run: Vec<(usize, usize)> = Vec::new();
+                let mut is_stroke = false;
                 for u in 0..=long {
-                    if let Some(n) = (u < long).then(|| through(u)).flatten() {
+                    if let Some((n, deep)) = (u < long).then(|| through(u)).flatten() {
                         run.push((v * across + u * along, n));
+                        is_stroke |= deep;
                         continue;
                     }
-                    if run.len() <= most {
+                    if is_stroke && run.len() <= most {
                         back.extend(
                             run.iter()
                                 .flat_map(|(i, n)| (0..*n).map(move |k| i + k * across)),
                         );
                     }
                     run.clear();
+                    is_stroke = false;
                 }
             }
         }

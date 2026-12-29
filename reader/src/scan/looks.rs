@@ -1,0 +1,188 @@
+//! Small pictures, painted here, for what screenshots of CAD programs do to lines: each was seen on a drawing that somebody sent.
+//! Original code. Whole sheets are in tests/looks.
+
+use super::fit::Circle;
+use super::grey::{Grey, Ink};
+use super::lines::{Found, Sight};
+use super::pens::{Pens, drawn};
+use super::thin::thinned;
+use super::tidy::{Slack, cornered, levelled};
+use crate::shapes::{Point, distance};
+use std::f64::consts::{FRAC_PI_2, PI, TAU};
+
+const CAP: f64 = 24.0;
+
+enum Shape {
+    Line(Point, Point),
+    /// Its circle, and from where to where in radians.
+    Round(Circle, f64, f64),
+}
+use Shape::{Line, Round};
+
+fn round(centre: Point, radius: f64, from: f64, sweep: f64) -> Shape {
+    Round(Circle { centre, radius }, from, sweep)
+}
+
+/// How far a place is from a line that ends bluntly, or from an arc.
+fn off(s: &Shape, p: Point) -> f64 {
+    match s {
+        Line(a, b) => {
+            let long = distance(*a, *b);
+            let way = [0, 1].map(|k| (b[k] - a[k]) / long);
+            let to = [p[0] - a[0], p[1] - a[1]];
+            let along = to[0] * way[0] + to[1] * way[1];
+            let beside = (to[0] * way[1] - to[1] * way[0]).abs();
+            let on = (-0.5..=long + 0.5).contains(&along);
+            if on { beside } else { f64::MAX }
+        }
+        Round(c, from, sweep) => {
+            let on = (c.angle(p) - from).rem_euclid(TAU) <= *sweep;
+            let gap = (distance(c.centre, p) - c.radius).abs();
+            if on { gap } else { f64::MAX }
+        }
+    }
+}
+
+/// Each shape with how wide its line is. The edges are soft, as they are on a screen.
+fn painted(all: &[(Shape, f64)]) -> Grey {
+    let (w, h) = (400, 300);
+    let places = (0..h).flat_map(|y| (0..w).map(move |x| [x as f64, y as f64]));
+    let dark = |p: Point| {
+        let one = all.iter().map(|(s, wide)| wide / 2.0 + 0.5 - off(s, p));
+        one.fold(0.0, f64::max).min(1.0)
+    };
+    let g = places.map(|p| (255.0 * (1.0 - dark(p))) as u8).collect();
+    Grey { w, h, g }
+}
+
+/// The head of an arrow that points to the left.
+fn head(x: f64, y: f64) -> impl Iterator<Item = (Shape, f64)> {
+    (0..36).map(f64::from).map(move |k| {
+        let x = x + k;
+        (Line([x, y], [x + 1.0, y]), 1.0 + 0.35 * k)
+    })
+}
+
+fn found(all: &[(Shape, f64)]) -> Found {
+    traced(&painted(all))
+}
+
+fn traced(pic: &Grey) -> Found {
+    let ink = pic.ink(255, 3);
+    let sight = Sight {
+        pic,
+        ink: &ink,
+        paper: 255.0,
+        cap: CAP,
+    };
+    let chains = thinned(&ink, |_| true).chains();
+    sight.lines_of(chains).unwrap()
+}
+
+/// The corner of a plate with a round of this radius, or a sharp one with a notch where the two strokes end.
+fn corner(radius: f64) -> Vec<(Shape, f64)> {
+    let mut out = vec![
+        (Line([50.0 + radius, 30.0], [180.0, 30.0]), 1.5),
+        (Line([50.0, 30.0 + radius], [50.0, 125.0]), 1.5),
+    ];
+    if radius > 0.0 {
+        let c = [50.0 + radius, 30.0 + radius];
+        out.push((round(c, radius, PI, FRAC_PI_2), 1.5));
+    }
+    out
+}
+
+/// A small screenshot is enlarged before it is read, so its lines are blurred.
+#[test]
+fn a_sharp_corner_of_wide_lines_is_no_round_and_a_small_round_is_one() {
+    let large = |radius| traced(&painted(&corner(radius)).enlarged(2.4));
+    let mut sharp = large(0.0);
+    assert!(sharp.bows.is_empty(), "{:?}", sharp.bows);
+    let slack = Slack::of(CAP);
+    levelled(&mut sharp, &slack);
+    cornered(&mut sharp.strokes, &slack);
+    let ends: Vec<Point> = sharp.strokes.iter().flat_map(|s| [s.a, s.b]).collect();
+    let met = ends.iter().filter(|p| distance(**p, [120.7, 72.7]) < 2.0);
+    assert_eq!(met.count(), 2, "{ends:?}");
+    let true_round = large(5.0);
+    assert_eq!(true_round.bows.len(), 1, "{:?}", true_round.strokes);
+}
+
+/// The edge of a part, and in one line with it, without a gap, the line of a size.
+#[test]
+fn a_heavy_line_that_goes_on_as_a_thin_one_is_cut_there() {
+    let all = found(&[
+        (Line([40.0, 100.0], [220.0, 100.0]), 6.0),
+        (Line([220.0, 100.0], [360.0, 100.0]), 2.0),
+    ]);
+    let mut ends: Vec<f64> = all.strokes.iter().flat_map(|s| [s.a[0], s.b[0]]).collect();
+    ends.sort_by(f64::total_cmp);
+    assert_eq!(ends.len(), 4, "{:?}", all.strokes);
+    assert!((ends[1] - 220.0).abs() < 4.0 && (ends[2] - 220.0).abs() < 4.0);
+}
+
+/// An arrow grows from its tip: that is no change of the pen.
+#[test]
+fn an_arrow_does_not_cut_its_line() {
+    let line = (Line([96.0, 100.0], [360.0, 100.0]), 2.0);
+    let all = found(&head(60.0, 100.0).chain([line]).collect::<Vec<_>>());
+    assert_eq!(all.strokes.len(), 1, "{:?}", all.strokes);
+}
+
+/// Two parts of one circle, as the sides of a disc with two flats: what is not drawn of it stays open.
+#[test]
+fn two_arcs_of_one_circle_stay_two() {
+    let arc = |from| (round([200.0, 150.0], 90.0, from, 1.9), 3.0);
+    let all = found(&[arc(0.6), arc(0.6 + PI)]);
+    let sweeps: Vec<f64> = all.bows.iter().map(|b| b.sweep).collect();
+    assert_eq!(sweeps.len(), 2, "{sweeps:?}");
+    assert!(sweeps.iter().all(|s| (s - 1.9).abs() < 0.1), "{sweeps:?}");
+}
+
+/// One short dash lies a pixel beside the others: the line that they make is level all the same.
+#[test]
+fn level_dashes_make_a_level_line() {
+    let mut dashes: Vec<(Shape, f64)> = (0..5)
+        .map(|k| {
+            let x = 60.0 + 30.0 * f64::from(k);
+            (Line([x, 100.0], [x + 18.0, 100.0]), 2.0)
+        })
+        .collect();
+    dashes.push((Line([210.0, 101.2], [220.0, 100.2]), 2.0));
+    let mut all = found(&dashes);
+    levelled(&mut all, &Slack::of(CAP));
+    let lines = drawn(&all.strokes, &Pens::of(&all), CAP);
+    assert_eq!(lines.len(), 1, "{:?}", all.strokes);
+    let [a, b] = lines[0].ends;
+    assert!(lines[0].dash == "dash" && a[1] == b[1], "{a:?} {b:?}");
+}
+
+/// The pieces that can be letters, as [width, height].
+fn letters(all: &[(Shape, f64)]) -> Vec<[usize; 2]> {
+    let ink: Ink = painted(all).ink(255, 3);
+    let whole = ink.pieces().unwrap();
+    let pieces = super::letters(&ink, whole, CAP).unwrap();
+    let mut out: Vec<[usize; 2]> = pieces.list.iter().map(|p| [p.wide(), p.high()]).collect();
+    out.sort_unstable();
+    out
+}
+
+/// A line that runs through a number takes nothing out of it. The two barbs of an arrow stay two, so none of them is a letter.
+#[test]
+fn a_line_does_not_cut_a_number_and_an_arrow_is_none() {
+    let line = || (Line([20.0, 100.0], [380.0, 100.0]), 2.0);
+    let zero = letters(&[line(), (round([200.0, 100.0], 12.0, 0.0, TAU), 3.0)]);
+    assert_eq!(zero.len(), 1, "{zero:?}");
+    assert!(zero[0].iter().all(|n| (25..=29).contains(n)), "{zero:?}");
+    let arrow = letters(&head(180.0, 100.0).chain([line()]).collect::<Vec<_>>());
+    assert!(arrow.is_empty(), "{arrow:?}");
+}
+
+/// A 1 that touches the line beside it is a letter.
+#[test]
+fn a_1_beside_a_line_stays() {
+    let side = (Line([100.0, 20.0], [100.0, 280.0]), 2.0);
+    let one = (Line([103.5, 100.0], [103.5, 123.0]), 3.0);
+    let all = letters(&[side, one]);
+    assert_eq!(all.len(), 1, "{all:?}");
+}

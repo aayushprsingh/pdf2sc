@@ -53,9 +53,8 @@ fn change(points: &[Point], sight: &Sight) -> Option<usize> {
     let k = best.1;
     let (a, b) = (spread(&all[..k]), spread(&all[k..]));
     let (thin, heavy) = if a[1] < b[1] { (a, b) } else { (b, a) };
-    // Each side is even in itself: an arrow grows from its tip.
+    // Each side is even in itself: an arrow grows from its tip, and without this it would cut its line.
     let even = |s: [f64; 3]| s[1] < 1.25 * s[0];
-    let is_change =
-        heavy[1] > ALIKE * thin[1] && heavy[0] > thin[1] * 1.2 && even(thin) && even(heavy);
+    let is_change = heavy[1] > ALIKE * thin[1] && even(thin) && even(heavy);
     is_change.then_some((k * points.len() / n).clamp(1, points.len() - 1))
 }

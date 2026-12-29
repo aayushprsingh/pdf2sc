@@ -66,7 +66,9 @@ pub fn levelled(found: &mut Found, slack: &Slack) {
         let long = s.long();
         for k in 0..2 {
             let off = (s.a[k] - s.b[k]).abs();
-            if off < (1.3 * slack.row).min(0.12 * long).max(0.004 * long) && off < 0.1 * long {
+            // Where a dash meets an edge its end is drawn to it.
+            let row = slack.row * if long < 20.0 * slack.row { 1.6 } else { 1.3 };
+            if off < row.min(0.12 * long).max(0.004 * long) && off < 0.1 * long {
                 let mean = s.middle()[k];
                 (s.a[k], s.b[k]) = (mean, mean);
                 break;
