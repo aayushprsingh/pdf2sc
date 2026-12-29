@@ -1,0 +1,108 @@
+# Threads, and holes for screws. The pairs of size and pitch: wiki-uts and wiki-iso-thread.
+# text | unit | what | means | answer | why
+
+# --- inch
+1/4-20 UNC | inch | thread | thread 1/4-20 | taken | wiki-uts
+1/4-20UNC | inch | thread | thread 1/4-20 | taken | without a blank
+1/4 -20 UNC | inch | thread | thread 1/4-20 | taken | a blank before the dash
+1/4 - 20 UNC | inch | thread | thread 1/4-20 | taken | blanks around the dash
+1/4-20 unc | inch | thread | thread 1/4-20 | taken | lower case
+1/4-20 UNC-2B | inch | thread | thread 1/4-20 | taken | wiki-uts: 2B is its class
+1/4-20 UNC 2A | inch | thread | thread 1/4-20 | taken | wiki-uts: 2A is its class
+1/4-28 UNF | inch | thread | thread 1/4-28 | taken | wiki-uts
+1/4-20 | inch | thread | thread 1/4-20 | taken | wiki-uts: a usual pair
+.250-20 UNC | inch | thread | thread .250-20 | taken | the size as a decimal
+1/4"-20 UNC | inch | thread | thread 1/4"-20 | taken | with the sign for inches
+1 1/4-7 UNC | inch | thread | thread 1 1/4-7 | taken | a mixed number
+1-8 UNC | inch | thread | thread 1-8 | taken | wiki-uts
+#10-32 UNF | inch | thread | thread 10-32 | taken | wiki-uts
+#10-32 | inch | thread | thread 10-32 | taken | wiki-uts: a usual pair
+10-32 | inch | thread | thread 10-32 | asked | a thread, or from 10 to 32
+10-32 UNF-2B | inch | thread | thread 10-32 | taken | wiki-uts
+NO. 10-32 UNF | inch | thread | thread 10-32 | taken | the number sign in letters
+8-32 TAP | inch | thread | thread 8-32 | taken | wiki-uts: a usual pair, and the word says it
+TAP 8-32 | inch | thread | thread 8-32 | taken | the word first
+1/4-20 TAP | inch | thread | thread 1/4-20 | taken | the word says it
+TAP 1/4-20 THRU | inch | thread | thread 1/4-20 | taken | through
+1/4-20 UNC THRU | inch | thread | thread 1/4-20 | taken | through
+1/4-20 UNC LH | inch | thread | thread 1/4-20 | marked | a left hand thread is seldom, and must not get lost
+1/4-20 UNC-LH | inch | thread | thread 1/4-20 | marked | a left hand thread must not get lost
+4X 1/4-20 UNC | inch | thread | thread 1/4-20 x4 | taken | four of them
+1/4-20 UNC 4X | inch | thread | thread 1/4-20 x4 | taken | the count last
+1/4-20 UNC (4X) | inch | thread | thread 1/4-20 x4 | taken | the count last, in brackets
+1/4-20 UNC 4 PLCS | inch | thread | thread 1/4-20 x4 | taken | the count last
+4 HOLES 1/4-20 UNC | inch | thread | thread 1/4-20 x4 | taken | the count first
+1/4-20 UNC // below 4 PLCS | inch | thread | thread 1/4-20 x4 | taken | the count in the next row
+1/4-20 UNC TYP | inch | thread | thread 1/4-20 | marked | for more places than this one
+1/4-20 UNC ↧.50 | inch | thread | thread 1/4-20 deep 0.5 | taken | with its depth
+1/4-20 UNC X .50 DEEP | inch | thread | thread 1/4-20 deep 0.5 | taken | with its depth
+1/4-20 UNC .50 DP | inch | thread | thread 1/4-20 deep 0.5 | taken | with its depth
+1/4-20 X 3/4 LG | inch | thread | thread 1/4-20 | asked | a screw 3/4 long, or a thread so long
+4X 1/4-20 UNC ↧.50 | inch | thread | thread 1/4-20 x4 deep 0.5 | taken | four with their depth
+#7 DRILL .75 DP 1/4-20 UNC .50 DP | inch | thread | ? | asked | the hole, its depth, the thread and its depth in one line
+DRILL AND TAP 1/4-20 | inch | thread | thread 1/4-20 | taken | the size is that of the thread
+DRILL & TAP 1/4-20 | inch | thread | thread 1/4-20 | taken | the size is that of the thread
+1/4-19 | inch | thread | ? | asked | wiki-uts: no usual pair
+5/16 - 18 | inch | thread | thread 5/16-18 | taken | wiki-uts, with blanks
+1/4 NPT | inch | thread | thread 1/4 | taken | a pipe thread: 1/4 is its name, not its diameter
+1/4-18 NPT | inch | thread | thread 1/4-18 | taken | a pipe thread with its pitch
+1/8 NPTF | inch | thread | thread 1/8 | taken | a dry pipe thread
+1/2 PIPE TAP | inch | thread | thread 1/2 | taken | a pipe thread: 1/2 is its name, not its diameter
+NPT 1/4 | inch | thread | thread 1/4 | taken | the name first
+1/2-10 ACME | inch | thread | thread 1/2-10 | taken | a screw to move something
+1/4-20 N.C. | inch | thread | thread 1/4-20 | taken | the old name of UNC
+1/4-20 NC | inch | thread | thread 1/4-20 | taken | the old name of UNC
+1/4-20 THD | inch | thread | thread 1/4-20 | taken | the short word
+THREAD 1/4-20 | inch | thread | thread 1/4-20 | taken | the word first
+1/4-20 SHCS | inch | none | ? | asked | a screw that is bought
+1/4-20 HELICOIL | inch | thread | thread 1/4-20 | asked | the hole is larger, for an insert
+
+# --- metric
+M6 | mm | thread | thread M6 | taken | wiki-iso-thread: without a pitch it is the coarse one
+M6 | inch | thread | thread M6 | taken | its name says millimeters, also on an inch sheet
+m6 | mm | thread | thread M6 | asked | lower case: a thread, or the fit m6
+M6X1 | mm | thread | thread M6X1 | taken | wiki-iso-thread
+M8 X 1.25 | mm | thread | thread M8X1.25 | taken | with blanks
+M8×1.25 | mm | thread | thread M8X1.25 | taken | wiki-iso-thread: the sign of its own
+M8-1.25 | mm | thread | thread M8-1.25 | taken | wiki-iso-thread: a dash before the pitch
+M10x1,5 | mm | thread | thread M10X1,5 | taken | decimal comma
+M6x1-6H | mm | thread | thread M6X1 | taken | wiki-iso-thread: 6H is its class, of a hole
+M6-6H | mm | thread | thread M6 | taken | its class, without a pitch
+M6 6g | mm | thread | thread M6 | taken | wiki-iso-thread: 6g is its class, of a screw
+M2.5 | mm | thread | thread M2.5 | taken | a usual size
+M2,5 | mm | thread | thread M2,5 | taken | decimal comma
+4X M6 | mm | thread | thread M6 x4 | taken | four of them
+4xM6 | mm | thread | thread M6 x4 | taken | without blanks
+M6 4X | mm | thread | thread M6 x4 | taken | the count last
+M6 (4X) | mm | thread | thread M6 x4 | taken | the count last, in brackets
+M6 (4) | mm | thread | thread M6 x4 | asked | a count, or a number of something
+M6-4X | mm | thread | thread M6 x4 | taken | a dash before the count
+M6 // below 4 PLCS | mm | thread | thread M6 x4 | taken | the count in the next row
+M6 THRU | mm | thread | thread M6 | taken | through
+M6 ↧12 | mm | thread | thread M6 deep 12 | taken | with its depth
+M6x1 ↧12 | mm | thread | thread M6X1 deep 12 | taken | with its depth
+M6 X 12 DEEP | mm | thread | thread M6 deep 12 | taken | with its depth
+M6 X 12 | mm | thread | thread M6 | asked | 12 deep, or a screw 12 long: 12 is no pitch of an M6
+M6x20 | mm | thread | thread M6 | asked | 20 deep, or a screw 20 long: 20 is no pitch of an M6
+M6 TIEF 12 | mm | thread | thread M6 deep 12 | taken | German: deep
+M6 LH | mm | thread | thread M6 | marked | a left hand thread must not get lost
+M6 TAP | mm | thread | thread M6 | taken | the word says it
+TAP M6 | mm | thread | thread M6 | taken | the word first
+GEWINDE M6 | mm | thread | thread M6 | taken | German: thread
+M6 TYP | mm | thread | thread M6 | marked | for more places than this one
+Ø5 M6 | mm | thread | ? | asked | a hole and its thread in one line
+Ø5 ↧15 // below M6 ↧12 | mm | thread | dia 5 deep 15 + thread M6 deep 12 | taken | a hole and its thread, in two rows
+G1/4 | mm | thread | thread G1/4 | taken | a pipe thread
+G 1/4 | mm | thread | thread G1/4 | taken | with a blank
+G1/4 A | mm | thread | thread G1/4 | taken | with its class
+Tr 20x4 | mm | thread | thread TR20X4 | taken | a screw to move something
+1/4 BSP | mm | thread | thread 1/4 | taken | a pipe thread
+4BA | inch | thread | thread 4BA | taken | the small British threads
+
+# --- holes for screws: the thread is that of the screw
+CLEARANCE FOR 1/4 SCREW | inch | size | ? | asked | the size of the hole is not said
+CLEARANCE HOLE FOR M6 | mm | size | ? | asked | the size of the hole is not said
+M6 CLEARANCE | mm | size | ? | asked | the size of the hole is not said
+Ø.266 CLEARANCE FOR 1/4 | inch | size | dia 0.266 | marked | the size of the hole is said, and why
+TAP DRILL .201 | inch | size | dia 0.201 | asked | the hole before a thread
+5/16 TAP DRILL | inch | size | ? | asked | the hole before a thread, or its name

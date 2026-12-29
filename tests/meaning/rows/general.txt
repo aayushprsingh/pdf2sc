@@ -1,0 +1,92 @@
+# What holds for the whole sheet: general tolerances, the unit and the scale.
+# text | unit | what | means | answer | why
+
+# --- by the number of decimals
+.XXX ±.005 | inch | general | places3 0.005 -0.005 | taken | for sizes with three decimals
+.XX ±.01 | inch | general | places2 0.01 -0.01 | taken | for sizes with two decimals
+.X ±.03 | inch | general | places1 0.03 -0.03 | taken | for sizes with one decimal
+.xxx ±.005 | inch | general | places3 0.005 -0.005 | taken | lower case
+X.XXX ±.005 | inch | general | places3 0.005 -0.005 | taken | with a letter before the point
+.XXX = ±.005 | inch | general | places3 0.005 -0.005 | taken | with a sign between them
+.XXX +/- .005 | inch | general | places3 0.005 -0.005 | taken | the sign in three letters
+.XX ±.01 .XXX ±.005 | inch | general | places2 0.01 -0.01 + places3 0.005 -0.005 | taken | two of them in one line
+TOLERANCES: .XX ±.01 .XXX ±.005 ANGLES ±1° | inch | general | places2 0.01 -0.01 + places3 0.005 -0.005 + angles 1 -1 | taken | a whole block in one line
+TOLERANCES: // below .XX ±.01 // below .XXX ±.005 // below ANGLES ±1° | inch | general | places2 0.01 -0.01 + places3 0.005 -0.005 + angles 1 -1 | taken | a whole block in four rows
+2 PLACE DECIMALS ±.01 | inch | general | places2 0.01 -0.01 | taken | in words
+TWO PLACE DECIMAL ±.01 | inch | general | places2 0.01 -0.01 | taken | in words
+3 PLACE DECIMAL ±.005 | inch | general | places3 0.005 -0.005 | taken | in words
+.00 ±.01 .000 ±.005 | inch | general | places2 0.01 -0.01 + places3 0.005 -0.005 | taken | zeros for the letters X
+TOL .XXX .005 | inch | general | places3 0.005 -0.005 | asked | the sign is not there
+.XXX | inch | general | ? | asked | its value is not there
+XXX ±.005 | inch | general | places3 0.005 -0.005 | asked | its point is lost
+.XXX ±.OO5 | inch | general | ? | asked | letters O for the digits 0
+
+# --- fractions, angles, all
+FRACTIONS ±1/64 | inch | general | fractions 0.015625 -0.015625 | taken | for sizes that are fractions
+FRACTIONAL ±1/32 | inch | general | fractions 0.03125 -0.03125 | taken | for sizes that are fractions
+TOLERANCES: FRACTIONS ±1/64 DECIMALS ±.005 ANGLES ±1/2° | inch | general | fractions 0.015625 -0.015625 + decimals 0.005 -0.005 + angles 0.5 -0.5 | taken | as on old US sheets
+FRACT. ±1/64 | inch | general | fractions 0.015625 -0.015625 | taken | a short form
+ANGLES ±1° | inch | general | angles 1 -1 | asked | alone it can be of one place
+TOLERANCES: ANGULAR ±1° | inch | general | angles 1 -1 | taken | for angles
+TOL ±.005 | inch | general | all 0.005 -0.005 | taken | for all sizes
+TOLERANCE: +/-0.005 | inch | general | all 0.005 -0.005 | taken | for all sizes
+GENERAL TOLERANCE ±0.1 | mm | general | all 0.1 -0.1 | taken | for all sizes
+GENERAL TOLERANCE: ±0,1 | mm | general | all 0.1 -0.1 | taken | decimal comma
+UNLESS OTHERWISE SPECIFIED ±.005 | inch | general | all 0.005 -0.005 | taken | for all others
+ALL DIMENSIONS ±0.1 UNLESS OTHERWISE STATED | mm | general | all 0.1 -0.1 | taken | for all others
+UNLESS OTHERWISE SPECIFIED // below TOLERANCES ARE // below ±.005 | inch | general | all 0.005 -0.005 | taken | a note in three rows
+TOLERANCES ±.005 ON MACHINED SURFACES | inch | general | ? | asked | only for some surfaces
+HOLE TOLERANCE ±.002 | inch | general | ? | asked | only for holes
+TOLERANCE ±0.1 UP TO 100 | mm | general | ? | asked | only for some sizes
+TOLERANCES: 0-6 ±.005, 6-24 ±.010 | inch | general | ? | asked | a table by the size
+ALLGEMEINTOLERANZ ±0,1 | mm | general | all 0.1 -0.1 | taken | German
+FREIMASSTOLERANZ ±0,2 | mm | general | all 0.2 -0.2 | taken | German
+TOLÉRANCE GÉNÉRALE ±0,1 | mm | general | all 0.1 -0.1 | taken | French
+GENERELL TOLERANS ±0,1 | mm | general | all 0.1 -0.1 | taken | Swedish
+
+# --- by a standard
+ISO 2768-m | mm | general | standard ISO2768-m | taken | decision 56
+ISO 2768-mK | mm | general | standard ISO2768-mK | taken | decision 56
+ISO 2768 mK | mm | general | standard ISO2768-mK | taken | a blank for the dash
+DIN ISO 2768-mK | mm | general | standard ISO2768-mK | taken | decision 56
+ISO2768-m | mm | general | standard ISO2768-m | taken | without a blank
+ALLGEMEINTOLERANZEN DIN ISO 2768-mK | mm | general | standard ISO2768-mK | taken | German
+TOLÉRANCES GÉNÉRALES ISO 2768-mK | mm | general | standard ISO2768-mK | taken | French
+GENERAL TOLERANCES ACC. TO ISO 2768-m | mm | general | standard ISO2768-m | taken | with its words
+ISO 2768 | mm | general | standard ISO2768 | asked | its class is not said
+ISO 13920-B | mm | general | standard ISO13920-B | taken | decision 56: for welded parts
+ISO 2768-x | mm | general | ? | asked | there is no such class
+
+# --- the unit
+ALL DIMENSIONS IN MM | ? | unit | unit mm | taken | says it
+ALL DIMENSIONS ARE IN MILLIMETERS | ? | unit | unit mm | taken | says it
+DIMENSIONS IN INCHES | ? | unit | unit inch | taken | says it
+UNITS: MM | ? | unit | unit mm | taken | says it
+UNITS: INCH | ? | unit | unit inch | taken | says it
+UNITS: IN | ? | unit | unit inch | taken | says it
+ALL DIMS IN MM UNLESS OTHERWISE STATED | ? | unit | unit mm | taken | says it
+MASSE IN MM | ? | unit | unit mm | taken | German
+ALLE MASSE IN MM | ? | unit | unit mm | taken | German
+COTES EN MM | ? | unit | unit mm | taken | French
+MÅTT I MM | ? | unit | unit mm | taken | Swedish
+COTAS EN MM | ? | unit | unit mm | taken | Spanish
+MISURE IN MM | ? | unit | unit mm | taken | Italian
+单位: mm | ? | unit | unit mm | taken | Chinese
+DIMENSIONS IN INCHES [MM] | ? | unit | unit inch | taken | the second one stands in brackets
+
+# --- the scale
+SCALE 1:2 | mm | scale | scale 1:2 | taken | half size
+SCALE: 1:2 | mm | scale | scale 1:2 | taken | with its sign
+SCALE 1 : 2 | mm | scale | scale 1:2 | taken | with blanks
+SCALE 2:1 | mm | scale | scale 2:1 | taken | twice its size
+SCALE 1/2 | inch | scale | scale 1:2 | taken | with a bar
+SCALE 1/4" = 1" | inch | scale | ? | asked | a scale in inches: a fourth of its size
+FULL SIZE | inch | scale | scale 1:1 | taken | in words
+HALF SIZE | inch | scale | scale 1:2 | taken | in words
+FULL SCALE | inch | scale | scale 1:1 | taken | in words
+MASSSTAB 1:2 | mm | scale | scale 1:2 | taken | German
+ECHELLE 1:2 | mm | scale | scale 1:2 | taken | French
+SKALA 1:2 | mm | scale | scale 1:2 | taken | Swedish
+SCALE: NTS | inch | none | - | ignored | not to scale
+DO NOT SCALE DRAWING | inch | none | - | ignored | a rule, and no scale
+SECTION A-A SCALE 2:1 | mm | scale | scale 2:1 | taken | of one view

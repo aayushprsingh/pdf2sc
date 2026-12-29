@@ -24,3 +24,8 @@ serde_json = "1"
 [features]
 # Paints the page as a PNG picture.
 picture = ["dep:hayro"]
+
+# What a text means, without a drawing (#301): the table and its judge stand beside the other test data.
+[[test]]
+name = "meaning"
+path = "../tests/meaning/meaning.rs"

@@ -1,0 +1,45 @@
+# A unit at a number, and one size in two units.
+# text | unit | what | means | answer | why
+25 mm | mm | size | len 25 | taken | the unit of the sheet
+25mm | mm | size | len 25 | taken | without a blank
+25 MM | mm | size | len 25 | taken | in capitals
+25 mm. | mm | size | len 25 | taken | with a point
+1.5" | inch | size | len 1.5 | taken | the sign for inches
+1.5 IN | inch | size | len 1.5 | taken | in letters
+1.5 IN. | inch | size | len 1.5 | taken | in letters
+1.5 INCH | inch | size | len 1.5 | taken | in full
+1.5 INCHES | inch | size | len 1.5 | taken | in full
+1.5” | inch | size | len 1.5 | taken | another sign for inches
+1.5'' | inch | size | len 1.5 | taken | two single signs
+1 1/2" | inch | size | len 1.5 | taken | a mixed number
+1-1/2" | inch | size | len 1.5 | taken | a mixed number with a dash
+Ø1/2" | inch | size | dia 0.5 | taken | a diameter
+1/2" DIA | inch | size | dia 0.5 | taken | a diameter
+Ø25 mm | mm | size | dia 25 | taken | a diameter
+25 mm | ? | size | len 25 mm | taken | the number says its unit
+1.5" | ? | size | len 1.5 inch | taken | the number says its unit
+25 mm | inch | size | ? | asked | not the unit of the sheet
+1.5" | mm | size | ? | asked | not the unit of the sheet
+2.5 cm | mm | size | ? | asked | a unit that is not read
+2.5 cm | ? | size | ? | asked | a unit that is not read
+2' | inch | size | ? | asked | feet
+2'-6" | inch | size | ? | asked | feet and inches
+5'-3 1/2" | inch | size | ? | asked | feet and inches
+1.000 [25.40] | inch | size | len 1 | taken | the same size in mm behind it
+.500 [12.7] | inch | size | len 0.5 | taken | the same size in mm behind it
+25.40 [1.000] | mm | size | len 25.4 | taken | the same size in inches behind it
+[25.40] 1.000 | inch | size | len 1 | taken | the same size in mm before it
+1.000 (25.40) | inch | size | len 1 | taken | round brackets, and the same size
+25.4 (1.000) | mm | size | len 25.4 | taken | round brackets, and the same size
+1.000 (25) | inch | size | len 1 | asked | not the same size
+1.000 [26.40] | inch | size | len 1 | asked | not the same size: one of them is wrong
+Ø.250 [6.35] | inch | size | dia 0.25 | taken | a diameter in both units
+2X Ø.250 [6.35] | inch | size | dia 0.25 x2 | taken | two of them
+.63in [15.9mm] | mm | size | len 15.9 | taken | the sheet is in mm
+.63in [15.9mm] | inch | size | len 0.63 | taken | the sheet is in inches
+1.000/25.40 | inch | size | len 1 | asked | a bar between the two units
+1.000 // below [25.40] | inch | size | len 1 | taken | in two rows
+25.40 // below 1.000 | mm | size | len 25.4 | taken | in two rows, without brackets
+25.40 // below 1.000 | inch | size | len 1 | taken | in two rows, without brackets
+.500±.005 [12.7±0.13] | inch | size | len 0.5 tol 0.005 -0.005 | taken | both with their tolerance
+.500 [12.7] ±.005 | inch | size | len 0.5 tol 0.005 -0.005 | taken | the tolerance behind both

@@ -1,0 +1,102 @@
+# Tolerances at a size, fits, limits, and sizes that are only for reference or basic.
+# text | unit | what | means | answer | why
+
+# --- both ways
+.500 ±.005 | inch | tolerance | len 0.5 tol 0.005 -0.005 | taken | the same both ways
+.500±.005 | inch | tolerance | len 0.5 tol 0.005 -0.005 | taken | without a blank
+.500 ± .005 | inch | tolerance | len 0.5 tol 0.005 -0.005 | taken | with blanks
+0.500 +/- 0.005 | inch | tolerance | len 0.5 tol 0.005 -0.005 | taken | the sign in three letters
+.500 +/-.005 | inch | tolerance | len 0.5 tol 0.005 -0.005 | taken | the sign in three letters
+.500 +-.005 | inch | tolerance | len 0.5 tol 0.005 -0.005 | taken | the sign in two letters
+.500%%p.005 | inch | tolerance | len 0.5 tol 0.005 -0.005 | taken | how a CAD program writes the sign in its file
+12,5 ±0,1 | mm | tolerance | len 12.5 tol 0.1 -0.1 | taken | decimal comma
+40 ±0.1 | mm | tolerance | len 40 tol 0.1 -0.1 | taken | a whole number
+Ø.500 ±.001 | inch | tolerance | dia 0.5 tol 0.001 -0.001 | taken | a diameter
+Ø12 ±0.05 THRU | mm | tolerance | dia 12 tol 0.05 -0.05 through | taken | through
+Ø12 THRU ±0.05 | mm | tolerance | dia 12 tol 0.05 -0.05 through | taken | the word between them
+2X Ø.250 ±.002 | inch | tolerance | dia 0.25 x2 tol 0.002 -0.002 | taken | two of them
+R5 ±0.2 | mm | tolerance | rad 5 tol 0.2 -0.2 | taken | a radius
+1 1/2 ±1/64 | inch | tolerance | len 1.5 tol 0.015625 -0.015625 | taken | fractions
+.500 ±.5 | inch | tolerance | len 0.5 | asked | as large as the size itself: a point is wrong
+.500 ±5 | inch | tolerance | len 0.5 | asked | larger than the size itself: a point is missing
+.500 // behind ±.005 | inch | tolerance | len 0.5 tol 0.005 -0.005 | taken | the tolerance is a text of its own
+.500 // below ±.005 | inch | tolerance | len 0.5 tol 0.005 -0.005 | marked | the tolerance below its size, as on old US sheets
+.500 ± | inch | tolerance | len 0.5 | asked | the number behind the sign is lost
+
+# --- two limits with their signs
+.500 +.005 -.000 | inch | tolerance | len 0.5 tol 0.005 0 | taken | only to one side
+.500 +.005/-.000 | inch | tolerance | len 0.5 tol 0.005 0 | taken | a bar between them
+.500 +.000 -.005 | inch | tolerance | len 0.5 tol 0 -0.005 | taken | only to one side
+.500 -.005 +.000 | inch | tolerance | len 0.5 tol 0 -0.005 | taken | the lower one first
+.500 +.005-.002 | inch | tolerance | len 0.5 tol 0.005 -0.002 | taken | without a blank between them
+.500 +.003 +.001 | inch | tolerance | len 0.5 tol 0.003 0.001 | taken | both above
+20 -0.02 -0.05 | mm | tolerance | len 20 tol -0.02 -0.05 | taken | both below
+20 +0.1 0 | mm | tolerance | len 20 tol 0.1 0 | taken | 0 has no sign
+20 0 -0.1 | mm | tolerance | len 20 tol 0 -0.1 | taken | 0 has no sign
+20 +0,1/0 | mm | tolerance | len 20 tol 0.1 0 | taken | decimal comma
+Ø20 +0.021 0 | mm | tolerance | dia 20 tol 0.021 0 | taken | a diameter
+.500 // over +.005 // under -.000 | inch | tolerance | len 0.5 tol 0.005 0 | taken | two limits above each other behind the size
+20 // over +0.1 // under 0 | mm | tolerance | len 20 tol 0.1 0 | taken | two limits above each other behind the size
+
+# --- one limit alone
+1.21-.02 | inch | tolerance | len 1.21 tol 0 -0.02 | taken | decision 141: 0 is the other limit
+.500+.005 | inch | tolerance | len 0.5 tol 0.005 0 | taken | decision 141: 0 is the other limit
+20 -0.1 | mm | tolerance | len 20 tol 0 -0.1 | asked | decision 141: only on inch sheets is it taken
+1.03-1.01 | inch | tolerance | ? | asked | two limits, or one less the other
+
+# --- two limits of a size
+.505/.500 | inch | tolerance | ? | asked | two limits in one line
+.505 - .500 | inch | tolerance | ? | asked | two limits in one line
+.500-.505 | inch | tolerance | ? | asked | two limits in one line
+.501 // below .499 | inch | tolerance | len 0.501 tol 0 -0.002 | marked | the upper limit above the lower one
+Ø.501 // below Ø.499 | inch | tolerance | dia 0.501 tol 0 -0.002 | marked | the upper limit above the lower one, each with its sign
+Ø.501 // below .499 | inch | tolerance | dia 0.501 tol 0 -0.002 | marked | the upper limit above the lower one
+.499 // below .501 | inch | tolerance | len 0.499 tol 0.002 0 | marked | the lower limit first, as for a hole
+20.02 // below 19.98 | mm | tolerance | len 20.02 tol 0 -0.04 | marked | the upper limit above the lower one
+.500 MAX | inch | tolerance | len 0.5 | marked | only a limit
+.500 MAX. | inch | tolerance | len 0.5 | marked | only a limit
+.500 MIN | inch | tolerance | len 0.5 | marked | only a limit
+MAX .500 | inch | tolerance | len 0.5 | marked | only a limit
+.505 MAX .500 MIN | inch | tolerance | ? | asked | both limits in one line
+
+# --- fits
+Ø20 H7 | mm | tolerance | dia 20 | marked | wiki-tol: its limits stand in a table
+Ø20H7 | mm | tolerance | dia 20 | marked | without a blank
+20 H7 | mm | tolerance | len 20 | marked | wiki-tol: its limits stand in a table
+Ø20 h6 | mm | tolerance | dia 20 | marked | wiki-tol: a small letter is a shaft
+Ø20 JS7 | mm | tolerance | dia 20 | marked | a fit with two letters
+Ø20 H7/g6 | mm | tolerance | dia 20 | asked | wiki-tol: a hole and a shaft, so two parts
+Ø20 H7 (+0.021/0) | mm | tolerance | dia 20 tol 0.021 0 | marked | the fit with its limits
+Ø20 H7 THRU | mm | tolerance | dia 20 through | marked | through
+2X Ø6 H7 | mm | tolerance | dia 6 x2 | marked | two of them
+
+# --- for reference
+(28) | mm | reference | len 28 ref | taken | brackets: only for reference
+(1.500) | inch | reference | len 1.5 ref | taken | brackets: only for reference
+(Ø12) | mm | reference | dia 12 ref | taken | brackets: only for reference
+( 28 ) | mm | reference | len 28 ref | taken | brackets with blanks
+1.500 REF | inch | reference | len 1.5 ref | taken | wiki-abbr: only for reference
+1.500 REF. | inch | reference | len 1.5 ref | taken | with a point
+REF 1.500 | inch | reference | len 1.5 ref | taken | the word first
+1.500 (REF) | inch | reference | len 1.5 ref | taken | the word in brackets
+(1.500 REF) | inch | reference | len 1.5 ref | taken | both
+1.500 // behind REF | inch | reference | len 1.5 ref | taken | the word is a text of its own
+R.25 REF | inch | reference | rad 0.25 ref | taken | only for reference
+(4) | mm | count | ? | asked | a count, or a size for reference
+(28 | mm | reference | len 28 | asked | one bracket is lost
+
+# --- basic
+1.500 BSC | inch | basic | len 1.5 basic | marked | wiki-abbr: its tolerance stands elsewhere
+1.500 BASIC | inch | basic | len 1.5 basic | marked | wiki-abbr: its tolerance stands elsewhere
+30° BSC | inch | basic | ang 30 basic | marked | wiki-abbr: its tolerance stands elsewhere
+Ø3.000 BSC | inch | basic | dia 3 basic | marked | wiki-abbr: its tolerance stands elsewhere
+[1.500] | inch | basic | len 1.5 | asked | square brackets: basic, or the size in another unit
+
+# --- a tolerance with no size: it must not become one
+±.005 | inch | tolerance | - | ignored | belongs to the size beside it
++.005 | inch | tolerance | - | ignored | belongs to the size beside it
+-.005 | inch | tolerance | - | ignored | belongs to the size beside it
++.005 -.000 | inch | tolerance | - | ignored | belongs to the size beside it
+H7 | mm | tolerance | - | ignored | belongs to the size beside it
+REF | inch | reference | - | ignored | belongs to the size beside it
+MAX | inch | tolerance | - | ignored | belongs to the size beside it

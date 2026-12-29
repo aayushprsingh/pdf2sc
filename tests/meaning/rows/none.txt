@@ -1,0 +1,165 @@
+# What is NOT a size. "ignored" is wanted: it may be shown in the list of notes, and never becomes a size.
+# text | unit | what | means | answer | why
+
+# --- dates
+2026-12-29 | mm | none | - | ignored | a date
+12/29/2026 | inch | none | - | ignored | a date
+12-29-2026 | inch | none | - | ignored | a date
+12/29/26 | inch | none | - | ignored | a date with a short year
+3/8/26 | inch | none | - | ignored | a date that begins like a fraction
+29.12.2026 | mm | none | - | ignored | a date as in Germany
+29.12.26 | mm | none | - | ignored | a date as in Germany
+12/2026 | inch | none | - | ignored | a month and its year
+29 DEC 2026 | inch | none | - | ignored | a date
+DEC. 29, 2026 | inch | none | - | ignored | a date
+DATE 12/29/26 | inch | none | - | ignored | a date with its word
+DATE: 2026-12-29 | mm | none | - | ignored | a date with its word
+DATE // below 12/29/26 | inch | none | - | ignored | a date below its word
+DRAWN 3-14-42 | inch | none | - | ignored | a date as on old US sheets
+3-14-42 | inch | none | - | ignored | a date as on old US sheets
+© 2026 | mm | none | - | ignored | a year
+
+# --- numbers of drawings, parts and changes
+DWG NO. 1234 | inch | none | - | ignored | the number of the drawing
+DWG NO 100-250 | inch | none | - | ignored | the number of the drawing
+DRAWING NUMBER 4.250 | inch | none | - | ignored | the number of the drawing looks like a size
+DWG. NO. // below 1/2-13 | inch | none | - | ignored | the number of the drawing looks like a thread
+PART NO. 12-345 | inch | none | - | ignored | the number of the part
+P/N 100-250 | inch | none | - | ignored | the number of the part
+PN 45.120 | mm | none | - | ignored | the number of the part looks like a size
+PART # 3/8-16 | inch | none | - | ignored | the number of the part looks like a thread
+A-10-32 | inch | none | - | ignored | a number with a thread in it
+SK-1042 | inch | none | - | ignored | the number of a sketch
+REV 2 | inch | none | - | ignored | a change
+REV. 1.5 | mm | none | - | ignored | a change that looks like a size
+REV B | inch | none | - | ignored | a change
+ECN 4521 | inch | none | - | ignored | the number of a change
+ZEICHNUNGSNUMMER 12.345 | mm | none | - | ignored | German: the number of the drawing
+JOB 2040 | inch | none | - | ignored | the number of an order
+FIG. 3 | inch | none | - | ignored | a figure
+FIGURE 4-19 | inch | none | - | ignored | a figure
+FIG 3-8 | inch | none | - | ignored | a figure
+
+# --- sheets, pages, paragraphs, zones, items
+SHEET 1 OF 3 | inch | none | - | ignored | the number of the sheet
+SHT 1 OF 1 | inch | none | - | ignored | the number of the sheet
+1 OF 3 | inch | none | - | ignored | the number of the sheet
+SHEET 1/3 | mm | none | - | ignored | the number of the sheet, no fraction
+BLATT 1/2 | mm | none | - | ignored | German: the number of the sheet, no fraction
+BLATT 1 VON 2 | mm | none | - | ignored | German: the number of the sheet
+PAGE 12 | inch | none | - | ignored | a page
+PAGE 3-11 | inch | none | - | ignored | a page
+SEE PARA 3.2.1 | inch | none | - | ignored | a paragraph
+PER PARAGRAPH 4.5 | inch | none | - | ignored | a paragraph that looks like a size
+ZONE B4 | inch | none | - | ignored | a zone of the sheet
+SEE ZONE C-3 | inch | none | - | ignored | a zone of the sheet
+B | inch | none | - | ignored | a letter of a zone or a view
+ITEM 4 | inch | none | - | ignored | a line in the list of parts
+POS. 12 | mm | none | - | ignored | German: a line in the list of parts
+SIZE A | inch | none | - | ignored | the size of the paper
+SIZE A4 | mm | none | - | ignored | the size of the paper
+A3 | mm | none | - | ignored | the size of the paper, or a zone
+DETAIL 2 | inch | none | - | ignored | the name of a view
+
+# --- names of views
+SECTION A-A | inch | none | - | ignored | the name of a cut
+SECT. A-A | inch | none | - | ignored | the name of a cut
+SCHNITT A-A | mm | none | - | ignored | German: the name of a cut
+COUPE A-A | mm | none | - | ignored | French: the name of a cut
+DETAIL C | inch | none | - | ignored | the name of a view
+VIEW A | inch | none | - | ignored | the name of a view
+SECTION 1-1 | inch | none | - | ignored | the name of a cut with numbers
+
+# --- materials and standards
+ASTM A36 | inch | none | - | ignored | a material
+ASTM A193 GR B7 | inch | none | - | ignored | a material
+6061-T6 | inch | none | - | ignored | a material
+6061-T6 ALUMINUM | inch | none | - | ignored | a material
+MATERIAL: 6061-T6 | inch | none | - | ignored | a material with its word
+MATL: 1018 CRS | inch | none | - | ignored | wiki-abbr: cold rolled steel
+AISI 4140 | inch | none | - | ignored | a material
+17-4 PH | inch | none | - | ignored | a material that looks like a range
+303 SS | inch | none | - | ignored | a material
+316L STAINLESS | inch | none | - | ignored | a material
+S235JR | mm | none | - | ignored | a material
+1.4301 | mm | none | ? | asked | the number of a steel looks like a size
+WERKSTOFF 1.4301 | mm | none | - | ignored | German: a material with its word
+MATERIAL: 1.4301 | mm | none | - | ignored | a material with its word
+MIL-STD-130 | inch | none | - | ignored | a standard
+ASME Y14.5-2009 | inch | none | - | ignored | a standard
+INTERPRET PER ASME Y14.5-2018 | inch | none | - | ignored | a standard
+ISO 8015 | mm | none | - | ignored | a standard
+DIN 912 | mm | none | - | ignored | a standard
+DIN 509-F1x0,2 | mm | none | ? | asked | an undercut of a standard, with its size
+ANODIZE PER MIL-A-8625 TYPE II | inch | none | - | ignored | a coating
+ZINC PLATE .0003 MIN | inch | none | - | ignored | how thick a coating is
+ANODIZE .0002-.0005 THICK | inch | none | - | ignored | how thick a coating is
+
+# --- surfaces, hardness, weight
+125 FINISH | inch | none | - | ignored | wiki-rough: how smooth, in microinches
+FINISH 125 | inch | none | - | ignored | wiki-rough: how smooth, in microinches
+FINISH: 125 | inch | none | - | ignored | wiki-rough: how smooth
+63 RMS | inch | none | - | ignored | how smooth
+√125 | inch | none | - | ignored | the sign of a surface
+RA 3.2 | mm | none | - | ignored | wiki-rough: how smooth, in micrometers
+Ra 1.6 | mm | none | - | ignored | wiki-rough: how smooth, in micrometers
+Ra 0,8 | mm | none | - | ignored | wiki-rough: how smooth, decimal comma
+3.2 Ra | mm | none | - | ignored | wiki-rough: how smooth
+Rz 25 | mm | none | - | ignored | how smooth
+32 MICROINCH | inch | none | - | ignored | how smooth
+ALL SURFACES 63 UNLESS NOTED | inch | none | - | ignored | how smooth
+HRC 58-62 | inch | none | - | ignored | wiki-rockwell
+58-62 HRC | inch | none | - | ignored | wiki-rockwell
+60 HRC | mm | none | - | ignored | wiki-rockwell
+Rc 45-50 | inch | none | - | ignored | hardness, an older name
+RC 60 | inch | none | - | ignored | hardness, an older name
+R C 60 | inch | none | - | ignored | hardness, an older name
+ROCKWELL C 58-60 | inch | none | - | ignored | wiki-rockwell
+HARDEN TO RC 58 | inch | none | - | ignored | hardness
+HB 180 | mm | none | - | ignored | hardness by another test
+200 HV | mm | none | - | ignored | hardness by another test
+CASE HARDEN .030 DEEP | inch | none | - | ignored | how deep it is hard, no hole
+CARBURIZE .020 DP | inch | none | - | ignored | how deep it is hard, no hole
+STRESS RELIEVE AT 1100° F | inch | none | - | ignored | a temperature
+HEAT TREAT 1550°F | inch | none | - | ignored | a temperature
+WEIGHT 2.5 | inch | none | - | ignored | a weight
+WEIGHT: 2.5 LBS | inch | none | - | ignored | a weight
+2.5 LB | inch | none | - | ignored | a weight
+1.25 KG | mm | none | - | ignored | a weight
+GEWICHT 1,25 kg | mm | none | - | ignored | German: a weight
+TORQUE 25 FT-LBS | inch | none | - | ignored | how hard to turn a screw
+35 IN-LBS | inch | none | - | ignored | how hard to turn a screw
+150 PSI | inch | none | - | ignored | a pressure
+
+# --- phone numbers, places, money
+555-0123 | inch | none | - | ignored | a phone number
+(555) 555-0123 | inch | none | - | ignored | a phone number
+PHONE 555-0100 | inch | none | - | ignored | a phone number
+1200 MAIN ST | inch | none | - | ignored | an address
+$12.50 | inch | none | - | ignored | a price
+
+# --- notes with a number inside
+1. DEBURR ALL EDGES | inch | none | - | ignored | the number of a note
+2) BREAK SHARP EDGES | inch | none | - | ignored | the number of a note
+3. REMOVE ALL BURRS AND SHARP EDGES .010 MAX | inch | none | - | ignored | a note with a number inside
+SEE NOTE 3 | inch | none | - | ignored | the number of a note
+NOTES: // below 1. DEBURR // below 2. ANODIZE BLACK | inch | none | - | ignored | a list of notes
+NOTES: // below 1. MATERIAL 1/4 PLATE // below 2. PAINT | inch | none | - | ignored | a list of notes, one with the size of a plate
+STAMP 1/8 HIGH CHARACTERS | inch | none | - | ignored | letters on the part, no size of it
+MARK PART NUMBER .12 HIGH | inch | none | - | ignored | letters on the part, no size of it
+PAINT 2 COATS | inch | none | - | ignored | a note with a number inside
+FILLETS R3 UNLESS OTHERWISE NOTED | mm | none | ? | asked | a radius for all places that have none
+ALL FILLETS .12 R | inch | none | ? | asked | a radius for all places that have none
+FAO | inch | none | - | ignored | wiki-abbr: finished all over
+3RD ANGLE | inch | none | - | ignored | how the views stand
+FIM .002 | inch | none | ? | asked | wiki-abbr: how true it turns, no size
+.002 TIR | inch | none | ? | asked | wiki-abbr: how true it turns, no size
+FLAT WITHIN .002 | inch | none | ? | asked | how flat, no size
+1/4 PLATE | inch | none | ? | asked | the size of a plate that is bought
+2 X 2 X 1/4 ANGLE | inch | none | ? | asked | a bar that is bought
+1/2 PIPE | inch | none | ? | asked | the name of a pipe, not its diameter
+1/4 WELD | inch | none | ? | asked | how large a weld is
+20 TEETH | inch | none | - | ignored | the teeth of a gear
+12 DP GEAR | inch | none | ? | asked | of a gear: here DP is a pitch and no depth
+KNURL 30 TPI | inch | none | - | ignored | how fine a knurl is
+MODEL 350 | inch | none | - | ignored | a name
