@@ -336,6 +336,22 @@ mod tests {
         assert_eq!((all.len(), all[own].ends[0]), (own + 1, [255.0, 185.0]));
     }
 
+    /// Each wall lacks a piece at another place, wider than a gap, and a center line lies between them.
+    #[test]
+    fn two_walls_of_a_hole_make_each_other_whole() {
+        let mut all = plate(100.0);
+        all[0].ends = [[0.0, 0.0], [400.0, 0.0]];
+        all[1].ends = [[0.0, 200.0], [400.0, 200.0]];
+        all[2].ends = [[150.0, 0.0], [150.0, 90.0]];
+        all[3].ends = [[210.0, 0.0], [210.0, 20.0]];
+        all.push(line([150.0, 130.0], [150.0, 200.0], 1.0, "dash"));
+        all.push(line([210.0, 50.0], [210.0, 200.0], 1.0, "dash"));
+        all.push(line([180.0, 60.0], [180.0, 140.0], 1.0, "none"));
+        walls(&mut all, 24.0);
+        let is_whole = |l: &&Drawn| l.dash == "dash" && distance(l.ends[0], l.ends[1]) == 200.0;
+        assert_eq!(all.iter().filter(is_whole).count(), 2, "{all:?}");
+    }
+
     #[test]
     fn pieces_between_two_walls_are_their_center_line() {
         let mut all = plate(100.0);

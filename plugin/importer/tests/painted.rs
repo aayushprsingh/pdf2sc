@@ -103,3 +103,16 @@ fn sheets_that_give_a_part_give_it_as_a_picture_too() {
     all.extend(small.iter().chain(&more).map(|(n, o)| (*n, *o, 150.0)));
     each_is_built(&all);
 }
+
+/// Screenshots with each size in two units: hidden walls that other lines cross, and center lines of holes in a row.
+#[test]
+fn screenshots_in_two_units_give_a_part_with_no_answer() {
+    for name in ["drill-guide", "hinge-block", "shelf-bracket"] {
+        for dpi in [150, 200] {
+            let file = format!("{name}-{dpi}.png");
+            let path = format!("{}/../../tests/shots/{file}", env!("CARGO_MANIFEST_DIR"));
+            let bytes = std::fs::read(path).expect("the picture");
+            assert_eq!(about_the_part(bytes, &file, "{}"), BUILT, "{file}");
+        }
+    }
+}
