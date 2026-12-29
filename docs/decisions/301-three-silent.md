@@ -40,6 +40,7 @@ No such doubt comes from
 - the bar of a fraction, and the line between two limits;
 - a line that goes on for more than one and a half letters beside the text: an edge, a hatching;
 - a line with the tip of an arrow on it: a dimension line, or an extension line that runs under a text;
+- the side of a frame: other lines meet it at both ends. The letters of a basic size can stand so high or low in its box that a side runs through them;
 - dashes, and a circle around the number.
 
 ## Measured
@@ -48,6 +49,7 @@ No such doubt comes from
 |---|---|---|
 | the 74 sheets of the hunt: wrong without a mark | 12 | 0 |
 | the 64 test PDFs of `tests/`: reports that changed | | 0 |
+| 620 sheets from the makers in `tests/`, in all their styles: sizes that the reader reads or asks in another way | | 0 |
 
 Of the other 62 sheets of the hunt one changed: `metric-only` names its unit now, with the word METRIC alone, so its right part has no mark any more. `struck-note`, `struck-row` and `revised-in-the-block` are still built 80 long and not 85, now with the mark that offers 85.
 

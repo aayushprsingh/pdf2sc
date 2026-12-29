@@ -1,6 +1,6 @@
 # The hunt for a wrong part without a mark (#301)
 
-**The three faults are repaired:** [docs/decisions/301-three-silent.md](../../docs/decisions/301-three-silent.md). No sheet is wrong without a mark now, [known.json](known.json) is empty, and [result.txt](result.txt) is the run after the repair. All below is the report from before it, with the lines of code of `af587eb`.
+**The three faults are repaired:** [docs/decisions/301-three-silent.md](../../docs/decisions/301-three-silent.md). No sheet is wrong without a mark now, [known.json](known.json) is empty, and [result.txt](result.txt) is the run after the repair, in short, as a file here has at most 400 lines. All below is the report from before it, with the lines of code of `af587eb`.
 
 - Three faults give a wrong part and no size says "check this": a note that has the word of the other unit in it, an inch form with the stamp METRIC, and a size that a revision crossed out.
 - The first two build the part 25.4 times too small or too large. The third builds the old length (80 for 85).

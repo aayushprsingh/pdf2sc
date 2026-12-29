@@ -112,6 +112,24 @@ fn the_new_number_is_offered_and_not_taken() {
     );
 }
 
+/// The frame of a basic size, whose digits stand so high that its upper or lower side runs through them.
+#[test]
+fn the_side_of_a_frame_is_no_stroke() {
+    for (low, high) in [(195.0, 206.5), (206.5, 218.0)] {
+        let sides = [
+            [92.0, low, 109.0, low],
+            [92.0, high, 109.0, high],
+            [92.0, low, 92.0, high],
+            [109.0, low, 109.0, high],
+        ];
+        let its: String = sides.map(line).concat();
+        assert_eq!(asks(&forty(&its), "40"), None, "{low} to {high}");
+        // Inside of a frame a number can be crossed out all the same.
+        let and = its + &line([94.0, 208.5, 107.0, 204.5]);
+        assert_eq!(asks(&forty(&and), "40"), Some(vec![]), "{low} to {high}");
+    }
+}
+
 /// A circle around a number, as an inspector draws it, is no stroke.
 #[test]
 fn a_circle_around_a_number_is_none() {

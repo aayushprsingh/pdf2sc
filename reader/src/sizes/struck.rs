@@ -17,6 +17,8 @@ const MOST: f64 = 0.7;
 const BEYOND: f64 = 1.5;
 /// Points: a dimension line ends at the tip of its arrow, and an extension line has one on it.
 const AT_TIP: f64 = 1.5;
+/// Points: the sides of a frame meet.
+const CORNER: f64 = 0.5;
 /// In heights of the letters: a new number stands so near.
 const BESIDE: f64 = 1.5;
 /// So many new numbers are named.
@@ -49,6 +51,19 @@ fn is_through([a, b]: [Point; 2], [from, to]: [f64; 2], y: f64, size: f64) -> bo
             .all(|u| (-0.3..=1.0).contains(&high(*u)))
 }
 
+/// Is this line the side of a frame, with another line at each end that goes another way? The letters of a size in a box can stand so
+/// high or low that a side runs through them. What crosses out a number ends free.
+fn is_side(ends: [Point; 2], ground: &Ground) -> bool {
+    let along = |[a, b]: [Point; 2]| (b[1] - a[1]).atan2(b[0] - a[0]);
+    let turned = |o: [Point; 2]| (along(o) - along(ends)).sin().abs() > 0.5;
+    let meets =
+        |p: Point, o: [Point; 2]| o.iter().any(|q| (p[0] - q[0]).hypot(p[1] - q[1]) < CORNER);
+    ends.iter().all(|p| {
+        let mut others = ground.lines.iter().map(|l| l.ends);
+        others.any(|o| meets(*p, o) && turned(o))
+    })
+}
+
 /// The word of this run with a line through it. Two numbers that the reader found in one row still name both texts, so only what stands
 /// at this one counts.
 fn struck_word(r: &Run, ground: &Ground, tips: &[Point]) -> Option<String> {
@@ -71,7 +86,8 @@ fn struck_word(r: &Run, ground: &Ground, tips: &[Point]) -> Option<String> {
                 && !tips.iter().any(has_tip);
             let mut words = words.iter().filter(|_| can_be);
             let word = words.find(|w| is_through(line, w.1, y, size));
-            word.map(|w| w.0.to_string())
+            word.filter(|_| !is_side(its.ends, ground))
+                .map(|w| w.0.to_string())
         })
     })
 }
