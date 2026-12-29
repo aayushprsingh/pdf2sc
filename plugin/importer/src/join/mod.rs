@@ -72,6 +72,8 @@ pub struct New {
     pub doubts: Vec<String>,
     /// What the check closed: a sentence each.
     pub closed: Vec<String>,
+    /// How many sizes, places and views the way had, for the count of where it loses them.
+    pub counts: Vec<(&'static str, usize)>,
 }
 
 impl New {
@@ -81,6 +83,7 @@ impl New {
             outer,
             doubts: Vec::new(),
             closed: Vec::new(),
+            counts: Vec::new(),
         }
     }
 }
@@ -123,6 +126,13 @@ fn one(before: &Before, which: Projection) -> Result<(Tried, Vec<Raised<Doubt>>)
         return Err(stop(Slice::Features, why));
     }
     let deep = depths(&sheet, &found);
+    if let Some(open) = deep.depths.iter().find(|d| d.value().depth.deep.is_none()) {
+        // The slice says why: a question for the person, and no part without the answer.
+        let own = open.doubts().iter().filter(|d| d.by == Slice::Depth);
+        let names: Vec<String> = own.map(named).collect();
+        let why = format!("a depth that is open ({})", names.join(", "));
+        return Err(stop(Slice::Depth, &why));
+    }
     let all: Vec<_> = found.features.iter().map(Claim::value).collect();
     let reaches: Vec<_> = deep.depths.iter().map(Claim::value).collect();
     let script = script::script(frame, &all, &reaches)?;
@@ -170,6 +180,7 @@ fn closed(mut part: Tried, doubts: Vec<Raised<Doubt>>, by_what: &str) -> New {
         outer: None,
         doubts: doubts.iter().map(named).collect(),
         closed: gone.iter().map(|c| c.by_what().to_string()).collect(),
+        counts: Vec::new(),
     }
 }
 
@@ -199,21 +210,38 @@ pub fn new_way(
         Ok(tied) => tied,
         Err(stop) => return ends(stop),
     };
-    let read = match read(page, &tied.sizes, source, choice, on_doubt) {
-        Ok(read) => read,
-        Err(why) => return ends(stop(Slice::Ties, &why.rule)),
+    let placed = |all: &Sizes| all.sizes.iter().filter(|s| !s.points.is_empty()).count();
+    let counts = vec![
+        ("sizes", sizes.sizes.len()),
+        ("at a place by the old ties", placed(sizes)),
+        ("at a place by the new ties", placed(&tied.sizes)),
+        ("places", tied.solved.places.len()),
+        ("end marks", marks.len()),
+        ("views", seen.views.len()),
+    ];
+    let read = read(page, &tied.sizes, source, choice, on_doubt);
+    let mut out = match read {
+        Ok(read) => parted(&read, &seen, &tied, asides),
+        Err(why) => ends(stop(Slice::Ties, &why.rule)),
     };
-    let outer = match outer::outline(&read, &tied) {
+    out.counts = counts;
+    out
+}
+
+/// Slices 9 to 11: from the new ties to the part.
+fn parted(read: &Read, seen: &seen::Seen, tied: &tied::Tied, asides: &[Aside]) -> New {
+    let ends = |stop: Stop| New::stopped(stop, None);
+    let outer = match outer::outline(read, tied) {
         Ok(outer) => outer,
         Err((stop, mm)) => return New::stopped(stop, mm),
     };
     let spans: Vec<_> = tied.solved.spans().into_iter().map(Claim::only).collect();
     let before = Before {
-        read: &read,
-        seen: &seen,
-        tied: &tied,
+        read,
+        seen,
+        tied,
         outer: &outer,
-        drawn: &seen::for_features(&seen.groups),
+        drawn: &seen::for_features(seen),
         spans: &spans,
         asides,
     };

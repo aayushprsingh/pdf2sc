@@ -6,8 +6,12 @@ use crate::drawn::{Drawn, Pen, Shape};
 use crate::geometry::{distance, middle, minus, unit};
 use pdf2sc_sheet::Point;
 
-/// No end mark is larger than this, in points.
+/// No slash and no dot is larger than this, in points.
 const LARGEST: f64 = 16.0;
+/// No arrow is longer than this, in points: a large sheet has large arrows.
+const LONGEST: f64 = 48.0;
+/// The arrows of one sheet are about one size: one that is so many times as long as most is a shape of something else.
+const TIMES: f64 = 2.5;
 const SMALLEST: f64 = 1.2;
 
 /// A mark at the end of a line.
@@ -75,7 +79,8 @@ fn of_shape(shape: &Shape) -> Option<End> {
         .iter()
         .flat_map(|p| c.iter().map(move |q| distance(*p, *q)))
         .fold(0.0, f64::max);
-    if !(SMALLEST..=LARGEST).contains(&reach) {
+    let most = if c.len() == 3 { LONGEST } else { LARGEST };
+    if !(SMALLEST..=most).contains(&reach) {
         return None;
     }
     match c.len() {
@@ -93,6 +98,15 @@ fn of_shape(shape: &Shape) -> Option<End> {
 /// All end marks of the page, in the order of its shapes and then of its rounds. A small thin circle is the zero of a row.
 pub fn ends(drawn: &Drawn) -> Vec<End> {
     let mut out: Vec<End> = drawn.shapes.iter().filter_map(of_shape).collect();
+    let mut long: Vec<f64> = out
+        .iter()
+        .filter(|e| e.points.is_some())
+        .map(|e| e.long)
+        .collect();
+    long.sort_by(f64::total_cmp);
+    if let Some(usual) = long.get(long.len() / 2).copied() {
+        out.retain(|e| e.points.is_none() || e.long <= TIMES * usual.max(LARGEST / TIMES));
+    }
     let zeros = drawn
         .rounds
         .iter()
@@ -141,6 +155,44 @@ mod tests {
             .collect();
         let dot = of_shape(&shape(&ring, true, true)).unwrap();
         assert!(distance(dot.at, [7.0, 7.0]) < 1e-6 && dot.points.is_none());
+    }
+
+    fn arrow_of(tip: Point, long: f64) -> Shape {
+        let back = tip[0] - long;
+        shape(
+            &[
+                tip,
+                [back, tip[1] - 0.2 * long],
+                [back, tip[1] + 0.2 * long],
+            ],
+            true,
+            true,
+        )
+    }
+
+    #[test]
+    fn the_arrows_of_a_large_sheet_are_arrows_too() {
+        let shapes = (0..6).map(|i| arrow_of([100.0, 40.0 * f64::from(i)], 20.0));
+        let drawn = Drawn {
+            shapes: shapes.collect(),
+            ..Drawn::default()
+        };
+        assert_eq!(ends(&drawn).len(), 6);
+    }
+
+    #[test]
+    fn a_shape_far_longer_than_the_arrows_of_its_sheet_is_none() {
+        let mut shapes: Vec<Shape> = (0..6)
+            .map(|i| arrow_of([100.0, 40.0 * f64::from(i)], 7.0))
+            .collect();
+        shapes.push(arrow_of([300.0, 300.0], 40.0));
+        let drawn = Drawn {
+            shapes,
+            ..Drawn::default()
+        };
+        let found = ends(&drawn);
+        assert_eq!(found.len(), 6);
+        assert!(found.iter().all(|e| e.long < 8.0));
     }
 
     #[test]

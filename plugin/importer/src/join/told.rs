@@ -87,6 +87,12 @@ fn new_told(new: &New) -> Value {
     out["outer"] = json!(new.outer);
     out["doubts"] = json!(new.doubts);
     out["closed"] = json!(new.closed);
+    let counts: serde_json::Map<String, Value> = new
+        .counts
+        .iter()
+        .map(|(k, n)| (k.to_string(), json!(n)))
+        .collect();
+    out["counts"] = Value::Object(counts);
     out
 }
 

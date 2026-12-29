@@ -15,11 +15,7 @@ use pdf2sc_plugin::file::File;
 use pdf2sc_reader::sizes::EndMark;
 use pdf2sc_sheet::{Area, Claim, Point, Slice, Views};
 use pdf2sc_ties as ties;
-
-/// A full line is an edge when it is at least this share of the widest full line in the views (as slice 10 has it).
-const THICK: f64 = 0.7;
-/// Points: how far outside of the box of its view the end of an edge may lie.
-const NEAR: f64 = 0.6;
+use std::collections::HashSet;
 
 pub struct Seen {
     /// The views as the builder has them, with their lines.
@@ -79,31 +75,72 @@ pub fn seen(file: &File) -> Result<Seen, Stop> {
     })
 }
 
-fn inside(areas: &[Area], p: Point) -> bool {
-    let holds = |a: &Area| {
-        a.left - NEAR <= p[0]
-            && p[0] <= a.right + NEAR
-            && a.top - NEAR <= p[1]
-            && p[1] <= a.bottom + NEAR
-    };
-    areas.iter().any(holds)
+/// The lines and rounds that are edges of the part: those that the views of slice 5 are made of. Width alone does not say it:
+/// many sheets draw their dimension lines with the pen of their edges.
+struct Edges {
+    lines: HashSet<[i64; 4]>,
+    arcs: HashSet<[i64; 3]>,
 }
 
-/// The lines of the page for slice 10: each with its width and its dashes, as the builder sorted them.
-pub fn for_features(groups: &[Group]) -> shapes::Drawn {
+fn hundredths(n: f64) -> i64 {
+    (n * 100.0).round() as i64
+}
+
+fn line_key(a: Point, b: Point) -> [i64; 4] {
+    let (a, b) = (
+        [hundredths(a[0]), hundredths(a[1])],
+        [hundredths(b[0]), hundredths(b[1])],
+    );
+    let (a, b) = if a <= b { (a, b) } else { (b, a) };
+    [a[0], a[1], b[0], b[1]]
+}
+
+impl Edges {
+    fn of(views: &[View]) -> Self {
+        let lines = views.iter().flat_map(|v| v.lines.iter());
+        let arcs = views.iter().flat_map(|v| v.arcs.iter());
+        Edges {
+            lines: lines.map(|(a, b)| line_key(*a, *b)).collect(),
+            arcs: arcs
+                .map(|c| [c.centre[0], c.centre[1], c.radius].map(hundredths))
+                .collect(),
+        }
+    }
+
+    fn has_line(&self, a: Point, b: Point) -> bool {
+        self.lines.contains(&line_key(a, b))
+    }
+
+    fn has_arc(&self, centre: Point, radius: f64) -> bool {
+        self.arcs
+            .contains(&[centre[0], centre[1], radius].map(hundredths))
+    }
+}
+
+/// How wide an edge and a thin line are handed on: slice 10 tells them apart by their width.
+const EDGE: f64 = 1.0;
+const THIN: f64 = 0.25;
+
+/// The lines of the page for slice 10: each with its dashes, as the builder sorted them, and as wide as an edge when it is
+/// one of a view.
+pub fn for_features(seen: &Seen) -> shapes::Drawn {
+    let edges = Edges::of(&seen.views);
     let mut out = shapes::Drawn::default();
-    for group in groups {
+    for group in &seen.groups {
         let dash = match (group.dash, group.chain) {
             (_, true) => shapes::Dash::Chain,
             (true, _) => shapes::Dash::Dash,
             _ => shapes::Dash::None,
         };
-        let width = group.width;
+        let width = |is_edge: bool| match dash {
+            shapes::Dash::None if is_edge => EDGE,
+            _ => THIN,
+        };
         out.lines
             .extend(group.lines.iter().map(|(a, b)| shapes::Line {
                 a: *a,
                 b: *b,
-                width,
+                width: width(edges.has_line(*a, *b)),
                 dash,
             }));
         out.arcs.extend(group.arcs.iter().map(|c| shapes::Arc {
@@ -111,45 +148,35 @@ pub fn for_features(groups: &[Group]) -> shapes::Drawn {
             radius: c.radius,
             from: c.from.to_degrees(),
             sweep: c.sweep.to_degrees(),
-            width,
+            width: width(edges.has_arc(c.centre, c.radius)),
             dash,
         }));
     }
     out
 }
 
-/// The lines of the page for slices 6 to 8: each with the pen that a person would call it by. An edge is a full line of the
-/// widest pen. On a sheet with one pen for all, only what lies in a view is an edge.
+/// The lines of the page for slices 6 to 8: each with the pen that a person would call it by. An edge is a full line of a
+/// view; every other full line is thin: a dimension line, an extension line, a leader, hatching, the frame.
 pub fn for_ties(seen: &Seen, marks: &[EndMark], fills: &[Vec<Point>]) -> ties::Drawn {
-    let areas: Vec<Area> = seen.views.iter().map(area).collect();
-    let full = || seen.groups.iter().filter(|g| !g.dash && !g.chain);
-    let in_views = |g: &&Group| {
-        let lines = g
-            .lines
-            .iter()
-            .any(|(a, b)| inside(&areas, *a) && inside(&areas, *b));
-        lines || g.arcs.iter().any(|c| inside(&areas, c.centre))
-    };
-    let widest = full().filter(in_views).map(|g| g.width).fold(0.0, f64::max);
-    let one_pen = full().all(|g| g.width >= THICK * widest);
+    let edges = Edges::of(&seen.views);
     let mut out = ties::Drawn::default();
     for group in &seen.groups {
-        let pen = |is_in: bool| match (group.dash, group.chain) {
+        let pen = |is_edge: bool| match (group.dash, group.chain) {
             (_, true) => ties::Pen::Chain,
             (true, _) => ties::Pen::Dashed,
-            _ if group.width >= THICK * widest && (!one_pen || is_in) => ties::Pen::Thick,
+            _ if is_edge => ties::Pen::Thick,
             _ => ties::Pen::Thin,
         };
         out.lines
             .extend(group.lines.iter().map(|(a, b)| ties::Line {
                 from: *a,
                 to: *b,
-                pen: pen(inside(&areas, *a) && inside(&areas, *b)),
+                pen: pen(edges.has_line(*a, *b)),
             }));
         out.rounds.extend(group.arcs.iter().map(|c| ties::Round {
             middle: c.centre,
             radius: c.radius,
-            pen: pen(inside(&areas, c.centre)),
+            pen: pen(edges.has_arc(c.centre, c.radius)),
             whole: c.whole(),
         }));
     }

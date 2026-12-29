@@ -57,7 +57,9 @@ pub fn outline(read: &Read, tied: &Tied) -> Result<Outer, (Stop, Option<[f64; 3]
     let its = body(file).map_err(|why| (stop(Slice::Outline, &why.rule), None))?;
     let mm = its.mm().filter(|_| its.state() != State::Asked);
     let Some(kind) = its.kind else {
-        return Err((stop(Slice::Outline, "the kind of part is open"), mm));
+        let ask = its.ask.as_deref().unwrap_or("nothing says it");
+        let why = format!("the kind of part is open: {ask}");
+        return Err((stop(Slice::Outline, &why), mm));
     };
     let [a, b, c] = its.long.as_slice() else {
         return Err((stop(Slice::Outline, "the part has not three lengths"), mm));

@@ -14,6 +14,8 @@ use pdf2sc_ties::{Number, STEPS, Sheet, Solved, solve};
 /// The steps that the ties of one sheet may take in the plugin: a tenth of what the crate allows on a desk, because a plugin
 /// has one click's time. What is not proven then has its doubt.
 pub const WORK: u64 = STEPS / 10;
+/// Two marks nearer than this, in points, are one mark for the file.
+const SAME: f64 = 0.05;
 
 pub struct Tied {
     pub solved: Solved<Doubt>,
@@ -135,15 +137,16 @@ fn written(size: &mut Size, solved: &Solved<Doubt>, n: usize) {
     // lines, as in the side view of a turned part, is the round across them, as the reader gives it.
     let is_round = matches!(size.kind, Kind::Diameter | Kind::Radius);
     size.points = match (size.kind, place.map(|p| (p.span.shows, p.tips))) {
-        (Kind::Length, Some((Shows::Length, tips))) => tips.to_vec(),
+        // A place whose two ends are one spot ties nothing that the file could hold: the size stays without marks.
+        (Kind::Length, Some((Shows::Length, [p, q]))) if apart(p, q) => vec![p, q],
+        (Kind::Length, Some((Shows::Length, _))) => Vec::new(),
         (Kind::Diameter, Some((Shows::Length, [p, q]))) => {
             let middle = [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0];
-            let radius = (p[0] - q[0]).hypot(p[1] - q[1]) / 2.0;
             let across = [
                 middle[0] - (p[1] - middle[1]),
                 middle[1] + (p[0] - middle[0]),
             ];
-            if radius > 0.0 {
+            if apart(p, q) {
                 vec![p, across, q]
             } else {
                 Vec::new()
@@ -162,6 +165,11 @@ fn written(size: &mut Size, solved: &Solved<Doubt>, n: usize) {
     if !is_same_round {
         size.alike.clear();
     }
+}
+
+/// Two ends that the file can tell apart.
+fn apart(p: Point, q: Point) -> bool {
+    (p[0] - q[0]).hypot(p[1] - q[1]) > SAME
 }
 
 /// The scale that most ties of the sheet fit, in units of the numbers for one point of the page.
