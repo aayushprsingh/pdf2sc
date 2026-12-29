@@ -20,6 +20,10 @@ pub fn behind(topic: Topic) -> (&'static str, &'static str) {
             "unseen",
             "They are invisible, very small, very large, cut away or far outside of the page.",
         ),
+        Topic::Unread => (
+            "unread_ink",
+            "Something as large as letters is there. Look on the drawing whether it is a size.",
+        ),
         Topic::Hidden => ("hidden", "The PDF has it as a text that may be hidden."),
         Topic::Comments => ("comments", "Comments, stamps and form fields are not read."),
         Topic::Scales => ("scales", "The part has the numbers of the sizes."),
@@ -40,6 +44,13 @@ pub fn of_topic(aside: &Aside) -> Vec<String> {
                 1 => "A size may be missing: 1 dimension line has no number".into(),
                 n => format!("A size may be missing: {n} dimension lines have no number"),
             }];
+        }
+        Topic::Unread => {
+            let all: Vec<&str> = aside.each.iter().map(|e| e[0].as_str()).collect();
+            return vec![format!(
+                "A size may be missing, not read {}",
+                all.join("; ")
+            )];
         }
         Topic::Scales => {
             let all: Vec<&str> = aside.each.iter().map(|e| e[0].as_str()).collect();
@@ -69,7 +80,9 @@ pub fn of_topic(aside: &Aside) -> Vec<String> {
             format!("The numbers 1 to {text} in circles were taken as an inspection plan")
         }
         // They stand in one row behind all others (texts.rs).
-        Topic::Scales | Topic::Notes | Topic::Marks | Topic::TitleBlock => String::new(),
+        Topic::Unread | Topic::Scales | Topic::Notes | Topic::Marks | Topic::TitleBlock => {
+            String::new()
+        }
     };
     aside.each.iter().map(row).collect()
 }
@@ -314,5 +327,17 @@ mod tests {
             "1 closed shape beside the views: is it a view of the part?"
         );
         assert_eq!(says("the note \"2 X 45°\""), "The note \"2 X 45°\"");
+    }
+
+    #[test]
+    fn ink_that_nobody_read_is_one_row_with_its_places() {
+        let each = ["beside \"62.5\"", "at the top left"].map(|p| [p.to_string(), String::new()]);
+        let aside = Aside {
+            topic: Topic::Unread,
+            text: String::new(),
+            each: each.to_vec(),
+        };
+        let want = "A size may be missing, not read beside \"62.5\"; at the top left";
+        assert_eq!(of_topic(&aside), [want]);
     }
 }

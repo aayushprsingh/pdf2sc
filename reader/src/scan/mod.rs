@@ -40,6 +40,7 @@ mod thin;
 mod through;
 mod tidy;
 mod tones;
+mod unread;
 mod ways;
 mod words;
 
@@ -146,6 +147,7 @@ fn traced(pic: &Grey, seen: Lettered, paper: u8) -> Result<sheet::Trace, Refusal
         cap,
         shaded,
         lies,
+        unread,
     } = seen;
     lies.upright()?;
     let is_line = |i: usize| lines[i] != 0;
@@ -170,6 +172,7 @@ fn traced(pic: &Grey, seen: Lettered, paper: u8) -> Result<sheet::Trace, Refusal
         found.strokes.extend(p.strokes);
         found.bows.extend(p.bows);
     }
+    let unread = unread::places(&unread, &found.strokes, &found.bows, &arrows, cap);
     let slack = tidy::Slack::of(cap);
     tidy::levelled(&mut found, &slack);
     tidy::cornered(&mut found.strokes, &slack);
@@ -188,5 +191,6 @@ fn traced(pic: &Grey, seen: Lettered, paper: u8) -> Result<sheet::Trace, Refusal
         said,
         pens,
         shaded,
+        unread,
     })
 }

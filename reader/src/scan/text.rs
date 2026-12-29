@@ -61,9 +61,19 @@ impl Said {
     pub fn doubt(&mut self, first: bool) {
         let mut all = self.text.chars();
         let sign = if first { all.next() } else { all.last() };
-        let Some(sign) = sign.filter(char::is_ascii_digit) else {
-            return;
-        };
+        if let Some(sign) = sign.filter(char::is_ascii_digit) {
+            self.doubt_at(first, sign);
+        }
+    }
+
+    /// The text ends with a point, and a digit behind it is lost.
+    pub fn doubt_end(&mut self) {
+        if let Some(sign) = self.text.chars().last() {
+            self.doubt_at(false, sign);
+        }
+    }
+
+    fn doubt_at(&mut self, first: bool, sign: char) {
         let u = 0.2 * self.cap;
         let u = if first { u } else { self.long - u };
         let [a, b] = self.way.map(|n| n as f64);

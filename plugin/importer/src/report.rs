@@ -371,10 +371,10 @@ impl Report {
         }
         // These can be the reason. The others are about a part that is there.
         self.aside(|topic| {
-            use Topic::{Comments, Hidden, NoNumber, Pictures, Scales, Unseen};
+            use Topic::{Comments, Hidden, NoNumber, Pictures, Scales, Unread, Unseen};
             matches!(
                 topic,
-                NoNumber | Unseen | Hidden | Comments | Scales | Pictures
+                NoNumber | Unread | Unseen | Hidden | Comments | Scales | Pictures
             )
         });
         self.summary = if of_a_file {

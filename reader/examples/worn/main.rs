@@ -1,6 +1,7 @@
 //! Counts how well the reader of pictures reads made-up sheets that look like scans: the drawings of tests/drawings and those of
 //! reader/tests/common/faulty.rs, painted at 100, 150, 200 and 300 dpi, in seven looks.
 //! Usage: cargo run --release --features picture --example worn -- [--each] [--dpi 150] [--look noise] [--only name]
+//! `--png folder` keeps each picture there.
 //! Provenance: original code.
 
 #[path = "../../tests/common/mod.rs"]
@@ -11,7 +12,7 @@ mod faulty;
 mod worn;
 
 use pdf2sc_reader::scan::Shot;
-use pdf2sc_reader::sizes::{Doubt, Kind, Size, Unit};
+use pdf2sc_reader::sizes::{Doubt, Kind, Size, Topic, Unit};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -106,6 +107,8 @@ struct Sums {
     silent: usize,
     missed: usize,
     refused: usize,
+    /// Where the report says that something was not read.
+    places: usize,
 }
 
 impl Sums {
@@ -117,11 +120,12 @@ impl Sums {
         self.silent += o.silent;
         self.missed += o.missed;
         self.refused += o.refused;
+        self.places += o.places;
     }
 
     fn row(&self) -> String {
         let n = [self.all, self.right, self.asked, self.marked];
-        let m = [self.silent, self.missed, self.refused];
+        let m = [self.silent, self.missed, self.refused, self.places];
         let all = n.iter().chain(&m).map(|n| format!("{n:8}"));
         all.collect()
     }
@@ -140,13 +144,22 @@ fn count(case: &Case, png: &[u8]) -> (Sums, String) {
         ..Sums::default()
     };
     let page = Shot::open(png).and_then(|s| s.read());
-    let got = page.and_then(|p| p.sizes_in(Some(case.unit)));
     let mut said = String::new();
+    let got = page.and_then(|p| {
+        let sizes = p.sizes_in(Some(case.unit))?;
+        let asides = p.asides(&sizes).into_iter();
+        let mut unread = asides.filter(|a| a.topic == Topic::Unread);
+        if let Some(a) = unread.next() {
+            sums.places = p.unread.len();
+            said += &format!("\n    {}", a.text);
+        }
+        Ok(sizes)
+    });
     let mut sizes = match got {
         Ok(got) => got.sizes,
         Err(why) => {
             sums.refused = 1;
-            said = format!("\n    refused: {why}");
+            said += &format!("\n    refused: {why}");
             Vec::new()
         }
     };
@@ -174,7 +187,7 @@ fn count(case: &Case, png: &[u8]) -> (Sums, String) {
 }
 
 fn table(title: &str, all: &BTreeMap<String, Sums>) {
-    let heads = "     all   right   asked  marked  silent  missed refused";
+    let heads = "     all   right   asked  marked  silent  missed refused  places";
     println!("\n{title:24}{heads}");
     for (name, s) in all {
         println!("{name:24}{}", s.row());
@@ -189,6 +202,7 @@ fn main() {
     };
     let each = args.iter().any(|a| a == "--each");
     let (dpi, look, only) = (of("--dpi"), of("--look"), of("--only"));
+    let folder = of("--png");
     let is = |want: &Option<String>, own: &str| want.as_ref().is_none_or(|w| own == w);
     let mut cases: Vec<(u64, Case)> = (7..).zip(cases()).collect();
     cases.retain(|(_, c)| only.as_ref().is_none_or(|o| c.name.contains(o.as_str())));
@@ -203,6 +217,10 @@ fn main() {
             let clean = worn::painted(case.pdf.clone(), *dpi);
             for l in worn::LOOKS.into_iter().filter(|l| is(&look, l)) {
                 let png = worn::worn(&clean, l, *dpi, *seed).png();
+                if let Some(folder) = &folder {
+                    let name = format!("{}-{dpi}-{l}.png", case.name);
+                    std::fs::write(Path::new(folder).join(name), &png).unwrap();
+                }
                 let (sums, said) = count(case, &png);
                 done.lock().unwrap().push((*c, *dpi, l, sums, said));
             }

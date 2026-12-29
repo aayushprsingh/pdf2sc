@@ -7,10 +7,12 @@ use std::collections::HashSet;
 
 /// Heights of a capital: so far a digit stands from the next one, and so far out of its row.
 const GAP: f64 = 0.6;
+/// So far a tolerance stands from its number.
+const APART: f64 = 2.0;
 const OUT: f64 = 0.15;
-/// So wide a digit is at most, and so far a stroke of it goes over its row at most: what goes on farther is a line.
+/// So wide a digit is at most, and so far around the row it is looked: what goes on farther is a line.
 const WIDE: f64 = 0.8;
-const OVER: f64 = 0.35;
+const OVER: f64 = 1.2;
 
 /// Where the piece lies as the row is read: along it from its first letter, and up from its foot, in heights of a capital.
 fn on_row(s: &Said, p: &Piece) -> ([f64; 2], [f64; 2]) {
@@ -53,7 +55,7 @@ struct Loose {
 /// The ink around a row that is no letter of any text, in parts. What goes on out of the window is a line, and is left out.
 fn loose(s: &Said, ink: &Ink, left: &[u16]) -> Vec<Loose> {
     let [a, b] = s.way.map(|n| n as f64);
-    let from = [-(GAP + WIDE) * s.cap, -OVER * s.cap];
+    let from = [-(APART + WIDE) * s.cap, -OVER * s.cap];
     let wide = (s.long - 2.0 * from[0]).ceil().max(1.0) as usize;
     let high = (s.cap - 2.0 * from[1]).ceil().max(1.0) as usize;
     // The pixel at a place in the window, when it has such ink.
@@ -99,8 +101,8 @@ fn loose(s: &Said, ink: &Ink, left: &[u16]) -> Vec<Loose> {
     out
 }
 
-/// The same for ink that was cut away from a number, as the stroke of a 1 is that was taken for a line. `left`: 0 where a letter was
-/// read.
+/// The same for ink that was cut away from a number, as the stroke of a 1 is that was taken for a line, and for a tolerance that nobody
+/// read. `left`: 0 where a letter was read.
 pub fn cut(said: &mut [Said], ink: &Ink, left: &[u16]) {
     for s in said.iter_mut() {
         if !s.text.contains(|c: char| c.is_ascii_digit()) {
@@ -108,8 +110,13 @@ pub fn cut(said: &mut [Said], ink: &Ink, left: &[u16]) {
         }
         let long = s.long / s.cap;
         for p in loose(s, ink, left) {
-            let is_digit = p.v[1] - p.v[0] > 0.6 && p.u[1] - p.u[0] < 1.3;
-            if is_digit && p.u[1] > -GAP && p.u[0] < long + GAP {
+            let [wide, high] = [p.u, p.v].map(|s| s[1] - s[0]);
+            let is_near = |gap: f64| p.u[1] > -gap && p.u[0] < long + gap;
+            let in_row = p.v[0] < 0.5 && p.v[1] > 0.5 && high > 0.6;
+            // Above, below or aslant, as a tolerance stands. Its digits are smaller, and a slim piece there is a dash of a line.
+            let is_beside = p.v[0] < 1.0 + GAP && p.v[1] > -GAP && high > 0.4 && wide > 0.2;
+            let is_near = in_row && is_near(GAP) || is_beside && is_near(APART);
+            if high < 1.35 && wide < 1.3 && is_near {
                 s.doubt(p.u[0] + p.u[1] < long);
             }
         }
@@ -183,6 +190,9 @@ mod tests {
             ([93, 150, 95, 230], LEVEL, false),
             ([60, 203, 200, 204], LEVEL, false),
             ([93, 196, 95, 199], LEVEL, false),
+            // A digit of a tolerance behind it, and a dash there.
+            ([138, 174, 146, 185], LEVEL, true),
+            ([138, 174, 139, 185], LEVEL, false),
         ] {
             let ink = ink(stroke);
             let left: Vec<u16> = ink.b.iter().map(|b| u16::from(*b)).collect();

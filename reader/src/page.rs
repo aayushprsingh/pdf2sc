@@ -57,6 +57,8 @@ pub struct Page {
     pub damaged: bool,
     /// The page is a picture that was read, and these signs of its texts are not sure. `None`: it is a page of a PDF.
     pub scanned: Option<Vec<crate::scan::Doubtful>>,
+    /// The boxes of what is as large as letters on a picture, and that nobody read.
+    pub unread: Vec<[f64; 4]>,
     pub(crate) too_much: bool,
     rows: Rows,
     numbered: Numbered,

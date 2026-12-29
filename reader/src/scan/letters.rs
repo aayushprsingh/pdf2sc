@@ -8,7 +8,7 @@ use super::net::NONE;
 use super::text::{Reader, Said};
 use super::tones::Tones;
 use super::ways::Lies;
-use super::{beside, shade, signs, words};
+use super::{beside, shade, signs, unread, words};
 use crate::Refusal;
 use std::collections::HashSet;
 
@@ -36,6 +36,8 @@ pub struct Lettered {
     pub shaded: Vec<[usize; 4]>,
     /// How the sheet lies. A first look at small letters does not say that for sure.
     pub lies: Lies,
+    /// The boxes of free pieces that are as large as letters, and that nobody read.
+    pub unread: Vec<unread::Place>,
 }
 
 /// A plain number, as a size is. One with a sign before it is a tolerance.
@@ -52,11 +54,18 @@ fn is_plain(s: &Said) -> bool {
 
 /// One digit alone can be a part of the drawing: a 1 is the end of a line as well, and what is much higher or lower than the sizes
 /// can be two arcs.
-fn doubt_alone(said: &mut [Said], cap: f64) {
+fn doubt_odd(said: &mut [Said], cap: f64) {
     for s in said.iter_mut().filter(|s| s.text.chars().count() == 1) {
         let as_high = s.cap < APART * cap && cap < APART * s.cap;
         if s.text == "1" || !as_high {
             s.doubt(true);
+        }
+    }
+    // Of 90 ±0. the last digit is lost.
+    for s in said.iter_mut() {
+        let digits = s.text.trim_end_matches(['.', ',']);
+        if digits.len() < s.text.len() && digits.contains(['+', '-', '±']) {
+            s.doubt_end();
         }
     }
 }
@@ -139,7 +148,8 @@ pub fn lettered(
     }
     let cap = height_of_sizes(&heights, &said).unwrap_or(first);
     beside::cut(&mut said, &ink, &whole.id);
-    doubt_alone(&mut said, cap);
+    doubt_odd(&mut said, cap);
+    let unread = unread::pieces(&whole.list, &whole.id, cap);
     Ok(Lettered {
         ink,
         lines: whole.id,
@@ -148,6 +158,7 @@ pub fn lettered(
         cap,
         shaded,
         lies,
+        unread,
     })
 }
 
@@ -263,8 +274,13 @@ mod tests {
     fn one_digit_alone_is_sure_only_when_it_is_no_stroke_and_as_high_as_the_sizes() {
         let of = [("1", 20.0), ("8", 40.0), ("8", 20.0), ("18", 40.0)];
         let mut all = of.map(|(t, cap)| said(t, cap));
-        doubt_alone(&mut all, 20.0);
+        doubt_odd(&mut all, 20.0);
         let asks = all.map(|s| !s.unsure.is_empty());
         assert_eq!(asks, [true, true, false, false]);
+        // The last digit of the tolerance is lost.
+        let mut all = ["90 ±0.", "90 ±0.2", "90."].map(|t| said(t, 20.0));
+        doubt_odd(&mut all, 20.0);
+        let asks = all.map(|s| !s.unsure.is_empty());
+        assert_eq!(asks, [true, false, false]);
     }
 }

@@ -45,6 +45,31 @@ fn sizes_are_read_beside_much_small_print() {
     }
 }
 
+/// Signs of a script that nobody taught to the reader, as large as the sizes: the report says where they are.
+#[test]
+fn letters_that_nobody_read_are_named_with_their_place() {
+    let mut sheet = made("plain").sheet();
+    let quiet = asides(&sheet);
+    assert!(!quiet.contains("could not be read"), "{quiet}");
+    for x in [520.0, 531.0] {
+        let [a, b, c] = [x + 3.5, x + 7.0, x + 9.0];
+        sheet.content += &format!("1 w {x} 500 m {a} 508 l {b} 500 l S {x} 508 m {b} 508 l S\n");
+        sheet.content += &format!("{a} 508 m {a} 500 l {c} 504 l S\n");
+    }
+    let said = asides(&sheet);
+    let want = "could not be read: at the top right.";
+    assert!(said.contains(want), "{said}");
+}
+
+/// What the report says besides the sizes.
+fn asides(sheet: &common::Sheet) -> String {
+    let shot = Shot::open(&painted(sheet.bytes(), 150.0).png());
+    let page = shot.and_then(|s| s.read()).unwrap();
+    let sizes = page.sizes_in(Some(Unit::Mm)).unwrap();
+    let all = page.asides(&sizes).into_iter().map(|a| a.text);
+    all.collect::<Vec<_>>().join("\n")
+}
+
 /// At 100 dpi the point of small letters has a pixel or two. It is read, or the size asks: 95.6 is never a plain 956.
 #[test]
 fn a_small_decimal_point_is_read_or_asked_about() {

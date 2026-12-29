@@ -38,6 +38,8 @@ pub struct Trace {
     pub pens: Pens,
     /// The boxes of shaded pictures of the part.
     pub shaded: Vec<[usize; 4]>,
+    /// The boxes of what is as large as letters, and that nobody read.
+    pub unread: Vec<[f64; 4]>,
 }
 
 /// The part of a line that lies in a row of letters is a stroke of one: an underline does not go through them.
@@ -118,6 +120,11 @@ impl Trace {
             [a[0], a[1], b[0], b[1]]
         }));
         page.images = self.shaded.len();
+        let boxes = self.unread.iter().map(|[x0, y0, x1, y1]| {
+            let (a, b) = (to([x0 - 0.5, y0 - 0.5]), to([x1 - 0.5, y1 - 0.5]));
+            [a[0], a[1], b[0], b[1]]
+        });
+        page.unread = boxes.collect();
         page
     }
 }

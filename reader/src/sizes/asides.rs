@@ -5,6 +5,7 @@
 use super::areas::Why;
 use super::idle::is_idle;
 use super::letters::tidy;
+use super::not_read::places;
 use super::pattern::patterns;
 use super::said::{is_month, scale_of};
 use super::speaks::speaks_of_shape;
@@ -33,6 +34,8 @@ pub enum Topic {
     /// Dimension lines without a number.
     NoNumber,
     Unseen,
+    /// Something as large as letters on a picture.
+    Unread,
     /// Texts that the file may hide.
     Hidden,
     Comments,
@@ -276,6 +279,19 @@ fn file(page: &Page, sizes: &Sizes) -> [Option<Aside>; 4] {
     ]
 }
 
+/// Where a number can be that nobody read.
+fn not_read(page: &Page) -> Option<Aside> {
+    let each = places(page);
+    let where_ = named(&each)?;
+    Some(Aside {
+        topic: Topic::Unread,
+        text: format!(
+            "Something as large as letters is there that could not be read: {where_}. Look on the drawing whether it is a size."
+        ),
+        each: plain(each),
+    })
+}
+
 /// The most important ones first.
 pub fn asides(page: &Page, sizes: &Sizes) -> Vec<Aside> {
     let [tolerances, notes, marks, block] = left(sizes);
@@ -296,7 +312,18 @@ pub fn asides(page: &Page, sizes: &Sizes) -> Vec<Aside> {
     });
     let (general, bare) = (general(sizes), no_number(sizes));
     let all = [
-        general, tolerances, bare, unseen, hidden, comments, scales, notes, marks, block, pictures,
+        general,
+        tolerances,
+        bare,
+        not_read(page),
+        unseen,
+        hidden,
+        comments,
+        scales,
+        notes,
+        marks,
+        block,
+        pictures,
         plan,
     ];
     all.into_iter().flatten().collect()
