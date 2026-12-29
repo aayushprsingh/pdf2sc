@@ -13,6 +13,7 @@ use pdf2sc_plugin::answers::{ONE_VIEW, centered, has_thickness, missing, thick};
 use pdf2sc_plugin::assume::assume;
 use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
+use pdf2sc_plugin::build::chamfer_note::note;
 use pdf2sc_plugin::build::flat::says_thickness as is_thickness;
 use pdf2sc_plugin::build::floors::{AS_DEEP, DEEPER, NOT_SHOWN, TOO_DEEP};
 use pdf2sc_plugin::build::look_odd::Yes;
@@ -250,6 +251,8 @@ pub fn answered(
                             &mut read.guesses.measured
                         } else if read.file.dimensions[t.size].in_the_middle {
                             &mut read.guesses.middle
+                        } else if note(&read.file.dimensions[t.size]).is_some() {
+                            &mut read.guesses.chamfers
                         } else {
                             &mut read.guesses.equal
                         };

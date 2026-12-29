@@ -2,14 +2,14 @@
 //! large. How many it is for has to fit what the views show; another angle and other words stay a note.
 //! Provenance: original code; plane geometry.
 
-use super::counts::is_places;
+use super::chamfer_note::{Said, note};
+use super::lack::Open;
 use super::mouths::{Mouth, Rims, Slant, plain, rims};
 use super::num::Num;
 use super::page::{Line, View, near};
 use super::places::Solver;
 use super::{Given, Res, stop};
-use crate::file::{About, Dimension, File, Kind};
-use crate::number::{LEAST, decimal_of};
+use crate::file::{File, Kind};
 use std::collections::BTreeSet;
 
 pub const OTHER_COUNT: &str =
@@ -22,123 +22,6 @@ pub const LONG_OR_MANY: &str =
 const OFF: f64 = 0.3;
 /// Points: a shorter leg is too small to tell its two ends apart.
 const SMALL: f64 = 1.0;
-
-/// What the note says.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Said {
-    /// The length of a leg.
-    pub text: String,
-    pub value: f64,
-    pub count: Option<u32>,
-    pub typical: bool,
-    /// `2X 45°`: the number can be the length, or how many edges have 45°.
-    pub either: bool,
-    /// `2 X 2`: it can be two sizes, of an undercut or a pocket.
-    pub pair: bool,
-    /// `.06 X .060`: which of the two says how many decimals it has?
-    pub unlike: bool,
-}
-
-/// Why a [`Said::pair`] is not sure, in the words of the page (web/page/read-words.js).
-pub const TWO_SIZES: &str = "It can be a chamfer, or two sizes.";
-
-/// `4X`, `4 X`, `4 PLACES`, and CHAMFER, which says nothing new. None for anything else.
-fn count_in(text: &str) -> Option<(Option<u32>, bool)> {
-    let (mut count, mut typical) = (None, false);
-    let mut words = text.split_whitespace().peekable();
-    while let Some(word) = words.next() {
-        match word.trim_end_matches('.') {
-            "CHAMFER" | "CHAMFERS" | "CHAM" => continue,
-            "TYP" | "TYPICAL" => {
-                typical = true;
-                continue;
-            }
-            _ => {}
-        }
-        let digits = word.strip_suffix('X').unwrap_or(word);
-        let marked = digits != word || words.next_if(|w| *w == "X" || is_places(w)).is_some();
-        let n = digits
-            .parse()
-            .ok()
-            .filter(|n| marked && (1..100).contains(n))?;
-        if count.replace(n).is_some() {
-            return None;
-        }
-    }
-    Some((count, typical))
-}
-
-/// `C2`, `C 2` and `2 X 2` as `2 X 45°`, and for the last of them whether its two numbers have other decimals. Any other text
-/// stays as it is.
-fn with_angle(text: String) -> (String, Option<bool>) {
-    if text.contains("45°") {
-        return (text, None);
-    }
-    let decimals = |n: &str| n.split_once('.').map_or(0, |(_, behind)| behind.len());
-    let is_digit = |c: char| c.is_ascii_digit() || c == '.';
-    // The number that a text begins with, and what follows, when that is apart from it.
-    let number = |t: &str| {
-        let (n, more) = t.split_at(t.find(|c| !is_digit(c)).unwrap_or(t.len()));
-        let apart = more.is_empty() || more.starts_with(char::is_whitespace);
-        apart.then(|| (n.to_string(), more.to_string()))
-    };
-    let after_c = |(i, _): (usize, &str)| {
-        let before = &text[..i];
-        let (n, more) = number(text[i + 1..].trim_start())?;
-        let starts = before.is_empty() || before.ends_with(char::is_whitespace);
-        (starts && decimal_of(&n).is_some()).then(|| format!("{before}{n} X 45°{more}"))
-    };
-    let twice = || {
-        let (before, after) = text.rsplit_once('X')?;
-        let (second, more) = number(after.trim_start())?;
-        let first = before.trim_end();
-        let first = &first[first.trim_end_matches(is_digit).len()..];
-        let leg = decimal_of(first)?;
-        let blank = &after[..after.len() - after.trim_start().len()];
-        let unlike = decimals(first) != decimals(&second);
-        (decimal_of(&second) == Some(leg)).then(|| (format!("{before}X{blank}45°{more}"), unlike))
-    };
-    if let Some(short) = text.match_indices('C').find_map(after_c) {
-        return (short, None);
-    }
-    twice().map_or((text, None), |(both, unlike)| (both, Some(unlike)))
-}
-
-/// What a note of the file says about a chamfer, when it is about one.
-pub fn note(d: &Dimension) -> Option<Said> {
-    let about = matches!(d.about, None | Some(About::Other));
-    let text = d.text.as_deref().filter(|_| about && d.kind == Kind::Note);
-    text.and_then(said)
-}
-
-/// Reads the note; None when it is about something else or says more than this.
-fn said(text: &str) -> Option<Said> {
-    let text = text.to_uppercase().replace('×', "X").replace(',', ".");
-    let text = text.replace(" DEG", "°").replace("45 °", "45°");
-    let (text, twice) = with_angle(text);
-    let (before, after) = text.split_once("45°")?;
-    let number = before.trim_end().strip_suffix('X')?;
-    // A count stands close to its X and away from what it counts. `2x45°` and `2 X 45°` are lengths.
-    let as_count =
-        before.ends_with(char::is_whitespace) && number.ends_with(|c: char| c.is_ascii_digit());
-    let leg = number.trim_end();
-    let start = leg.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.');
-    let (own, typical) = count_in(start)?;
-    let (more, also) = count_in(after)?;
-    let leg = &leg[start.len()..];
-    if own.is_some() && more.is_some() {
-        return None;
-    }
-    Some(Said {
-        text: leg.into(),
-        value: decimal_of(leg).filter(|v| *v >= LEAST)?,
-        count: own.or(more),
-        typical: typical || also,
-        either: as_count && own.or(more).is_none() && leg.chars().all(|c| c.is_ascii_digit()),
-        pair: twice.is_some() && !text.contains("CHAM"),
-        unlike: twice == Some(true),
-    })
-}
 
 /// A slanted edge that is one of the chamfer of this size.
 #[derive(Clone)]
@@ -202,7 +85,9 @@ pub fn chamfers(
         .collect();
     // What can be something else comes last: it gives only what no other note gives.
     notes.sort_by_key(|(_, _, note)| note.pair);
-    for (size, d, note) in notes {
+    let alike = |note: &Said| notes.iter().filter(|n| n.2.is_same(note)).count();
+    let alike: Vec<usize> = notes.iter().map(|n| alike(&n.2)).collect();
+    for ((size, d, note), alike) in notes.into_iter().zip(alike) {
         let leg = note.value * unit.factor();
         let mine = |i: &usize| near(slanted[*i].2, leg / scale, OFF);
         let mine: Vec<usize> = (0..slanted.len()).filter(mine).collect();
@@ -217,9 +102,11 @@ pub fn chamfers(
         let holes: usize = own.iter().map(|r| r.centres.len()).sum();
         let many = mine.len() + holes;
         let field = d.count as u32;
+        // So many notes say this size, each for one edge as far as anybody knows.
+        let notes = if field == 1 { alike } else { 0 };
         let count = note.count.unwrap_or(field);
         let clear = field == 1 || field == count;
-        let fits = clear && (note.typical && count == 1 || count as usize == many);
+        let fits = clear && (note.typical && count == 1 || count as usize == many || notes == many);
         let is = |i: &usize| mine.contains(i) || round.contains(i);
         let other = taken.iter().find(|t| is(&t.0));
         if note.pair && (other.is_some() || !fits && !note.either) {
@@ -232,13 +119,32 @@ pub fn chamfers(
         if note.either {
             return Err(stop(LONG_OR_MANY, &name));
         }
+        let first = other.and_then(|o| out.said.iter().find(|s| s.0 == o.1));
+        if let Some((other, _)) = first.filter(|s| notes > 0 && s.1.is_same(&note)) {
+            out.told
+                .push(format!("{name} says the same as {{{other}}}"));
+            out.sizes.push(Given {
+                value: leg,
+                ..Given::new(size, Kind::Length)
+            });
+            out.said.push((size, note));
+            continue;
+        }
         if let Some((_, other)) = other {
             let both = format!("{{{other}}} and {name}");
             return Err(stop("two notes about one chamfer", &both));
         }
         if !fits {
+            let count = notes.max(count as usize);
             let about = format!("{name}: {count}, and the views show {many}");
-            return Err(stop(OTHER_COUNT, &about));
+            let mut why = stop(OTHER_COUNT, &about);
+            if (1..many).contains(&notes) {
+                let its = mine.iter().chain(&round).map(|i| slanted[*i].0);
+                let views: BTreeSet<usize> = its.collect();
+                let views = views.into_iter().collect();
+                why.open = Some(Box::new(Open::Chamfers { size, many, views }));
+            }
+            return Err(why);
         }
         match mine.len() {
             0 => {}
@@ -289,88 +195,6 @@ impl Edge {
             let (_, to) = solver.on(self.view, k, b[k]);
             let sign = if to > from { 1.0 } else { -1.0 };
             solver.step(axis, from, to, self.leg.times(sign));
-        }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_note_about_a_chamfer_says_how_long_and_how_many() {
-        for (text, leg, count, typical) in [
-            ("2 X 45°", "2", None, false),
-            (".030 X 45° TYP", ".030", None, true),
-            ("2X 0.5 x 45°", "0.5", Some(2), false),
-            ("2 X 1 X 45°", "1", Some(2), false),
-            ("1,5×45°", "1.5", None, false),
-            (".06 X 45° CHAMFER 4 PLACES", ".06", Some(4), false),
-            ("4 PLCS 1 X 45 DEG", "1", Some(4), false),
-            ("C2", "2", None, false),
-            ("c 0,5 typ", "0.5", None, true),
-            ("4X C1.5", "1.5", Some(4), false),
-            ("CHAM C2 4 PLACES", "2", Some(4), false),
-            ("2 X 2", "2", None, false),
-            (".06×.060 TYP", ".06", None, true),
-            ("2X 1 x 1", "1", Some(2), false),
-            ("2 X 2 X 2", "2", Some(2), false),
-        ] {
-            let got = said(text).unwrap();
-            assert_eq!(
-                (got.text.as_str(), got.count, got.typical),
-                (leg, count, typical),
-                "{text}"
-            );
-        }
-        for (text, either) in [
-            ("2X 45°", true),
-            ("2X 45° TYP", true),
-            ("2 X 45°", false),
-            ("2X45°", false),
-            (".5X 45°", false),
-            ("2X 1X 45°", false),
-            ("2X 45° 4 PLACES", false),
-            ("2X 2", true),
-            ("2 X 2", false),
-            ("2X2", false),
-            ("C2", false),
-        ] {
-            assert_eq!(said(text).unwrap().either, either, "{text}");
-        }
-        for (text, pair) in [
-            ("2 X 2", true),
-            ("4X .25 X .25 TYP", true),
-            ("CHAMFER 2 X 2", false),
-            ("2 X 45°", false),
-            ("C2", false),
-        ] {
-            let got = said(text).map(|s| s.pair);
-            assert_eq!(got, Some(pair), "{text}");
-        }
-        for (text, unlike) in [(".06×.060", true), (".06 X .06", false), ("2 X 2.0", true)] {
-            assert_eq!(said(text).unwrap().unlike, unlike, "{text}");
-        }
-        for text in [
-            "2 X 30°",
-            "45°",
-            "X 45°",
-            "1 1/2 X 45°",
-            "2 X 45° BOTH ENDS",
-            "2X 1 X 45° 4 PLACES",
-            "M6 X 45°",
-            "BREAK EDGES 0.2 X 45° MAX",
-            "C",
-            "C2 STEEL",
-            "SEC C2",
-            "4X 2X C2",
-            "2 X 3",
-            "2 X 2 DEEP",
-            "2 X 2°",
-            "M2 X 2",
-            "1/2 X 2",
-        ] {
-            assert_eq!(said(text), None, "{text}");
         }
     }
 }

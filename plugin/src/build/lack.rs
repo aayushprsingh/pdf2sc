@@ -7,6 +7,7 @@ use super::about::{About, Run, SAME, at_round, can_be_about, ends, is_about, mid
 use super::alike::in_two_widths;
 use super::counts::counts;
 use super::diameters::from_edge_to_edge;
+use super::from_lines::{length, round};
 use super::given::{Sizes, Turn};
 use super::page::{Arc, P, View, circle, dist, near};
 use super::places::Solver;
@@ -19,7 +20,6 @@ use crate::assume::AS_DRAWN;
 use crate::file::{File, Kind};
 use crate::short;
 use crate::unusable::{Unusable, unusable};
-use std::f64::consts::PI;
 
 /// Points: how far the middle of a hole may be from that of its view, as for the word CENTERED.
 const EVEN: f64 = 0.2;
@@ -44,6 +44,12 @@ pub enum Open {
         /// On the paper.
         radius: f64,
     },
+    /// So many edges that are drawn as large as the one note about a chamfer says, in these views.
+    Chamfers {
+        size: usize,
+        many: usize,
+        views: Vec<usize>,
+    },
     /// A length at 45 degrees between two holes (diagonal.rs).
     Aslant {
         view: usize,
@@ -60,6 +66,7 @@ pub enum Lack {
     Middle(usize),
     Diagonal(usize),
     Equal(usize, usize),
+    Chamfers(usize, usize),
     Lines(Lines),
     /// A diameter or a radius. Only the person says yes to it (measured.rs).
     Round(Kind, Lines),
@@ -79,7 +86,7 @@ pub struct Lines {
     pub way: String,
 }
 
-struct Sheet<'a> {
+pub struct Sheet<'a> {
     views: &'a [View],
     /// All sizes that the drawing gives.
     sizes: Vec<&'a Given>,
@@ -91,7 +98,7 @@ struct Sheet<'a> {
     unread: Option<Vec<[P; 2]>>,
     /// The sizes that no part can go by.
     unusable: Vec<Unusable>,
-    file: &'a File,
+    pub file: &'a File,
 }
 
 /// The same stop, with what can be taken there. `turned`: the number of the only view that the builder of turned parts knows.
@@ -188,10 +195,13 @@ impl Sheet<'_> {
         if let Some(text) = self.against() {
             return Err(format!("on the drawing stands \"{}\"", short(text, 40)));
         }
-        let (Open::Place { view, .. }
-        | Open::Rounds { view, .. }
-        | Open::Aslant { view, .. }
-        | Open::Bare { view, .. }) = open;
+        let view = match open {
+            Open::Chamfers { size, many, views } => return self.all_chamfers(*size, *many, views),
+            Open::Place { view, .. }
+            | Open::Rounds { view, .. }
+            | Open::Aslant { view, .. }
+            | Open::Bare { view, .. } => view,
+        };
         let v = &self.views[*view];
         let scale = self.scale(*view);
         // What looks even or equal there proves nothing.
@@ -216,6 +226,7 @@ impl Sheet<'_> {
                 About::Rounds(arc.radius),
                 round(v, &arc, &scale, self.side == Some(*view)),
             ),
+            Open::Chamfers { size, many, .. } => return Ok(Lack::Chamfers(size, many)),
             Open::Place { k, at, from, .. } => match self.in_the_middle(v, k, at) {
                 Some(size) => (About::Middle, Ok(Lack::Middle(size))),
                 None => {
@@ -244,7 +255,7 @@ impl Sheet<'_> {
     }
 
     /// The scale of a view. In the view of a turned part from its side the diameters run from edge to edge, up and down only.
-    fn scale(&self, view: usize) -> Scale {
+    pub fn scale(&self, view: usize) -> Scale {
         let side = self.side.filter(|side| *side == view);
         let across = side.map_or_else(Vec::new, |at| {
             from_edge_to_edge(self.views, at, &self.sizes)
@@ -326,49 +337,6 @@ impl Sheet<'_> {
     }
 }
 
-/// `part`: from where to where. None for all of the view.
-fn length(v: &View, k: usize, part: Option<P>, scale: &Scale) -> Result<Lack, String> {
-    let [from, at] = part.unwrap_or(ends(v, k));
-    let way = match part {
-        None => [
-            "from the left to the right of",
-            "from the top to the bottom of",
-        ],
-        Some(_) => ["from left to right in", "up and down in"],
-    };
-    let mut points = [middle(v); 2];
-    (points[0][k], points[1][k]) = (from, at);
-    let [mm, off] = measured(v, k, (at - from).abs(), scale)?;
-    Ok(Lack::Lines(Lines {
-        points: points.to_vec(),
-        mm,
-        off,
-        way: format!("{} {}", way[k], v.called()),
-    }))
-}
-
-/// How large a round is, with three marks spread over it. A size of the view proves the scale both ways. Not so in the view of a
-/// turned part from its `side`, which has no circle: a round is measured up and down there.
-fn round(v: &View, arc: &Arc, scale: &Scale, side: bool) -> Result<Lack, String> {
-    let (kind, long) = if arc.whole() {
-        (Kind::Diameter, 2.0 * arc.radius)
-    } else {
-        (Kind::Radius, arc.radius)
-    };
-    let k = usize::from(side || matches!(scale, Scale::Sure(s) if !s.runs(0)));
-    // The less of its circle an arc shows, the more its radius is off for the same slip of its ends, as in alike.rs.
-    let shown = (arc.sweep.min(PI) / 2.0).sin();
-    let [mm, off] = measured(v, k, long, scale).and_then(|[mm, off]| fine([mm, off / shown]))?;
-    let mark = |share: f64| arc.at(arc.sweep * share);
-    let lines = Lines {
-        points: [0.1, 0.45, 0.8].map(mark).to_vec(),
-        mm,
-        off,
-        way: format!("in {}", v.called()),
-    };
-    Ok(Lack::Round(kind, lines))
-}
-
 /// What is told about a hole whose middle is that of its view.
 pub fn told_middle(s: &Given, v: &View) -> String {
     let (name, view) = (s.name(), v.called());
@@ -376,20 +344,4 @@ pub fn told_middle(s: &Given, v: &View) -> String {
         return format!("{name} is drawn in the middle of {view}, and no text says where it is");
     }
     format!("{name} is CENTERED: its middle is that of {view}")
-}
-
-fn measured(v: &View, k: usize, points: f64, scale: &Scale) -> Result<[f64; 2], String> {
-    let sure = match scale {
-        Scale::Sure(s) if s.runs(k) => s,
-        Scale::Sure(_) => return Err(format!("no size of {} runs this way", v.called())),
-        Scale::Unknown(why) | Scale::Wrong(why) => return Err(why.clone()),
-    };
-    fine(sure.measure(k, points))
-}
-
-fn fine([mm, off]: [f64; 2]) -> Result<[f64; 2], String> {
-    if off > COARSE {
-        return Err("the drawing is too small to measure on it".into());
-    }
-    Ok([mm, off])
 }

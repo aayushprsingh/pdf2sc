@@ -5,7 +5,7 @@
 //! Provenance: original code; the rule is that of issue #211 of this repository.
 
 use super::Given;
-use super::chamfers;
+use super::chamfer_note;
 use super::floors::AS_DEEP;
 use super::given::unknown_beside;
 use super::harmless::{behind_unless, is_harmless};
@@ -92,7 +92,7 @@ fn is_understood(d: &Dimension, file: &File) -> bool {
             let unit = file.drawing.unit.unwrap_or(Unit::Mm);
             matches!(thread(text, unit), Thread::Hole(_))
         }
-        _ => chamfers::note(d).is_some() || is_free(text, file),
+        _ => chamfer_note::note(d).is_some() || is_free(text, file),
     }
 }
 

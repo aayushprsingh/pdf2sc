@@ -196,7 +196,7 @@ impl Callouts<'_> {
         if !as_large || !is_next(r, word) || between(r, word, self.ground) {
             return;
         }
-        // The count of a chamfer stays in its text: the builder reads it there (chamfers.rs).
+        // The count of a chamfer stays in its text: the builder reads it there (chamfer_note.rs).
         let is_chamfer = CHAMFER.is(&r.text);
         let alone = read_run(r, self.unit);
         let is_thread = |m: &Reading| m.sort == Sort::Note(About::Thread);

@@ -8,7 +8,8 @@ use super::aside::said_aside;
 use super::axis_holes::{either, side_of, turned_with_holes};
 use super::beside::beside_the_views;
 use super::beyond::no_line_beyond;
-use super::chamfers::{Said, chamfers};
+use super::chamfer_note::Said;
+use super::chamfers::chamfers;
 use super::diameters::threads_inside;
 use super::flat::{is_flat, no_thickness};
 use super::flat_plan::flat_plan;
@@ -207,7 +208,8 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     let hatched = (0..views.len()).find(is_section);
     let by = by.or_else(|| all.scale());
     let drawn = views.clone();
-    let edges = chamfers(file, &chosen.skip, &mut views, side, by)?;
+    let edges = chamfers(file, &chosen.skip, &mut views, side, by)
+        .map_err(|why| with_lack(why, file, turn, &views, &all, side))?;
     let mut side_found = side_holes::Found::default();
     let (mut draft, section) = match side {
         Some(i) => {

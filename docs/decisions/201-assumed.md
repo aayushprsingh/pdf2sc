@@ -7,6 +7,7 @@
 | The place of a hole | the middle of its view, when it is drawn there both ways | "is it in the middle?" |
 | The size of some of several equal rounds | the one size that stands at one of them | "is it for all 4 equal rounds?" |
 | The angle of a length between two equal holes that lies aslant, such as the diagonal of a square pattern (*proposed*, [below](#a-diagonal-between-two-holes)) | 45 degrees, when it is drawn so | "is it at 45 degrees?" |
+| For how many edges a note about a chamfer is | all that are drawn exactly that large ([below](#one-note-about-a-chamfer)) | "is it for all 4 chamfers that are drawn this large?" |
 | Any other length | what the lines measure, when their scale is sure | "measured from the left edge of the front view", with the number, its error, and the number that was taken |
 
 One rule, in Rust, for the importer and the page: [lack.rs](../../plugin/src/build/lack.rs) says what can be taken, [assume.rs](../../plugin/src/assume.rs) takes it. Nothing is taken as long as the drawing itself gives a part. When there is no part all the same, nothing of it stays, and the person reads the question with the reason why it was not taken.
@@ -23,6 +24,20 @@ Each of these makes it a question again:
 - **A dimension line whose number could not be read,** when it can be about what is missing. The drawing gives a size there, and only the program does not know it. One to the middle of the view stops the first assumption, and one across one of the equal rounds the second. One that runs along the view stops all measuring that way, because the place can follow from it. This holds for each view that shows the same axis of the part: depth runs up and down in the view from above, and from left to right in the view from the right.
 - **A size that was seen and could not be used,** in the same way. One at another place is not about it. One without a line can be about anything of its kind, but a number that is surely larger than the whole view is no place and no round in it. An angle never is.
 - **A file of sizes without its drawing.** It does not say what else stands on the sheet, so nothing is assumed from it.
+
+## One note about a chamfer
+
+Proposed for [#188](https://github.com/mkinney/pdf2sc/issues/188). `2 X 45°` often stands once on a sheet, and several edges are drawn with it. It is taken for all edges at 45° whose legs are drawn within 0.3 points of its size. This moves nothing on the drawing: an edge that is drawn larger or smaller has no size, and stays a question.
+
+It is a question, too, when
+
+- the sheet or the person says how many there are, and the views show another number;
+- a text of the sheet names 45° and says more than a size and a count, such as `BOTH ENDS`, because it can say which edges are meant;
+- the sheet is not to scale, a size does not fit its lines in a view with one of these edges, or the file of sizes comes without its drawing.
+
+Two notes with the same size and no count are for two edges, and nothing is asked. When more are drawn, the first one is taken for all of them. The part goes by the first note, and the report says that a change of the second one changes nothing.
+
+**What can go wrong:** an edge at 45° that is as large by chance and is no chamfer, such as the side of a groove, gets its size from the note. It is as large as it is drawn, but it follows the note when somebody changes that.
 
 ## When the scale is sure
 

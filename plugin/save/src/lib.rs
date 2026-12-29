@@ -75,7 +75,7 @@ mod sizes {
 
 use pdf2sc_plugin::assume::assume;
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
-use pdf2sc_plugin::build::chamfers::TWO_SIZES;
+use pdf2sc_plugin::build::chamfer_note::TWO_SIZES;
 use pdf2sc_plugin::build::frame::of_the_sheet;
 use pdf2sc_plugin::build::num::{named, sizes_in};
 use pdf2sc_plugin::build::page::Line;
