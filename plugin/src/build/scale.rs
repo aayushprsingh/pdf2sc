@@ -2,7 +2,7 @@
 //! Provenance: original code.
 
 use super::Given;
-use super::page::{View, circle, dist, near};
+use super::page::{Arc, View, circle, dist, near};
 use super::unplaced::{OFF, ROUNDED};
 use crate::file::{Drawing, Kind, Unit};
 use crate::measure::tidy;
@@ -29,10 +29,12 @@ pub fn drawn_otherwise(
         let said = 0.5 * s.value / by;
         let nearest = |a: &f64, b: &f64| (a - said).abs().total_cmp(&(b - said).abs());
         let its = edges.iter().filter(|e| e.0 == s.size).map(|e| e.1);
-        let arcs = views.iter().flat_map(|v| &v.arcs).filter(|a| a.whole());
-        let marked = arcs.filter(|a| dist(a.centre, centre) < 1.0 && near(a.radius, r, 1.0));
-        let circles = marked.map(|a| a.radius);
-        let drawn = its.min_by(nearest).or_else(|| circles.min_by(nearest))?;
+        let marked = |a: &&Arc| a.whole() && dist(a.centre, centre) < 1.0 && near(a.radius, r, 1.0);
+        let seen = views.iter().flat_map(|v| &v.arcs).filter(marked);
+        let hidden = views.iter().flat_map(|v| &v.dashed_arcs).filter(marked);
+        let drawn = its.min_by(nearest);
+        let drawn = drawn.or_else(|| seen.map(|a| a.radius).min_by(nearest));
+        let drawn = drawn.or_else(|| hidden.map(|a| a.radius).min_by(nearest))?;
         (!near(drawn, said, OFF * said + ROUNDED)).then_some((s.size, 2.0 * drawn * by))
     };
     // A thread has a drill, a core and an outside, and look_thread.rs compares all of them.

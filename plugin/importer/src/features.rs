@@ -137,6 +137,7 @@ impl Writer<'_> {
             How::New => "new_body",
             How::Keep => "intersect",
             How::Cut => "cut",
+            How::Join => "join",
         };
         let mut solid = json!({
             "id": self.id(), "name": feature.name, "sketch": id, "profiles": {"type": "all"}, "operation": operation,

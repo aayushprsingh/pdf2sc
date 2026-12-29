@@ -76,6 +76,7 @@ await test("the made angle bar", WIDE, (h) => made(h, "bar", "80 x 40 x 20 mm"))
 await test("the made block", WIDE, (h) => made(h, "block", "90 x 30 x 40 mm"));
 await test("the made pin", WIDE, (h) => made(h, "pin", "90 x 30 x 30 mm"));
 await test("the made bush", WIDE, (h) => made(h, "bush", "50 x 40 x 40 mm"));
+await test("the made cover", WIDE, (h) => made(h, "cover", "80 x 40 x 15 mm"));
 await test("the made ring", WIDE, (h) => made(h, "ring", "8 x 60 x 60 mm", [], "only_end"));
 // The note stands by itself, at the size of the outside, in a comment of the file, and in the title block.
 for (const [name, says] of [["ring-noted", "BORE DEPTH 5"], ["ring-outside", "BLIND"], ["ring-comment", "12 DEEP"], ["ring-title", "BLIND RING"]]) {

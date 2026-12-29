@@ -93,13 +93,16 @@ mod tests {
     }
 
     /// Texts of the builder that begin as a reason does and are none.
-    const OTHERS: [&str; 6] = [
+    const OTHERS: [&str; 9] = [
         pdf2sc_plugin::build::unseen::ONLY_END,
         "a table or a symbol",
         "a view is larger or smaller than on the drawing",
         "only for reference",
         "views of two parts can line up too",
         "a drawing",
+        "a hole that is THRU is seen from both sides",
+        "no view shows how deep it is",
+        "something else stands on the far side too",
     ];
 
     /// The texts in quotes of the builder's source that can be a reason. It has some more, which are parts of sentences.

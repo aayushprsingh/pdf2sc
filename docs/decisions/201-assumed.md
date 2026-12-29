@@ -47,8 +47,10 @@ The scale of another view, or the one in the title block, proves nothing here: a
 - **Flat parts from a picture, and outlines that go by angles** ([31](31-outline-to-part.md)): there a person answers each question on the page.
 - **The panel for a part in an open design:** it goes by the file of sizes.
 - **Diameters that a turned part shows only from its side.**
+- **Rounds that their view shows only dashed** (#110): what speaks against it is looked for at the full lines.
+- **That a row or a circle of holes is even about the middle.** Their places are measured like any other length, or asked for as before.
 
-**What can go wrong.** A break in a view that no size spans, drawn without a break line, looks like a shorter part. A drawing with a wrong size and lines that fit another one is measured as it is drawn. That is why each number is marked, and the finished part is compared with all lines of the drawing as before.
+**What can go wrong.** A hole that is meant to be a little beside the middle, by less than 0.2 points of the paper, is put into it. A break in a view that no size spans, drawn without a break line, looks like a shorter part. A drawing with a wrong size and lines that fit another one is measured as it is drawn. That is why each number is marked, and the finished part is compared with all lines of the drawing as before.
 
 **Dropped.** To measure with the scale of the title block when a view has no size: views and details often differ from it. To give a measured number as it is, without a neat one: 29.97 is no size that anybody meant.
 

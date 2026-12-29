@@ -6,7 +6,7 @@ use super::chamfers::Chamfers;
 use super::corners::{Side, outline, spot};
 use super::cut::cut;
 use super::ends::no_open_side;
-use super::explain::{Floor, explained, hidden_too, shown};
+use super::explain::{Floor, explained, hidden_too, on_floor, shown};
 use super::floors::{depth_of, fits, taken_through};
 use super::follows::follow;
 use super::look_thread::threaded;
@@ -27,16 +27,16 @@ pub struct Prism<'a> {
     pub solver: Solver<'a>,
     pub loops: Vec<Loop>,
     /// The number of the view that is a section.
-    hatched: Option<usize>,
+    pub hatched: Option<usize>,
     /// How thick the part is towards the eye, when it has one view only.
     thick: Option<&'a Given>,
 }
 
 /// A hole or some equal ones, all from one side.
-struct Hole {
-    given: usize,
-    cut: Cut,
-    circles: Vec<Side>,
+pub struct Hole {
+    pub given: usize,
+    pub cut: Cut,
+    pub circles: Vec<Side>,
 }
 
 /// `groups`: all lines of the page. `hatched`: the number of the view that is a section. `thick`: what the person said about a
@@ -64,6 +64,7 @@ pub fn prism<'a>(
         rounds.push(sized);
         open.extend(others.into_iter().map(|arc| (v, arc)));
     }
+    solver.hidden_rounds()?;
     solver.all_used()?;
     for (v, all) in rounds.iter().enumerate() {
         for round in all.iter().filter(|r| !r.arc.whole()) {
@@ -122,6 +123,7 @@ pub fn prism<'a>(
     draft.assumed.extend(bent);
     part.told(&mut draft, front, stepped)?;
     let (mut floors, mut open) = (Vec::new(), Vec::new());
+    let faces = part.behind(&rounds, &mut floors, &mut script, &mut draft)?;
     let mut in_section = Vec::new();
     for v in 0..views.len() {
         let mut windows = windows_of(&views[v], &part.loops[v])?;
@@ -133,7 +135,10 @@ pub fn prism<'a>(
         });
         let mut used = part.loops[v].arcs();
         used.extend(windows.iter().flat_map(|w| w.arcs.iter().map(|a| a.id)));
-        let lines: Vec<_> = windows.iter().flat_map(|w| w.lines.clone()).collect();
+        let mut lines: Vec<_> = windows.iter().flat_map(|w| w.lines.clone()).collect();
+        // The edge of the face that a boss stands on goes on over the boss.
+        let edge = |l: &&(P, P)| faces.iter().any(|f| on_floor(&part.solver, f, v, l));
+        lines.extend(views[v].lines.iter().filter(edge));
         if hatched == Some(v) {
             in_section = lines; // the floors of the holes are not known yet
         } else {
@@ -164,6 +169,7 @@ pub fn prism<'a>(
     }
     part.mouths(&chamfers.mouths, &rounds, &mut script, &mut draft)?;
     let mut section = None;
+    floors.extend(faces);
     if let Some(v) = hatched {
         let (lines, at) = cut(&part.solver, &part.loops, v, &floors)?;
         in_section.extend(lines);
@@ -270,7 +276,7 @@ impl Prism<'_> {
         Ok(out)
     }
 
-    fn drill(&self, view: usize, hole: Hole, script: &mut Script, draft: &mut Draft) {
+    pub fn drill(&self, view: usize, hole: Hole, script: &mut Script, draft: &mut Draft) {
         let role = self.solver.views[view].role;
         let given = &self.solver.sizes[hole.given];
         let n = draft.next_hole();
@@ -296,10 +302,10 @@ impl Prism<'_> {
             Cut::Blind { depth, .. } => Some(depth),
             _ => None,
         };
-        let shown = if given.depth.is_none() {
-            ", as the section shows it"
-        } else {
-            ""
+        let shown = match (&given.depth, self.hatched) {
+            (Some(_), _) => "",
+            (None, Some(_)) => ", as the section shows it",
+            (None, None) => ", as the hidden lines show it",
         };
         let far = deep.map_or("through".into(), |d| format!("{} deep{shown}", d.text()));
         draft.will.push(format!("{what}: {}, {far}", given.name()));
@@ -310,6 +316,26 @@ impl Prism<'_> {
         }
     }
 
+    pub fn known_words(&self, given: &Given) -> Res<()> {
+        let Some(other) = &given.other else {
+            return Ok(());
+        };
+        let rule = "a word beside a hole that the builder does not know";
+        let about = format!("\"{other}\" beside {}", given.name());
+        Err(stop(rule, &about))
+    }
+
+    /// The wide end of a counterbore has the hole in it.
+    pub fn has_inner(&self, view: usize, round: &Round) -> Res<()> {
+        let (given, arc) = (&self.solver.sizes[round.given], &round.arc);
+        let inner =
+            |c: &Arc| c.whole() && c.radius < arc.radius - 0.5 && dist(c.centre, arc.centre) < 1.0;
+        if given.wider && !self.solver.views[view].arcs.iter().any(inner) {
+            return Err(stop("a counterbore without the hole in it", &given.name()));
+        }
+        Ok(())
+    }
+
     /// From where to where a hole goes.
     fn bore(
         &self,
@@ -318,20 +344,14 @@ impl Prism<'_> {
         floors: &mut Vec<Floor>,
         assumed: &mut Vec<String>,
     ) -> Res<Cut> {
-        let (arc, given) = (&round.arc, &self.solver.sizes[round.given]);
+        let given = &self.solver.sizes[round.given];
         let is_through = given.through;
         let said = given.depth.as_ref().map(Depth::num);
         let depth = said.or_else(|| {
             let section = self.hatched.filter(|s| !is_through && *s != view)?;
             depth_of(&self.solver, &self.loops, section, view, round.given)
         });
-        if let Some(other) = &given.other {
-            let about = format!("\"{other}\" beside {}", given.name());
-            return Err(stop(
-                "a word beside a hole that the builder does not know",
-                &about,
-            ));
-        }
+        self.known_words(given)?;
         if !is_through && depth.is_none() {
             let told = match self.thick {
                 Some(_) => taken_through(given),
@@ -341,11 +361,7 @@ impl Prism<'_> {
                 assumed.push(told);
             }
         }
-        let inner =
-            |c: &&Arc| c.whole() && c.radius < arc.radius - 0.5 && dist(c.centre, arc.centre) < 1.0;
-        if given.wider && !self.solver.views[view].arcs.iter().any(|c| inner(&c)) {
-            return Err(stop("a counterbore without the hole in it", &given.name()));
-        }
+        self.has_inner(view, round)?;
         if is_through && given.depth.is_some() {
             return Err(stop("a hole that is THRU and has a depth", &given.name()));
         }

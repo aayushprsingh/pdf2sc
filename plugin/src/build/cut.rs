@@ -77,7 +77,10 @@ fn planes(
             continue;
         };
         let own = loops[i].arcs();
-        for c in w.arcs.iter().filter(|c| c.whole() && !own.contains(&c.id)) {
+        let seen = w.arcs.iter();
+        let seen = seen.filter(|c| c.whole() && !own.contains(&c.id));
+        let behind = solver.hidden.iter().filter(|(v, _)| *v == i);
+        for c in seen.chain(behind.map(|(_, r)| &r.arc)) {
             let half = at - solver.on(i, j, c.centre[j]).1;
             let along = solver.on(i, 1 - j, c.centre[1 - j]).1;
             let plane = |low: f64, high: f64| Plane {

@@ -219,6 +219,22 @@ fn both(a: &[Span], b: &[Span], cut: bool) -> Vec<Span> {
     out
 }
 
+/// What one of the lists has or both. Parts that touch become one.
+fn joined(a: &[Span], b: &[Span]) -> Vec<Span> {
+    /// mm: two ends that are one place.
+    const TOUCH: f64 = 1e-9;
+    let mut all = [a, b].concat();
+    all.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    let mut out: Vec<Span> = Vec::new();
+    for [from, to] in all {
+        match out.last_mut().filter(|last| from <= last[1] + TOUCH) {
+            Some(last) => last[1] = last[1].max(to),
+            None => out.push([from, to]),
+        }
+    }
+    out
+}
+
 #[derive(Clone, Debug)]
 pub struct Solid {
     pub shapes: Vec<(Shape, How)>,
@@ -280,6 +296,7 @@ impl Solid {
                 How::New => shape.has(p),
                 How::Keep => is && shape.has(p),
                 How::Cut => is && !shape.has(p),
+                How::Join => is || shape.has(p),
             })
     }
 
@@ -292,6 +309,7 @@ impl Solid {
                 How::New => its,
                 How::Keep => both(&out, &its, false),
                 How::Cut => both(&out, &its, true),
+                How::Join => joined(&out, &its),
             };
         }
         out

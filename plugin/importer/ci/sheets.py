@@ -125,6 +125,29 @@ def bush():
     return s, rod(40, 50) - rod(30, 15) - rod(16, 35), (50, 40, 40)
 
 
+def cover():
+    """A plate of 80 x 40 x 10 with a boss of 16 x 5 on its far side, and a hole beside it (#110)."""
+    s = sheet("COVER").view(*FRONT)
+    box(s, 80, 40)
+    s.arc(*s.at(30, 18), 8 * s.unit, width=0.35, dash="4 2")
+    s.leader(30, 18, 8, 40, 40, f"{DIA}16", 16)
+    s.hole(60, 32, 6)
+    s.leader(60, 32, 3, 40, 60, f"{DIA}6 THRU", 6, drop=60)
+    s.across((60, 40), (80, 40), 34, "20", 20)
+    s.across((80, 32), (80, 40), -34, "8", 8)
+    s.across((0, 0), (80, 0), -34, "80", 80)
+    s.across((0, 0), (0, 40), 60, "40", 40)
+    s.across((0, 40), (30, 40), 34, "30", 30)
+    s.across((0, 0), (0, 18), 34, "18", 18)
+    s.view(*SIDE)
+    box(s, 10, 40)
+    s.edge([(10, 10), (15, 10), (15, 26), (10, 26)])
+    dashed(s, ((0, 29), (10, 29)), ((0, 35), (10, 35)))
+    s.across((0, 0), (10, 0), -34, "10", 10)
+    s.across((0, 40), (15, 40), 34, "15", 15)
+    return s, 80 * 40 * 10 + rod(16, 5) - rod(6, 10), (80, 15, 40)
+
+
 def plate():
     s = example.draw()
     return s, example.volume(), (example.LONG, example.THICK, example.WIDE)
@@ -240,7 +263,7 @@ def with_an_unclear_size():
         yield words, s.pdf()
 
 
-SHEETS = {f.__name__: f for f in (plate, bar, block, pin, bush)}
+SHEETS = {f.__name__: f for f in (plate, bar, block, pin, bush, cover)}
 
 
 def one_view(deep):

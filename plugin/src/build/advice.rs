@@ -125,7 +125,7 @@ pub fn advice(rule: &str) -> &'static str {
             "It is drawn around the middle of the round inside of it, so the wall and that round give its radius. Look at these sizes on the drawing again, or mark the outer round with its own size on the web page."
         }
         ONLY_DASHED => {
-            "Such a hole begins on the other side, and the builder takes a hole only from the side where it is open. Draw the part with the sizes as parameters."
+            "It lies on the far side of its view: a boss there, or a hole that begins there. Another view has to show which of the two it is, and how high or how deep. If the drawing has no such view, draw the part with the sizes as parameters."
         }
         "a counterbore without the hole in it" => "Mark the smaller hole on the web page too.",
         TOO_CLOSE => {

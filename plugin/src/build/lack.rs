@@ -6,6 +6,7 @@
 use super::counts::counts;
 use super::given::{Sizes, Turn};
 use super::page::{Arc, P, View, circle, dist, near};
+use super::places::Solver;
 use super::sure_scale::{Scale, scale_of};
 use super::true_scale::{LIMIT, is_against, is_no_scale, mm_per_point};
 use super::unplaced::{EQUAL, equal, is_round, marks, own};
@@ -127,6 +128,20 @@ pub fn with_lack(
     }
     stop.lack = Some(lack.into());
     stop
+}
+
+impl Solver<'_> {
+    /// The nearest place of a line or a middle in this view that the sizes lead to, for when they lead to no end of it.
+    pub fn beside(&self, view: usize, k: usize, on_page: f64) -> Option<f64> {
+        let v = &self.views[view];
+        let lines = v.lines.iter().flat_map(|(a, b)| [a[k], b[k]]);
+        let all = lines.chain(v.arcs.iter().map(|c| c.centre[k]));
+        let known = all.filter(|at| {
+            let (axis, value) = self.on(view, k, *at);
+            self.known(axis, value).is_some()
+        });
+        known.min_by(|a, b| (a - on_page).abs().total_cmp(&(b - on_page).abs()))
+    }
 }
 
 impl Stop {

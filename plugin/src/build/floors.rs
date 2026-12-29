@@ -17,7 +17,7 @@ const NEAR: f64 = 0.3;
 const INSIDE: f64 = 1.0;
 
 /// The places of the straight lines across the paper's k, each once.
-fn places(lines: &[Line], k: usize) -> Vec<f64> {
+pub fn places(lines: &[Line], k: usize) -> Vec<f64> {
     let level = lines.iter().filter(|l| near(l.0[k], l.1[k], 0.05));
     let mut out: Vec<f64> = level.map(|l| l.0[k]).collect();
     out.sort_by(f64::total_cmp);
@@ -26,6 +26,7 @@ fn places(lines: &[Line], k: usize) -> Vec<f64> {
 }
 
 /// A place that a view shows: its number, along which of the paper's ways, and where.
+#[derive(Clone, Copy)]
 pub struct Face {
     pub view: usize,
     pub k: usize,

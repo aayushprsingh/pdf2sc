@@ -126,7 +126,7 @@ pub fn circle(points: &[P]) -> Option<(P, f64)> {
 }
 
 /// Arcs of one circle that follow each other are one arc: many programs cut a circle at its seam.
-fn joined(arcs: &[Arc]) -> Vec<Arc> {
+pub fn joined(arcs: &[Arc]) -> Vec<Arc> {
     let mut out = arcs.to_vec();
     let follows = |c: &Arc, d: &Arc| {
         !c.whole()

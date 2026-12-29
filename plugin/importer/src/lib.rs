@@ -7,6 +7,8 @@ mod answers;
 mod answers_tests;
 mod ask;
 #[cfg(test)]
+mod boss_tests;
+#[cfg(test)]
 mod choice_tests;
 pub mod compare;
 #[cfg(target_arch = "wasm32")]

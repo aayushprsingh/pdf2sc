@@ -331,6 +331,30 @@ def inner_groove(host):
     assert abs(r[3]["bodies"][0]["volume_mm3"] - volume) < 1e-3 * volume, r[3]
 
 
+def behind(host):
+    """A plate of 80 x 40 x 10 with a boss of 16 x 5 and a blind hole of 10 x 6 on its far side (#110), and a hole through the boss."""
+    file, one = part(), part()["dimensions"][0]
+    solid = [[100, 150, 340, 150], [340, 150, 340, 270], [340, 270, 100, 270], [100, 270, 100, 150], [440, 150, 470, 150], [440, 270, 470, 270],
+             [440, 150, 440, 270], [470, 150, 470, 270], [470, 186, 485, 186], [485, 186, 485, 234], [485, 234, 470, 234], [100, 60, 340, 60],
+             [340, 60, 340, 90], [340, 90, 100, 90], [100, 90, 100, 60], [196, 60, 196, 45], [196, 45, 244, 45], [244, 45, 244, 60]]
+    dashed = [[452, 225, 470, 225], [452, 255, 470, 255], [452, 225, 452, 255], [265, 60, 265, 78], [295, 60, 295, 78], [265, 78, 295, 78],
+              [440, 201, 485, 201], [440, 219, 485, 219], [211, 45, 211, 90], [229, 45, 229, 90]]
+    circles = [[220, 210, 24, 0, 2 * PI], [280, 240, 15, 0, 2 * PI]]
+    sizes = [(80, [100, 300], [340, 300]), (40, [60, 150], [60, 270]), (10, [440, 300], [470, 300]), (5, [470, 320], [485, 320]), (40, [100, 130], [220, 130]),
+             (20, [80, 150], [80, 210]), (60, [100, 120], [280, 120]), (30, [70, 150], [70, 240]), (6, [452, 340], [470, 340])]
+    rounds = [(d, [[x + r, y], [x, y + r], [x - r, y]]) for d, x, y, r in ((16, 220, 210, 24), (10, 280, 240, 15), (6, 220, 210, 9))]
+    all_sizes = [("length", v, ends) for v, *ends in sizes] + [("diameter", v, marks) for v, marks in rounds]
+    file["dimensions"] = [dict(one, id=f"d{n}", key=f"{n:016x}", kind=kind, value=v, text=f"{'Ø' if kind == 'diameter' else ''}{v}", points=points,
+                               words="THRU" if n == len(all_sizes) else None) for n, (kind, v, points) in enumerate(all_sizes, 1)]
+    file["drawing"].update(scale={"from": [100, 300], "to": [340, 300], "distance": 80, "text": "80"}, lines=[
+        {"width": 1.4, "dash": "none", "lines": solid, "arcs": [[220, 210, 9, 0, 2 * PI]]}, {"width": 0.7, "dash": "dash", "lines": dashed, "arcs": circles}])
+    r, error = host.run(opened(file), BUILD, MEASURE, ("parameters.change", {"name": "boss_1_height", "expression": "8 mm"}), MEASURE)
+    assert error is None and "looks like the drawing" in r[1]["status"], (error, r)
+    for reply, high in ((r[2], 5), (r[4], 8)):
+        volume = 80 * 40 * 10 + PI * (8**2 * high - 5**2 * 6 - 3**2 * (10 + high))
+        assert box(reply["bodies"][0]) == [80, 40, 10 + high] and abs(reply["bodies"][0]["volume_mm3"] - volume) < 1e-4 * volume, (reply, volume)
+
+
 def the_most_lines(host):
     """A drawing with nearly as many lines as a file may hold: the sizes are shown in any case."""
     for dash in ("none", "dash", "chain"):
@@ -363,7 +387,7 @@ def the_most_lines(host):
 
 def main(package, scratch, cli="solidcraft-cli"):
     host = Host(cli, pathlib.Path(package).resolve(), pathlib.Path(scratch).resolve())
-    for test in (beside_others, follows, in_inches, with_parameters_made_before, in_a_component, open_sizes, refused, passed_over, not_like_the_drawing, threads, small_sheets, inner_groove, the_most_lines):
+    for test in (beside_others, follows, in_inches, with_parameters_made_before, in_a_component, open_sizes, refused, passed_over, not_like_the_drawing, threads, small_sheets, inner_groove, behind, the_most_lines):
         test(host)
         print(f"{test.__name__}: ok", flush=True)
 

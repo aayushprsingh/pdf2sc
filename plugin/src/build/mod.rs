@@ -8,6 +8,7 @@ mod across;
 pub mod advice;
 pub mod alike;
 pub mod aside;
+pub mod behind;
 pub mod bent;
 pub mod beside;
 pub mod beyond;
@@ -22,6 +23,7 @@ pub mod diameters;
 pub mod ends;
 pub mod equal;
 pub mod explain;
+pub mod far_side;
 pub mod flat;
 pub mod flat_holes;
 pub mod flat_plan;
@@ -226,6 +228,7 @@ pub struct Draft {
     /// The edges that are seen from both ends of a turned part.
     ends: which_end::Ends,
     holes: usize,
+    bosses: usize,
     /// The sizes that the holes of a plate or a block are drilled by.
     drilled: BTreeSet<usize>,
 }
@@ -243,6 +246,7 @@ impl Draft {
             drawn: Vec::new(),
             ends: Default::default(),
             holes: 0,
+            bosses: 0,
             drilled: BTreeSet::new(),
         }
     }
@@ -258,5 +262,10 @@ impl Draft {
     fn next_hole(&mut self) -> usize {
         self.holes += 1;
         self.holes
+    }
+
+    fn next_boss(&mut self) -> usize {
+        self.bosses += 1;
+        self.bosses
     }
 }

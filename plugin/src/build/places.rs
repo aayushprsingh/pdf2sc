@@ -124,6 +124,8 @@ pub struct Solver<'a> {
     axes: [Axis; 3],
     /// (number of the view, round) of the arcs whose size was read.
     pub radii: Vec<(usize, Round)>,
+    /// The same of the circles that only dashed lines show (behind.rs). They are in `radii` too.
+    pub hidden: Vec<(usize, Round)>,
     /// The sizes of rounds that belong to an arc of a view.
     pub used: BTreeSet<usize>,
     /// What the sheet says about a place without a size of its own, and why that is not clear (follows.rs): the axis and
@@ -138,6 +140,7 @@ impl<'a> Solver<'a> {
             sizes,
             axes: Default::default(),
             radii: Vec::new(),
+            hidden: Vec::new(),
             used: BTreeSet::new(),
             doubts: Vec::new(),
         };
@@ -184,7 +187,10 @@ impl<'a> Solver<'a> {
                 .chain(&v.dashed)
                 .chain(&v.middles)
                 .any(straight)
-                || v.arcs.iter().any(|c| near(c.centre[k], value, 0.4))
+                || v.arcs
+                    .iter()
+                    .chain(&v.dashed_arcs)
+                    .any(|c| near(c.centre[k], value, 0.4))
                 || v.lines
                     .iter()
                     .any(|(a, b)| near(a[k], value, 0.4) || near(b[k], value, 0.4))
@@ -339,18 +345,6 @@ impl<'a> Solver<'a> {
             gap,
             ..stop(NO_SIZE, &about)
         })
-    }
-
-    /// The nearest place of a line or a middle in this view that the sizes lead to, for when they lead to no end of it.
-    fn beside(&self, view: usize, k: usize, on_page: f64) -> Option<f64> {
-        let v = &self.views[view];
-        let lines = v.lines.iter().flat_map(|(a, b)| [a[k], b[k]]);
-        let all = lines.chain(v.arcs.iter().map(|c| c.centre[k]));
-        let known = all.filter(|at| {
-            let (axis, value) = self.on(view, k, *at);
-            self.known(axis, value).is_some()
-        });
-        known.min_by(|a, b| (a - on_page).abs().total_cmp(&(b - on_page).abs()))
     }
 
     /// The length that would give this place: from the nearer end of its view that has a place.

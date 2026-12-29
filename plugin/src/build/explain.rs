@@ -25,6 +25,14 @@ pub fn floor_at(solver: &Solver, f: &Floor, view: usize, k: usize) -> Option<f64
     (runs(v.role)[k].0 == deep).then(|| f.share * v.size()[k])
 }
 
+/// Whether a line of a view lies where the view shows this floor from the side.
+pub fn on_floor(solver: &Solver, f: &Floor, view: usize, (a, b): &Line) -> bool {
+    way(*a, *b).is_some_and(|k| {
+        let at = solver.on(view, k, a[k]).1;
+        floor_at(solver, f, view, k).is_some_and(|p| near(p, at, 0.6))
+    })
+}
+
 pub fn way(a: P, b: P) -> Option<usize> {
     (0..2).find(|k| near(a[*k], b[*k], 0.05))
 }
@@ -99,6 +107,8 @@ pub fn hidden_too(
                         let sides =
                             |c: &super::page::Arc| [c.centre[j] - c.radius, c.centre[j] + c.radius];
                         here.extend(w.arcs.iter().flat_map(sides));
+                        let behind = solver.hidden.iter().filter(|(v, _)| *v == i);
+                        here.extend(behind.flat_map(|(_, r)| sides(&r.arc)));
                     }
                     here.extend(loops[i].corners().iter().map(|c| c.at[j]));
                     let mine = windows.iter().filter(|(v, _)| *v == i);

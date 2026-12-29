@@ -45,6 +45,8 @@ pub enum How {
     /// Keeps what both have.
     Keep,
     Cut,
+    /// Adds to the part.
+    Join,
 }
 
 impl How {
@@ -53,6 +55,7 @@ impl How {
             How::New => "new",
             How::Keep => "intersect",
             How::Cut => "cut",
+            How::Join => "join",
         }
     }
 }

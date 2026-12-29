@@ -45,6 +45,7 @@ pub enum How {
     New,
     Keep,
     Cut,
+    Join,
 }
 
 /// A sketch and what is made from it.
@@ -158,6 +159,7 @@ pub fn features(steps: &[Step], sizes: &[f64]) -> Option<Vec<Feature>> {
                     "new" => How::New,
                     "intersect" => How::Keep,
                     "cut" => How::Cut,
+                    "join" => How::Join,
                     _ => return None,
                 };
                 // One body, and it is there from the first feature on.
