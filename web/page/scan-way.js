@@ -6,6 +6,7 @@
 
 import { digitsLike } from "./scan-digits.js";
 import { piecesIn, readRow } from "./scan-letters.js";
+import { twoIn } from "./scan-two.js";
 
 // Words of title blocks and notes. None of them is a word when it stands on its head.
 const WORDS = new Set(`ALLOY ALUMINIUM ALUMINUM ANGLE ANGLES APPROVED ASSEMBLY BASE BEARING BLOCK BOLT BORE BRACKET BRASS BREAK BRONZE
@@ -59,8 +60,9 @@ const PAIRS = [[0, 0], [0, 1], [1, 1], [1, 0]];
 // `got`: the rows of a sheet as it lies; `fitOf(rows)`: {fit, sizes, lined}, how many of its lengths agree with each
 // other, how many sizes there are, and how many digits of them stand at a line, level and on their side, when these rows
 // are read so. Returns {quarter, proof}: proof is "words", "no size"
-// (in no way round there is one, so nothing has to be asked) or null, then the quarter is a guess.
-export function wayUp({ pic, id, cap, words }, recognize, fitOf) {
+// (in no way round there is one, so nothing has to be asked), "units" (only in a clean picture, which has a `line`) or
+// null, then the quarter is a guess.
+export function wayUp({ pic, id, cap, words, line }, recognize, fitOf) {
   const count = (w) => w.items.filter((p) => p.role !== "small").length;
   const groups = [false, true].map((up) => words.filter((w) => w.up === up && count(w) > 0).sort((a, b) => count(b) - count(a)));
   const weight = groups.map((g) => g.reduce((n, w) => n + count(w), 0));
@@ -105,6 +107,14 @@ export function wayUp({ pic, id, cap, words }, recognize, fitOf) {
     const numbers = digits[1 - i] ? [0, 1].flatMap((k) => groups[k].filter((w) => !worded(w) && figures.get(w).digits).map((w) => both(w)[PAIRS[quarter][k]]).filter(Boolean)) : [];
     const { lined } = fitOf(numbers);
     if (!lined[1 - i] || lined[1 - i] < lined[i]) return { quarter, proof: "words", signs };
+  }
+
+  // A clean picture comes from a program and not from a scanner (scan-shade.js). There the sizes are enough when most letters
+  // are level and two sizes say the same in two units only so, and nothing speaks against it (docs/decisions/163-pictures.md).
+  if (line && words.length <= ALL && weight[0] >= weight[1]) {
+    const agree = groups[0].filter((w) => twoIn(both(w)[0]?.text ?? "")?.state === "agree").length;
+    const against = groups.some((g) => g.some((w) => twoIn(both(w)[1]?.text ?? "")?.state === "agree"));
+    if (agree > 1 && !against) return { quarter: 0, proof: "units", signs };
   }
 
   // The guess: the way in which most numbers agree with their lines.

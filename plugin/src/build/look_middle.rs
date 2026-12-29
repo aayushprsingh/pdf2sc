@@ -6,17 +6,37 @@ use super::look::{Built, NEAR, steps};
 use super::page::{Arc, Line, P, dist, near};
 use super::sheet::Lines;
 use super::sides::{place_on, runs, toward};
+use crate::file::Drawing;
 
 /// Points that a middle line goes on past its round: 2 mm on a sheet.
 const BEYOND: f64 = 7.0;
 /// Radii of a round: a long cross in its middle goes no farther (#188).
 const CROSS: f64 = 3.0;
 
+/// Points of the longer side of a small sheet, 297 mm.
+const SHEET: f64 = 842.0;
+
+/// How far that is on this page. A picture is measured in pixels, and says no size of its paper: one with more pixels than
+/// a small sheet has points shows the same sheet, only finer (#163).
+pub fn beyond(drawing: &Drawing) -> f64 {
+    let long = drawing.page.width.max(drawing.page.height);
+    if drawing.is_picture() {
+        BEYOND * (long / SHEET).max(1.0)
+    } else {
+        BEYOND
+    }
+}
+
+/// The same for a record from before it was kept.
+pub fn usual() -> f64 {
+    BEYOND
+}
+
 /// Does the middle line belong to a round of the built part, and end where that ends? Either it goes through
 /// the middle of a circle, there also as one arm of a long cross that is even about it, or it runs between the two sides of a round
 /// that another view shows as a circle. Or it runs between the walls of one of `holes`, which are seen only from the side (look.rs).
 /// `marks`: the middle lines of its view. `side`: the side view of a turned part. `thread`: how far the thread at a place of the
-/// page goes.
+/// page goes. `beyond`: how far a middle line goes on past its round.
 pub fn on_middle(
     line: &Line,
     marks: &Lines,
@@ -24,6 +44,7 @@ pub fn on_middle(
     all: &[Built],
     (side, holes): (bool, &[(usize, f64, f64)]),
     thread: impl Fn(P) -> f64,
+    beyond: f64,
 ) -> bool {
     let (a, b) = *line;
     let long = dist(a, b);
@@ -31,7 +52,7 @@ pub fn on_middle(
         |c: P| ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])).abs() / long;
     let through = |(c, r): &(P, f64)| {
         let c = part.place(*c);
-        let far = thread(c).max(r * part.scale) + BEYOND;
+        let far = thread(c).max(r * part.scale) + beyond;
         let reach = dist(a, c).max(dist(b, c));
         let there = |p: P| [2.0 * c[0] - p[0], 2.0 * c[1] - p[1]];
         let is_even = || {
@@ -41,7 +62,7 @@ pub fn on_middle(
             };
             mirrored.all_on(&[marks])
         };
-        across(c) < NEAR && (reach < far || reach < CROSS * r * part.scale + BEYOND && is_even())
+        across(c) < NEAR && (reach < far || reach < CROSS * r * part.scale + beyond && is_even())
     };
     let v = &part.view;
     let axis = side && near(a[1], b[1], 0.1) && near(a[1], (v.y0 + v.y1) / 2.0, 0.6);
@@ -76,7 +97,7 @@ pub fn on_middle(
         }
     };
     let by_wall = |p: P, r: f64| {
-        let along = -(BEYOND as i32)..=BEYOND as i32;
+        let along = -(beyond as i32)..=beyond as i32;
         along.into_iter().any(|on| {
             [r, -r]
                 .iter()

@@ -378,11 +378,17 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
         let middles = &on.middles;
         let thread = |at: P| reach(sheet, i, at, scale);
         let holes = side_holes(sheet, i, scale);
-        if !middles
-            .lines
-            .iter()
-            .all(|l| on_middle(l, middles, part, &built, (side, &holes), thread))
-            || !middles.arcs.iter().all(|c| pitch(part, c))
+        if !middles.lines.iter().all(|l| {
+            on_middle(
+                l,
+                middles,
+                part,
+                &built,
+                (side, &holes),
+                thread,
+                sheet.beyond,
+            )
+        }) || !middles.arcs.iter().all(|c| pitch(part, c))
         {
             return wrong("has a middle line where the part has no round");
         }

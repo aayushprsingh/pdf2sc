@@ -18,8 +18,10 @@ export function wrongIn(t, g) {
   return g.count === t.count ? "" : "count";
 }
 
-// Could "Confirm all that fit" take it? Or is there no word that says to look? This must never happen.
+// Could "Confirm all that fit" take it? Or is there no word that says to look? This must never happen, but for a size that
+// stands there in two units, that its line settles, and that is right (docs/decisions/163-pictures.md).
 const unmarked = (g) => !g.look || !g.scan || g.sure >= 0.8;
+const isTwice = (g) => g.two?.state === "agree" && g.fits === true && !g.doubt;
 
 // `at`: from a place of the truth to the place on this scan. `near`: how far a number may stand from it.
 export function count(truth, got, at, near, tell = () => {}) {
@@ -33,7 +35,7 @@ export function count(truth, got, at, near, tell = () => {}) {
     if (seen.has(t) || used.has(g)) continue;
     seen.add(t);
     used.add(g);
-    if (unmarked(g)) n.silent += 1;
+    if (unmarked(g) && (bad || !isTwice(g))) n.silent += 1;
     if (!bad) {
       if (g.kind !== "note" && !g.points.length) tell(`loose | ${show(g)} | ${g.hints.join(" ")}`);
       n[g.doubt ? "rightDoubt" : "right"] += 1;

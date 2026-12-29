@@ -41,6 +41,9 @@ WAYS = {f"{name} at {wide}": known for name, known in (("a plate", PLATE), ("a b
 WAYS |= {f"the made {'angle bar' if name == 'bar' else name}": draw()[1:] for name, draw in SHEETS.items()}
 WAYS |= {"the made bevel": (VOLUME, (WIDE, THICK, HIGH))}
 WAYS |= {f"the made {name}": (ring()[1], (8, 60, 60)) for name in ("ring", "ring-noted")}
+# Pictures of the screen (#163): their parts, by the arithmetic of tests/shots/make.py.
+SHOTS = json.loads((ROOT / "tests/shots/truth.json").read_text(encoding="utf-8"))
+WAYS |= {f"the picture {name}-{dpi}": (part["volume"], part["box"]) for name, part in SHOTS.items() for dpi in (100, 150, 200)}
 
 
 class Cli:
