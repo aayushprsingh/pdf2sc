@@ -131,23 +131,27 @@ def bush():
 
 
 def post():
-    """A turned part that stands, with a head, and the view of its end beside it and not in line (#188). Its shank has no sign."""
+    """A turned part that stands, with a head and a thin foot, and the view of its end beside it and not in line (#188). Its shank has
+    no sign."""
     s = sheet("POST").view(150, 200)
-    s.edge([(5, 0), (25, 0), (25, 50), (30, 50), (30, 60), (0, 60), (0, 50), (5, 50), (5, 0)])
+    s.edge([(8, 0), (22, 0), (22, 12), (25, 12), (25, 50), (30, 50), (30, 60), (0, 60), (0, 50), (5, 50), (5, 12), (8, 12), (8, 0)])
     s.edge([(5, 50), (25, 50)])
+    s.edge([(8, 12), (22, 12)])
     dashed(s, ((11, 0), (11, 60)), ((19, 0), (19, 60)))
     s.line(*s.at(15, -4), *s.at(15, 64), 0.25, "10 2 2 2")
     s.across((0, 0), (0, 60), 60, "60", 60)
     s.across((30, 50), (30, 60), -34, "10", 10)
-    s.across((25, 0), (25, 50), -48, "50", 50)
+    s.across((22, 0), (22, 12), -57, "12", 12)
     s.across((0, 60), (30, 60), 34, f"{DIA}30", 30, kind="diameter")
-    s.across((5, 0), (25, 0), -34, "20", 20)
+    s.across((5, 12), (25, 12), -94, "20", 20)
+    s.across((8, 0), (22, 0), -34, f"{DIA}14", 14, kind="diameter")
     s.view(480, 230)
     s.hole(15, 15, 30)
     s.hole(15, 15, 8, centre=False)
     s.leader(15, 15, 4, 40, 60, f"{DIA}8 THRU", 8, drop=60)
-    s.arc(*s.at(15, 15), 10 * s.unit, width=0.35, dash="4 2")
-    return s, rod(20, 50) + rod(30, 10) - rod(8, 60), (30, 30, 60)
+    for r in (10, 7):
+        s.arc(*s.at(15, 15), r * s.unit, width=0.35, dash="4 2")
+    return s, rod(20, 38) + rod(30, 10) + rod(14, 12) - rod(8, 60), (30, 30, 60)
 
 
 def cover():
