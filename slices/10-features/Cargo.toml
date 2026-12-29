@@ -1,0 +1,21 @@
+[package]
+name = "pdf2sc-features"
+description = "Slice 10: which holes, steps, slots, grooves and rings the body of a drawing gets, and where, from what explains the lines of its views"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+repository = "https://github.com/mkinney/pdf2sc"
+publish = false
+
+# The seam types, and nothing else.
+[dependencies]
+pdf2sc-sheet = { path = "../../sheet" }
+
+# serde_json (MIT or Apache-2.0) reads the true answers of the slices before and prints what was found, for sheets/score.py.
+# The reader and the importer have it already. Only the example and the tests use it.
+[dev-dependencies]
+serde_json = "1"
+
+# Nobody uses the crate yet (#317), so it is a workspace of its own, as `sheet` is, and the Cargo.toml above stays as it is.
+[workspace]

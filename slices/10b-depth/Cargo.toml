@@ -1,0 +1,22 @@
+[package]
+name = "pdf2sc-depth"
+description = "Slice 10b: how deep each hole, step and slot of a drawing goes, from words and from the other views, each witness kept apart"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+repository = "https://github.com/mkinney/pdf2sc"
+publish = false
+
+# The seam types, and the features of slice 10, which are its input.
+[dependencies]
+pdf2sc-sheet = { path = "../../sheet" }
+pdf2sc-features = { path = "../10-features" }
+
+# serde_json (MIT or Apache-2.0) reads the true answers of the slices before and prints what was found, for sheets/score.py.
+# The reader and the importer have it already. Only the example and the tests use it.
+[dev-dependencies]
+serde_json = "1"
+
+# Nobody uses the crate yet (#318), so it is a workspace of its own, as `sheet` is, and the Cargo.toml above stays as it is.
+[workspace]
