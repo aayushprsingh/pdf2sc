@@ -136,6 +136,8 @@ pub struct Solver<'a> {
     /// What the sheet says about a place without a size of its own, and why that is not clear (follows.rs): the axis and
     /// how far along it.
     pub doubts: Vec<(usize, f64, Stop)>,
+    /// What was taken for the slanted lengths (diagonal.rs).
+    pub slanted: Vec<String>,
 }
 
 impl<'a> Solver<'a> {
@@ -148,18 +150,16 @@ impl<'a> Solver<'a> {
             hidden: Vec::new(),
             used: BTreeSet::new(),
             doubts: Vec::new(),
+            slanted: Vec::new(),
         };
         for s in sizes {
             let (Kind::Length, &[p, q]) = (s.kind, s.points.as_slice()) else {
                 continue;
             };
-            let k = if near(p[1], q[1], 0.3) {
-                0
-            } else if near(p[0], q[0], 0.3) {
-                1
-            } else {
-                return Err(stop("a length that lies aslant", &s.name()));
-            };
+            if solver.aslant(s)? {
+                continue;
+            }
+            let k = usize::from(!near(p[1], q[1], 0.3));
             let view = solver
                 .view_of(p, q, k)
                 .ok_or_else(|| stop("a length that belongs to no view", &s.name()))?;

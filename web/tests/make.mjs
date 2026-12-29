@@ -55,12 +55,11 @@ async function way(h, file, answers, measures, finger = false) {
 
 // What no text gives is measured from the lines, and named (#201).
 const PLATE = [["How thick is the part?", "10"]];
-const BRACKET = [["How do the views stand", { press: "third angle" }]];
 
 await test("a plate at 1440", WIDE, (h) => way(h, drawing("01-plate"), PLATE, "130 x 80 x 10 mm"));
 await test("a plate at 390", PHONE, (h) => way(h, drawing("01-plate"), PLATE, "130 x 80 x 10 mm", true));
-await test("a bracket at 1440", WIDE, (h) => way(h, drawing("02-bracket"), BRACKET, "6 x 4.5 x 2 in"));
-await test("a bracket at 390", PHONE, (h) => way(h, drawing("02-bracket"), BRACKET, "6 x 4.5 x 2 in", true));
+await test("a bracket at 1440", WIDE, (h) => way(h, drawing("02-bracket"), [], "6 x 4.5 x 2 in"));
+await test("a bracket at 390", PHONE, (h) => way(h, drawing("02-bracket"), [], "6 x 4.5 x 2 in", true));
 await test("a shop sheet at 1440", WIDE, (h) => way(h, drawing("15-shop-sheet"), [], "5 x 1.75 x 3 in"));
 await test("a shop sheet at 390", PHONE, (h) => way(h, drawing("15-shop-sheet"), [], "5 x 1.75 x 3 in", true));
 
@@ -77,6 +76,14 @@ await test("the made block", WIDE, (h) => made(h, "block", "90 x 30 x 40 mm"));
 await test("the made pin", WIDE, (h) => made(h, "pin", "90 x 30 x 30 mm"));
 await test("the made bush", WIDE, (h) => made(h, "bush", "50 x 40 x 40 mm"));
 await test("the made cover", WIDE, (h) => made(h, "cover", "80 x 40 x 15 mm"));
+// The full lines of the bracket say how its views stand. The boss of the cover is hidden, so without the word it is asked.
+await test("the made cover without its projection", WIDE, async (h) => {
+  assert.equal(spawnSync("python3", ["-I", root("plugin/importer/ci/sheets.py"), h.out]).status, 0);
+  const named = await readFile(join(h.out, "cover.pdf"), "latin1");
+  assert.ok(named.includes("THIRD ANGLE"));
+  await writeFile(join(h.out, "unnamed.pdf"), named.replaceAll("THIRD ANGLE", "SEE THE LAW"), "latin1");
+  await way(h, join(h.out, "unnamed.pdf"), [["How do the views stand", { press: "third angle" }]], "80 x 40 x 15 mm");
+});
 await test("the made ring", WIDE, (h) => made(h, "ring", "8 x 60 x 60 mm", [], "only_end"));
 // One view with a bevel, its angle and a word as outlines: the thickness is the one question (#148).
 await test("the made bevel", WIDE, (h) => made(h, "bevel", "100 x 60 x 3 mm", [["How thick is the part?", "3"]], "bevel"));

@@ -143,22 +143,29 @@ const NONE = {
   stopped: "You stopped the reading.",
   again: "You have turned it, so the page reads it again in a moment.",
 };
+// Such as "13 of 14 lengths (all but Ø.406)": who reads that some do not fit wants to know which ones (#154).
+export function lengthsThat({ fit, of, not = [] }) {
+  const some = not.slice(0, 4).join(", ");
+  return `${fit} of ${of} ${of === 1 ? "length" : "lengths"}${some && ` (all but ${some}${not.length > 4 ? ` and ${not.length - 4} more` : ""})`}`;
+}
+
 const LIMIT = "What the page cannot do on a scan: read handwriting, letters under about 2 mm at 300 dpi, surface signs, tolerance frames that stand askew or on their side, or straighten a photo that was not taken from straight above. In a small screenshot more numbers are missing or wrong. A letter that touches a line is often lost. So look over the whole drawing for sizes that are not in the list.";
 
 // The words over step 1 and its answers, as in proposals.js: [text, [[which, words]]].
 export function askScan({ result }, begin, paper) {
   if (!result.sizes.length) return [`This is a scan or a picture. ${NONE[result.none] ?? "The page could not read it."}${result.why ? ` ${result.why}` : ""} Mark the sizes by hand, as below.`, []];
-  const { said, fit, of, state, perPoint } = result.scale;
+  const { said, state, perPoint } = result.scale;
+  const lengths = lengthsThat(result.scale);
   const { unit } = app.work.drawing; // a press sets the scale in this one; why it is this one stands below (unit.js)
   const start = `${begin} A scan can be misread: compare each number with its piece of the picture.`;
   const lines = ["lines", `Set the scale from the lengths, in ${WORDS[unit]}`];
-  if (otherScale(app.work.drawing, result)) return [`${start} The scale that is set is not the one that ${fit} of ${of} lengths of this scan say${paper}. It stays as it is until you change it. Which one is right?`, [lines]];
+  if (otherScale(app.work.drawing, result)) return [`${start} The scale that is set is not the one that ${lengths} of this scan say${paper}. It stays as it is until you change it. Which one is right?`, [lines]];
   if (app.work.drawing.scale) return [`${start} The scale is set.`, []];
   const title = said ? `The title block seems to say ${said.text}. ` : "";
   const words = ["words", `Use ${said?.text}, in ${WORDS[unit]}`];
   if (perPoint && state !== "words") {
     const known = state === "differ" ? [words] : [];
-    return [`${start} ${title}${fit} of ${of} lengths agree with each other${state === "differ" ? `, but not with that${paper}` : paper}. Is that right?`, [lines, ...known]];
+    return [`${start} ${title}${lengths} agree with each other${state === "differ" ? `, but not with that${paper}` : paper}. Is that right?`, [lines, ...known]];
   }
   if (state === "words") return [`${start} ${title}No line could check it. Use it?`, [words]];
   return [`${start} ${title}${title ? "That alone sets no scale here" : "No scale was found"}: mark a known length below.`, []];

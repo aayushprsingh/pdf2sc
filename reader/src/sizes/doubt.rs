@@ -182,7 +182,9 @@ impl Doubt {
             Self::LetterN => {
                 "No circle shows that the letter n is the sign Ø here. Look whether that is meant."
             }
-            Self::OtherCircle => "The arrow stands at another circle with the same middle.",
+            Self::OtherCircle => {
+                "Two circles lie one inside the other here, and the arrow ends at the other one. Look which of the two has this size."
+            }
             Self::Crowd => "So many texts stand around it that nobody can tell which belong to it.",
             Self::Frame => "A tolerance frame stands at it, and is not read.",
             Self::MoreComments => {

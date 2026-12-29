@@ -238,6 +238,16 @@ pub fn turned_with_holes(
     if let Some(h) = holes.iter().find(|h| h.is_open(&draft.along)) {
         return Err(stop(HOW_MANY, &h.given.name()));
     }
+    // What each size of a hole measures (#154).
+    for (n, h) in (1..).zip(&holes) {
+        draft
+            .roles
+            .insert(h.given.size, format!("hole_{n}_diameter"));
+        let far = h.at.iter().filter(|a| a.value != 0.0);
+        for size in far.filter_map(|a| a.times(a.value.signum()).only()) {
+            draft.roles.insert(size, format!("hole_{n}_from_axis"));
+        }
+    }
     draft.will.extend(told);
     draft.steps.extend(script.steps);
     draft.tolerated.extend(script.tolerated);

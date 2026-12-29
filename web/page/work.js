@@ -70,12 +70,15 @@ export function say(message, bad = false) {
   guideSays(message, bad);
 }
 
-// Asks before something is lost. Resolves to true or false; Escape is false.
-export function ask(question, yes) {
+// Asks before something is lost. Resolves to true or false; Escape is false. `next`: nothing gets lost, and yes is the way on: then
+// it has the color of that (#154). The focus stays on the other one, so that a key that is held down confirms nothing.
+export function ask(question, yes, next = false) {
   const box = $("ask");
   if (box.open) return Promise.resolve(false); // one question at a time
   $("ask-text").textContent = question;
   $("ask-yes").textContent = yes;
+  $("ask-yes").classList.toggle("main", next);
+  $("ask-no").classList.toggle("main", !next);
   box.showModal();
   return new Promise((done) => {
     const end = (answer) => {

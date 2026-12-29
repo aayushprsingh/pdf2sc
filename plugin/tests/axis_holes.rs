@@ -5,7 +5,7 @@
 mod common;
 
 use common::sheet::{Drawing, across, box_of, down, round};
-use common::{asked, built};
+use common::{asked, built, open};
 use pdf2sc_plugin::assume::assume;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::file::{File, Kind, read};
@@ -78,7 +78,7 @@ fn a_hole_in_the_flange_is_cut_along_the_axis() {
     built(&flange(&[]).file(), "a turned part");
     let file = sized(HOLE).file();
     built(&file, "a turned part");
-    built(&file, "a hole diameter_4 (Ø6 mm) through, ");
+    built(&file, "a hole hole_1_diameter (Ø6 mm) through, ");
     built(&file, "(22 mm) beside the axis");
     let cut = steps(&file);
     let circle = cut.iter().find(|s| s["center"].is_array()).unwrap();
@@ -99,7 +99,7 @@ fn a_hole_in_the_flange_is_cut_along_the_axis() {
 fn which_end_the_view_shows_is_found_with_a_hole_too() {
     let mut file = sized(HOLE).file();
     file["drawing"]["projection"] = json!(null);
-    built(&file, "a hole diameter_4 (Ø6 mm) through");
+    built(&file, "a hole hole_1_diameter (Ø6 mm) through");
 }
 
 #[test]
@@ -164,7 +164,7 @@ fn a_hole_that_can_go_through_one_flange_or_two_is_a_question() {
     asked(&spool(&[184.0]).file(), WALLS);
     built(
         &spool(&[100.0, 184.0]).file(),
-        "a hole diameter_3 (Ø6 mm) through",
+        "a hole hole_1_diameter (Ø6 mm) through",
     );
 }
 
@@ -282,4 +282,13 @@ fn a_diameter_from_the_side_is_measured_only_when_the_other_ones_prove_the_scale
         why.contains("no size of the front view runs this way"),
         "{why}"
     );
+}
+
+#[test]
+fn the_sizes_of_the_hole_have_names() {
+    let rows = open(&sized(HOLE).file(), &[]).1;
+    let names: Vec<&str> = rows.iter().map(|r| r.name.as_str()).collect();
+    assert_eq!(names[6..], ["hole_1_diameter", "hole_1_from_axis"]);
+    let numbered = |n: &&str| n.starts_with("length_") && n.ends_with(|c: char| c.is_ascii_digit());
+    assert!(!names.iter().any(numbered), "{names:?}");
 }

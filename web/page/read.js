@@ -38,14 +38,16 @@ const round = (p) => p.map((v) => Math.round(v * 100) / 100);
 
 // The largest group of lengths that say the same scale: {perPoint, fit, of}. perPoint: true length of a point.
 function lengthsSay(done) {
-  const all = [...done].filter(([i, { place }]) => !place.fan && i.main.value && !i.main.reference).map(([i, { place }]) => ({ ratio: i.main.value / lengthOf(i.main.kind, place), long: lengthOf(i.main.kind, place) }));
+  const all = [...done].filter(([i, { place }]) => !place.fan && i.main.value && !i.main.reference).map(([i, { place }]) => ({ text: i.main.text, ratio: i.main.value / lengthOf(i.main.kind, place), long: lengthOf(i.main.kind, place) }));
   let best = null;
   for (const { ratio } of all) {
     const same = all.filter((x) => Math.abs(x.ratio / ratio - 1) < 0.01 + SLIP / x.long);
     const long = same.reduce((n, x) => n + x.long, 0);
-    if (!best || same.length > best.fit || (same.length === best.fit && long > best.long)) best = { perPoint: same.reduce((n, x) => n + x.ratio * x.long, 0) / long, fit: same.length, long };
+    if (!best || same.length > best.fit || (same.length === best.fit && long > best.long)) best = { perPoint: same.reduce((n, x) => n + x.ratio * x.long, 0) / long, fit: same.length, long, same };
   }
-  return best && best.fit >= 2 && best.fit >= 0.5 * all.length ? { perPoint: best.perPoint, fit: best.fit, of: all.length } : null;
+  if (!best || best.fit < 2 || best.fit < 0.5 * all.length) return null;
+  const same = new Set(best.same);
+  return { perPoint: best.perPoint, fit: best.fit, of: all.length, not: all.filter((x) => !same.has(x)).map((x) => x.text) };
 }
 
 // Title block and lengths together: "agree", "unit" (both agree when the unit is this one), "differ",
@@ -141,7 +143,7 @@ function finish(item, got, { perPoint, views, circles, page, near, points: writt
         if (same) {
           Object.assign(place, { circle: same, tip: undefined, pair: place.pair ?? { p: place.tip } });
           fits = true;
-          doubt(0.95, "The arrow stands at another circle with the same middle.");
+          doubt(0.95, "Two circles lie one inside the other here, and the arrow ends at the other one. Look which of the two has this size.");
         }
       }
       const view = !fits && views.find((v) => !off(main.value, lengthOf(kind, place), (perPoint * item.sheet.of * v.to) / (item.sheet.to * v.of)));
@@ -312,7 +314,7 @@ export function readPage(given, page) {
     others.delete(item.r);
   }
   depthsAtLines(items, unit, drawn, done, freeOf(pairs, done), lines?.perPoint ?? null);
-  const scale = { ...weigh(sheet.scale, unit, lines), said: sheet.scale && { of: sheet.scale.of, to: sheet.scale.to, text: sheet.scale.text }, fit: lines?.fit ?? 0, of: lines?.of ?? 0 };
+  const scale = { ...weigh(sheet.scale, unit, lines), said: sheet.scale && { of: sheet.scale.of, to: sheet.scale.to, text: sheet.scale.text }, fit: lines?.fit ?? 0, of: lines?.of ?? 0, not: lines?.not ?? [] };
   const perPoint = lines?.perPoint ?? null;
 
   // A size below another one in the same callout belongs to the same circle.

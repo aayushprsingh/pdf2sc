@@ -97,6 +97,15 @@ fn take_one(file: &mut File, lack: Lack, from: Option<&str>) -> Option<Taken> {
                 before: Before::Elsewhere,
             }
         }
+        Lack::Diagonal(size) => {
+            file.dimensions[size].in_the_middle = true;
+            Taken {
+                size,
+                ask: "is it at 45 degrees?".into(),
+                whole: "No text says at which angle the two holes of this size lie. It is drawn at 45 degrees and was taken so. When a round is drawn in the middle between them, they were put evenly about it.".into(),
+                before: Before::Elsewhere,
+            }
+        }
         Lack::Equal(size, many) => Taken {
             size,
             ask: format!("is it for all {many} equal rounds?"),
@@ -155,7 +164,7 @@ fn take(file: &mut File, middle: bool, all: bool) -> (Vec<Taken>, Option<Stop>) 
         };
         let may = |lack: &Lack| {
             let allowed = match lack {
-                Lack::Middle(_) => middle,
+                Lack::Middle(_) | Lack::Diagonal(_) => middle,
                 Lack::Round(..) => all,
                 _ => true,
             };
