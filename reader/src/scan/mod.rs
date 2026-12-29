@@ -26,6 +26,7 @@ mod sharp;
 mod sheet;
 mod signs;
 mod split;
+mod square;
 #[doc(hidden)]
 pub mod teach;
 mod text;

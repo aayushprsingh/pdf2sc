@@ -8,6 +8,7 @@ use super::grey::{Grey, Ink};
 use super::heavy::by_weight;
 use super::joined::{absorbed, flattened, joined};
 use super::split::split;
+use super::square::squared;
 use super::thin::Chain;
 use super::through::through;
 use crate::shapes::{Point, distance};
@@ -237,6 +238,7 @@ impl Sight<'_> {
         flattened(&mut strokes, &mut bows, slip, self);
         absorbed(&mut strokes, &mut bows, slip);
         closed(&mut strokes, &mut bows, self.ink, slip);
+        squared(&mut strokes, &mut bows, self);
         strokes.retain(|s| s.long() > 0.2 * cap);
         for s in &mut strokes {
             s.weight = self.weigh_line(s.a, s.b).or(s.weight);
