@@ -74,11 +74,16 @@ mod tests {
     }
 
     /// Two blind holes on one axis, from below and from above, with a web between their floors that is thinner than the gap of a
-    /// dashed line: they stay two, with floors that touch the walls and with floors that begin one gap beside them.
+    /// dashed line: they stay two, with floors that touch the walls and with floors that begin one gap beside them, and also when
+    /// their center line lies between the walls (mirror.rs).
     #[test]
     fn two_blind_holes_with_a_thin_web_stay_two() {
-        for (from, to, dash) in [(150.0, 250.0, "dash"), (160.0, 240.0, "none")] {
+        let floors = [(150.0, 250.0, "dash"), (160.0, 240.0, "none")];
+        for ((from, to, dash), axis) in floors.into_iter().flat_map(|f| [(f, false), (f, true)]) {
             let mut all = plate(150.0);
+            if axis {
+                all.push(line([200.0, 80.0], [200.0, 200.0], 1.0, "chain"));
+            }
             for x in [150.0, 250.0] {
                 all.push(line([x, 140.0], [x, 100.0], 1.0, "dash"));
             }
@@ -99,7 +104,7 @@ mod tests {
                 [180.0, 150.0],
                 [180.0, 150.0],
             ];
-            assert_eq!(tops, two, "{dash}: {all:?}");
+            assert_eq!(tops, two, "{dash}, {axis}: {all:?}");
         }
     }
 }

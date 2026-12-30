@@ -14,6 +14,8 @@ use crate::file::Kind;
 /// Nobody says whether the size is for all of them (#127). It is taken for them, and marked, when nothing speaks against it
 /// (lack.rs).
 pub const ONE_OF_MORE: &str = "a size at one of several equal rounds";
+/// Also what the importer asks with "Stop and tell me" where a length could be its size (over_round.rs).
+pub const BARE: &str = "a circle without a size";
 pub const ONLY_DASHED: &str = "a diameter or radius of a round that only dashed lines show";
 
 impl Solver<'_> {
@@ -78,7 +80,7 @@ impl Solver<'_> {
                     let at = format!("{}, {} in diameter", v.called(), measured(a.radius * 2.0));
                     return Err(Stop {
                         open: Some(Open::Bare { view, arc: *a }.into()),
-                        ..stop("a circle without a size", &at)
+                        ..stop(BARE, &at)
                     });
                 }
                 open.push(*a);

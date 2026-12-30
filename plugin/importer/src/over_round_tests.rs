@@ -3,14 +3,18 @@
 //! Provenance: original code, on the made-up plate of the builder's tests.
 
 use crate::answers_tests::common::spanned::{long, plate, two_small};
-use crate::part::Built;
+use crate::part::{Built, Why};
 use crate::rows::assumed;
 use crate::sizes::Read;
-use crate::tried::{Answers, tried};
+use crate::tried::{Answers, Doubt, tried};
 use pdf2sc_plugin::file::read;
 use serde_json::Value;
 
-fn made(mut file: Value) -> Result<Built, String> {
+fn made(file: Value) -> Result<Built, String> {
+    with(file, Doubt::Build).map_err(|w| w.rule)
+}
+
+fn with(mut file: Value, doubt: Doubt) -> Result<Built, Why> {
     for size in file["dimensions"].as_array_mut().expect("sizes") {
         size["confirmed"] = true.into();
     }
@@ -24,8 +28,11 @@ fn made(mut file: Value) -> Result<Built, String> {
         about: Vec::new(),
         guesses: Default::default(),
     };
-    let made = tried(read, Answers::default(), &[]).1.map(|t| t.built);
-    made.map_err(|w| w.rule)
+    let typed = Answers {
+        doubt,
+        ..Answers::default()
+    };
+    tried(read, typed, &[]).1.map(|t| t.built)
 }
 
 #[test]
@@ -68,4 +75,18 @@ fn the_distance_of_two_holes_above_a_round_is_never_its_size() {
         assert!(texts("name").iter().any(|n| n == "hole_1_width_apart"));
         assert!(!built.assumed.iter().any(|t| t.contains("is taken as")));
     }
+}
+
+/// With "Stop and tell me" nothing is taken from a length: there is no part, and the question names the length that can be the size.
+#[test]
+fn with_stop_the_size_of_the_round_is_asked_for() {
+    const ASKS: &str = "Is it the size of this round?";
+    let asked = |file| with(file, Doubt::Stop).err().expect("a question");
+    let why = asked(plate(30.0, long));
+    assert_eq!(why.rule, "a circle without a size");
+    assert!(why.about.contains("20"), "{}", why.about);
+    assert!(why.about.contains(ASKS), "{}", why.about);
+    // Where the length is about something else, it is not named.
+    let why = asked(plate(30.0, two_small));
+    assert!(!why.about.contains(ASKS), "{}", why.about);
 }

@@ -164,7 +164,7 @@ impl Said {
         self.ends.truncate(n);
     }
 
-    fn doubt_at(&mut self, n: usize) {
+    pub fn doubt_at(&mut self, n: usize) {
         let (Some(sign), Some(end)) = (self.text.chars().nth(n), self.ends.get(n)) else {
             return;
         };

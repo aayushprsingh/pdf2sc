@@ -21,31 +21,34 @@ GREY, BLACK = "0.55 g 0.55 G", "0 g 0 G"
 
 
 def two_tones():
-    """The part is black, and its sizes are painted over it in grey: arrows end on the black lines, and leaders run across them. The large
-    hole has its size as a plain length from side to side."""
-    s = pen.Sheet(width=560, height=420, unit=4 * pen.MM, size=12, words="gap")
-    long, wide, r, edge, small, large = 30, 20, 3, 5, 3, 8
-    s.view(110, 90)
+    """An L with three holes in a row. The part is black, and its sizes are painted over it in grey: arrows end on the black lines, and
+    leaders run across them. The large hole has its size as a plain length from side to side, and no size says
+    how high it stands."""
+    s = pen.Sheet(width=620, height=480, unit=3 * pen.MM, size=12, words="gap")
+    long, wide, up, left, r, small, large = 44, 32, 12, 16, 4, 6, 9
+    row, first, step, high = 7, 8, 14, 21
+    s.view(110, 124)
     s.edge([(r, 0), (long - r, 0)], width=PEN)
-    s.edge([(r, wide), (long - r, wide)], width=PEN)
-    s.edge([(0, r), (0, wide - r)], width=PEN)
-    s.edge([(long, r), (long, wide - r)], width=PEN)
-    for x, y, start in ((long - r, wide - r, 0), (r, wide - r, 90), (r, r, 180), (long - r, r, 270)):
+    s.edge([(long, r), (long, up), (left, up), (left, wide), (r, wide)], width=PEN)
+    s.edge([(0, wide - r), (0, r)], width=PEN)
+    for x, y, start in ((r, wide - r, 90), (r, r, 180), (long - r, r, 270)):
         s.arc(*s.at(x, y), r * s.unit, start, start + 90, width=PEN)
-    for x in (edge, long - edge):
-        for y in (edge, wide - edge):
-            s.arc(*s.at(x, y), small / 2 * s.unit, width=PEN)
-    s.arc(*s.at(long / 2, wide / 2), large / 2 * s.unit, width=PEN)
+    for k in range(3):
+        s.arc(*s.at(first + k * step, row), small / 2 * s.unit, width=PEN)
+    s.arc(*s.at(first, high), large / 2 * s.unit, width=PEN)
     s.out.append(GREY)
-    s.across((0, 0), (long, 0), -44, f"{long}", long)
+    s.across((0, 0), (long, 0), -97, f"{long}", long)
     s.across((0, 0), (0, wide), 44, f"{wide}", wide)
-    s.across((edge, wide - edge), (long - edge, wide - edge), 70, f"{long - 2 * edge}", long - 2 * edge)
-    s.across((long - edge, edge), (long - edge, wide - edge), -86, f"{wide - 2 * edge}", wide - 2 * edge)
-    s.across((long / 2 - large / 2, wide / 2), (long / 2 + large / 2, wide / 2), -76, f"{large}", large)
-    s.leader(edge, wide - edge, small / 2, 135, -24, f"4x\u00d8{small}", small, count=4, drop=88)
-    s.leader(long - r, r, r, 315, 20, f"4xR{r}", r, kind="radius", count=4, drop=30)
+    s.across((0, wide), (left, wide), 60, f"{left}", left)
+    s.across((long, 0), (long, up), -74, f"{up}", up)
+    s.across((long, 0), (long, row), -36, f"{row}", row)
+    for k in range(3):
+        s.across((0, 0), (first + k * step, 0), -28 - 23 * k, f"{first + k * step}", first + k * step)
+    s.across((first - large / 2, high), (first + large / 2, high), 122, f"{large}", large)
+    s.leader(first + 2 * step, row, small / 2, 60, 24, f"3x\u00d8{small}", small, count=3, drop=70)
+    s.leader(r, wide - r, r, 135, -20, f"3xR{r}", r, kind="radius", count=3, drop=24)
     s.out.append(BLACK)
-    area = long * wide - (4 - math.pi) * r**2 - 4 * math.pi / 4 * small**2 - math.pi / 4 * large**2
+    area = long * up + left * (wide - up) - 3 * (1 - math.pi / 4) * r**2 - 3 * math.pi / 4 * small**2 - math.pi / 4 * large**2
     return s, {"volume_mm3": area * THICK, "box_mm": [long, wide, THICK]}
 
 

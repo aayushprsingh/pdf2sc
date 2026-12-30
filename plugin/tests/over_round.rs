@@ -47,8 +47,16 @@ fn a_length_that_ends_at_something_else_too_is_not_its_size() {
         d.dashed.push([C[0] - 30.0, 150.0, C[0] - 30.0, 270.0]);
         long(d);
     };
+    // The tip of a diamond: two slanted lines meet there, and none stands across the length.
+    let tip = |d: &mut Drawing| {
+        let x = C[0] + 30.0;
+        d.solid.push([x, 262.0, x + 6.0, 256.0]);
+        d.solid.push([x, 262.0, x + 6.0, 268.0]);
+        long(d);
+    };
     asked(&plate(30.0, chain), BARE);
     asked(&plate(30.0, dashed), BARE);
+    asked(&plate(30.0, tip), BARE);
 }
 
 /// A round with a size of its own keeps it, and a length across it that fits nothing else is not passed over.

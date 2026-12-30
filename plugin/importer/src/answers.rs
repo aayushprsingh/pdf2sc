@@ -23,6 +23,8 @@ use pdf2sc_plugin::build::num::sizes_in;
 use pdf2sc_plugin::build::over_round::OVER_ROUND;
 use pdf2sc_plugin::build::places::AGREE;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
+use pdf2sc_plugin::build::round_sizes::BARE;
+use pdf2sc_plugin::build::stop;
 use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
 use pdf2sc_plugin::build::unseen::ONLY_END;
 use pdf2sc_plugin::file::{File, Kind, Unit};
@@ -97,6 +99,18 @@ fn called(file: &File, sizes: &[usize]) -> String {
     };
     let all: Vec<String> = sizes.iter().filter_map(one).collect();
     all.join(" ")
+}
+
+/// The question about a round that has only a length across it (over_round.rs): with "Stop and tell me" that length is not its size
+/// before the person has said so.
+fn round_by_length(file: &File) -> Option<Why> {
+    let plan = plan_with(file, Which::None).ok()?;
+    let text = plan.assumed.iter().find(|t| t.ends_with(OVER_ROUND))?;
+    let length = sizes_in(text).next()?;
+    let about = format!(
+        "{{{length}}} ends at the outermost points of a round that has no size. Is it the size of this round?"
+    );
+    Some(refusal(file.clone(), &stop(BARE, &about)))
 }
 
 /// How thick the plate is, in words. That it is one was taken by the importer, and its thickness is the one size that says so.
@@ -265,6 +279,11 @@ pub fn answered(
                         read.doubts.entry(t.size).or_default().push(ask);
                     }
                 }
+            }
+            if way == Way::Ask
+                && let Some(why) = round_by_length(&read.file)
+            {
+                return (rows, Err(why));
             }
             through(&mut read);
             if read.guesses.plate.is_some() {

@@ -1,8 +1,9 @@
 //! The two hidden walls of a round hole are alike. Where other lines cross one of them and its dashes are lost, the other one shows that
-//! it goes on.
+//! it goes on. Not across a floor: there two blind holes end.
 //! Provenance: original code.
 
 use super::fit::{cross, dot, minus};
+use super::floors::is_floor;
 use super::pens::Drawn;
 use super::walls::{GAP, OFF, is_at_edge};
 use crate::shapes::{Point, distance};
@@ -60,17 +61,19 @@ fn rows_of(lines: &[Drawn], cap: f64) -> Vec<Row> {
     rows
 }
 
-/// How much of the way from the first piece to the last one is covered, and the largest hole in it.
-fn covered(mut all: Vec<[f64; 2]>) -> ([f64; 2], f64, f64) {
+/// How much of the way from the first piece to the last one is covered, and the holes in it.
+fn covered(mut all: Vec<[f64; 2]>) -> ([f64; 2], f64, Vec<[f64; 2]>) {
     all.sort_by(|a, b| a[0].total_cmp(&b[0]));
     let first = all.first().map_or(0.0, |p| p[0]);
-    let (mut end, mut sum, mut hole) = (first, 0.0, 0.0_f64);
+    let (mut end, mut sum, mut holes) = (first, 0.0, Vec::new());
     for [a, b] in all {
-        hole = hole.max(a - end);
+        if a > end {
+            holes.push([end, a]);
+        }
         sum += (b - a.max(end)).max(0.0);
         end = end.max(b);
     }
-    ([first, end], sum, hole)
+    ([first, end], sum, holes)
 }
 
 /// Makes both walls whole where the pieces of both together leave no hole, and something thin lies in the middle between them.
@@ -91,15 +94,28 @@ pub fn whole(lines: &mut Vec<Drawn>, cap: f64) {
                 [ends[0].min(ends[1]), ends[0].max(ends[1])]
             };
             let other: Vec<[f64; 2]> = b.pieces.iter().map(on_a).collect();
-            let (ends, _, hole) = covered([a.pieces.clone(), other.clone()].concat());
+            let (ends, _, holes) = covered([a.pieces.clone(), other.clone()].concat());
             let long = ends[1] - ends[0];
             let short = |p: &[f64; 2]| p[1] - p[0] < long - OFF * cap;
             let lacks = a.pieces.iter().chain(&other).any(short);
             let seen = |p: Vec<[f64; 2]>| covered(p).1 > SEEN * long;
-            if hole > GAP * cap || !seen(a.pieces.clone()) || !seen(other) {
+            let wide = holes.iter().any(|h| h[1] - h[0] > GAP * cap);
+            if wide || !seen(a.pieces.clone()) || !seen(other) {
                 continue;
             }
             if a.pieces.len() + b.pieces.len() == 2 && !lacks {
+                continue;
+            }
+            // Where both walls stop at a floor there is a web, however thin it is.
+            let is_web = |[low, high]: &[f64; 2]| {
+                let along = [low - OFF * cap, high + OFF * cap];
+                [0.0, off].iter().any(|v| {
+                    let from = [a.from[0] - a.way[1] * v, a.from[1] + a.way[0] * v];
+                    let mut all = lines.iter();
+                    all.any(|l| is_floor(l, a.width, from, a.way, along, cap))
+                })
+            };
+            if holes.iter().any(is_web) {
                 continue;
             }
             let thin = |l: &&Drawn| l.width <= a.width;

@@ -141,6 +141,8 @@ impl Tones {
 
 #[cfg(test)]
 mod tests {
+    use super::super::words::letter_height;
+    use super::super::{CAP, REACH, Shot};
     use super::*;
 
     /// A grey 0 with a black edge through it has two tones: it is no sign, and it is handed on, so that the number beside it
@@ -178,5 +180,34 @@ mod tests {
         let mixed = tones.without_mixed(&mut all);
         let ids = |list: &[Piece]| list.iter().map(|p| p.id).collect::<Vec<_>>();
         assert_eq!((ids(&all.list), ids(&mixed)), (vec![1], vec![2]));
+    }
+
+    /// The made-up L of tests/looks: its sizes are painted in grey over the black part, and lines of them run across its edges. The
+    /// black tone is the outline and its four holes, each in one piece, and nothing of a size.
+    #[test]
+    fn the_black_tone_is_the_part_alone_and_whole() {
+        let bytes = include_bytes!("../../../tests/pictures/two-tones.png");
+        let small = Shot::open(bytes).unwrap().pic;
+        let paper = small.paper().unwrap();
+        // As large as the reader makes it (mod.rs).
+        let height = |pic: &Grey, far| {
+            let all = pic.ink(paper, far).pieces().unwrap();
+            letter_height(&all.list).unwrap()
+        };
+        let k = CAP / height(&small, REACH);
+        let pic = small.enlarged(k);
+        let far = (REACH as f64 * k).round() as usize;
+        let ink = pic.ink(paper, far);
+        let tones = Tones::of(&pic, &ink, paper, height(&pic, far)).expect("two tones");
+        let black = tones.black.pieces().unwrap().list;
+        let mut black: Vec<f64> = black.iter().map(|p| p.wide() as f64 / k).collect();
+        black.sort_by(f64::total_cmp);
+        // At 3 : 1 and 150 dpi: three holes of 6 mm, one of 9 and the outline of 44, each with its edge, 3 pixels wide.
+        let part = [6.0, 6.0, 6.0, 9.0, 44.0].map(|mm| mm * 3.0 * 150.0 / 25.4 + 3.0);
+        let same = |(a, b): (&f64, &f64)| (a - b).abs() < 3.0;
+        assert!(
+            black.len() == 5 && black.iter().zip(&part).all(same),
+            "{black:?}"
+        );
     }
 }

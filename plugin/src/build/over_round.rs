@@ -40,10 +40,13 @@ fn along(s: &Given) -> Option<(usize, P)> {
     Some((k, [p[k].min(q[k]), p[k].max(q[k])]))
 }
 
-/// Whether something else than the round stands where the length ends: a straight side, a middle line, a hidden line, or the middle
-/// or the outermost point of another round. Then the length can be about that.
+/// Whether something else than the round stands where the length ends: a straight side, a middle line, a hidden line, the end of a
+/// slanted one, or the middle or the outermost point of another round. Then the length can be about that.
 fn other_there(v: &View, k: usize, value: f64, its: &[&Arc]) -> bool {
-    let here = |(a, b): &(P, P)| near(a[k], b[k], 0.05) && near(a[k], value, BESIDE);
+    let here = |(a, b): &(P, P)| {
+        let along = near(a[1 - k], b[1 - k], 0.05);
+        !along && [a, b].iter().any(|p| near(p[k], value, BESIDE))
+    };
     let lines = v.lines.iter().chain(&v.dashed).chain(&v.middles);
     let other = |c: &&Arc| !its.iter().any(|i| i.id == c.id);
     let round = |c: &Arc| {
