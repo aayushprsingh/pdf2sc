@@ -1,5 +1,4 @@
 # name | alone | on the sheet | why
-count-front-small-x-close | marked | marked | 3xØ6: In its text also stands XØ, and that is not read.
 count-front-inch-typewriter | marked, not at its place | marked, not at its place | 2X Ø.250: 2X stands a little away from the number, and is taken as its number of times.; Not joined to a line of the drawing.
 arc-angle-12-outside-hand | marked, not at its place | marked, not at its place | 12°: Not joined to a line of the drawing.
 pulled-down-right | marked, not at its place | marked, not at its place | 4: Not joined to a line of the drawing.
