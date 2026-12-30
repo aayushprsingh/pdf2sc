@@ -57,6 +57,8 @@ pub struct Ground {
     /// What nobody looks into.
     pub opaque: Vec<Area>,
     pub texts: Vec<Text>,
+    /// Of each of these texts its numbers in `Page::texts`: more than one when it stands there twice.
+    pub on_page: Vec<Vec<usize>>,
     /// How many texts were left out, because they stand far outside of the page.
     pub far: usize,
     pub near: Near<Shape>,
@@ -178,31 +180,32 @@ impl Ground {
             .map(|f| turned(f.clone()))
             .collect();
         fills.sort_by(|a, b| order(&a.concat(), &b.concat()));
-        let mut texts: Vec<Text> = page
+        let mut texts: Vec<(usize, &Text)> = page
             .texts
             .iter()
             .enumerate()
             .filter(|(i, _)| !known.contains(i))
-            .map(|(_, t)| t)
-            .filter(|t| {
+            .filter(|(_, t)| {
                 let end = [0, 1].map(|i| t.at[i] + t.along[i] * t.width);
                 on(area, t.at) && on(area, end)
             })
-            .cloned()
             .collect();
-        texts.sort_by(|a, b| {
+        texts.sort_by(|(_, a), (_, b)| {
             order(&[a.at[1], a.at[0]], &[b.at[1], b.at[0]]).then_with(|| a.text.cmp(&b.text))
         });
+        let outside = page.texts.len() - known.len() - texts.len();
         let work = Work::default();
+        let (texts, on_page) = once(texts, &work);
         let mut ground = Self {
             width,
             height,
-            far: page.texts.len() - known.len() - texts.len(),
+            far: outside,
             lines,
             arcs,
             fills,
             opaque: page.opaque.0.clone(),
-            texts: once(texts, &work),
+            texts,
+            on_page,
             near: Near::new(&work),
             shapes: Near::new(&work),
             blots: Near::new(&work),
@@ -289,21 +292,24 @@ impl Ground {
     }
 }
 
-/// The same text twice on one place is a bold letter of some programs.
-fn once(texts: Vec<Text>, work: &Work) -> Vec<Text> {
+/// The same text twice on one place is a bold letter of some programs. Beside each text its numbers on the page.
+fn once(texts: Vec<(usize, &Text)>, work: &Work) -> (Vec<Text>, Vec<Vec<usize>>) {
     let mut out: Vec<Text> = Vec::new();
+    let mut numbers: Vec<Vec<usize>> = Vec::new();
     let mut places = Near::new(work);
-    for t in texts {
+    for (number, t) in texts {
         let here = places.within(around(t.at, 0.6));
         let twin = here
             .into_iter()
             .find(|i: &usize| out[*i].text == t.text && distance(out[*i].at, t.at) < 0.9);
         if let Some(i) = twin {
             out[i].unsure |= t.unsure;
+            numbers[i].push(number);
         } else {
             places.at(out.len(), t.at);
-            out.push(t);
+            out.push(t.clone());
+            numbers.push(vec![number]);
         }
     }
-    out
+    (out, numbers)
 }

@@ -344,10 +344,15 @@ dependencies = [
  "flate2",
  "hayro-interpret",
  "image-webp",
+ "pdf2sc-sheet",
  "png",
  "skrifa",
  "zune-jpeg",
 ]
+
+[[package]]
+name = "pdf2sc-sheet"
+version = "0.1.0"
 
 [[package]]
 name = "pdf2sc-unit-probe"

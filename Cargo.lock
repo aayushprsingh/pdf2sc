@@ -507,6 +507,7 @@ dependencies = [
  "hayro",
  "hayro-interpret",
  "image-webp",
+ "pdf2sc-sheet",
  "png",
  "serde_json",
  "skrifa 0.50.0",
@@ -520,6 +521,10 @@ dependencies = [
  "pdf2sc-reader",
  "serde_json",
 ]
+
+[[package]]
+name = "pdf2sc-sheet"
+version = "0.1.0"
 
 [[package]]
 name = "peniko"
