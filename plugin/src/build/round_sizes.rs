@@ -49,8 +49,8 @@ impl Solver<'_> {
         let ends = slots(v);
         let mut open: Vec<Arc> = Vec::new();
         let mut out: Vec<Round> = Vec::new();
-        // (size, the middles of its rounds, how many arcs)
-        let mut found: Vec<(usize, Vec<P>, usize)> = Vec::new();
+        // (size, the middles of its rounds, each with the number of its arcs)
+        let mut found: Vec<(usize, Vec<(P, usize)>)> = Vec::new();
         for a in &v.arcs {
             let fits = |g: &&(usize, usize)| {
                 let its = &v.arcs[g.0];
@@ -129,12 +129,13 @@ impl Solver<'_> {
             }
             let i = found.iter().position(|f| like(f.0, size));
             let i = i.unwrap_or_else(|| {
-                found.push((size, Vec::new(), 0));
+                found.push((size, Vec::new()));
                 found.len() - 1
             });
-            found[i].2 += 1;
-            if found[i].1.iter().all(|p| dist(a.centre, *p) > 0.3) {
-                found[i].1.push(a.centre);
+            let spots = &mut found[i].1;
+            match spots.iter_mut().find(|p| dist(a.centre, p.0) <= 0.3) {
+                Some(spot) => spot.1 += 1,
+                None => spots.push((a.centre, 1)),
             }
             let by = if s.kind == Kind::Diameter { 0.5 } else { 1.0 };
             let round = Round {
@@ -152,11 +153,15 @@ impl Solver<'_> {
         if let Some(alone) = alone.filter(|_| !hidden) {
             return Err(unsized_round(view, v, alone));
         }
-        for (size, spots, arcs) in found {
+        for (size, spots) in found {
             let all = given.iter().filter(|g| like(g.1, size));
             let said: u32 = all.map(|g| self.sizes[g.1].count).sum();
-            // Two slots around one middle, or the two ends of a disc with flats: 2X can mean the two arcs of that circle.
-            if ![spots.len(), arcs].contains(&(said as usize)) {
+            // Two slots around one middle, or the two ends of a disc with flats: 2X R can mean the two arcs of that circle. Only
+            // for a radius, and only when each middle has as many arcs: else a round that was not found is made up for by an arc.
+            let arcs: usize = spots.iter().map(|s| s.1).sum();
+            let even = spots.iter().all(|s| s.1 == spots[0].1);
+            let by_arcs = self.sizes[size].kind == Kind::Radius && even && said as usize == arcs;
+            if said as usize != spots.len() && !by_arcs {
                 let name = self.sizes[size].name();
                 let about = format!(
                     "{name}: {said} times, and {} in {}",

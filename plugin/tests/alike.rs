@@ -337,3 +337,32 @@ fn a_radius_that_counts_the_two_arcs_of_one_circle_is_no_question() {
     }
     asked(&two(3), "counts more or fewer rounds");
 }
+
+/// A count is not right by the number of arcs when a round is missing: `4X R` with three middles, one of them in two arcs, and
+/// `2X Ø` with one hole that is drawn in two halves.
+#[test]
+fn a_count_that_only_the_arcs_make_up_for_is_a_question() {
+    let c = [220.0, 220.0];
+    let sheet = |arcs: &[[f64; 5]], size: Said| {
+        let mut d = Drawing::new();
+        d.solid.extend(box_of(100.0, 100.0, 340.0, 340.0));
+        d.arcs.extend(arcs.iter().copied());
+        d.sizes.push(across(60.0, 100.0, 340.0, 380.0));
+        d.sizes.push(down(60.0, 100.0, 340.0, 60.0));
+        d.sizes.push(size);
+        d.solid.extend(box_of(440.0, 100.0, 472.0, 340.0));
+        d.sizes.push(across(8.0, 440.0, 472.0, 380.0));
+        d.file()
+    };
+    let three = [
+        [c[0], c[1], 40.0, 0.0, FRAC_PI_2],
+        [c[0], c[1], 40.0, PI, FRAC_PI_2],
+        [160.0, 160.0, 40.0, 0.0, FRAC_PI_2],
+        [280.0, 280.0, 40.0, PI, FRAC_PI_2],
+    ];
+    let radius = round("radius", 10.0, c, 40.0, [0.3, 0.8, 1.3]).times(4);
+    asked(&sheet(&three, radius), "counts more or fewer rounds");
+    let halves = [[c[0], c[1], 40.0, 0.0, PI], [c[0], c[1], 40.0, PI, PI]];
+    let diameter = round("diameter", 20.0, c, 40.0, [0.3, 0.8, 1.3]).times(2);
+    asked(&sheet(&halves, diameter), "counts more or fewer rounds");
+}

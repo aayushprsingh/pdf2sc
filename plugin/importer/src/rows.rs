@@ -10,6 +10,7 @@ use pdf2sc_plugin::build::all_through::HAS_FLOOR;
 use pdf2sc_plugin::build::frame::of_the_sheet;
 use pdf2sc_plugin::build::not_to_scale::{ALONE, NOT_COMPARED};
 use pdf2sc_plugin::build::over::BY_COLOR;
+use pdf2sc_plugin::build::over_round::OVER_ROUND;
 use pdf2sc_reader::sizes::{Aside, Topic};
 use serde_json::Value;
 
@@ -245,6 +246,8 @@ pub fn assumed(text: &str, params: &Params) -> Option<String> {
         format!("{hole} has a floor, against ALL HOLES THROUGH")
     } else if let Some((arcs, _)) = text.split_once(ONE_MIDDLE) {
         arcs.into()
+    } else if let Some((size, _)) = text.split_once(OVER_ROUND) {
+        size.into()
     } else if let Some((views, _)) = text.split_once(" projection, which the sheet does not say") {
         format!("{views} projection, by their edges")
     } else if let Some((said, _)) = text.split_once(NOT_COMPARED) {

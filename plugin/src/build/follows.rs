@@ -348,7 +348,7 @@ fn at_the_end(solver: &mut Solver, told: &mut Vec<String>) -> Res<()> {
 
 /// Finds the places that follow. In what comes back stands how, and which counts say nothing to the builder.
 pub fn follow(solver: &mut Solver, loops: &[Loop]) -> Res<(Vec<String>, Vec<String>)> {
-    let mut told = std::mem::take(&mut solver.slanted);
+    let mut told = std::mem::take(&mut solver.taken);
     loop {
         // One of them can give the other what it needs. Each time a new place has to be reached, so this comes to an end.
         let before = solver.reached();

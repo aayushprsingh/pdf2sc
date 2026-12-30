@@ -20,6 +20,7 @@ use pdf2sc_plugin::build::flat::says_thickness as is_thickness;
 use pdf2sc_plugin::build::floors::{AS_DEEP, DEEPER, NOT_SHOWN, TOO_DEEP};
 use pdf2sc_plugin::build::look_odd::Yes;
 use pdf2sc_plugin::build::num::sizes_in;
+use pdf2sc_plugin::build::over_round::OVER_ROUND;
 use pdf2sc_plugin::build::places::AGREE;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
@@ -143,6 +144,9 @@ fn through(read: &mut Read) {
         } else if text.contains(ONE_MIDDLE) {
             ask = "is it for both arcs?";
             "The file draws two arcs of one circle with two radii or two middles, and only one has a size. It was taken for both."
+        } else if text.ends_with(OVER_ROUND) {
+            ask = "is it the size of this round?";
+            "No diameter or radius stands at this round. This length ends at its outermost points, and was taken as its size."
         } else if text.ends_with(AS_IT_IS_DRAWN) {
             ask = "do they stand evenly?";
             "No text says at which angles these holes stand. They are drawn evenly around the axis, and were put so."

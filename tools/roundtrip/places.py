@@ -158,7 +158,7 @@ class Solver:
 
     def round_sizes(self, view):
         """The size of each circle and arc of a view: [(arc, radius, words, depth)], from the numbers that were read."""
-        out, given, found, arcs = [], [], {}, {}
+        out, given, found = [], [], {}
         for s in self.sizes:
             if s["kind"] not in ("diameter", "radius"):
                 continue
@@ -179,14 +179,20 @@ class Solver:
             if arc is not a and s["count"] < 2 and math.dist(arc["centre"], a["centre"]) > 0.3:  # two arcs of one circle share it
                 raise NotBuilt("a round without a size")
             like = (s["kind"], s["value"], s["words"], depth)
-            spots = found.setdefault(like, [])
-            arcs[like] = arcs.get(like, 0) + 1
-            if all(math.dist(a["centre"], p) > 0.3 for p in spots):  # arcs of one circle are one round
-                spots.append(a["centre"])
+            spots = found.setdefault(like, [])  # [middle, how many arcs]: arcs of one circle are one round
+            spot = next((p for p in spots if math.dist(a["centre"], p[0]) <= 0.3), None)
+            if spot:
+                spot[1] += 1
+            else:
+                spots.append([a["centre"], 1])
             out.append((a, s["value"] / (2 if s["kind"] == "diameter" else 1), s["words"], depth))
             self.radii.append((view, a, out[-1][1]))
-        if any(sum(g[1]["count"] for g in given if (g[1]["kind"], g[1]["value"], g[1]["words"], g[2]) == like) not in (len(spots), arcs[like]) for like, spots in found.items()):  # 2X can mean two arcs of one circle
-            raise NotBuilt("a round size that counts more or fewer rounds than the view shows")
+        for like, spots in found.items():
+            said = sum(g[1]["count"] for g in given if (g[1]["kind"], g[1]["value"], g[1]["words"], g[2]) == like)
+            # 2X R can mean the two arcs of one circle: only a radius, and only when each middle has as many arcs
+            by_arcs = like[0] == "radius" and len({n for _, n in spots}) == 1 and said == sum(n for _, n in spots)
+            if said != len(spots) and not by_arcs:
+                raise NotBuilt("a round size that counts more or fewer rounds than the view shows")
         return out
 
     def all_reached(self):

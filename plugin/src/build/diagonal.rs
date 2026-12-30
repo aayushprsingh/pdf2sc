@@ -94,7 +94,7 @@ impl Solver<'_> {
             return Err(Stop { open, ..why });
         }
         let told = self.diagonal(s, view, ends);
-        self.slanted.push(told);
+        self.taken.push(told);
         Ok(true)
     }
 

@@ -5,6 +5,7 @@
 pub mod key;
 pub mod sheet;
 pub mod shop;
+pub mod spanned;
 
 use pdf2sc_plugin::design::Parameter;
 use pdf2sc_plugin::file::read;
