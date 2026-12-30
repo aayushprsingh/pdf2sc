@@ -281,6 +281,23 @@ fn views_that_do_not_line_up_are_a_question_about_the_kind() {
 }
 
 #[test]
+fn a_view_that_stands_for_itself_is_set_aside_and_marked_when_the_others_line_up() {
+    // A picture of the part between the two views in line: its number is that of the sheet.
+    let picture = View::new(rectangle(400.0, 130.0, 70.0, 90.0), &[]);
+    let sizes = [wide(100.0), high(50.0), deep(30.0)];
+    let body = body_of(&[front(), picture, above()], &sizes, None);
+    assert_eq!(body.kind, Some(Kind::Flat));
+    assert_eq!(sorted(&body), [30.0, 50.0, 100.0]);
+    assert_eq!(body.aside, [1]);
+    assert_eq!(body.state(), State::Marked);
+    let says = body.says();
+    assert!(
+        says.iter()
+            .any(|s| s.starts_with("view 2 lines up with no other view"))
+    );
+}
+
+#[test]
 fn three_views_show_three_ways_and_the_third_is_joined_by_the_front_view() {
     let right = View::new(rectangle(360.0, 100.0, 60.0, 100.0), &[]);
     let found = axes(&[front(), above(), right]);

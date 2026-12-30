@@ -126,7 +126,12 @@ fn one(before: &Before, which: Projection) -> Result<(Tried, Vec<Raised<Doubt>>)
         return Err(stop(Slice::Features, why));
     }
     let deep = depths(&sheet, &found);
-    if let Some(open) = deep.depths.iter().find(|d| d.value().depth.deep.is_none()) {
+    // A mouth without a depth is left out of the part and named there (script.rs): the hole under it is built.
+    let is_asked = |d: &&Claim<pdf2sc_depth::Reach, Doubt>| {
+        let role = found.features.get(d.value().depth.feature);
+        d.value().depth.deep.is_none() && !role.is_some_and(|f| script::is_mouth(f.value()))
+    };
+    if let Some(open) = deep.depths.iter().find(is_asked) {
         // The slice says why: a question for the person, and no part without the answer.
         let own = open.doubts().iter().filter(|d| d.by == Slice::Depth);
         let names: Vec<String> = own.map(named).collect();
@@ -174,7 +179,7 @@ fn closed(mut part: Tried, doubts: Vec<Raised<Doubt>>, by_what: &str) -> New {
         claim.close(&closer, &reason, is_projection, &mut gone);
     }
     let (_, _, doubts) = claim.into_parts();
-    part.guesses.join = sentences(&doubts);
+    part.guesses.join = made::with_left(&part.built.not, sentences(&doubts));
     New {
         part: Ok(part),
         outer: None,
@@ -262,7 +267,8 @@ fn parted(read: &Read, seen: &seen::Seen, tied: &tied::Tied, asides: &[Aside]) -
                         let mut part = closed(a, Vec::new(), "nothing");
                         part.doubts = doubts.iter().map(named).collect();
                         if let Ok(tried) = &mut part.part {
-                            tried.guesses.join = sentences(&doubts);
+                            tried.guesses.join =
+                                made::with_left(&tried.built.not, sentences(&doubts));
                         }
                         part
                     }

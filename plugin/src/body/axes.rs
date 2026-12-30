@@ -16,6 +16,8 @@ pub struct Axes {
     pub count: usize,
     /// What does not fit views of one part, as sentences.
     pub against: Vec<String>,
+    /// The views that line up with no other one, where there is more than one view.
+    pub alone: Vec<usize>,
 }
 
 impl Axes {
@@ -88,5 +90,6 @@ pub fn axes(views: &[View]) -> Axes {
             .collect(),
         count: names.len(),
         against,
+        alone: (0..n).filter(|i| alone[*i]).collect(),
     }
 }

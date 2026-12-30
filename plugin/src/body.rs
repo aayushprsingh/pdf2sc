@@ -5,6 +5,7 @@
 //! the others with it. Nothing is built from this yet: the builder (build/) goes its own way as before.
 //! Provenance: original code. Decision: docs/decisions/301-outline.md.
 
+mod aside;
 pub mod axes;
 pub mod extent;
 pub mod kinds;
@@ -50,6 +51,8 @@ pub struct Body {
     /// Why the kind is open, as a sentence without its full stop.
     pub ask: Option<String>,
     pub unit: Unit,
+    /// The views that line up with no other one and were set aside (body/aside.rs), by their numbers from 0.
+    pub aside: Vec<usize>,
 }
 
 impl Body {
@@ -57,7 +60,7 @@ impl Body {
         let how = |h: How| self.long.iter().any(|c| c.how == h);
         if self.ask.is_some() || self.long.len() != 3 || how(How::Open) {
             State::Asked
-        } else if how(How::Check) || how(How::Measured) {
+        } else if how(How::Check) || how(How::Measured) || !self.aside.is_empty() {
             State::Marked
         } else {
             State::Sure
@@ -76,7 +79,7 @@ impl Body {
     pub fn says(&self) -> Vec<String> {
         let lengths = self.long.iter().filter(|c| c.how != How::Said);
         let told = lengths.map(|c| format!("{}: {}", c.along, c.says));
-        let all = self.ask.iter().cloned().chain(told);
+        let all = self.ask.iter().cloned().chain(self.asides()).chain(told);
         let mut out: Vec<String> = Vec::new();
         // The diameter of a turned part stands there twice.
         for one in all {
@@ -118,6 +121,12 @@ fn scales(views: &[View], sizes: &[&Given], axes: &Axes) -> Vec<Option<Fit>> {
 /// The body that these views and sizes show. `sizes`: all that the drawing gives, also those for reference. `thick`: how thick
 /// the part is, when the person or a word of the sheet said it.
 pub fn of_views(views: &[View], sizes: &[&Given], thick: Option<&Given>, unit: Unit) -> Body {
+    let all = of(views, sizes, thick, unit);
+    aside::without_lone_views(all, views, sizes, thick, unit)
+}
+
+/// The body that all of these views show together.
+fn of(views: &[View], sizes: &[&Given], thick: Option<&Given>, unit: Unit) -> Body {
     let axes = axes(views);
     let scales = scales(views, sizes, &axes);
     let mut across = vec![[false; 2]; views.len()];
@@ -181,6 +190,7 @@ pub fn of_views(views: &[View], sizes: &[&Given], thick: Option<&Given>, unit: U
         candidates,
         ask,
         unit,
+        aside: Vec::new(),
     }
 }
 

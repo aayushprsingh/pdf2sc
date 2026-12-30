@@ -64,11 +64,14 @@ pub fn outline(read: &Read, tied: &Tied) -> Result<Outer, (Stop, Option<[f64; 3]
     let [a, b, c] = its.long.as_slice() else {
         return Err((stop(Slice::Outline, "the part has not three lengths"), mm));
     };
-    let form = Claim::only(match kind {
+    let mut form = Claim::only(match kind {
         Kind::Turned => Form::Turned,
         Kind::Flat => Form::Flat,
         Kind::Prismatic => Form::Prismatic,
     });
+    for says in its.asides() {
+        form.doubt(Slice::Outline, Doubt::Outline(says));
+    }
     let long = [a, b, c].map(|one| {
         let mut claim = Claim::only(one.mm.filter(|_| one.how != How::Open));
         claim.inherit(of_ties(file, tied, &one.sizes));

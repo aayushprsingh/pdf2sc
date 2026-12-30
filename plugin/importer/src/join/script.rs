@@ -121,6 +121,11 @@ impl Writer {
     }
 }
 
+/// The mouth of a hole: wider than the hole, and not as deep.
+pub fn is_mouth(feature: &Feature) -> bool {
+    matches!(feature.role, Role::Mouth { .. })
+}
+
 /// From where to where a feature goes along its axis. None: its depth is open.
 fn span(reach: &Reach, long: f64) -> Option<[f64; 2]> {
     let ends = match (reach.depth.deep?, reach.from, reach.to) {
@@ -175,6 +180,11 @@ pub fn script(frame: &Frame, features: &[&Feature], reaches: &[&Reach]) -> Resul
             continue;
         }
         let Some(ends) = span(reach, long[axis]) else {
+            if is_mouth(feature) {
+                // The hole is built without it, and the part says so: its doubt stands in the report as well.
+                not.push(format!("the mouth {number} of a hole, which has no depth"));
+                continue;
+            }
             return Err(stop(Slice::Depth, "a depth that is open"));
         };
         let what = match &feature.role {

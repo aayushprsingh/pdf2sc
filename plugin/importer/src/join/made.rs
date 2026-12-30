@@ -19,6 +19,7 @@ use pdf2sc_features::{Frame, Look};
 use pdf2sc_plugin::build::Given;
 use pdf2sc_plugin::build::flat::{is_flat, thick};
 use pdf2sc_plugin::build::given::{Turn, sizes_of};
+use pdf2sc_plugin::build::look_hidden::{ASSUMED, bare, left_off};
 use pdf2sc_plugin::build::look_odd::agree;
 use pdf2sc_plugin::build::page::{Role, View};
 use pdf2sc_plugin::build::sheet::Sheet;
@@ -81,6 +82,16 @@ fn plain(why: &str) -> String {
     out
 }
 
+/// The doubts of a part with what the sheet has and the part has not: that is a mark as well, and nothing is left out in
+/// silence.
+pub fn with_left(not: &[String], mut doubts: Vec<String>) -> Vec<String> {
+    doubts.extend(
+        not.iter()
+            .map(|n| format!("Not in the part: {n}. Check this.")),
+    );
+    doubts
+}
+
 /// The part of these steps, when it looks like its drawing. `doubts`: each open doubt of the way, as a sentence.
 pub fn made(
     read: &Read,
@@ -106,13 +117,19 @@ pub fn made(
     thick(&sheet, &whole).map_err(|why| stop(Slice::Check, &plain(&why)))?;
     agree(&sheet, &shots, (its.factor(), its.sign()), None)
         .map_err(|(why, _)| stop(Slice::Check, &plain(&why)))?;
+    // What the check of `main` takes for granted is said as the old way says it (docs/decisions/201-assumed.md).
+    let mut assumed = left_off(&sheet, &shots);
+    if bare(&sheet) {
+        assumed.insert(0, ASSUMED.to_string());
+    }
     let kept = Kept::new(read.file.clone(), None);
     let mut not = script.not;
     not.extend(seen.left.iter().cloned());
+    let doubts = with_left(&not, doubts);
     let built = Built {
         params: Params::none(),
         body: body_name(&kept, &[]),
-        assumed: Vec::new(),
+        assumed,
         not,
         texts: Vec::new(),
         odd: None,
