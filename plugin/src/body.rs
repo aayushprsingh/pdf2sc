@@ -9,6 +9,7 @@ mod aside;
 pub mod axes;
 pub mod extent;
 pub mod kinds;
+mod middle;
 pub mod scale;
 #[cfg(test)]
 mod tests;
@@ -142,7 +143,8 @@ fn of(views: &[View], sizes: &[&Given], thick: Option<&Given>, unit: Unit) -> Bo
         same.dedup();
         for (v, k) in same.iter().flat_map(|a| axes.ways(*a)) {
             let its = numbers(&views[v], k, sizes);
-            across[v][k] |= its.iter().any(|n| n.round);
+            across[v][k] |=
+                its.iter().any(|n| n.round) || middle::about_middle(&views[v], k, sizes);
             said.extend(its);
             let [low, high] = ends(&views[v], k);
             let lines = scales[v].as_ref().filter(|f| f.sure);

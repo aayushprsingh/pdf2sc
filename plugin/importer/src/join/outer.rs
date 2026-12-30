@@ -64,6 +64,14 @@ pub fn outline(read: &Read, tied: &Tied) -> Result<Outer, (Stop, Option<[f64; 3]
     let [a, b, c] = its.long.as_slice() else {
         return Err((stop(Slice::Outline, "the part has not three lengths"), mm));
     };
+    // A length that no number says and no sure scale measures is a question: no part is built around a guess.
+    if let Some(open) = [a, b, c].into_iter().find(|one| one.how == How::Open) {
+        let why = format!(
+            "a length of the part is open: {}: {}",
+            open.along, open.says
+        );
+        return Err((stop(Slice::Outline, &why), mm));
+    }
     let mut form = Claim::only(match kind {
         Kind::Turned => Form::Turned,
         Kind::Flat => Form::Flat,

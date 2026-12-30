@@ -29,7 +29,7 @@ fn given(size: usize, kind: Size) -> Given {
     }
 }
 
-fn rectangle(x: f64, y: f64, wide: f64, high: f64) -> Vec<Line> {
+pub(super) fn rectangle(x: f64, y: f64, wide: f64, high: f64) -> Vec<Line> {
     let corners = [[x, y], [x + wide, y], [x + wide, y + high], [x, y + high]];
     (0..4).map(|i| (corners[i], corners[(i + 1) % 4])).collect()
 }
@@ -65,7 +65,7 @@ fn length(size: usize, value: f64, p: P, q: P) -> Given {
     }
 }
 
-fn diameter(size: usize, value: f64, centre: P, r: f64) -> Given {
+pub(super) fn diameter(size: usize, value: f64, centre: P, r: f64) -> Given {
     let [x, y] = centre;
     Given {
         value,
@@ -74,7 +74,7 @@ fn diameter(size: usize, value: f64, centre: P, r: f64) -> Given {
     }
 }
 
-fn wide(value: f64) -> Given {
+pub(super) fn wide(value: f64) -> Given {
     length(0, value, [100.0, 80.0], [300.0, 80.0])
 }
 
@@ -94,7 +94,7 @@ fn row(first: f64, second: f64) -> [Given; 2] {
     ]
 }
 
-fn body_of(views: &[View], sizes: &[Given], thick: Option<&Given>) -> Body {
+pub(super) fn body_of(views: &[View], sizes: &[Given], thick: Option<&Given>) -> Body {
     let sizes: Vec<&Given> = sizes.iter().collect();
     of_views(views, &sizes, thick, Unit::Mm)
 }

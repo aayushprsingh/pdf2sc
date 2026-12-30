@@ -11,6 +11,8 @@ mod made;
 mod outer;
 mod script;
 mod seen;
+#[cfg(test)]
+mod tests;
 mod tied;
 pub mod told;
 

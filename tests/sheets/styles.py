@@ -92,6 +92,8 @@ STYLES = {
     "screenshot": {"about": "a clean picture of the screen, a PNG and no PDF", "picture": "screen", "dpi": [110, 130, 150, 200], **PAINTED},
     "scan": {"about": "a rough scan of the same sheet as in screenshot: a PDF that holds only a picture, turned a little, with noise and dust", "same": "screenshot",
              "picture": ["grey", "grey", "two"], "dpi": [150, 150, 200, 200], **PAINTED},
+    "one-pen": {"about": "the lines of the sizes are drawn with the pen of the edges: no width tells them apart", "thin_share": (1.0, 1.0)},
+    "large-arrows": {"about": "arrows as long as those of a large sheet that was printed small", "arrow": (16.5, 19)},
 }
 
 

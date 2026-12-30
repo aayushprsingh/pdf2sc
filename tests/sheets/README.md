@@ -53,6 +53,8 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `assembly` | several parts put together, with numbers in circles and a list. It has three sheets of its own: `collars`, `pins`, `capped` |
 | `screenshot` | a clean picture of the screen, 110 to 200 dots per inch: a PNG and no PDF |
 | `scan` | a rough scan of the same sheet: a PDF that holds only a picture, turned a little, grey or black and white, with noise and dust. The same part and seed give the same sheet as `screenshot` |
+| `one-pen` | the lines of the sizes are drawn with the pen of the edges: no width tells them apart |
+| `large-arrows` | arrows as long as those of a large sheet that was printed small |
 
 Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there.
 

@@ -62,6 +62,13 @@
  "*/screenshot": {"is": "question", "why": "A PNG, and the importer opens only PDF files (#275 opens pictures)"},
  "*/scan": {"is": "question", "why": "Not opened: the page is a scan or a photo, and only a PDF that a CAD program saved can be opened so far"},
  "*/lines": {"is": "question", "why": "No text at the sizes: the numbers are drawn as lines, and the importer reads only text"},
+ "*/one-pen": {"is": "question", "why": "No part: its views do not line up with each other. The lines of the sizes are as thick as the edges, so they are taken into the views"},
+ "bushing/large-arrows": {"is": "question", "why": "No part: no outline was found that the sizes belong to. An arrow as long as these is not taken for an arrow"},
+ "pin/large-arrows": {"is": "question", "why": "No part: no outline was found that the sizes belong to. An arrow as long as these is not taken for an arrow"},
+ "plate/large-arrows": {"is": "question", "why": "No part: its numbers are drawn as lines, and only text is read here. The long arrows are taken for letters that are drawn"},
+ "bracket/large-arrows": {"is": "question", "why": "No part: no outline was found that the sizes belong to. An arrow as long as these is not taken for an arrow"},
+ "block/large-arrows": {"is": "question", "why": "No part: one length stands at no view of the part. An arrow as long as these is not taken for an arrow"},
+ "step/large-arrows": {"is": "question", "why": "No part: no outline was found that the sizes belong to. An arrow as long as these is not taken for an arrow"},
  "flange/*": {"is": "question", "why": "No part: a round was not found where its size is marked. It is the bolt circle, which stands there as a centre line. Where the dashes stand as single lines, the report says that it is not clear where one size belongs. Without its size the report says that the size of one circle was not found"},
  "slotted/*": {"is": "question", "why": "No part: one length stands at no view of the part. Whichever size is left out, it says the same: a slot with round ends is not known"}
 }

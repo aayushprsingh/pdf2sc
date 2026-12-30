@@ -131,14 +131,14 @@ impl Probe {
         }
     }
 
-    fn old(&self) -> Result<Tried, Why> {
+    pub(super) fn old(&self) -> Result<Tried, Why> {
         let sizes = self.sizes.as_ref().map_err(|why| Why::new(why.clone()))?;
         let answers = Answers::default();
         let read = read(&self.page, sizes, &self.source(), None, answers.doubt)?;
         tried(read, answers, &self.asides).1
     }
 
-    fn new_(&self) -> Option<New> {
+    pub(super) fn new_(&self) -> Option<New> {
         let sizes = self.sizes.as_ref().ok()?;
         let on_doubt = Answers::default().doubt;
         Some(new_way(

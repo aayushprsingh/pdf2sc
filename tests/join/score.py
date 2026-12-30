@@ -214,6 +214,29 @@ def sheets(said):
     return 1 if silent else 0
 
 
+def kept(paths, found, names):
+    """Nothing that the old way builds may be lost in both: the same solid, and a mark more is said."""
+    same = marked = 0
+    lost = []
+    for path, got in zip(paths, found):
+        for n, page in enumerate(got):
+            old = page.get("old", dict()).get("part")
+            if not old:
+                continue
+            both = page["both"].get("part")
+            if not both or both["box"] != old["box"] or abs(both["volume"] - old["volume"]) > 1e-6 * max(1.0, old["volume"]):
+                lost.append(f"{path.name} page {n + 1}")
+            elif both["marked"] and not old["marked"]:
+                marked += 1
+            else:
+                same += 1
+    print(f"\nParts of the old way: {same + marked + len(lost)}. In both: the same part {same}, the same part with a mark more {marked}, lost {len(lost)}.")
+    if names:
+        print("".join(f"- lost: {name}\n" for name in lost), end="")
+    bare = [sum(1 for got in found for page in got if page.get(way, dict()).get("part", dict(marked=True))["marked"] is False) for way in WAYS]
+    print("Parts without any mark: " + ", ".join(f"{way} {n}" for way, n in zip(WAYS, bare)) + ".")
+
+
 def pdfs(said):
     paths = []
     for one in said.paths:
@@ -228,6 +251,7 @@ def pdfs(said):
     pages = [page for got in found for page in got]
     print(f"{len(paths)} files, {len(pages)} pages")
     stops(pages, sys.stdout)
+    kept(paths, found, said.names)
     if said.private:
         private = pathlib.Path(said.private).expanduser()
         with open(os.open(private, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as out:
@@ -261,6 +285,7 @@ def main():
     real = kinds.add_parser("pdfs")
     real.add_argument("paths", nargs="+")
     real.add_argument("--private", default="")
+    real.add_argument("--names", action="store_true", help="name the files that lose a part: for public drawings only")
     said = ask.parse_args()
     if not TOOL.exists():
         sys.exit("build the tool first: cargo build --release -p pdf2sc-importer --example join")
