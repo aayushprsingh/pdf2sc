@@ -3,6 +3,7 @@
 //! Provenance: original code.
 
 use super::fit::{cross, dot, minus};
+use super::floors::is_floor;
 use super::mirror::whole;
 use super::pens::Drawn;
 use super::rejoined::joined;
@@ -131,7 +132,7 @@ fn by_ends(lines: &mut [Drawn], cap: f64) {
 }
 
 /// A wall that begins at an edge and stops one gap before the next edge goes on to it. What ends at another line than an edge, as at the
-/// floor of a blind hole, stays.
+/// floor of a blind hole, stays: also at a floor that is too short to look dashed, or that begins one gap beside the wall (floors.rs).
 fn reached(lines: &mut [Drawn], cap: f64) {
     let all = lines.to_vec();
     let slack = OFF * cap;
@@ -155,7 +156,15 @@ fn reached(lines: &mut [Drawn], cap: f64) {
                 continue;
             };
             let near = out(&next) < GAP * cap && !is_at(&edges, own, slack);
-            if near && is_at(&edges, other, slack) && !is_at(&hidden, own, GAP * cap) {
+            // From its end on, up to the edge.
+            let (from, on) = (ends[k], way.map(|v| if k == 0 { -v } else { v }));
+            let before = [-slack, out(&next) - slack];
+            let floor = || {
+                all.iter()
+                    .any(|o| is_floor(o, l.width, from, on, before, cap))
+            };
+            let blind = is_at(&hidden, own, GAP * cap) || floor();
+            if near && is_at(&edges, other, slack) && !blind {
                 l.ends[k] = [0, 1].map(|j| ends[0][j] + way[j] * next);
             }
         }

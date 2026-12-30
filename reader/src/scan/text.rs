@@ -2,7 +2,7 @@
 //! a sign that cannot be read. A row that says nothing is given back: it was lines.
 //! Provenance: original code; how pieces above each other and gaps are taken follows `web/page/scan-letters.js`, of this repository.
 
-use super::is_text::is_text;
+use super::is_text::{is_text, sure_for};
 use super::net::{NONE, Net, SIGNS};
 use super::sheet::Doubtful;
 use super::signs::{Frame, Sheet, Span, Way};
@@ -328,9 +328,11 @@ fn meant(signs: &mut [Sign]) {
 
 fn said(signs: &[Sign], row: &Row) -> Option<Said> {
     let all: Vec<(char, f32)> = signs.iter().map(|s| (s.c, s.sure)).collect();
-    if !is_text(&all, row.frame.way[0] == 0) {
+    let sideways = row.frame.way[0] == 0;
+    if !is_text(&all, sideways) {
         return None;
     }
+    let sure = sure_for(signs.len(), sideways);
     let mut text = String::new();
     let mut unsure = Vec::new();
     let start = signs.iter().map(|s| s.span.u0).min()?;
@@ -361,7 +363,7 @@ fn said(signs: &[Sign], row: &Row) -> Option<Said> {
         let c = if s.sure < LEAST { NONE } else { s.c };
         text.push(c);
         ends.push((s.span.u1 + 1 - start) as f64);
-        if s.sure < SURE && c != NONE {
+        if s.sure < sure && c != NONE {
             let u = s.span.u0 as f64 + s.span.wide() as f64 / 2.0;
             let v = (row.line[0] + row.line[1]) / 2.0;
             unsure.push(Doubtful {

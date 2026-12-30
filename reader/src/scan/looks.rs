@@ -161,14 +161,18 @@ fn level_dashes_make_a_level_line() {
     assert!(lines[0].dash == "dash" && a[1] == b[1], "{a:?} {b:?}");
 }
 
-/// The pieces that can be letters, as [width, height].
-fn letters(all: &[(Shape, f64)]) -> Vec<[usize; 2]> {
+/// The pieces that can be letters, as [width, height], and how many as large as a letter were thrown away as barbs or edges.
+fn letters_and_barbs(all: &[(Shape, f64)]) -> (Vec<[usize; 2]>, usize) {
     let ink: Ink = painted(all).ink(255, 3);
     let whole = ink.pieces().unwrap();
-    let pieces = super::letters(&ink, whole, CAP).unwrap();
+    let (pieces, barbs) = super::letters(&ink, whole, CAP).unwrap();
     let mut out: Vec<[usize; 2]> = pieces.list.iter().map(|p| [p.wide(), p.high()]).collect();
     out.sort_unstable();
-    out
+    (out, barbs.len())
+}
+
+fn letters(all: &[(Shape, f64)]) -> Vec<[usize; 2]> {
+    letters_and_barbs(all).0
 }
 
 /// A line that runs through a number takes nothing out of it. The two barbs of an arrow stay two, so none of them is a letter.
@@ -178,8 +182,10 @@ fn a_line_does_not_cut_a_number_and_an_arrow_is_none() {
     let zero = letters(&[line(), (round([200.0, 100.0], 12.0, 0.0, TAU), 3.0)]);
     assert_eq!(zero.len(), 1, "{zero:?}");
     assert!(zero[0].iter().all(|n| (25..=29).contains(n)), "{zero:?}");
-    let arrow = letters(&head(180.0, 100.0).chain([line()]).collect::<Vec<_>>());
+    let (arrow, barbs) = letters_and_barbs(&head(180.0, 100.0).chain([line()]).collect::<Vec<_>>());
     assert!(arrow.is_empty(), "{arrow:?}");
+    // They are handed on: beside a number one of them can be a digit (beside.rs).
+    assert_eq!(barbs, 2);
 }
 
 /// A 1 that touches the line beside it is a letter.
@@ -347,6 +353,9 @@ fn a_side_and_the_round_that_it_touches_meet_across_a_small_gap() {
     // It passes beside the round, and stays as it is.
     let past = left(94.0);
     assert!((past[0].min(past[1]) - 8.9).abs() < 1.0, "{past:?}");
+    // Three pixels above the round it does not touch it: neither moves to the other across the gap.
+    let above = left(87.0);
+    assert!((above[0].min(above[1]) - 8.5).abs() < 1.0, "{above:?}");
 }
 
 /// Two short pieces on the circle of an arc belong to it. One straight side that begins at its end does not.

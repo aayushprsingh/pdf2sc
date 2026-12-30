@@ -2,6 +2,7 @@
 //! Provenance: original code.
 
 use super::fit::{cross, dot, minus};
+use super::floors::is_floor;
 use super::pens::Drawn;
 use super::walls::{GAP, OFF, PAST};
 use crate::shapes::{Point, distance};
@@ -20,7 +21,8 @@ fn crosses(l: &Drawn, from: Point, way: Point, [low, high]: [f64; 2], cap: f64) 
 }
 
 /// Pieces of one dashed line that stand in one row with a gap as between its dashes are one, and with a larger one when another line
-/// crosses it there: so much ink was taken for the other one.
+/// crosses it there: so much ink was taken for the other one. Not across a floor: two blind holes on one axis with a thin web
+/// between them are two.
 pub fn joined(lines: &mut Vec<Drawn>, cap: f64) {
     let mut k = 0;
     while k < lines.len() {
@@ -47,7 +49,13 @@ pub fn joined(lines: &mut Vec<Drawn>, cap: f64) {
             };
             let wide = gap[1] - gap[0];
             let crossed = || lines.iter().any(|c| crosses(c, l.ends[0], way, gap, cap));
-            let near = wide < GAP * cap || wide < CROSSED * cap && crossed();
+            let web = [gap[0] - OFF * cap, gap[1] + OFF * cap];
+            let floor = || {
+                lines
+                    .iter()
+                    .any(|c| is_floor(c, l.width, l.ends[0], way, web, cap))
+            };
+            let near = wide < GAP * cap && !floor() || wide < CROSSED * cap && crossed();
             (near && wide > -GAP * cap).then_some((i, low.min(0.0), high.max(long)))
         });
         let Some((i, low, high)) = next else {

@@ -9,6 +9,7 @@ mod blunt;
 mod closed;
 mod continued;
 mod fit;
+mod floors;
 mod grey;
 mod heavy;
 mod is_text;
@@ -133,9 +134,9 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
     let cap = words::letter_height(&all.list).ok_or(Refusal::NoNumbers)?;
     let shaded = shade::unshaded(pic, &mut ink, &mut all, cap);
     let tones = tones::Tones::of(pic, &ink, paper, cap);
-    let mut all = letters(&ink, all, cap).ok_or(Refusal::TooMuch)?;
+    let (mut all, mut dropped) = letters(&ink, all, cap).ok_or(Refusal::TooMuch)?;
     if let Some(t) = &tones {
-        t.without_mixed(&mut all);
+        dropped.extend(t.without_mixed(&mut all));
     }
     let mut words = words::words_of(&all.list, cap);
     if words.taken.len() > MOST_LETTERS {
@@ -159,7 +160,7 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
         said.extend(own);
     }
     twofold::told(&mut said, &all.list, &mut words.taken);
-    beside::doubted(&mut said, &all.list);
+    beside::doubted(&mut said, &all.list, &dropped);
     let is_line = |i: usize| !words.taken.contains(&all.id[i]);
     let look = Look { pic, paper, cap };
     let follow = |ink: &Ink| {
@@ -211,8 +212,9 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
 }
 
 /// The pieces that can be letters. A number that touches its line stands free when the long lines are out; of what is cut so, only
-/// pieces as large as a letter are taken, as the rest are ends of lines.
-fn letters(ink: &Ink, whole: Pieces, cap: f64) -> Option<Pieces> {
+/// pieces as large as a letter are taken, as the rest are ends of lines. Behind them those that are as large as a letter and were
+/// taken for the barb of an arrow or the edge of a line: one of them can be a digit all the same (beside.rs).
+fn letters(ink: &Ink, whole: Pieces, cap: f64) -> Option<(Pieces, Vec<grey::Piece>)> {
     let mut cut = ink.without_lines((LINE * cap) as usize).pieces()?;
     let mut from = vec![0_u16; cut.list.len() + 1];
     for (own, old) in cut.id.iter().zip(&whole.id) {
@@ -226,6 +228,7 @@ fn letters(ink: &Ink, whole: Pieces, cap: f64) -> Option<Pieces> {
     } else {
         0.8..1.25
     };
+    let mut barbs = Vec::new();
     cut.list.retain(|p| {
         let old = usize::from(from[usize::from(p.id)]).checked_sub(1);
         let same = old
@@ -234,10 +237,17 @@ fn letters(ink: &Ink, whole: Pieces, cap: f64) -> Option<Pieces> {
         let [w, h] = [p.wide(), p.high()].map(|n| n as f64 / cap);
         let is_letter = |v: f64| sizes.contains(&v);
         // A point is small.
-        same || w.max(h) < 0.3
-            || (is_letter(w.max(h)) || is_letter(w.min(h))) && !is_barb(ink, id, p)
+        if same || w.max(h) < 0.3 {
+            return true;
+        }
+        let large = is_letter(w.max(h)) || is_letter(w.min(h));
+        let barb = large && is_barb(ink, id, p);
+        if barb {
+            barbs.push(*p);
+        }
+        large && !barb
     });
-    Some(cut)
+    Some((cut, barbs))
 }
 
 /// Higher than a capital, slim, and not one plain stroke.

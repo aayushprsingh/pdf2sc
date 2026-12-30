@@ -2,7 +2,7 @@
 //! not fall apart where a leader crosses it, and an arrow that lies over an outline is still a whole one.
 //! Provenance: original code.
 
-use super::grey::{Grey, Ink, Pieces};
+use super::grey::{Grey, Ink, Piece, Pieces};
 
 /// How dark black is at least, in hundredths of the paper, and between which two values a grey lies.
 const BLACK: usize = 80;
@@ -111,8 +111,9 @@ impl Tones {
         })
     }
 
-    /// A sign has one tone. A small hole with its center lines looks like one, and has two.
-    pub fn without_mixed(&self, all: &mut Pieces) {
+    /// A sign has one tone. A small hole with its center lines looks like one, and has two. Returns what was taken out: a digit
+    /// with an edge of the part through it has two tones as well (beside.rs).
+    pub fn without_mixed(&self, all: &mut Pieces) -> Vec<Piece> {
         let mut seen = vec![
             [0_usize; 2];
             all.list
@@ -128,9 +129,54 @@ impl Tones {
                 own[1] += usize::from(self.pale.b[i] & (1 - self.black.b[i]));
             }
         }
-        all.list.retain(|p| {
+        let is_mixed = |p: &Piece| {
             let [a, b] = seen[usize::from(p.id)];
-            20 * a.min(b) < a.max(b)
-        });
+            20 * a.min(b) >= a.max(b)
+        };
+        let mixed = all.list.iter().filter(|p| is_mixed(p)).copied().collect();
+        all.list.retain(|p| !is_mixed(p));
+        mixed
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A grey 0 with a black edge through it has two tones: it is no sign, and it is handed on, so that the number beside it
+    /// gets a doubt. A grey 1 beside it stays.
+    #[test]
+    fn a_digit_with_an_edge_through_it_is_taken_out_and_handed_on() {
+        let (w, h) = (40, 30);
+        let mut id = vec![0_u16; w * h];
+        let (mut black, mut pale) = (vec![0_u8; w * h], vec![0_u8; w * h]);
+        let mut fill = |tone: &mut Vec<u8>, piece: u16, xs: [usize; 2], ys: [usize; 2]| {
+            for y in ys[0]..=ys[1] {
+                for x in xs[0]..=xs[1] {
+                    (id[y * w + x], tone[y * w + x]) = (piece, 1);
+                }
+            }
+        };
+        fill(&mut pale, 1, [5, 7], [5, 24]);
+        fill(&mut pale, 2, [15, 26], [5, 24]);
+        fill(&mut black, 2, [20, 21], [5, 24]);
+        let piece = |id, [x0, x1]: [usize; 2]| Piece {
+            id,
+            x0,
+            x1,
+            y0: 5,
+            y1: 24,
+            n: 0,
+        };
+        let list = vec![piece(1, [5, 7]), piece(2, [15, 26])];
+        let mut all = Pieces { id, list };
+        let ink = |b| Ink { w, h, b };
+        let tones = Tones {
+            black: ink(black),
+            pale: ink(pale),
+        };
+        let mixed = tones.without_mixed(&mut all);
+        let ids = |list: &[Piece]| list.iter().map(|p| p.id).collect::<Vec<_>>();
+        assert_eq!((ids(&all.list), ids(&mixed)), (vec![1], vec![2]));
     }
 }

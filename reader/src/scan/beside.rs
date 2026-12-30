@@ -21,20 +21,28 @@ pub fn on_row(s: &Said, p: &Piece) -> ([f64; 2], [f64; 2]) {
     (side(0), side(1))
 }
 
-/// Marks the first or the last sign of each number with such ink beside it.
-pub fn doubted(said: &mut [Said], list: &[Piece]) {
+/// Marks the first or the last sign of each number with such ink beside it. `dropped`: what was as large as a letter and was thrown
+/// away as the barb of an arrow, the edge of a line or a sign in two tones. A digit can be among them, with a line through it, so
+/// it need not stand as neatly in the row.
+pub fn doubted(said: &mut [Said], list: &[Piece], dropped: &[Piece]) {
     let used: HashSet<u16> = said.iter().flat_map(|s| s.ids.iter().copied()).collect();
-    let free: Vec<&Piece> = list.iter().filter(|p| !used.contains(&p.id)).collect();
+    let free = list.iter().filter(|p| !used.contains(&p.id));
+    let free: Vec<(&Piece, bool)> = free.map(|p| (p, false)).collect();
+    let all: Vec<(&Piece, bool)> = free
+        .into_iter()
+        .chain(dropped.iter().map(|p| (p, true)))
+        .collect();
     for s in said.iter_mut() {
         let long = s.long / s.cap;
-        let at = |p: &&Piece| {
+        let at = |(p, dropped): &(&Piece, bool)| {
             let (u, v) = on_row(s, p);
-            let in_row = v[0] > -OUT && v[1] < 1.0 + OUT && v[1] - v[0] > 0.7;
+            let neat = v[0] > -OUT && v[1] < 1.0 + OUT && v[1] - v[0] > 0.7 && u[1] - u[0] < 1.3;
+            let in_row = neat || *dropped && v[1].min(1.0) - v[0].max(0.0) > 0.5;
             let first = u[1] <= 0.1 && u[1] > -GAP;
             let last = u[0] >= long - 0.1 && u[0] < long + GAP;
-            (in_row && u[1] - u[0] < 1.3 && (first || last)).then_some(first)
+            (in_row && (first || last)).then_some(first)
         };
-        let ends: Vec<bool> = free.iter().filter_map(at).collect();
+        let ends: Vec<bool> = all.iter().filter_map(at).collect();
         for first in ends {
             s.doubt(first);
         }
@@ -85,8 +93,27 @@ mod tests {
             ([81, 100], [170, 183], UP, true),
         ] {
             let mut said = [six(way)];
-            doubted(&mut said, &[own, piece(2, x, y)]);
+            doubted(&mut said, &[own, piece(2, x, y)], &[]);
             assert_eq!(!said[0].unsure.is_empty(), asks, "{x:?} {y:?} {way:?}");
+        }
+    }
+
+    /// In 60 an edge of the part runs through the 0: it has two tones and was thrown away as no sign. So was a 1 that looks like
+    /// the edge of a line. The 6 is not the size then either. A barb far from the number says nothing.
+    #[test]
+    fn a_number_beside_a_piece_that_was_thrown_away_is_not_sure() {
+        let own = piece(1, [100, 113], [180, 199]);
+        for (x, y, asks) in [
+            ([117, 130], [180, 199], true),
+            // The edge sticks out of the row above and below.
+            ([117, 132], [172, 206], true),
+            ([118, 120], [180, 199], true),
+            ([160, 173], [180, 199], false),
+            ([117, 130], [215, 234], false),
+        ] {
+            let mut said = [six(LEVEL)];
+            doubted(&mut said, &[own], &[piece(7, x, y)]);
+            assert_eq!(!said[0].unsure.is_empty(), asks, "{x:?} {y:?}");
         }
     }
 }
