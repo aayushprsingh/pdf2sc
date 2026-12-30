@@ -126,6 +126,26 @@ fn on_round(middle: Point, radius: f64) -> Vec<Point> {
     ]
 }
 
+/// The marks of a size at its place, as the file takes them: two for a length, and three places on a round for a diameter or
+/// a radius. A diameter between two lines, as in the side view of a turned part, is the round across them, as the reader gives
+/// it. A place whose two ends are one spot ties nothing that the file could hold: the size stays without marks.
+pub(super) fn marks(kind: Kind, place: Option<(Shows, [Point; 2])>) -> Vec<Point> {
+    let is_round = matches!(kind, Kind::Diameter | Kind::Radius);
+    match (kind, place) {
+        (Kind::Length, Some((Shows::Length, [p, q]))) if apart(p, q) => vec![p, q],
+        (Kind::Diameter, Some((Shows::Length, [p, q]))) if apart(p, q) => {
+            let middle = [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0];
+            let across = [
+                middle[0] - (p[1] - middle[1]),
+                middle[1] + (p[0] - middle[0]),
+            ];
+            vec![p, across, q]
+        }
+        (_, Some((Shows::Round { middle, radius }, _))) if is_round => on_round(middle, radius),
+        _ => Vec::new(),
+    }
+}
+
 /// Writes the place that the new ties give into a size of the reader.
 fn written(size: &mut Size, solved: &Solved<Doubt>, n: usize) {
     let tie = solved.ties[n].value();
@@ -133,28 +153,7 @@ fn written(size: &mut Size, solved: &Solved<Doubt>, n: usize) {
     size.doubts.retain(|d| !is_of_old_ties(d));
     let before = std::mem::take(&mut size.points);
     size.fits = tie.fits;
-    // The file takes two marks for a length and three places on a round for a diameter or a radius. A diameter between two
-    // lines, as in the side view of a turned part, is the round across them, as the reader gives it.
-    let is_round = matches!(size.kind, Kind::Diameter | Kind::Radius);
-    size.points = match (size.kind, place.map(|p| (p.span.shows, p.tips))) {
-        // A place whose two ends are one spot ties nothing that the file could hold: the size stays without marks.
-        (Kind::Length, Some((Shows::Length, [p, q]))) if apart(p, q) => vec![p, q],
-        (Kind::Length, Some((Shows::Length, _))) => Vec::new(),
-        (Kind::Diameter, Some((Shows::Length, [p, q]))) => {
-            let middle = [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0];
-            let across = [
-                middle[0] - (p[1] - middle[1]),
-                middle[1] + (p[0] - middle[0]),
-            ];
-            if apart(p, q) {
-                vec![p, across, q]
-            } else {
-                Vec::new()
-            }
-        }
-        (_, Some((Shows::Round { middle, radius }, _))) if is_round => on_round(middle, radius),
-        _ => Vec::new(),
-    };
+    size.points = marks(size.kind, place.map(|p| (p.span.shows, p.tips)));
     let is_same_round = match place.map(|p| p.span.shows) {
         Some(Shows::Round { middle, radius }) => {
             let on = |p: &Point| ((p[0] - middle[0]).hypot(p[1] - middle[1]) - radius).abs() < 0.5;

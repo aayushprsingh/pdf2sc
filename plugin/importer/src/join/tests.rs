@@ -4,7 +4,7 @@
 
 use super::both::{Agree, both};
 use super::told::Probe;
-use super::{New, Way, made, stop};
+use super::{New, Way, made, stop, tied};
 use crate::part::Why;
 use pdf2sc_sheet::Slice;
 use serde_json::Value;
@@ -129,6 +129,72 @@ fn what_the_part_lacks_is_a_mark() {
     );
     assert_eq!(said.len(), 1);
     assert!(said[0].starts_with("Not in the part: the mouth 2"));
+}
+
+#[test]
+fn a_place_whose_two_ends_are_one_spot_gives_a_size_no_marks() {
+    use pdf2sc_reader::sizes::Kind;
+    use pdf2sc_sheet::Shows;
+    // A leader has one tip, and both ends of its place are that tip: the file would refuse two marks that are the same.
+    let tip = [210.0, 144.5];
+    assert!(tied::marks(Kind::Length, Some((Shows::Length, [tip, tip]))).is_empty());
+    assert!(tied::marks(Kind::Diameter, Some((Shows::Length, [tip, tip]))).is_empty());
+    let far = [210.0, 180.5];
+    assert_eq!(
+        tied::marks(Kind::Length, Some((Shows::Length, [tip, far]))),
+        [tip, far]
+    );
+    // A diameter between two lines is the round across them: three marks, none twice.
+    let round = tied::marks(Kind::Diameter, Some((Shows::Length, [tip, far])));
+    assert_eq!(round, [tip, [228.0, 162.5], far]);
+    assert!(tied::marks(Kind::Length, None).is_empty());
+}
+
+#[test]
+fn a_line_of_a_view_is_an_edge_and_a_line_of_the_same_pen_beside_it_is_thin() {
+    use super::seen::{Seen, for_features, for_ties};
+    use pdf2sc_plugin::build::page::{Group, View};
+    // A plate, and the line of a size below it: all with one pen, as many sheets are drawn.
+    let corners = [
+        [100.0, 100.0],
+        [300.0, 100.0],
+        [300.0, 200.0],
+        [100.0, 200.0],
+    ];
+    let plate: Vec<_> = (0..4).map(|i| (corners[i], corners[(i + 1) % 4])).collect();
+    let mut lines = plate.clone();
+    lines.push(([100.0, 230.0], [300.0, 230.0]));
+    let seen = Seen {
+        views: vec![View::new(plate, &[])],
+        groups: vec![Group {
+            width: 0.7,
+            dash: false,
+            chain: false,
+            lines,
+            arcs: Vec::new(),
+        }],
+        claims: pdf2sc_sheet::Views {
+            views: Vec::new(),
+            fit: Vec::new(),
+        },
+        left: Vec::new(),
+    };
+    let pens: Vec<_> = for_ties(&seen, &[], &[])
+        .lines
+        .iter()
+        .map(|l| l.pen)
+        .collect();
+    let thick = pens
+        .iter()
+        .filter(|p| **p == pdf2sc_ties::Pen::Thick)
+        .count();
+    let thin = pens
+        .iter()
+        .filter(|p| **p == pdf2sc_ties::Pen::Thin)
+        .count();
+    assert_eq!((thick, thin), (4, 1));
+    let widths: Vec<f64> = for_features(&seen).lines.iter().map(|l| l.width).collect();
+    assert!(widths[..4].iter().all(|w| *w > widths[4]));
 }
 
 #[test]
