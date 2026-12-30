@@ -1,11 +1,12 @@
 """The old way, the new way and both, side by side (#301, docs/decisions/301-join.md).
 
-python3 -I tests/join/score.py sheets --maker <a checkout of issue-266-steps>/tests/sheets [--seeds 2] [--styles tidy,marks]
-python3 -I tests/join/score.py pdfs <folder or file> ... [--private <file>]
+python3 -I tests/join/score.py sheets --maker tests/sheets [--first 1] [--seeds 2] [--styles tidy,marks]
+python3 -I tests/join/score.py pdfs <folder or file> ... [--names] [--private <file>]
 
 `sheets` makes each made-up part in each style and judges what each way gives against the part that the maker drew: right, right
 and marked, asked, wrong and marked, WRONG WITHOUT A MARK. It ends with 1 when `both` has one of the last kind.
-`pdfs` has no truth: it counts the pages that give any part and the outer size, and at which slice the new way stops, and why.
+`pdfs` has no truth: it counts the pages that give any part and the outer size, and at which slice the new way stops, and why;
+and whether each part of the old way is the same part in `both`. `--names` names the files that lose one: for public drawings.
 With `--private` each page gets a line in that file, which is made readable for its owner only and belongs into no repository.
 
 The judge shares no code with the importer. It gets, from plugin/importer/examples/join.rs, where lines along each edge of the

@@ -13,6 +13,7 @@ SHEET = "made/not-adding-up.pdf"
 # The row from end to end and the whole length, by their names in tests/made/make.py.
 WHOLE = "whole length"  # it stands between the two views that both are as long
 ROW = {"first hole": 25, "between the holes": 55, "last hole to the end": 40, WHOLE: 120}
+WIDE = 60  # the width of the plate, by tests/made/make.py
 APART = "No part: some of its sizes do not add up."
 # Two sizes are off, or no other size says the same.
 OPEN = {
@@ -50,7 +51,8 @@ def is_marked(name, reply, measured, listed, tree, right, wrong):
     sizes = without_unit(name, listed)
     marked = {round(p["value"], 6) for p in sizes if p["comment"].startswith(MARK) and f"{wrong} mm, {where(right)}, contradicts" in p["comment"]}
     assert marked == set(ROW.values()) - {right}, (name, marked)
-    assert not any(near(p["value"], wrong) for p in sizes), (name, sizes)
+    # The wrong number is no size of the part. The plate is as wide as one of the wrong numbers: that one size stays.
+    assert sum(near(p["value"], wrong) for p in sizes) == (wrong == WIDE), (name, sizes)
 
 
 def stops(host, name, path, options, first="No part: "):
