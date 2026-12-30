@@ -1,6 +1,6 @@
 # 201: Other ends of a dimension line, and the unit from more words
 
-**Status:** accepted, 2026-12-28, for [#201](https://github.com/mkinney/pdf2sc/issues/201). The coordinator took the open decision from the [owner's word on units](https://github.com/mkinney/pdf2sc/issues/201#issuecomment-8156376751), that a parameter that says the unit is enough: a unit may be taken from a sheet that gives each size in both units without a question, as long as the report and the page say which one was taken and the largest difference, and the person can choose the other. It is about the Rust reader, which opens a PDF in SolidCraft. The page's own reader takes none of this; it only says more about a sheet with two units.
+**Status:** accepted, 2026-12-28, for [#201](https://github.com/mkinney/pdf2sc/issues/201). The coordinator took the open decision from the [owner's word on units](https://github.com/mkinney/pdf2sc/issues/201#issuecomment-8156376751), that a parameter that says the unit is enough: a unit may be taken from a sheet that gives each size in both units without a question, as long as the report and the page say which one was taken and the largest difference, and the person can choose the other. It is about the Rust reader, which opens a PDF in SolidCraft and reads PDFs for the web page ([#303](https://github.com/mkinney/pdf2sc/issues/303)). For a scan the page takes none of this.
 
 | What | Taken when | Else |
 |---|---|---|
@@ -17,7 +17,7 @@
 
 **Which of two units.** The one that more sizes of the sheet name. In the other one, a size that has only the first would have no number. When both are named as often, it is the unit of the upper one.
 
-**The person is told.** One row of the report says that the sheet has both units, which one was taken and the largest difference between the two numbers of a size: "The sheet gives mm and inches: inches taken, up to 0.094 mm apart". The text behind it names that size and how to choose the other unit. The row is there with a part and without. When the person chose the unit, the report says it too. The web page takes no unit from such a sheet: it asks, and says the same difference.
+**The person is told.** One row of the report says that the sheet has both units, which one was taken and the largest difference between the two numbers of a size: "The sheet gives mm and inches: inches taken, up to 0.094 mm apart". The text behind it names that size and how to choose the other unit. The row is there with a part and without. When the person chose the unit, the report says it too. The web page takes the same unit from a PDF, and says which one and the largest difference beside the unit, at the button of the part and in the saved design ([303](303-assumed-about-the-sheet.md)).
 
 **When the two numbers of a size are far apart.** From 1 % on, the size asks for a look, because its inches are rounded too far.
 

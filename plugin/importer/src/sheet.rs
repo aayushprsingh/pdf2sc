@@ -1,18 +1,13 @@
 //! What the file of dimensions says about the whole drawing: its lines by their kind, which way its views stand, its general
 //! tolerance, its title block and its scale.
-//! Provenance: port of `linework` in `web/page/linework.js`, and of `useLines` and `factorScale` in
+//! Provenance: port of `useLines` and `factorScale` in
 //! `web/page/filled-in.js`, of this repository.
 
-use pdf2sc_plugin::file::{LineKind, New};
+use pdf2sc_plugin::file::{self, New};
 use pdf2sc_plugin::short;
-use pdf2sc_reader::Page;
-use pdf2sc_reader::shapes::Arc;
 use pdf2sc_reader::sizes::{For, Holes, Rule, Sizes, Title};
+use pdf2sc_reader::{LineKind, Page};
 use serde_json::{Value, json};
-
-/// As many as docs/format.md allows.
-const MOST_KINDS: usize = 20;
-const MOST_LINES: usize = 8000;
 
 pub fn round(n: f64, digits: i32) -> f64 {
     let by = 10_f64.powi(digits);
@@ -28,50 +23,7 @@ pub fn far([a, b]: [[f64; 2]; 2]) -> f64 {
     (b[0] - a[0]).hypot(b[1] - a[1])
 }
 
-struct Kind {
-    width: f64,
-    dash: &'static str,
-    lines: Vec<Value>,
-    arcs: Vec<Value>,
-}
-
-fn kind<'a>(all: &'a mut Vec<Kind>, width: f64, dash: &'static str) -> &'a mut Kind {
-    let is = |k: &Kind| k.width == width && k.dash == dash;
-    let i = all.iter().position(is).unwrap_or_else(|| {
-        all.push(Kind {
-            width,
-            dash,
-            lines: Vec::new(),
-            arcs: Vec::new(),
-        });
-        all.len() - 1
-    });
-    &mut all[i]
-}
-
-/// `holes`: the mark at the origin of a table of holes is no hole.
-fn kinds(page: &Page, holes: Option<&Holes>) -> Vec<Kind> {
-    let mut all = Vec::new();
-    for ([a, b], pen) in &page.lines {
-        // A line without a pen was drawn as a thin filled box.
-        let (width, dash) = pen.as_ref().map_or((0.0, "none"), |p| (p.width, p.dash));
-        let line = json!([a[0], a[1], b[0], b[1]].map(place));
-        kind(&mut all, width, dash).lines.push(line);
-    }
-    let is_mark = |a: &Arc| {
-        holes.is_some_and(|h| far([a.centre, h.origin]) < 0.1 && (a.radius - h.radius).abs() < 0.1)
-    };
-    for (arc, pen) in page.arcs.iter().filter(|a| !is_mark(&a.0)) {
-        let [x, y, r] = [arc.centre[0], arc.centre[1], arc.radius].map(place);
-        let [from, sweep] = [arc.from, arc.sweep].map(|n| round(n, 5));
-        let arc = json!([x, y, r, from, sweep]);
-        kind(&mut all, pen.width, pen.dash).arcs.push(arc);
-    }
-    all.sort_by(|a, b| b.width.total_cmp(&a.width));
-    all
-}
-
-fn written(all: &[Kind]) -> Value {
+fn written(all: &[LineKind]) -> Value {
     all.iter()
         .map(|k| json!({"width": k.width, "dash": k.dash, "lines": k.lines, "arcs": k.arcs}))
         .collect()
@@ -79,16 +31,14 @@ fn written(all: &[Kind]) -> Value {
 
 /// The lines by their kind, the widest first; none when a file cannot hold them all: some alone would be another drawing.
 pub fn lines(page: &Page, holes: Option<&Holes>) -> Value {
-    let all = kinds(page, holes);
-    if all.len() > MOST_KINDS || page.lines.len() + page.arcs.len() > MOST_LINES {
-        return Value::Null;
-    }
-    written(&all)
+    let all = page.linework(holes);
+    all.map_or(Value::Null, |all| written(&all))
 }
 
 /// All of them, also when they are more than a file can hold.
-pub fn all_lines(page: &Page) -> New<Vec<LineKind>> {
-    serde_json::from_value(written(&kinds(page, None))).map_or_else(|_| New::default(), New::says)
+pub fn all_lines(page: &Page) -> New<Vec<file::LineKind>> {
+    serde_json::from_value(written(&page.line_kinds(None)))
+        .map_or_else(|_| New::default(), New::says)
 }
 
 /// Only when it holds without a question.

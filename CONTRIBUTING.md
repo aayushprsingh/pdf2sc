@@ -25,14 +25,14 @@ cargo test
 
 ## Where things are
 
-The reader moves from JavaScript to Rust ([why](docs/decisions/163-rust-first.md)). A fix in `web/page/read*.js` is still welcome: add a drawing with its right sizes as the test, because the Rust version must pass it too. Draw it in [tests/drawings/make.py](tests/drawings/make.py), which also writes the right sizes to `truth.json`, and run `python3 -I tests/drawings/make.py` and then `node web/tests/reading.mjs target/web-page target/drawings`. CI compares the two: when your fix makes a new difference, change the rule in `reader/src/sizes/` too, or [put the difference on the list](docs/decisions/167-sizes-in-rust.md#the-comparison). A whole new kind of thing to read (say, weld symbols) waits for Rust: ask in the issue first.
+A PDF is read in Rust, in SolidCraft and on the page ([why](docs/decisions/163-rust-first.md)). A fix goes into `reader/`: add a drawing with its right sizes as the test. Draw it in [tests/drawings/make.py](tests/drawings/make.py), which also writes the right sizes to `truth.json`, and run `python3 -I tests/drawings/make.py`, `sh web/build.sh` and then `node web/tests/reading.mjs target/web-page target/drawings`. `web/page/read*.js` is there only for scans now, and gets no new repair. CI compares the Rust reader with the page's old one: when your fix makes a new difference, [put it on the list](docs/decisions/167-sizes-in-rust.md#the-comparison). For a whole new kind of thing to read (say, weld symbols) ask in the issue first.
 
 | You want to change | Look in | Test it with |
 |---|---|---|
-| how a PDF is read | `web/page/read*.js`, [how it reads](docs/reading.md) | `node web/tests/<name>.mjs target/web-page`, after `sh web/build.sh` |
 | how a scan is read | `web/page/scan*.js` | `node web/tests/scans.mjs target/web-page target/smoke google-chrome 0 -v` (needs Chrome) |
 | the web page | `web/page/`, [the page](docs/web-page.md#build-and-test) | `node web/tests/all.mjs target/web-page target/smoke` (needs Chrome, takes long) |
-| how a PDF is read in Rust | `reader/`, [why there are two readers for now](docs/decisions/166-open-a-pdf.md) | `cargo test --workspace --all-features` |
+| how a PDF is read | `reader/`, [how it reads](docs/reading.md) | `cargo test --workspace --all-features` |
+| what the page gets of it | `reader/page/`, `web/page/read-pdf.js` | `node web/tests/<name>.mjs target/web-page`, after `sh web/build.sh` |
 | which sizes the Rust reader finds | `reader/src/sizes/`, [what it finds](docs/decisions/167-sizes-in-rust.md) | the same, and `node web/tests/sizes.mjs` (how: at its top) |
 | what a text means, without a drawing | `reader/src/sizes/`, the rows in [tests/meaning](tests/meaning/README.md) | `cargo test -p pdf2sc-reader --test meaning` |
 | how a PDF opens in SolidCraft | `plugin/importer/`, [the importer](docs/plugin.md#the-importer-a-pdf-opens-in-solidcraft) | `cargo test --workspace --all-features` |

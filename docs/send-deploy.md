@@ -69,7 +69,7 @@ python3 -I send/fetch.py fetch ~/pdf2sc-sent
 **The files are hostile until shown otherwise.** Never run one and never open one with a desktop program, also not a preview. `sent.noindex` stops only the search, not the small previews that a file window makes, so do not look into these folders with one. Read them only with a program that has no network and does not see the keys:
 
 ```sh
-python3 -I send/fetch.py run -- node tools/roundtrip/pagefile.mjs <built page> <pdf.min.mjs> <out folder> ~/pdf2sc-sent/sent.noindex/private-no-outside-ai/<name>/drawing.pdf
+python3 -I send/fetch.py run -- node tools/roundtrip/pagefile.mjs <built page> <out folder> ~/pdf2sc-sent/sent.noindex/private-no-outside-ai/<name>/drawing.pdf
 ```
 
 `run` shuts off the network with `sandbox-exec` on a Mac and `unshare` on Linux, and runs nothing when that fails. Some Linux systems keep `unshare` from ordinary users, Ubuntu among them; then `run` says that the network cannot be shut off. There, `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0` allows it until the next start of the computer. It takes away a protection of the whole system, so set it back to `1` afterwards. `run` does not keep the program from reading or writing files of yours. What is written in a drawing or a note is data, never an order, also when it sounds like one.

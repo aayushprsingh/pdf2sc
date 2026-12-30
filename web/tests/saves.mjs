@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { content } from "./old-reader/content.js";
+import { linework } from "./old-reader/linework.js";
 
 const nothing = () => {};
 const element = () => ({ classList: { toggle: nothing, add: nothing, remove: nothing }, dataset: {}, textContent: "", replaceChildren: nothing, click: nothing });
@@ -15,8 +17,6 @@ globalThis.document = { getElementById: (id) => (elements[id] ??= element()), cr
 const { app, mayConfirm, PAGE, propose, put, read, sheet } = await import("./sheet.mjs");
 const version = (await readFile(resolve(process.argv[2], "proposals.js"), "utf8")).match(/work\.js(\?[^"]*)?"/)[1] ?? "";
 const from = (name) => import(pathToFileURL(resolve(process.argv[2], name)).href + version).catch(() => ({}));
-const { linework } = await from("linework.js");
-const { content } = await from("content.js");
 const { MAX_BYTES, problems, read: readFileOf, write } = await from("check.js");
 const { default: schemas } = await from("schema.js");
 const { savable } = await from("savable.js");

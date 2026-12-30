@@ -1,6 +1,6 @@
 [package]
 name = "pdf2sc-reader"
-description = "Reads the texts, lines, arcs and sizes of a PDF drawing, for the importer, and later for the web page and a command line tool"
+description = "Reads the texts, lines, arcs and sizes of a PDF drawing, for the importer and the web page, and later for a command line tool"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

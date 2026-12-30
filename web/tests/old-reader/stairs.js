@@ -3,8 +3,8 @@
 // a path becomes the straight lines and the rounds that it shows, each as long as all its places lie on it, to about one step of
 // the grid. The circle through many points is Kasa's (read-arcs.js). Original code.
 
-import { distance } from "./geometry.js";
-import { fit } from "./read-arcs.js";
+import { distance } from "../../page/geometry.js";
+import { fit } from "../../page/read-arcs.js";
 
 const STEP = 0.35; // points: a step across a grid of 1/300 inch
 const LEAST = 12; // so many steps are a staircase

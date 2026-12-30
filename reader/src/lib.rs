@@ -7,11 +7,14 @@ mod by_color;
 mod clip;
 mod comments;
 mod enlarge;
+mod linework;
 mod numbered;
+mod on_picture;
 mod opaque;
 mod own_letters;
 mod packed;
 mod page;
+mod page_sizes;
 mod pen;
 #[cfg(feature = "picture")]
 pub mod picture;
@@ -20,11 +23,13 @@ pub mod shapes;
 mod sight;
 mod sign_shape;
 pub mod sizes;
+mod stairs;
 mod unpack;
 mod upright;
 mod work;
 
 pub use comments::Comment;
+pub use linework::LineKind;
 pub use opaque::Opaque;
 pub use page::Page;
 pub use pen::Pen;
@@ -190,12 +195,32 @@ impl Drawing {
 
     /// All that a person sees on page `number` (from 0), or why it is no drawing that can be read.
     pub fn read(&self, number: usize) -> Result<Page, Refusal> {
+        let out = self.interpret(number, false)?;
+        if out.lines.is_empty() && out.arcs.is_empty() {
+            return Err(if out.images > 0 {
+                Refusal::Picture
+            } else {
+                Refusal::Empty
+            });
+        }
+        Ok(out)
+    }
+
+    /// The same, also when there are no lines on the page: a picture can have texts beside it, and who shows the page shows these.
+    /// Here lines and rounds that are drawn as a staircase are smooth (`stairs.rs`), and a line that is drawn as a thin box has its
+    /// width. `read` does not do this yet (#303).
+    pub fn look(&self, number: usize) -> Result<Page, Refusal> {
+        self.interpret(number, true)
+    }
+
+    fn interpret(&self, number: usize, fine: bool) -> Result<Page, Refusal> {
         let (page, damaged) = self.page(number)?;
         let (width, height) = page.render_dimensions();
         let (width, height) = (f64::from(width), f64::from(height));
         let font_missing = Arc::new(AtomicBool::new(false));
         let seen = Arc::clone(&font_missing);
         let mut out = Page::new(width, height, self.has_expressions());
+        out.fine = fine;
         let substitutes = out.own_letters.substitutes.clone();
         let usual = InterpreterSettings::default();
         let resolver = Arc::clone(&usual.font_resolver);
@@ -226,13 +251,6 @@ impl Drawing {
         out.damaged = damaged;
         if out.too_much {
             return Err(Refusal::TooMuch);
-        }
-        if out.lines.is_empty() && out.arcs.is_empty() {
-            return Err(if out.images > 0 {
-                Refusal::Picture
-            } else {
-                Refusal::Empty
-            });
         }
         Ok(out)
     }

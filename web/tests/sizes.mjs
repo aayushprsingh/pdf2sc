@@ -1,4 +1,4 @@
-// The Rust library (reader/src/sizes, #167) finds the sizes, threads and depths that the page's own reader (read.js) finds, on the
+// The Rust library (reader/src/sizes, #167) finds the sizes, threads and depths that the page's reader before #303 (read.js, on pdf.js) finds, on the
 // first page of each PDF: their kind, their value, their tolerance, their count, their line, and what is doubtful. What differs
 // stands with its reason in reader/tests/differences.json. A difference that is not in it fails, and so does one that is in it
 // and is gone. One thing no list can allow: the library never calls a size sure that the page doubts, does not have, or reads as
@@ -11,9 +11,9 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 
 import { lost } from "./doubts-of.mjs";
+import { oldReader } from "./pdf.mjs";
 import { compareSheets } from "./sheet-of.mjs";
 
 const args = process.argv.slice(2);
@@ -25,22 +25,8 @@ const inFolder = (g) => readdirSync(g, { recursive: true }).filter((n) => n.ends
 const files = given.flatMap((g) => (statSync(g).isDirectory() ? inFolder(g) : [g]));
 assert.ok(files.length, "no PDF is given");
 
-const load = (name) => import(pathToFileURL(resolve(dir, name)).href);
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await load("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(dir, "pdf.worker.min.mjs")).href;
-const [{ content }, { readPage }] = [await load("content.js"), await load("read.js")];
-
-async function byPage(file) {
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(readFileSync(file)), verbosity: 0 }).promise;
-  const page = await doc.getPage(1);
-  const { width, height } = page.getViewport({ scale: 1 });
-  const got = readPage(await content(page, pdfjs.OPS, await doc.getOptionalContentConfig()), { width, height });
-  await doc.loadingTask.destroy();
-  return got;
-}
+const old = await oldReader(dir);
+const byPage = async (file) => (await old(readFileSync(file))).read();
 
 function byRust(list) {
   const run = spawnSync(resolve(program), list, { encoding: "utf8", maxBuffer: 1 << 28 });

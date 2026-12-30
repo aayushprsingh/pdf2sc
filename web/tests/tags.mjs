@@ -4,27 +4,17 @@
 
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { app, from, mayConfirm, newWork, propose } from "./sheet.mjs";
+import { oldReader, pageReader } from "./pdf.mjs";
 
-const plainly = (name) => import(pathToFileURL(resolve(process.argv[2], name)).href);
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await plainly("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(process.argv[2], "pdf.worker.min.mjs")).href;
-const [{ content }, { readPage }, { drawMarks, numbers, picture }, { apply, circle, distance, viewMatrix }, { doubt, partners }, { showShort }, { gripsOf }] = [await from("content.js"), await from("read.js"), await from("paint.js"), await from("geometry.js"), await from("judge.js"), await from("values.js"), await from("grips.js")];
+const [{ drawMarks, numbers, picture }, { apply, circle, distance, viewMatrix }, { doubt, partners }, { showShort }, { gripsOf }] = [await from("paint.js"), await from("geometry.js"), await from("judge.js"), await from("values.js"), await from("grips.js")];
 
+const [readOld, readPdf] = [await oldReader(process.argv[2]), await pageReader(process.argv[2])];
 const folder = new URL("../../tests/drawings/", import.meta.url);
 async function open(name) {
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(new URL(name, folder))), verbosity: 0 }).promise;
-  const page = await doc.getPage(1);
-  const { width, height } = page.getViewport({ scale: 1 });
-  const found = await content(page, pdfjs.OPS, await doc.getOptionalContentConfig());
-  const texts = found.texts.map((t) => ({ ...t, at: [...t.at], along: [...t.along] })); // as they are in the file
-  const result = readPage(found, { width, height });
-  await doc.loadingTask.destroy();
+  const bytes = await readFile(new URL(name, folder));
+  const { found: { texts }, width, height } = await readOld(bytes);
+  const result = await readPdf(bytes);
   const work = newWork({ sha256: "0".repeat(64), kind: "pdf", pages: 1 }, 1, { width, height, unit: "pt" });
   propose(work, result);
   app.work = work;

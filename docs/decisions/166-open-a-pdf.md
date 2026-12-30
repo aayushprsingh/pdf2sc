@@ -39,7 +39,7 @@ hayro stops at a path that it cannot read and says nothing, so what is drawn beh
 
 flate2 (MIT or Apache-2.0) is named as a dependency for the measuring. hayro's own pictures needed it already, so the plugin gets no new crate.
 
-Until the page uses this library, the rule stands in two places. `web/tests/readers.mjs` compares the two on the test drawings in CI, and #167 is where the JavaScript goes.
+The page uses this library too, since [#303](https://github.com/mkinney/pdf2sc/issues/303). The rule that it had before is in `web/tests/old-reader/`, and `web/tests/readers.mjs` compares the two on the test drawings in CI.
 
 ## hayro, and its licences
 

@@ -336,6 +336,7 @@ pub fn plan_with(file: &File, which: Which) -> Res<Plan> {
     }
     let chosen = Turn::new(file.drawing.turn).and_then(|turn| Chosen::new(file, &turn));
     let out = chosen.and_then(|c| of_chosen(file, &c, which).map_err(|why| c.question(why)));
+    let out = out.map(|plan| crate::whole_sheet::told(file, plan));
     out.map_err(|why| Stop {
         about: on_part(&why.about, &file.drawing),
         ..why

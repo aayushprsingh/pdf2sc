@@ -226,6 +226,7 @@ pub fn open(
         .map_err(|why| Why::new(why.to_string()));
     if let Ok(sizes) = &sizes {
         page.thin_by_color(sizes);
+        page.without_pictures(sizes);
     }
     let mut report = Report::new(&page, pages, picture.is_some());
     if let Ok(sizes) = &sizes {

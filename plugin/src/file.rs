@@ -5,6 +5,7 @@ pub use crate::fields::{New, given};
 use crate::fields::{maybe, nothing};
 pub use crate::file_views::{Along, LinesUp, View, ViewKind};
 use crate::unusable::Unusable;
+use crate::whole_sheet::Assumed;
 use crate::with_picture::{WITH_PICTURE, has_picture, too_large};
 use crate::{rules, short};
 use serde::{Deserialize, Serialize};
@@ -123,6 +124,9 @@ pub struct Drawing {
     pub projection: New<Projection>,
     #[serde(default = "nothing")]
     pub lines: New<Vec<LineKind>>,
+    /// What the reader assumed about the whole sheet. Empty in a file from before it was added.
+    #[serde(default)]
+    pub assumed: Vec<Assumed>,
     pub title_block: TitleBlock,
     pub views: Vec<View>,
 }

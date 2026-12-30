@@ -44,12 +44,16 @@ export function firstUnit(result, before = {}) {
 const strange = (foreign) => `The drawing says ${foreign}, which this page does not have. Please check.`;
 const sizesSay = (n, unit) => `${n === 1 ? "size says" : "sizes say"} ${WORDS[unit]}`;
 
+function apartBy({ apart, inch, mm }) {
+  const most = plain(apart, 3);
+  return most === "0" ? "and they agree" : `up to ${most} mm apart (${inch} and ${mm})`;
+}
+
 // Why the drawing itself does not give the unit.
 function missing({ state, none, units, foreign, marks, both, scan }, filled) {
   if (state !== "read" || none) return "The page cannot read it here, please check.";
   if (both) {
-    const apart = plain(both.apart, 3);
-    return `The drawing gives sizes in both units, ${apart === "0" ? "and they agree" : `up to ${apart} mm apart (${both.inch} and ${both.mm})`}. It is set to ${WORDS[filled]}, please check.`;
+    return `The drawing gives sizes in both units, ${apartBy(both)}. It is set to ${WORDS[filled]}, please check.`;
   }
   if (units.length > 1) return "The drawing names both units, please check.";
   if (foreign) return strange(foreign);
@@ -74,7 +78,8 @@ function against(unit, result) {
 export const isAgainst = ({ unit }, result) => Boolean(against(unit, result)) || result?.units?.length > 1;
 
 // The drawing names the unit only at its sizes: how many of them say it, when some say nothing.
-function fromDrawing({ unit, by, marks }) {
+function fromDrawing({ unit, by, marks, both }) {
+  if (both) return `From the drawing. It gives sizes in both units, ${apartBy(both)}, and ${WORDS[unit]} were taken. Please check.`;
   const all = marks.mm + marks.inch + marks.none;
   return by === "sizes" && marks.none ? `From the drawing: ${marks[unit]} of ${all} sizes say ${WORDS[unit]}.` : "From the drawing.";
 }
@@ -97,7 +102,7 @@ export function why({ unit, unit_from: from }, result) {
   else if (own) read = result.scan ? "As the page read it from the scan, please check." : fromDrawing(result);
   else if (result) read = "From the drawing, but not from this page.";
   const first = { person: "You chose it.", drawing: read, last_time: "As last time.", default: "Filled in." }[from] ?? "From your saved work.";
-  return { text: [first, filled && own === unit && "The drawing says so too.", warning].filter(Boolean).join(" "), warning, check: Boolean(warning) || (from === "drawing" && Boolean(result?.scan)) };
+  return { text: [first, filled && own === unit && "The drawing says so too.", warning].filter(Boolean).join(" "), warning, check: Boolean(warning) || (from === "drawing" && Boolean(result?.scan || result?.both)) };
 }
 
 // The largest size that is known, in both units: "50 mm wide (1.97 in)"; "" when there is none. Numbers that

@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { begin } from "./hands.mjs";
 import { blurred, png, stained, turned, turnedPlace } from "./worse.mjs";
+import { pageReader } from "./pdf.mjs";
 
 const verbose = process.argv.includes("-v");
 const [dir, out, , which] = process.argv.slice(2);
@@ -25,21 +26,9 @@ const NEAR = 18; // points: how far a number may stand from its place in the lis
 const DPI = 200; // of the pictures of our own drawing
 const SAME = (a, b) => Math.abs((a ?? 0) - (b ?? 0)) < 1e-6;
 
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await load("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(dir, "pdf.worker.min.mjs")).href;
-const [{ content }, { readPage }] = [await load("content.js"), await load("read.js")];
+const reader = await pageReader(dir);
 
-async function readPdf(file, number) {
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(file)), verbosity: 0 }).promise;
-  const page = await doc.getPage(number);
-  const { width, height } = page.getViewport({ scale: 1 });
-  const got = readPage(await content(page, pdfjs.OPS, await doc.getOptionalContentConfig()), { width, height });
-  await doc.loadingTask.destroy();
-  return got.sizes;
-}
+const readPdf = async (file, number) => (await reader(await readFile(file), number)).sizes;
 
 // The reader of pictures, when the built page has one; else null, and each size of a picture is missed. When a sheet does
 // not prove which way is up, the page asks, and here the answer is: as it lies. All pictures of tests/public lie upright.

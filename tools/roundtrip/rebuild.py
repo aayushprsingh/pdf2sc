@@ -69,7 +69,7 @@ def build(got):
     """(kind, commands, name of the body) for what read.mjs gives, or NotBuilt."""
     if got.get("error") or got["read"]["state"] != "read":
         raise NotBuilt("the drawing was not read")
-    if not any("third-angle" in t["text"].lower() for t in got["texts"]):
+    if got["projection"] != "third":
         raise NotBuilt("the sheet does not name its projection")
     if got.get("more"):
         raise NotBuilt("too many kinds of lines on one sheet")

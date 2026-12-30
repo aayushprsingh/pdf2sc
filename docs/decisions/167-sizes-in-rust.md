@@ -27,7 +27,9 @@ Two things are less than on the page:
 
 ## The comparison
 
-`web/tests/sizes.mjs` runs the page's own reader and the library over each PDF under `tests/` and the page's example. It compares kind, value, tolerance, count, line, doubts, notes, unit, scale, general tolerance, title block, inspection plan and lines without a number.
+Since [#303](https://github.com/mkinney/pdf2sc/issues/303) the page takes the sizes of a PDF from the library. The reader that it had before is "the page" in this section: it is kept for this comparison, and its rules for scans. `web/tests/same.mjs` compares what the page shows, in the same way, on each page of the drawings.
+
+`web/tests/sizes.mjs` runs that reader and the library over each PDF under `tests/` and the page's example. It compares kind, value, tolerance, count, line, doubts, notes, unit, scale, general tolerance, title block, inspection plan and lines without a number.
 
 - **The library never calls a size sure that the page doubts, does not have or reads as another one**, and never refuses a page on which the page finds sizes. The same holds for a note without a doubt, the general tolerance and a field of the title block. No list can allow it. CI also asks this of 620 sheets that `tests/drawings/make.py` and `tests/doubts/make.py` draw.
 - Each other difference stands in [`reader/tests/differences.json`](../../reader/tests/differences.json) with its reason. A new one fails, and so does one that is gone but still on the list.
@@ -39,7 +41,7 @@ On the 62 files there are 509 sizes in both, 363 of them sure in both, and 5 dif
 
 **One text in letters of two sizes** is split by the page's reader and kept whole by the library's, which knows its parts. When digits or letters of two sizes touch in it, or some are much smaller than the others, the size asks: a 4 with a small 5 can mean 4.5.
 
-**Who changes a rule of the page** can get a new difference by it. The better way is the same change in `reader/src/sizes/`. When that is too much, the difference goes on the list: run the test with `--write` behind the list, and put a reason in the place of each `?`.
+**Who changes a rule** changes it in `reader/src/sizes/`, and can get a new difference by it. Then the difference goes on the list: run the test with `--write` behind the list, and put a reason in the place of each `?`.
 
 ## A page without end
 

@@ -1,5 +1,5 @@
 """One ordinary shop sheet all the way: page, file, plugin, built part (#62): python3 test_sheet.py <package folder> <built page>
-<pdf.min.mjs> <scratch folder>
+<scratch folder>
 
 The sheet is tests/drawings/15-shop-sheet.pdf, drawn by shop.py there, which also says the volume by school arithmetic. The
 built part has to have that volume, the box and each hole at its place. What was assumed stands in the panel before and in
@@ -191,24 +191,24 @@ def strokes(n, grid):
     return shop.draw(Sheet, make.title, (make.O, make.DEG, make.DOWN, make.CBORE)).pdf()
 
 
-def in_strokes(host, page, pdfjs, scratch):
+def in_strokes(host, page, scratch):
     """Nobody marks anything: the page finds the rounds, and the part has the same volume."""
     folder = scratch / "strokes"
     folder.mkdir()
     for n, grid in ((24, 0.12), (24, 0.24), (90, 0.12), (90, 0.24)):
         drawing = folder / f"{n}-{grid}.pdf"
         drawing.write_bytes(strokes(n, grid))
-        subprocess.run(["node", str(HERE / "pagefile.mjs"), page, pdfjs, str(folder), str(drawing)], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["node", str(HERE / "pagefile.mjs"), page, str(folder), str(drawing)], check=True, stdout=subprocess.DEVNULL)
         file = json.loads((folder / f"{n}-{grid}.pdf2sc.json").read_text(encoding="utf-8"))
         r, error = host.run(opened(file), BUILD, MEASURE)
         assert error is None and r[2]["bodies"], (n, grid, error, r[0]["part"])
         is_the_part(the_one(r[2], r[1]["status"]), LISTED)
 
 
-def main(package, page, pdfjs, scratch):
+def main(package, page, scratch):
     scratch = pathlib.Path(scratch).resolve()
     drawing = ROOT / "tests/drawings/15-shop-sheet.pdf"
-    subprocess.run(["node", str(HERE / "pagefile.mjs"), page, pdfjs, str(scratch / "files"), str(drawing)], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["node", str(HERE / "pagefile.mjs"), page, str(scratch / "files"), str(drawing)], check=True, stdout=subprocess.DEVNULL)
     file = json.loads((scratch / "files/15-shop-sheet.pdf2sc.json").read_text(encoding="utf-8"))
     kept = json.loads((ROOT / "format/examples/shop-sheet.pdf2sc.json").read_text(encoding="utf-8"))
     assert file == kept, "format/examples/shop-sheet.pdf2sc.json has not what the page writes for the sheet: take it from pagefile.mjs, with one size in a line"
@@ -219,7 +219,7 @@ def main(package, page, pdfjs, scratch):
     for test in (own_drill, without_a_place, another_hole, shown_through, typed_count, gaps):
         test(host, file)
         print(f"{test.__name__}: ok", flush=True)
-    in_strokes(host, page, pdfjs, scratch)
+    in_strokes(host, page, scratch)
     print("in_strokes: ok", flush=True)
 
 

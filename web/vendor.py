@@ -110,6 +110,14 @@ def rules():
             f"interface to SolidCraft, so not all that follows is in them.\n{line}\n{text}")
 
 
+def reader():
+    """What the reader of PDFs (web/reader.sh) carries inside: the notices of the importer, which has the same parts and more."""
+    line = "=" * 72
+    text = (pathlib.Path(__file__).resolve().parent.parent / "plugin/importer/THIRD-PARTY.txt").read_text(encoding="utf-8")
+    return (f"\n{line}\nThe reader of PDFs as WebAssembly (reader.bin). It is the reader of the pdf2sc importer without what builds\n"
+            f"a part and paints a page, so not all that follows is in it.\n{line}\n{text}")
+
+
 def main():
     cache, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
     with tarfile.open(fetched(cache, URL, f"pdfjs-dist-{VERSION}.tgz", SHA512), "r:gz") as tar:
@@ -130,6 +138,7 @@ def main():
     parts.append(f"\n{'=' * 72}\nArimo, two fonts, unchanged\n{'=' * 72}\n{sums}\n{fonts['OFL.txt'].decode()}")
     parts.append(letters(cache, out))
     parts.append(rules())
+    parts.append(reader())
     (out / "licences.txt").write_text("".join(parts), encoding="utf-8")
 
 

@@ -1,6 +1,6 @@
-// The Rust reader (reader/, #166) finds on the first page of each PDF what the page's own reader (content.js on pdf.js)
+// The Rust reader (reader/, #166) finds on the first page of each PDF what the page's reader before #303 (old-reader/content.js on pdf.js)
 // finds. Then the texts and lines of both go through the page's rules (read.js): the same sizes have to come out. That
-// holds until the rules are in Rust too (#167). Original code, no packages.
+// holds until read.js goes, which scans still need. Original code, no packages.
 // Usage: node web/tests/readers.mjs <built page> <example program "read" of reader/> [-v] <file.pdf or folder>...
 
 import assert from "node:assert/strict";
@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { oldReader } from "./pdf.mjs";
 
 const verbose = process.argv.includes("-v");
 const [dir, program, ...given] = process.argv.slice(2).filter((a) => a !== "-v");
@@ -15,24 +16,9 @@ const inFolder = (g) => readdirSync(g, { recursive: true }).filter((n) => n.ends
 const files = given.flatMap((g) => (statSync(g).isDirectory() ? inFolder(g) : [g]));
 assert.ok(files.length, "no PDF is given");
 
-const load = (name) => import(pathToFileURL(resolve(dir, name)).href);
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await load("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(dir, "pdf.worker.min.mjs")).href;
-const [{ content }, { readPage }] = [await load("content.js"), await load("read.js")];
-
+const { readPage } = await import(pathToFileURL(resolve(dir, "read.js")).href);
+const old = await oldReader(dir);
 const away = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-
-async function byPage(file) {
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(readFileSync(file)), verbosity: 0 }).promise;
-  const page = await doc.getPage(1);
-  const { width, height } = page.getViewport({ scale: 1 });
-  const got = await content(page, pdfjs.OPS, await doc.getOptionalContentConfig());
-  await doc.loadingTask.destroy();
-  return { got, width, height };
-}
 
 // What the Rust reader found, in the form of content.js. What it does not give yet is taken from there.
 function byRust(file, from) {
@@ -79,7 +65,8 @@ const letters = (texts) => [...texts.map((t) => plain(t.text)).join("")].sort().
 const sum = Object.fromEntries(Object.keys(SAME).map((k) => [k, [0, 0, 0, 0]]));
 let failed = 0;
 for (const file of files) {
-  const js = await byPage(file);
+  const { found, width, height } = await old(readFileSync(file));
+  const js = { got: found, width, height };
   const rust = byRust(file, js.got);
   const both = { ...js.got, sizes: sizesOf(js.got, js) };
   const other = { ...rust, sizes: sizesOf(rust, js) };

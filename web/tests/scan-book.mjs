@@ -57,10 +57,10 @@ for (const [name, words] of [["number", [text(60, 420, CAPTION), text(440, 40, "
 // A picture beside a view whose sizes are text: they stay, and the page says that it did not read the picture.
 const kept = await read("own", page(400, ...own, text(440, 40, "17")));
 assert.match(kept.says, /read from the text of this PDF/);
-assert.match(kept.says, /A picture covers \d+ % of this page\. What stands in it is not read\./);
+assert.match(kept.says, /What stands in a picture on the page is not read \(1\)\./);
 assert.ok(kept.rows.some((r) => r.includes("200")), kept.rows.join("; "));
-// So do sizes whose arrows have a form that the page does not know, here ones that open outwards: something is drawn at the ends of their line.
-const open = [own[0], ...[[500, -6], [700, 6]].map(([x, d]) => `${x + d} 202 m ${x} 200 l ${x + d} 198 l S`), text(590, 204, "200")];
+// So do sizes whose arrows have a form that the page does not know, here a small box: something is drawn at the ends of their line.
+const open = [own[0], ...[500, 700].map((x) => `${x - 3} 197 6 6 re S`), text(590, 204, "200")];
 const loose = await read("open", page(400, ...open, text(440, 40, "17")));
 assert.match(loose.says, /read from the text of this PDF/);
 assert.ok(loose.rows.some((r) => /200 mm.*Not joined to a line/.test(r)), loose.rows.join("; "));

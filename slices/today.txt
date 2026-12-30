@@ -17,6 +17,7 @@
 4 reader/tests: asides.rs counts.rs limits.rs no_sizes.rs two_units.rs unit_signs.rs
 
 5 plugin/src/build: axes.rs beside.rs beyond.rs bridges.rs closed.rs cut.rs dashes.rs frame.rs heaps.rs in_line.rs in_pieces.rs letters.rs meets.rs one_width.rs outer.rs ovals.rs page.rs pictures.rs sides.rs strokes.rs twice.rs views.rs
+5 reader/src: on_picture.rs
 5 reader/src/sizes: in_pictures.rs projection.rs symbol.rs symbol_alone.rs
 
 6 reader/src/sizes: angles.rs arrows.rs bare.rs ends.rs half_heads.rs leaders.rs levels.rs none.rs pairs.rs stepped.rs strip.rs

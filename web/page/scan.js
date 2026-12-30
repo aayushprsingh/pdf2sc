@@ -5,7 +5,6 @@
 
 import { apply, distance } from "./geometry.js";
 import { boxOf } from "./read-near.js";
-import { projection } from "./linework.js";
 import { readPage, weigh } from "./read.js";
 import { arrowsOn, arrowsOnArcs, cornersOf, slashed } from "./scan-arrows.js";
 import { bestOf, meet } from "./scan-best.js";
@@ -24,7 +23,7 @@ import { chainsOf, thinned } from "./scan-thin.js";
 import { inTwoUnits, together, twoIn } from "./scan-two.js";
 import { workOf } from "./scan-work.js";
 import { wayUp } from "./scan-way.js";
-import { heightsOf, letterHeight, wordsOf } from "./scan-words.js";
+import { heightsOf, letterHeight, projection, wordsOf } from "./scan-words.js";
 
 export const READER = "pdf2sc scan reader 1";
 const CAP = 24; // pixels: letters are made at least this high

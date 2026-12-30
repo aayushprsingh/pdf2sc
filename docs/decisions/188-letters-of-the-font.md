@@ -1,6 +1,6 @@
 # 188: Letters that the PDF does not name
 
-**Status:** proposed, for [#188](https://github.com/mkinney/pdf2sc/issues/188). It is about the Rust reader, which opens a PDF in SolidCraft. The web page reads these letters as before; it takes the rule over with [#167](https://github.com/mkinney/pdf2sc/issues/167).
+**Status:** proposed, for [#188](https://github.com/mkinney/pdf2sc/issues/188). It is about the Rust reader, which opens a PDF in SolidCraft and, since [#303](https://github.com/mkinney/pdf2sc/issues/303), on the page.
 
 A PDF can write its texts with the numbers of the shapes in a font, and leave out the table that says which letter each shape is. A person sees `Ø12`, and a copy of the text is nonsense. What such a letter is, the reader takes from the first of these that says it:
 

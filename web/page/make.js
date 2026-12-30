@@ -2,6 +2,7 @@
 // ask and what can be built, only the rules of the plugin say (plugin/page/src/make.rs): here the answer of the person goes into
 // the work. The steps by hand are closed below it, for who wants to look at a size or change it. Original code.
 
+import { chosen } from "./assumed.js";
 import { write } from "./check.js";
 import { setUnit } from "./filled-in.js";
 import { agrees, doubt } from "./judge.js";
@@ -146,9 +147,13 @@ async function choose({ say: said, words, projection, unit, plate, take, despite
       const kept = setUnit(work, unit);
       if (kept) say(kept.trim());
       work.drawing.unit_from = "person";
+      chosen(work, "unit");
       remember(unit);
     }
-    if (projection) work.drawing.projection = projection;
+    if (projection) {
+      work.drawing.projection = projection;
+      chosen(work, "projection");
+    }
     if (!words) return;
     for (const d of sizes) {
       if (!mine().before.has(d.id)) mine().before.set(d.id, d.words);

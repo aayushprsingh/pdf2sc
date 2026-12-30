@@ -2,7 +2,7 @@
 // line, circle and filled shape, in points of the page as it is shown, y down. What a page hides (a layer that
 // is off, the invisible text under a scan) is not taken. Path codes and operators: pdf.js, ISO 32000-1. Original code.
 
-import { apply, bestCircle, circle, distance } from "./geometry.js";
+import { apply, bestCircle, circle, distance } from "../../page/geometry.js";
 import { inSight, PEN, penAfter, written } from "./in-sight.js";
 import { addOpaque, picturesAt } from "./opaque.js";
 import { smooth, stairsIn } from "./stairs.js";

@@ -1,12 +1,12 @@
 # 201: A table of holes, and sizes that are measured from the axes of a view
 
-**Status:** proposed in the pull request that adds this file, for [#201](https://github.com/mkinney/pdf2sc/issues/201). It is about the Rust reader and the builder. The page's own reader does not read such a table. The points that its review left open are answered [there](https://github.com/mkinney/pdf2sc/pull/256#issuecomment-8196044489).
+**Status:** proposed in the pull request that adds this file, for [#201](https://github.com/mkinney/pdf2sc/issues/201). It is about the Rust reader and the builder. The page reads such a table with the same library, and what was assumed goes into its file and its design ([303](303-assumed-about-the-sheet.md)). The points that its review left open are answered [there](https://github.com/mkinney/pdf2sc/pull/256#issuecomment-8196044489).
 
 | What | Taken when | Else |
 |---|---|---|
 | **A table of holes** | the sheet has one head with `X`, `Y` and `Ø` (or a word such as `DIA`), at least two rows, and each row has a name of its own and three plain numbers | its numbers are read like all others, as before |
 | **Its origin** | one text of the sheet says `(0,0)`, and one small circle is at it | the table is not taken |
-| **A row** | exactly there, as large as the row says, is a whole circle that no other row has | there is no part, and the report names the row |
+| **A row** | exactly there, as large as the row says, is a whole circle that no other row has | there is no part, and the report names the row. On the page it is a size without a number, which the person can mark or take out |
 | **Any other cell of a row** | it is `THRU` or a dash; another word is asked as "check this" at the diameter of its hole | the table is not taken |
 | **A length to an axis of a view** | two middle lines, one level and one upright, cross the whole view, and no third one does | the length belongs to no view, as before |
 | **The outline around many holes** | the lines that most sizes point at are only whole circles, and exactly one wider kind of line closes a shape around all of them | the circles are taken for views, as before |

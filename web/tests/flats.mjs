@@ -4,26 +4,14 @@
 // Usage: node web/tests/flats.mjs <built page>
 
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { pages } from "./files.mjs";
+import { oldReader, pageReader } from "./pdf.mjs";
 
-const load = (name) => import(pathToFileURL(resolve(process.argv[2], name)).href);
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await load("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(process.argv[2], "pdf.worker.min.mjs")).href;
-const [{ content }, { readPage }] = [await load("content.js"), await load("read.js")];
+const readOld = await oldReader(process.argv[2]);
+const readPdf = await pageReader(process.argv[2]);
 
-const PAGE = { width: 600, height: 400 };
-async function look(body) {
-  const file = pages(1, Buffer.from(`0.5 w\n${body}`, "latin1"), { resources: "/Font << /F1 4 0 R >>", more: ["<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"] });
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(file), verbosity: 0 }).promise;
-  const got = await content(await doc.getPage(1), pdfjs.OPS, await doc.getOptionalContentConfig());
-  await doc.loadingTask.destroy();
-  return got;
-}
+const file = (body) => pages(1, Buffer.from(`0.5 w\n${body}`, "latin1"), { resources: "/Font << /F1 4 0 R >>", more: ["<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"] });
+const look = async (body) => (await readOld(file(body))).found;
 const text = (t, x, y) => `BT /F1 10 Tf 1 0 0 1 ${x} ${y} Tm (${t}) Tj ET\n`;
 const line = (a, b, c, d) => `${a} ${b} m ${c} ${d} l S\n`;
 const HEADS = {
@@ -89,7 +77,7 @@ for (let i = 0; i < 40; i += 1) {
 const FLATTED = CX + 0.875 * R;
 for (const [name, head] of Object.entries(HEADS)) for (const digits of [4, 1]) {
   const size = head(FLATTED, CY, 1) + line(FLATTED - 30, CY, FLATTED, CY) + head(CX + R, CY, -1) + line(CX + R, CY, CX + R + 28, CY) + line(CX + R, CY - 20, CX + R, CY + 20) + text(".125", CX + R + 31, CY - 3.5);
-  const got = readPage(await look(SHEET + round(40, [0], { digits }) + size), PAGE);
+  const got = await readPdf(file(SHEET + round(40, [0], { digits }) + size));
   const s = got.sizes.find((o) => o.value === 0.125);
   assert.deepEqual([s.kind, s.points.length, s.fits], ["length", 2, true], `a length at a flat, ${name} arrows, ${digits} digits`);
 }

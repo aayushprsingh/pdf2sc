@@ -1,6 +1,6 @@
 // What stands on the sheet and is in no size, for beside the button of the part (#189): who gets a part without a word about it
 // thinks that the drawing says no more. Captions, names and zones are left away. The same rule as in asides.rs, idle.rs and speaks.rs of reader/src/sizes,
-// for what the page's own reader finds; it goes when that library reads for the page (#167). Original code.
+// which reads PDFs for the page too (#303); it stays here for scans, and until those rules hand over their list (#167). Original code.
 
 import { WHY } from "./general.js";
 import { isMonth } from "./read-unit.js";

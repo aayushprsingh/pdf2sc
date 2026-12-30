@@ -23,9 +23,9 @@ from tables import tables
 
 HAVE = bool(shutil.which("solidcraft-cli"))
 REPO = pathlib.Path(__file__).resolve().parents[2]
-PDFJS = pathlib.Path(os.environ.get("PDFJS") or REPO / "target/reader/node_modules/pdfjs-dist/legacy/build/pdf.min.mjs")
-if os.environ.get("ROUNDTRIP_ALL") and not (HAVE and PDFJS.is_file()):
-    raise SystemExit("solidcraft-cli or pdf.js is missing")
+PAGE = pathlib.Path(os.environ.get("PAGE") or REPO / "target/web-page")
+if os.environ.get("ROUNDTRIP_ALL") and not (HAVE and (PAGE / "reader.bin").is_file()):
+    raise SystemExit("solidcraft-cli or the built page is missing")
 PLAIN = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
 
 
@@ -119,7 +119,7 @@ class WithSolidCraft(unittest.TestCase):
         self.assertFalse(compare(step, PLAIN, moved, own_parts.NAME)["same"], "a hole 1 mm off")
         self.assertFalse(compare(step, PLAIN, [*good, own_parts.box(0, 0, 0, 2, 2, 12, "cut")], own_parts.NAME)["same"], "a small notch")
 
-    @unittest.skipUnless(PDFJS.is_file(), "needs pdf.js, see README.md")
+    @unittest.skipUnless((PAGE / "reader.bin").is_file(), "needs the built page, see README.md")
     def test_from_the_step_file_to_the_built_part(self):
         """With the lines that read.mjs finds in the PDF. The sizes are given as they were set, so that a fault of the
         page's reader does not fail this test: that is what the round trip measures."""
@@ -128,7 +128,7 @@ class WithSolidCraft(unittest.TestCase):
                 step = self.part(name, own_parts.PARTS[name](0))
                 drawn = draw_one(step, None, self.folder, True)
                 self.assertEqual(drawn["state"], "drawn", drawn.get("why"))
-                got = read(self.folder / f"{drawn['number']}.pdf", {"reader": str(REPO / "web/page"), "pdfjs": str(PDFJS)})
+                got = read(self.folder / f"{drawn['number']}.pdf", PAGE)
                 self.assertGreater(len(got["read"]["sizes"]), 3)
                 got = ideal(got, drawn["sheet"])
                 self.assertEqual(built(got, step, drawn)["state"], "same")

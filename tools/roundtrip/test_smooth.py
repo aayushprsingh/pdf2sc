@@ -12,7 +12,7 @@ import own_parts
 from cad import CadError, run
 from rebuild import Script
 from roundtrip import built, draw_one, ideal, read
-from test_whole import HAVE, PDFJS, REPO
+from test_whole import HAVE, PAGE
 
 
 def touch(c, r, d, s, side):
@@ -58,7 +58,7 @@ def fork(a, b, h, wall, d):
     return [own_parts.box(0, 0, 0, a, b, h), own_parts.box(wall, 0, wall, a - 2 * wall, b, h, "cut"), own_parts.hole(0, b / 2, h - d, d, a, "X")]
 
 
-@unittest.skipUnless(HAVE and PDFJS.is_file(), "needs solidcraft-cli and pdf.js, see README.md")
+@unittest.skipUnless(HAVE and (PAGE / "reader.bin").is_file(), "needs solidcraft-cli and the built page, see README.md")
 class Smooth(unittest.TestCase):
     def way(self, recipe, sizes, whole=True):
         """The texts on the sheet, when the part that is built from them is the same."""
@@ -71,7 +71,7 @@ class Smooth(unittest.TestCase):
             texts = sorted(s["text"] for s in drawn["sheet"]["sizes"])
             self.assertEqual(texts, sorted(sizes))
             if whole:
-                got = ideal(read(folder / f"{drawn['number']}.pdf", {"reader": str(REPO / "web/page"), "pdfjs": str(PDFJS)}), drawn["sheet"])
+                got = ideal(read(folder / f"{drawn['number']}.pdf", PAGE), drawn["sheet"])
                 out = built(got, step, drawn)
                 self.assertEqual(out["state"], "same", out)
 
@@ -103,7 +103,7 @@ class Smooth(unittest.TestCase):
             run([*recipe, ("file.export_step", {"path": str(step)})])
             drawn = draw_one(step, None, folder, True)
             self.assertEqual(drawn["state"], "drawn", drawn.get("why"))
-            return built(ideal(read(folder / f"{drawn['number']}.pdf", {"reader": str(REPO / "web/page"), "pdfjs": str(PDFJS)}), drawn["sheet"]), step, drawn)["state"]
+            return built(ideal(read(folder / f"{drawn['number']}.pdf", PAGE), drawn["sheet"]), step, drawn)["state"]
 
     def test_nothing_stands_off_the_paper(self):
         with tempfile.TemporaryDirectory() as folder:

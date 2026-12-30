@@ -74,8 +74,10 @@ jobs:
           python3 -I ci/release.py unpack target/to-install target/pdf2sc
       - name: The part that Windows and macOS have to get too, from the same SolidCraft
         run: python3 -I ci/systems.py write target/pdf2sc "$RUNNER_TEMP/systems" target/linux
-      - name: The same rules for the web page (#152)
-        run: sh ../web/rules.sh target/rules.bin
+      - name: The same rules for the web page (#152), and its reader of PDFs (#303)
+        run: |
+          sh ../web/rules.sh target/rules.bin
+          sh ../web/reader.sh target/reader.bin
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packed
@@ -83,6 +85,7 @@ jobs:
             plugin/target/to-install/
             plugin/target/linux/
             plugin/target/rules.bin
+            plugin/target/reader.bin
           if-no-files-found: error
           retention-days: 30
   plugin:
@@ -118,45 +121,44 @@ jobs:
         run: python3 -I ci/flat.py target/pdf2sc "$RUNNER_TEMP/flat"
       # The round trip (#8), here because its tests draw and compare with solidcraft-cli.
       - run: python3 ../tools/roundtrip/test_roundtrip.py
-      - name: The whole way of a part, with pdf.js checked by its sum
+      - name: The page, with the reader and the rules that `pack` has built
+        run: PDF2SC_READER="$PWD/target/reader.bin" PDF2SC_RULES="$PWD/target/rules.bin" sh ../web/build.sh "$RUNNER_TEMP/page"
+      - name: The whole way of a part
         run: |
-          mkdir -p "$RUNNER_TEMP/pdfjs"
-          python3 -I ../web/vendor.py "$RUNNER_TEMP/vendor" "$RUNNER_TEMP/pdfjs"
-          PDFJS="$RUNNER_TEMP/pdfjs/pdf.min.mjs" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_whole.py
-          PDFJS="$RUNNER_TEMP/pdfjs/pdf.min.mjs" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_smooth.py
-          PDFJS="$RUNNER_TEMP/pdfjs/pdf.min.mjs" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_same.py
-          PDFJS="$RUNNER_TEMP/pdfjs/pdf.min.mjs" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_evidence.py
-          PDFJS="$RUNNER_TEMP/pdfjs/pdf.min.mjs" python3 ../tools/roundtrip/test_small_views.py
+          PAGE="$RUNNER_TEMP/page" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_whole.py
+          PAGE="$RUNNER_TEMP/page" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_smooth.py
+          PAGE="$RUNNER_TEMP/page" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_same.py
+          PAGE="$RUNNER_TEMP/page" ROUNDTRIP_ALL=1 python3 ../tools/roundtrip/test_evidence.py
+          PAGE="$RUNNER_TEMP/page" python3 ../tools/roundtrip/test_small_views.py
       - run: python3 ../tools/roundtrip/test_another.py
       # STEP file, drawing, the page's own reader and file, the plugin, and the part compared with the STEP file by number.
       # The two plain plates are a question: their two views would also fit a wedge (#78).
       - name: 42 parts through the page and the plugin
         run: |
-          PDF2SC_RULES="$PWD/target/rules.bin" sh ../web/build.sh "$RUNNER_TEMP/page"
           python3 ../tools/roundtrip/own_parts.py "$RUNNER_TEMP/own"
-          python3 ../tools/roundtrip/roundtrip.py "$RUNNER_TEMP/own" --out "$RUNNER_TEMP/run" --reader "$RUNNER_TEMP/page" --pdfjs "$RUNNER_TEMP/pdfjs/pdf.min.mjs" --workers 4
-          node ../tools/roundtrip/pagefile.mjs "$RUNNER_TEMP/page" "$RUNNER_TEMP/pdfjs/pdf.min.mjs" "$RUNNER_TEMP/files" "$RUNNER_TEMP"/run/*.pdf
+          python3 ../tools/roundtrip/roundtrip.py "$RUNNER_TEMP/own" --out "$RUNNER_TEMP/run" --page "$RUNNER_TEMP/page" --workers 4
+          node ../tools/roundtrip/pagefile.mjs "$RUNNER_TEMP/page" "$RUNNER_TEMP/files" "$RUNNER_TEMP"/run/*.pdf
           python3 ../tools/roundtrip/by_plugin.py target/pdf2sc "$RUNNER_TEMP/run" "$RUNNER_TEMP/files" --out "$RUNNER_TEMP/by-plugin.jsonl" --least 40
       - name: Bars with a small end view, from 1 mm, through the page and the plugin
         run: |
           python3 ../tools/roundtrip/small_parts.py "$RUNNER_TEMP/bars"
-          python3 ../tools/roundtrip/roundtrip.py "$RUNNER_TEMP/bars" --out "$RUNNER_TEMP/bars-run" --reader "$RUNNER_TEMP/page" --pdfjs "$RUNNER_TEMP/pdfjs/pdf.min.mjs" --workers 4
-          node ../tools/roundtrip/pagefile.mjs "$RUNNER_TEMP/page" "$RUNNER_TEMP/pdfjs/pdf.min.mjs" "$RUNNER_TEMP/bars-files" "$RUNNER_TEMP"/bars-run/*.pdf
+          python3 ../tools/roundtrip/roundtrip.py "$RUNNER_TEMP/bars" --out "$RUNNER_TEMP/bars-run" --page "$RUNNER_TEMP/page" --workers 4
+          node ../tools/roundtrip/pagefile.mjs "$RUNNER_TEMP/page" "$RUNNER_TEMP/bars-files" "$RUNNER_TEMP"/bars-run/*.pdf
           python3 ../tools/roundtrip/by_plugin.py target/pdf2sc "$RUNNER_TEMP/bars-run" "$RUNNER_TEMP/bars-files" --out "$RUNNER_TEMP/bars.jsonl" --least 40
       - name: Each size as precise as on the drawing, and its tolerance
-        run: python3 ../tools/roundtrip/test_precision.py "$RUNNER_TEMP/page" "$RUNNER_TEMP/pdfjs/pdf.min.mjs" "$RUNNER_TEMP/precision" target/pdf2sc
+        run: python3 ../tools/roundtrip/test_precision.py "$RUNNER_TEMP/page" "$RUNNER_TEMP/precision" target/pdf2sc
       - name: The test drawings through the page and the plugin
         run: |
           mkdir "$RUNNER_TEMP/drawings"
-          python3 ../tools/roundtrip/test_drawings.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/pdfjs/pdf.min.mjs" "$RUNNER_TEMP/drawings"
+          python3 ../tools/roundtrip/test_drawings.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/drawings"
       - name: A shop sheet from the page to the part, with its volume, box and holes
         run: |
           mkdir "$RUNNER_TEMP/sheet"
-          python3 ../tools/roundtrip/test_sheet.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/pdfjs/pdf.min.mjs" "$RUNNER_TEMP/sheet"
+          python3 ../tools/roundtrip/test_sheet.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/sheet"
       - name: Models of other people, from the STEP file to the plugin
         run: |
           mkdir "$RUNNER_TEMP/models"
-          python3 ../tools/roundtrip/test_models.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/pdfjs/pdf.min.mjs" "$RUNNER_TEMP/models"
+          python3 ../tools/roundtrip/test_models.py target/pdf2sc "$RUNNER_TEMP/page" "$RUNNER_TEMP/models"
       - name: What a sheet says without a number of its own
         run: python3 ../tools/roundtrip/test_follows.py target/pdf2sc "$RUNNER_TEMP/follows"
       - name: Made-up shop sheets of the usual kind, from the file of the page to the part, with volume and box
@@ -192,13 +194,15 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - name: Clippy on the part that only the WebAssembly build has
-        run: cargo clippy --locked --package pdf2sc-importer --lib --target wasm32-unknown-unknown -- -D warnings
+        run: |
+          cargo clippy --locked --package pdf2sc-importer --lib --target wasm32-unknown-unknown -- -D warnings
+          cargo clippy --locked --package pdf2sc-reader-page --lib --target wasm32-unknown-unknown -- -D warnings
       - run: cargo test --locked --workspace --all-features
   compare:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
@@ -206,7 +210,7 @@ jobs:
         run: |
           rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
           rustup default 1.99.1
-      - name: The same texts, lines and sizes as the page's own reader
+      - name: The same texts, lines and sizes as the page's reader before #303
         run: |
           sh web/build.sh "$RUNNER_TEMP/page"
           cargo build --locked --release --package pdf2sc-reader --example read --example sizes
@@ -220,6 +224,8 @@ jobs:
           python3 -I tests/doubts/make.py "$RUNNER_TEMP/doubts"
           python3 -I tests/doubts/make.py "$RUNNER_TEMP/doubt-styles" --styles
           node web/tests/sizes.mjs "$RUNNER_TEMP/page" target/release/examples/sizes "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
+      - name: The page gets the sizes that its reader before gave, on each page of all these drawings (#303)
+        run: node web/tests/same.mjs "$RUNNER_TEMP/page" tests "$RUNNER_TEMP/page/example.pdf" "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
   open:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
@@ -234,7 +240,7 @@ jobs:
           rustup default 1.99.1
       - name: Install solidcraft-cli and wasm-tools, checked by their sums
         run: sh plugin/ci/install-tools.sh "$RUNNER_TEMP/tools"
-      - name: Each third party part of the importer has its notice
+      - name: Each third party part of the importer and of the reader for the page has its notice
         run: python3 -I plugin/ci/notices.py plugin/importer pdf2sc-importer
       - run: sh plugin/importer/package.sh target/pdf2sc-open
       - run: solidcraft-cli plugin check target/pdf2sc-open

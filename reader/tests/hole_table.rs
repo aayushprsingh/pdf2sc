@@ -50,7 +50,9 @@ fn a_row_that_fits_no_circle_is_named() {
     ] {
         let mut rows = ROWS;
         rows[n] = wrong;
-        assert_eq!(holes_of(&rows).expect("a table").off, [said]);
+        let off = holes_of(&rows).expect("a table").off;
+        let texts: Vec<&str> = off.iter().map(|o| o.text.as_str()).collect();
+        assert_eq!(texts, [said]);
     }
 }
 

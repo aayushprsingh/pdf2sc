@@ -98,7 +98,7 @@ fn a_circle_keeps_the_size_that_it_has() {
     };
     let all = read(&ROWS, &ten("2X \\33010 THRU"));
     assert_eq!(across(&all), [(8.0, 1), (8.0, 1), (10.0, 2)]);
-    assert_eq!(all.holes.as_ref().unwrap().off, [""; 0]);
+    assert!(all.holes.as_ref().unwrap().off.is_empty());
     // It speaks of one hole only: the table gives the other one.
     let all = read(&ROWS, &ten("\\33010"));
     assert_eq!(across(&all), [(8.0, 1), (8.0, 1), (10.0, 1), (10.0, 1)]);

@@ -7,22 +7,15 @@ import { spawnSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { pageReader } from "./pdf.mjs";
 
 const [dir, out, list] = process.argv.slice(2);
 const load = (name) => import(pathToFileURL(resolve(dir, name)).href);
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await load("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(dir, "pdf.worker.min.mjs")).href;
-const [{ content }, { readPage }, { ofThickness, unused }] = [await load("content.js"), await load("read.js"), await load("unused.js")];
+const { ofThickness, unused } = await load("unused.js");
+const readPdf = await pageReader(dir);
 
 async function said(file) {
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(file)), verbosity: 0 }).promise;
-  const page = await doc.getPage(1);
-  const { width, height } = page.getViewport({ scale: 1 });
-  const result = readPage(await content(page, pdfjs.OPS, await doc.getOptionalContentConfig()), { width, height });
-  await doc.loadingTask.destroy();
+  const result = await readPdf(await readFile(file));
   if (list) console.log(file.split("/").at(-1), JSON.stringify([unused(result), ofThickness(result)]));
   return { all: unused(result), without: unused(result, "2. ALL HOLES THROUGH"), thick: Object.values(ofThickness(result)).flat() };
 }

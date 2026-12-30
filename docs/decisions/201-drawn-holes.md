@@ -22,6 +22,6 @@ Such a hole needs a size like every other one. Without one there is no part, and
 
 **Why one middle line is still a question.** In a view from the side it can be all that is seen of a hole. The axis of a shaft, the middle of a view and the middle of a round are lines with a reason: they do not count, so one more line beside them is still one alone, and three are not two. Two that cross a whole view are what a sheet measures from. If a hole does belong there, the row "where no round is" says that this is not the whole part.
 
-**The ring on the page.** The page has its own reader until [#167](https://github.com/mkinney/pdf2sc/issues/167) ends it. The rule for the ring stands there too (`content.js`), with the same numbers and the same test. The other three are in the builder, which both use.
+**The ring on the page.** The page reads a PDF with the same library since [#303](https://github.com/mkinney/pdf2sc/issues/303), so the rule is the same there. The other three are in the builder, which both use.
 
 **What can go wrong.** A circle that is only a mark, in a line almost as wide as the outline and without a leader, stops the part until somebody looks. No hole is made from it without a size. A size that has no place on the drawing goes to the only round that it fits, as before; that can be such a mark, and the report says so under "Assumed".

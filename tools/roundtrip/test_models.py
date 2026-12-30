@@ -1,5 +1,5 @@
 """The models of other people in tests/models (#8) on the whole way, from the STEP file to the plugin:
-python3 test_models.py <package folder> <built page> <pdf.min.mjs> <scratch folder>
+python3 test_models.py <package folder> <built page> <scratch folder>
 
 Each model stands in SAID with what becomes of it today and the issue that would change it. A model without an entry, an entry
 without a model, another checksum or another outcome makes the test fail, so nothing is left out in silence and nothing gets
@@ -37,14 +37,14 @@ def sums():
     assert there == set(listed) == set(SAID), (there, set(listed), set(SAID))
 
 
-def with_gaps(step, words, package, page, pdfjs, out):
+def with_gaps(step, words, package, page, out):
     """The sheet with gaps through the reader and the builder, and through the page file and the plugin."""
     drawn = draw_one(step, None, out, False)
     assert drawn["state"] == "drawn" and drawn["gaps"], (step.stem, drawn["state"], drawn.get("why"))
     pdf = out / f"{drawn['number']}.pdf"
-    state = built(read(pdf, {"reader": page, "pdfjs": pdfjs}), str(step), drawn)
+    state = built(read(pdf, page), str(step), drawn)
     assert state["state"] == "not built" and words in state["why"], (step.stem, state)
-    subprocess.run(["node", str(HERE / "pagefile.mjs"), page, pdfjs, str(out / "files"), str(pdf)], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["node", str(HERE / "pagefile.mjs"), page, str(out / "files"), str(pdf)], check=True, stdout=subprocess.DEVNULL)
     text = (out / f"files/{drawn['number']}.pdf2sc.json").read_text(encoding="utf-8")
     assert json.loads(text)["dimensions"], (step.stem, "no size was read")
     (out / "host").mkdir()
@@ -54,7 +54,7 @@ def with_gaps(step, words, package, page, pdfjs, out):
     assert not r[2]["bodies"] and words in r[1]["status"], (step.stem, r[1]["status"], r[2]["bodies"])
 
 
-def main(package, page, pdfjs, scratch):
+def main(package, page, scratch):
     sums()
     for name, (why, issue, words) in SAID.items():
         out = pathlib.Path(scratch).resolve() / name
@@ -65,7 +65,7 @@ def main(package, page, pdfjs, scratch):
             f"{name}: {drawn['state']}, {drawn.get('why')}. If #{issue} is done, this test has to follow the model on to the built part")
         print(f"{name}: no full drawing, {why} (#{issue})")
         if words:
-            with_gaps(step, words, package, page, pdfjs, out)
+            with_gaps(step, words, package, page, out)
             print(f"{name}: on a sheet with gaps the builder and the plugin refuse too, {words}")
 
 

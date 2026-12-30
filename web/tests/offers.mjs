@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { pageReader } from "./pdf.mjs";
 
 const from = (name) => import(pathToFileURL(resolve(process.argv[2], name)).href);
 const { offerFor, offerWords } = await from("offer.js");
@@ -100,20 +101,12 @@ assert.equal(text(slope(45), far), "45");
 assert.equal(text(slope(30, 5), reading(read("angle", "30°", 30, slope(30, 60).points))), "30°", "its own number is offered with short sides, too");
 
 // Each size of the drawings, marked at its own place by a hand that is not exact: its own number, with all beside it.
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await from("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(process.argv[2], "pdf.worker.min.mjs")).href;
-const [{ content }, { readPage }] = [await from("content.js"), await from("read.js")];
+const readPdf = await pageReader(process.argv[2]);
 const folder = new URL("../../tests/drawings/", import.meta.url);
 let [n, offers, beside, crowded] = [0, 0, 0, false];
 for (const name of (await readdir(folder)).filter((f) => f.endsWith(".pdf"))) {
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(new URL(name, folder))), verbosity: 0 }).promise;
-  const page = await doc.getPage(1);
-  const { width, height } = page.getViewport({ scale: 1 });
-  const result = readPage(await content(page, pdfjs.OPS, await doc.getOptionalContentConfig()), { width, height });
-  await doc.loadingTask.destroy();
+  const result = await readPdf(await readFile(new URL(name, folder)));
+  const { width, height } = result;
   const perPoint = result.scale.perPoint ?? result.scale.perWords;
   if (!perPoint) continue;
   const drawing = { unit: result.unit ?? result.scale.unit ?? "mm", page: { width, height }, scale: { from: [0, 0], to: [500, 0], distance: 500 * perPoint } };

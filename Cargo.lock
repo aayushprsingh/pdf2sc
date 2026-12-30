@@ -514,6 +514,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdf2sc-reader-page"
+version = "0.1.0"
+dependencies = [
+ "pdf2sc-reader",
+ "serde_json",
+]
+
+[[package]]
 name = "peniko"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -60,7 +60,7 @@ await test("read, looked at and confirmed", {}, async (h) => {
   assert.equal(await hidden(h, "confirm-all"), true);
 
   // One by one: the form says how sure the reader was and why it doubts; the first one and each next one open by themselves.
-  assert.match(await h.text("doubt-text"), /The page read (8|14) here, and is not sure \(39 %\)\. It fits the scale 2:1/);
+  assert.match(await h.text("doubt-text"), /The page read (8|14) here, and is not sure \(39 %\)\. The number does not fit the length of its line\. It fits the scale 2:1/);
   assert.equal(await h.text("add"), "Yes, this is right");
   await h.picture("3-doubt");
   await add(h);

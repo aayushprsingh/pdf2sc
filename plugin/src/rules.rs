@@ -2,6 +2,7 @@
 //! Provenance: original code after docs/format.md and the schemas in format/ of this repository.
 
 use crate::file::{About, Dimension, Drawing, File, Kind, LineKind, Unit, Who};
+use crate::whole_sheet::{LONG, MOST};
 use std::collections::HashSet;
 
 type Checked = Result<(), String>;
@@ -164,6 +165,12 @@ fn drawing(d: &Drawing) -> Result<HashSet<&str>, String> {
         .and_then(|g| g.problem(d.unit.is_some()))
     {
         return Err(format!("drawing.general_tolerance: {why}"));
+    }
+    let at = "drawing.assumed";
+    ensure(d.assumed.len() <= MOST, at, "there are too many")?;
+    for a in &d.assumed {
+        ensure(!a.text.is_empty(), at, "the text is empty")?;
+        length(Some(&a.text), LONG, at)?;
     }
     let t = &d.title_block;
     for text in [

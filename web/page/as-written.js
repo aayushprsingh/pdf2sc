@@ -4,7 +4,7 @@
 import { generalAt, toleranceOf } from "./general.js";
 import { plain, unitSign } from "./values.js";
 
-const SAID = /The part is built with/; // the reader's own words at two limits
+const SAID = /The part is built with|^Two limits stand here/; // the readers' own words at two limits
 
 // The line below a size in the list; "" when the number is in the middle, or when it has no tolerance. `hints`: what the
 // reader says there already.

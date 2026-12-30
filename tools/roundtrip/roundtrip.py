@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The round trip of #8: STEP file -> drawing (PDF) -> reader -> part -> compared with the STEP file. The reader and the
 builder see only the PDF. Original code; what each step does and from what stands in its own module.
-Usage: python3 tools/roundtrip/roundtrip.py <STEP files or folders>... --out DIR --reader <web/page> --pdfjs <pdf.min.mjs>
+Usage: python3 tools/roundtrip/roundtrip.py <STEP files or folders>... --out DIR --page <built page>
        python3 tools/roundtrip/roundtrip.py --sorted DIR --root <folder> --part work|aside ... (DIR: what sort.py wrote)
 Drawings and readings stand in journals below --out: a run that was stopped goes on, and a new reader (--as NAME) does not
 draw again. Prints the tables."""
@@ -33,9 +33,9 @@ from tables import tables
 LATE = "not finished within a minute"
 
 
-def read(pdf, tools):
+def read(pdf, page):
     try:
-        done = subprocess.run(["nice", "node", str(pathlib.Path(__file__).with_name("read.mjs")), tools["reader"], tools["pdfjs"], str(pdf)], capture_output=True, text=True, timeout=left())
+        done = subprocess.run(["nice", "node", str(pathlib.Path(__file__).with_name("read.mjs")), str(page), str(pdf)], capture_output=True, text=True, timeout=left())
     except subprocess.TimeoutExpired as late:
         raise Late(LATE) from late
     if done.returncode:
@@ -124,11 +124,11 @@ def draw_one(step, body, out, strict):
     return {**record, "state": "drawn", "step": str(step), "sheet": sheet, "frame": shape.frame, "hidden": sum(s["hidden"] for s in sheet["sizes"]), "gaps": gaps}
 
 
-def read_one(drawn, out, tools):
+def read_one(drawn, out, page):
     """What the reader makes of a sheet, and what is built from that."""
     try:
         with limit():
-            got = read(out / f"{drawn['number']}.pdf", tools)
+            got = read(out / f"{drawn['number']}.pdf", page)
     except Late:
         return {"read": None, "why": LATE}
     if got.get("error"):
@@ -142,17 +142,16 @@ def read_one(drawn, out, tools):
     return record
 
 
-def round_trip(jobs, out, tools, strict=True, label="read", workers=WORKERS):
+def round_trip(jobs, out, page, strict=True, label="read", workers=WORKERS):
     """jobs: {key: (file, body or None)}. Returns the records of all parts, drawn and read."""
     out.mkdir(parents=True, exist_ok=True)
     # What draws has a sum of its own, so that a new builder or reader can take the same sheets.
     drew = checksum([*programs("sheet", "needs"), __file__], found(), str(strict))
-    page = [f for f in sorted(pathlib.Path(tools["reader"]).rglob("*")) if f.suffix in (".js", ".mjs")]
-    engine = [f for f in sorted(pathlib.Path(tools["pdfjs"]).parent.glob("*.mjs"))]
-    seen_by = checksum([*programs("roundtrip"), pathlib.Path(__file__).with_name("read.mjs"), *page, *engine], drew)
+    reader = [pathlib.Path(page) / name for name in ("read-pdf.js", "reader.bin")]
+    seen_by = checksum([*programs("roundtrip"), pathlib.Path(__file__).with_name("read.mjs"), *reader], drew)
     drawn = work({k: (step, body, out, strict) for k, (step, body) in jobs.items()}, draw_one, out / "drawn.jsonl", workers, drew)
     ready = {k: r for k, r in drawn.items() if r["state"] == "drawn"}
-    seen = work({k: (r, out, tools) for k, r in ready.items()}, read_one, out / f"{label}.jsonl", workers, seen_by)
+    seen = work({k: (r, out, page) for k, r in ready.items()}, read_one, out / f"{label}.jsonl", workers, seen_by)
     return {k: {**r, **seen.get(k, {})} for k, r in drawn.items()}
 
 
@@ -163,17 +162,15 @@ def main():
     ask.add_argument("--root", type=pathlib.Path)
     ask.add_argument("--part", choices=("work", "aside"), default="work")
     ask.add_argument("--out", type=pathlib.Path, required=True)
-    ask.add_argument("--reader", required=True)
-    ask.add_argument("--pdfjs", required=True)
+    ask.add_argument("--page", type=pathlib.Path, required=True, help="the built page (web/build.sh)")
     ask.add_argument("--as", dest="label", default="read", help="a name for this reader: its readings get a journal of their own")
     ask.add_argument("--workers", type=int, default=WORKERS)
     args = ask.parse_args()
     out = refuse_repo(args.out)
     # A missing program would leave out every part and still look like a result.
     print(found())
-    for needed in (pathlib.Path(args.pdfjs), pathlib.Path(args.reader) / "read.js"):
-        if not needed.is_file():
-            sys.exit(f"not there: {needed}")
+    if not (args.page / "reader.bin").is_file():
+        sys.exit(f"no built page: {args.page}")
     jobs, families = {}, None
     if args.sorted:
         root = args.root.resolve()
@@ -185,7 +182,7 @@ def main():
     for p in args.parts:
         files = [p.resolve()] if p.is_file() else sorted(f.resolve() for f in p.iterdir() if f.suffix.lower() in (".step", ".stp"))
         jobs.update({str(f): (str(f), None) for f in files})
-    done = round_trip(jobs, out, {"reader": args.reader, "pdfjs": args.pdfjs}, label=args.label, workers=args.workers)
+    done = round_trip(jobs, out, args.page, label=args.label, workers=args.workers)
     print(tables(done, families, causes_too=args.part != "aside"))
     return 0
 

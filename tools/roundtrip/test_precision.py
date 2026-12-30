@@ -1,5 +1,5 @@
 """A size stays as precise as on the drawing, and its tolerance becomes a real one (#57):
-python3 test_precision.py <built page> <pdf.min.mjs> <scratch folder> [<package folder>]
+python3 test_precision.py <built page> <scratch folder> [<package folder>]
 
 Four made-up sheets are drawn here: decimals and fractions of an inch, millimeters, a general tolerance in the title block with
 a basic size and one for reference, and an angle. The page's own reader reads
@@ -119,13 +119,13 @@ def bare(d):
     return d["text"].lstrip(O).strip()
 
 
-def read(page, pdfjs, scratch):
+def read(page, scratch):
     """The files of the page: the number is that of the text, to the last digit, and so is the tolerance."""
     drawings = []
     for name, (make, _) in SHEETS.items():
         drawings.append(scratch / f"{name}.pdf")
         drawings[-1].write_bytes(make().pdf())
-    subprocess.run(["node", str(HERE / "pagefile.mjs"), page, pdfjs, str(scratch / "files"), *map(str, drawings)], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["node", str(HERE / "pagefile.mjs"), page, str(scratch / "files"), *map(str, drawings)], check=True, stdout=subprocess.DEVNULL)
     files = {}
     for name, (_, sizes) in SHEETS.items():
         file = files[name] = json.loads((scratch / f"files/{name}.pdf2sc.json").read_text(encoding="utf-8"))
@@ -248,10 +248,10 @@ def built(host, name, file, before=(), sizes=None):
     print(f"{name}{' in another design unit' if before else ''}: built within {NEAR} mm, {len(got)} tolerances asked back and right", flush=True)
 
 
-def main(page, pdfjs, scratch, package=None):
+def main(page, scratch, package=None):
     scratch = pathlib.Path(scratch).resolve()
     scratch.mkdir(parents=True, exist_ok=True)
-    files = read(page, pdfjs, scratch)
+    files = read(page, scratch)
     if not package:
         return
     from clicks import LIST, MAKE, Host

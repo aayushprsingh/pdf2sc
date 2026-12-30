@@ -1,6 +1,7 @@
 // The unit and the scale that the page fills in by itself (#30), for a new work and for one that goes over to another
 // drawing (#7), and the largest size with them. Original code.
 
+import { fillAssumed } from "./assumed.js";
 import { isThickness } from "./thickness.js";
 import { unitChanged } from "./general.js";
 import { distance } from "./geometry.js";
@@ -50,6 +51,7 @@ export function giveUnit(work, result, other) {
   const kept = setUnit(work, unit);
   if (unit_from) work.drawing.unit_from = unit_from;
   else delete work.drawing.unit_from; // from an older file: nobody knows
+  fillAssumed(work, result);
   return kept;
 }
 

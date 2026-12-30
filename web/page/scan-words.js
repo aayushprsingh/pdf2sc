@@ -157,3 +157,9 @@ export function wordsOf(list, cap) {
   }
   return { words, bars, taken: gone };
 }
+
+// Which projection the texts of the page name: "third", "first", or null when none or both are named.
+export function projection(texts) {
+  const named = ["third", "first"].filter((which) => texts.some(({ text }) => new RegExp(`\\b${which}[ -]?angle\\b`, "i").test(text)));
+  return named.length === 1 ? named[0] : null;
+}

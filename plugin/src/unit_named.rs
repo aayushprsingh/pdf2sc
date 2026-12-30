@@ -5,6 +5,7 @@
 
 use crate::file::{File, Unit, UnitFrom};
 use crate::names::free;
+use crate::whole_sheet::Topic;
 use crate::{CHECK, short};
 use serde_json::{Value, json};
 use std::collections::HashSet;
@@ -19,6 +20,8 @@ const LONG: usize = 300;
 pub struct Named {
     word: &'static str,
     note: String,
+    /// What else was assumed about the whole sheet: the name of its parameter, its text and its note.
+    more: Vec<([&'static str; 2], String)>,
 }
 
 /// A sheet on which no unit was read, and no size: its lines are as large as on paper.
@@ -27,6 +30,7 @@ impl Default for Named {
         Named {
             word: "mm",
             note: format!("{CHECK}no unit was read on the drawing."),
+            more: Vec::new(),
         }
     }
 }
@@ -51,18 +55,28 @@ impl Named {
             Some(UnitFrom::Default) => Err("nobody has said the unit. It was filled in."),
             None => Err("the file does not say who chose the unit."),
         };
+        let assumed = &file.drawing.assumed;
+        // Who chose the unit has seen it.
+        let by_drawing = file.drawing.unit_from == Some(UnitFrom::Drawing);
+        let its = assumed.iter().find(|a| a.about == Topic::Unit);
+        let doubt = doubt.or(its.filter(|_| by_drawing).map(|a| a.text.as_str()));
+        let more = assumed.iter().filter_map(|a| {
+            let note = format!("{CHECK}{}", short(&a.text, LONG));
+            Some((a.about.named()?, note))
+        });
+        let more = more.collect();
         let note = match (doubt, from) {
             (Some(why), _) => format!("{CHECK}{}", short(why, LONG)),
             (None, Err(why)) => format!("{CHECK}{why}"),
             (None, Ok(said)) => said.into(),
         };
-        Named { word, note }
+        Named { word, note, more }
     }
 
     /// Puts it into a design, before all other parameters.
     pub fn put(&self, design: &mut Value) {
         let all = design["params"].as_array().into_iter().flatten();
-        let used: HashSet<String> = all
+        let mut used: HashSet<String> = all
             .filter_map(|p| p["name"].as_str().map(String::from))
             .collect();
         let name = free(NAME.into(), &used);
@@ -70,8 +84,16 @@ impl Named {
             "{} It only names the unit: another word here changes no size.",
             self.note
         );
-        design["text_params"] = json!([{"name": name, "text": self.word, "comment": note}]);
-        design["favorites"] = json!([name]);
+        let mut texts = vec![json!({"name": name, "text": self.word, "comment": note})];
+        let mut stars = vec![name];
+        for ([name, text], note) in &self.more {
+            used.extend(stars.iter().cloned());
+            let name = free((*name).into(), &used);
+            texts.push(json!({"name": name, "text": text, "comment": note}));
+            stars.push(name);
+        }
+        design["text_params"] = json!(texts);
+        design["favorites"] = json!(stars);
     }
 }
 

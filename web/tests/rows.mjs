@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { oldReader } from "./pdf.mjs";
 
 const dir = process.argv[2];
 const load = (name) => import(pathToFileURL(resolve(dir, name)).href);
@@ -329,12 +330,7 @@ check("R0.4 over [R.02] is one radius", () => {
 });
 
 // The same page in another order, and with its lines drawn from the other end, is read in the same way.
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await load("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(dir, "pdf.worker.min.mjs")).href;
-const { content } = await load("content.js");
+const readOld = await oldReader(dir);
 let seed = 8;
 const chance = () => (seed = (seed * 48_271) % 2_147_483_647) / 2_147_483_647;
 function mixed(list) {
@@ -347,10 +343,7 @@ function mixed(list) {
 }
 const folder = fileURLToPath(new URL("../../tests/drawings/", import.meta.url));
 for (const name of (await readdir(folder)).filter((n) => n.endsWith(".pdf"))) {
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(join(folder, name))), verbosity: 0 }).promise;
-  const sheet = await doc.getPage(1);
-  const { width, height } = sheet.getViewport({ scale: 1 });
-  const found = await content(sheet, pdfjs.OPS, await doc.getOptionalContentConfig());
+  const { found, width, height } = await readOld(await readFile(join(folder, name)));
   const first = readPage(found, { width, height });
   check(`${name}, in another order`, () => {
     for (let i = 0; i < 5; i += 1) {
@@ -358,6 +351,5 @@ for (const name of (await readdir(folder)).filter((n) => n.endsWith(".pdf"))) {
       assert.deepEqual(readPage({ ...found, lines, arcs: mixed(found.arcs), fills: mixed(found.fills), texts: mixed(found.texts) }, { width, height }), first);
     }
   });
-  await doc.loadingTask.destroy();
 }
 console.log(`rows, lines over their arrow, sheet numbers and another order: ${count} checks ok`);

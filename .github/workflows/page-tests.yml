@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-      - name: Install Rust, for the rules of the plugin (#152)
+      - name: Install Rust, for the reader of PDFs (#303) and the rules of the plugin (#152)
         run: |
           rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
           rustup default 1.99.1

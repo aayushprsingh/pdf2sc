@@ -6,7 +6,7 @@ use super::Unit;
 use super::areas::Why;
 use super::doubt::{Doubt, Taken};
 use super::further::{Around, Callout, MOST, Spot, apart, extent, space, spot};
-use super::geometry::box_of;
+use super::geometry::{box_of, round};
 use super::ground::Ground;
 use super::join::Item;
 use super::near::Near;
@@ -18,6 +18,7 @@ use super::unsaid::{shown, text_of, unsaid};
 use super::value::{Measure, tolerance};
 use super::words::{Mark, mark_of};
 use crate::Comment;
+use crate::shapes::Point;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 /// Letters that go into the name of a size.
@@ -293,8 +294,8 @@ pub fn beside(items: &mut [Item], stray: &[bool], others: &mut [Option<Why>], te
     }
 }
 
-/// Tolerance frames, comments, and texts that can be hidden ones.
-fn around_file(sizes: &mut Sizes, own: &[Spot], others: &[Option<Why>], texts: &Texts) {
+/// Each tolerance frame once, and not for each of its cells.
+fn frames(runs: &[Run], others: &[Option<Why>]) -> Vec<Run> {
     let framed = |(r, why): (&Run, &Option<Why>)| {
         let f = r.frame.clone().filter(|_| *why == Some(Why::Frame))?;
         Some(Run {
@@ -305,9 +306,8 @@ fn around_file(sizes: &mut Sizes, own: &[Spot], others: &[Option<Why>], texts: &
             ..r.clone()
         })
     };
-    // Each frame once, and not for each of its cells.
     let mut frames: Vec<Run> = Vec::new();
-    for f in texts.runs.iter().zip(others).filter_map(framed) {
+    for f in runs.iter().zip(others).filter_map(framed) {
         let is_same = |o: &Run| {
             let away = [o.x0 - f.x0, o.low - f.low, o.x1 - f.x1];
             o.same_way(&f) && away.iter().all(|d| d.abs() < 1.0)
@@ -316,10 +316,31 @@ fn around_file(sizes: &mut Sizes, own: &[Spot], others: &[Option<Why>], texts: &
             frames.push(f);
         }
     }
+    frames
+}
+
+/// A tolerance frame hangs below its size, or stands behind it, up to as far away as any other text.
+fn is_framed(s: &Spot, f: &Run) -> bool {
+    apart(&spot(f, false, None), s, 1.6) <= 1.0
+}
+
+/// The first corner of each tolerance frame, with the middle of each size that it stands at.
+pub fn at_frames(items: &[Item], runs: &[Run], others: &[Option<Why>]) -> Vec<(Point, Point)> {
+    let frames = frames(runs, others);
+    let mut out = Vec::new();
+    for item in items {
+        let own = spot(&item.run, false, None);
+        let near = frames.iter().filter(|f| is_framed(&own, f));
+        out.extend(near.map(|f| (f.corner(f.x0, f.low), round(item.run.middle()))));
+    }
+    out
+}
+
+/// Tolerance frames, comments, and texts that can be hidden ones.
+fn around_file(sizes: &mut Sizes, own: &[Spot], others: &[Option<Why>], texts: &Texts) {
+    let frames = frames(texts.runs, others);
     for (i, s) in own.iter().enumerate() {
-        // A tolerance frame hangs below its size, or stands behind it, up to as far away as any other text.
-        let is_near = |f: &&Run| apart(&spot(f, false, None), s, 1.6) <= 1.0;
-        for _ in frames.iter().filter(is_near) {
+        for _ in frames.iter().filter(|f| is_framed(s, f)) {
             sizes.named(i, &Doubt::Frame);
         }
         let em = s.r.size;

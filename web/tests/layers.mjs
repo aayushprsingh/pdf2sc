@@ -4,18 +4,12 @@
 // Usage: node web/tests/layers.mjs <built page>. Original code, no packages.
 
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { pages } from "./files.mjs";
 import { K, PAGE, read } from "./sheet.mjs";
+import { inSight } from "./old-reader/in-sight.js";
+import { oldReader } from "./pdf.mjs";
 
-const load = (name) => import(pathToFileURL(resolve(process.argv[2], name)).href);
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await load("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(process.argv[2], "pdf.worker.min.mjs")).href;
-const [{ content }, { inSight }] = [await load("content.js"), await load("in-sight.js")];
+const readOld = await oldReader(process.argv[2]);
 
 const f = (v) => v.toFixed(3);
 const safe = (t) => t.replace(/[\\()]/g, "\\$&");
@@ -51,9 +45,7 @@ async function look(body, form = "") {
       `<< /Type /XObject /Subtype /Form /BBox [0 0 100 100] /Resources << /Font << /F1 4 0 R >> >> /Length ${form.length} >>\nstream\n${form}\nendstream`,
       `<< /Type /Font /Subtype /TrueType /BaseFont /Arial /Encoding /WinAnsiEncoding /FirstChar 48 /LastChar 57 /Widths [${"0 ".repeat(10)}] >>`],
   });
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(file), verbosity: 0 }).promise;
-  const got = await content(await doc.getPage(1), pdfjs.OPS, await doc.getOptionalContentConfig());
-  await doc.loadingTask.destroy();
+  const { found: got } = await readOld(file);
   const { result, work, offered, hints } = read(got);
   return { result, work, offered: offered.map((d) => d.text), hints, texts: got.texts };
 }

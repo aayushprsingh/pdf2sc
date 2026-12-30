@@ -1,0 +1,19 @@
+[package]
+name = "pdf2sc-reader-page"
+description = "The reader for the web page, as WebAssembly: what a page of a PDF says, in the form that the page shows"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+# `cdylib` is the WebAssembly file of the page (web/reader.sh); `rlib` lets the tests use the same code.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# There is no second set of rules here. serde_json (MIT or Apache-2.0) writes the answer; the importer has it too.
+# No wasm-bindgen: the page hands over the file and gets text back, and three plain functions are enough for that.
+[dependencies]
+pdf2sc-reader = { path = ".." }
+serde_json = "1"

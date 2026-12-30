@@ -20,7 +20,7 @@ from places import roles
 from rebuild import build, without_marks
 from roundtrip import built, draw_one, ideal, read
 from test_another import SCALE, sheet
-from test_whole import HAVE, PDFJS, REPO
+from test_whole import HAVE, PAGE
 
 
 def asked(page):
@@ -40,7 +40,7 @@ def lines_of(points):
     return [(a, b, False) for a, b in zip(points, points[1:] + points[:1])]
 
 
-@unittest.skipUnless(HAVE and PDFJS.is_file(), "needs solidcraft-cli and pdf.js, see README.md")
+@unittest.skipUnless(HAVE and (PAGE / "reader.bin").is_file(), "needs solidcraft-cli and the built page, see README.md")
 class Bars(unittest.TestCase):
     def state(self, commands, change=lambda got: None):
         with tempfile.TemporaryDirectory() as folder:
@@ -49,7 +49,7 @@ class Bars(unittest.TestCase):
             run([*commands, ("file.export_step", {"path": str(step)})])
             drawn = draw_one(step, None, folder, True)
             self.assertEqual(drawn["state"], "drawn", drawn.get("why"))
-            got = ideal(read(folder / f"{drawn['number']}.pdf", {"reader": str(REPO / "web/page"), "pdfjs": str(PDFJS)}), drawn["sheet"])
+            got = ideal(read(folder / f"{drawn['number']}.pdf", PAGE), drawn["sheet"])
             change(got)
             out = built(got, step, drawn)
             return out["state"], out.get("why")
@@ -239,7 +239,7 @@ class Sizes(unittest.TestCase):
         size = lambda kind, value, points, words="": {"kind": kind, "about": None, "value": value, "count": 1, "words": words, "points": points, "at": points[0]}
         sizes = [size("length", 60, [(200, 380), (500, 380)]), size("diameter", 20, [(400, 300), (350, 350), (300, 300)]), *(size(*m) for m in more)]
         sizes += [{"kind": "note", "about": "depth", "text": text, "value": None, "points": [(400, 300)], "at": (400, 300)} for text in notes]
-        return {"page": {"width": 1190, "height": 842}, "read": {"state": "read", "sizes": sizes}, "texts": [{"text": "Third-angle projection"}],
+        return {"page": {"width": 1190, "height": 842}, "read": {"state": "read", "sizes": sizes}, "projection": "third",
                 "drawn": [{"width": 1.4, "lines": lines_of(spots), "arcs": []}]}
 
     def test_each_size_of_a_turned_part_is_used_or_a_question(self):

@@ -104,7 +104,7 @@ export function propose(work, result, fresh = true, moved = null, other = undefi
       id: `d${last + 1}`,
       kind: s.kind,
       about: s.about,
-      name: null,
+      name: s.name ?? null,
       text: s.text,
       words: s.kind === "note" ? null : wordsOf(s),
       belongs_to: null,
@@ -163,7 +163,7 @@ function joinDepths(made, stay) {
 
 // What an open proposal of a saved work says and the drawing, read again now, does not; null when both say the same.
 function unlike(d, s) {
-  const now = { ...d, text: s.text, value: s.value, tolerance: s.value === null ? null : s.tolerance, count: s.count, name: null, words: d.kind === "note" ? null : wordsOf(s) };
+  const now = { ...d, text: s.text, value: s.value, tolerance: s.value === null ? null : s.tolerance, count: s.count, name: s.name ?? null, words: d.kind === "note" ? null : wordsOf(s) };
   const [saved, read] = [d, now].map((x) => JSON.stringify([x.text, x.value, x.tolerance && [x.tolerance.upper, x.tolerance.lower], x.count, beside(x)]));
   return saved === read ? null : `Your saved work says ${inFull(d)} here, but the page now reads ${inFull(now)} on the drawing. Which one is right?`;
 }

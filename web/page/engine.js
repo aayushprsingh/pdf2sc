@@ -19,7 +19,7 @@ export const LIMITS = {
 };
 const SECONDS = { init: 60, start: 30, page: 30, detail: 20, read: 20, scan: 120 };
 // The modules that read a page, each after the ones that it imports.
-const READING = ["geometry.js", "values.js", "read-near.js", "symbols.js", "read-box.js", "read-circled.js", "read-arcs.js", "read-brackets.js", "read-level.js", "read-limits.js", "read-slanted.js", "read-one-side.js", "read-twice.js", "read-twin.js", "read-words.js", "read-texts.js", "read-unit.js", "read-callouts.js", "read-count.js", "read-times.js", "read-lines.js", "read-frames.js", "read-signs.js", "read-parts.js", "read-balloons.js", "read-sheet.js", "read-drawn.js", "read-own.js", "read-join.js", "read-depth.js", "read-bare.js", "read-none.js", "read-notes.js", "read-beside.js", "read-limited.js", "read-agree.js", "read-general.js", "read-title.js", "in-sight.js", "stairs.js", "opaque.js", "content.js", "linework.js", "read.js", "scan-picture.js", "scan-shade.js", "scan-cut.js", "scan-words.js", "scan-thin.js", "scan-lines.js", "scan-exact.js", "scan-arrows.js", "scan-digits.js", "scan-letters.js", "scan-frames.js", "scan-two.js", "scan-ocr.js", "scan-beside.js", "scan-crop.js", "scan-fraction.js", "scan-doubt.js", "scan-way.js", "scan-work.js", "scan-best.js", "scan.js", "flat-sum.js", "flat-holes.js", "flat-edges.js", "flat-more.js", "flat-solve.js", "flat.js", "pictures.js"];
+const READING = ["geometry.js", "values.js", "read-near.js", "symbols.js", "read-box.js", "read-circled.js", "read-arcs.js", "read-brackets.js", "read-level.js", "read-limits.js", "read-slanted.js", "read-one-side.js", "read-twice.js", "read-twin.js", "read-words.js", "read-texts.js", "read-unit.js", "read-callouts.js", "read-count.js", "read-times.js", "read-lines.js", "read-frames.js", "read-signs.js", "read-parts.js", "read-balloons.js", "read-sheet.js", "read-drawn.js", "read-own.js", "read-join.js", "read-depth.js", "read-bare.js", "read-none.js", "read-notes.js", "read-beside.js", "read-limited.js", "read-agree.js", "read-general.js", "read-title.js", "read.js", "read-pdf.js", "scan-picture.js", "scan-shade.js", "scan-cut.js", "scan-words.js", "scan-thin.js", "scan-lines.js", "scan-exact.js", "scan-arrows.js", "scan-digits.js", "scan-letters.js", "scan-frames.js", "scan-two.js", "scan-ocr.js", "scan-beside.js", "scan-crop.js", "scan-fraction.js", "scan-doubt.js", "scan-way.js", "scan-work.js", "scan-best.js", "scan.js", "flat-sum.js", "flat-holes.js", "flat-edges.js", "flat-more.js", "flat-solve.js", "flat.js", "pictures.js"];
 
 let assets = null;
 let worker = null;
@@ -35,8 +35,8 @@ export async function load() {
   };
   // Without the rules of the plugin the page works, and says that it cannot know what the plugin builds.
   const rules = Promise.all([get("rules.bin", "arrayBuffer"), get("rules-worker.js", "text")]).catch(() => []);
-  const [own, main, reader, engine, example, core, letters] = await Promise.all([
-    get("drawing-worker.js", "text"), get("pdf.min.mjs", "text"), get("pdf.worker.min.mjs", "text"), get("engine.bin", "arrayBuffer"), get("example.pdf", "blob"),
+  const [own, main, painter, engine, reader, example, core, letters] = await Promise.all([
+    get("drawing-worker.js", "text"), get("pdf.min.mjs", "text"), get("pdf.worker.min.mjs", "text"), get("engine.bin", "arrayBuffer"), get("reader.bin", "arrayBuffer"), get("example.pdf", "blob"),
     get("tesseract-core.mjs", "text"), get("letters.bin", "arrayBuffer"),
   ]);
   const address = (text) => URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
@@ -48,7 +48,8 @@ export async function load() {
   READING.forEach((name, i) => { at[name] = at[plain(name)] = address(texts[i].replace(/(from ")\.\/([^"?]+)[^"]*(?=")/g, (_, from, other) => from + at[other])); });
   const [bytes, asks] = await rules; // before the page gives up its right to make a request
   bring(bytes, asks && address(asks));
-  assets = { own: address(own), scripts: { main: address(main), worker: address(reader), content: at["content.js"], lines: at["linework.js"], read: at["read.js"], pictures: at["pictures.js"] }, engine,
+  assets = { own: address(own), scripts: { main: address(main), worker: address(painter), read: at["read-pdf.js"], pictures: at["pictures.js"] }, engine,
+    reader: await WebAssembly.compile(reader), // once: each worker gets it ready to run
     // The core is a plain script. As a module it has to say what it gives.
     scan: { scripts: { scan: at["scan.js"], flat: at["flat.js"], ocr: at["scan-ocr.js"], picture: at["scan-picture.js"], core: address(`${core}\nexport default TesseractCore;`) }, letters } };
   return example;
@@ -102,7 +103,7 @@ function begin() {
   worker.onerror = () => {
     if (mine === worker) stop("This drawing cannot be opened here. Your browser may be too old: please update it, or try another one.");
   };
-  return call("init", { scripts: assets.scripts, engine: assets.engine, limits: LIMITS });
+  return call("init", { scripts: assets.scripts, engine: assets.engine, reader: assets.reader, limits: LIMITS });
 }
 
 export const running = () => worker !== null;

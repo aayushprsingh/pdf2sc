@@ -68,7 +68,7 @@ Before you save, step 3 says whether the [plugin](plugin.md) can build this part
 
 ## Build and test
 
-Needs Python 3, Node 22, and Rust with the target `wasm32-unknown-unknown` for [the rules of the plugin](#can-it-be-built). Without Rust the page is built too, and says that it does not know what the plugin builds. The browser tests need Chrome and never open a window. The build downloads pdf.js, the text recognition and two font files once and checks each against a checksum.
+Needs Python 3, Node 22, and Rust with the target `wasm32-unknown-unknown` for the reader of PDFs and [the rules of the plugin](#can-it-be-built). Without Rust nothing is built. The browser tests need Chrome and never open a window. The build downloads pdf.js, the text recognition and two font files once and checks each against a checksum.
 
 ```sh
 sh web/build.sh                                       # makes target/web-page
@@ -90,6 +90,8 @@ To see the page, serve it: `python3 -m http.server -d target/web-page`.
 |---|---|
 | `format/` | the format of the saved work: schema, checker, examples |
 | `web/page/` | the page: plain HTML, CSS and JavaScript modules |
+| `reader/page/`, `web/reader.sh`, `web/page/read-pdf.js` | the reader of PDFs for the page: the library in `reader/` as WebAssembly, and how it is built. pdf.js only paints the drawing |
+| `web/tests/old-reader/` | the part of the page's old reader that only PDFs needed. CI compares the new one with it ([same.mjs](../web/tests/same.mjs)) |
 | `plugin/page/`, `web/rules.sh` | the plugin's rules for the page, and how they are built. CI compares what the page says with what the plugin says ([test_said.py](../tools/roundtrip/test_said.py)) |
 | `web/page/make.js`, `web/page/make-ask.js`, `plugin/save/` | "Save for SolidCraft": the questions, and the file. CI opens each saved file in SolidCraft ([test_saved.py](../tools/roundtrip/test_saved.py)) |
 | `web/example.py` | draws the example. CI takes it from the page to the finished part ([test_example.py](../tools/roundtrip/test_example.py)) |

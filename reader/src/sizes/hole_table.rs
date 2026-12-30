@@ -21,8 +21,17 @@ pub struct Holes {
     pub radius: f64,
     /// What stands at it.
     pub said: String,
-    /// The rows that fit no circle, as they stand there.
-    pub off: Vec<String>,
+    /// The rows that fit no circle.
+    pub off: Vec<Off>,
+}
+
+/// A row of the table that fits no circle.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Off {
+    pub name: String,
+    /// All of it, as it stands there.
+    pub text: String,
+    pub corners: [Point; 4],
 }
 
 pub struct Row {

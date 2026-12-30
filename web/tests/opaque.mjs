@@ -3,26 +3,17 @@
 // Usage: node web/tests/opaque.mjs <built page>
 
 import assert from "node:assert/strict";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { pages } from "./files.mjs";
+import { oldReader } from "./pdf.mjs";
 
-const load = (name) => import(pathToFileURL(resolve(process.argv[2], name)).href);
-const warn = console.warn;
-console.warn = () => {};
-const pdfjs = await load("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(process.argv[2], "pdf.worker.min.mjs")).href;
-const { content } = await load("content.js");
+const readOld = await oldReader(process.argv[2]);
 
 const grey = ["/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8", Buffer.from([90])];
 const mask = ["/Type /XObject /Subtype /Image /ImageMask true /Width 2 /Height 2 /BitsPerComponent 1", Buffer.from([64, 128])];
 // The page is 400 x 300 points, y up in the file and down in what the reader gets.
 async function boxes(...drawn) {
   const bytes = pages(1, drawn.join("\n"), { box: "0 0 400 300", resources: "/XObject << /I 4 0 R /M 5 0 R >>", more: [grey, mask] });
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes), verbosity: 0 }).promise;
-  const got = await content(await doc.getPage(1), pdfjs.OPS, await doc.getOptionalContentConfig());
-  await doc.loadingTask.destroy();
+  const { found: got } = await readOld(bytes);
   return (got.opaque ?? []).map((b) => b.map(Math.round));
 }
 const picture = (x, y, w, h, name = "I") => `q ${w} 0 0 ${h} ${x} ${y} cm /${name} Do Q`;

@@ -2,6 +2,7 @@
 // size of the part beside it (#30, unit.js): millimeters read as inches make a wrong part. A scale that is set asks for no
 // hand: its line and its squares are on the drawing only while the person changes it (#139). Original code.
 
+import { chosen } from "./assumed.js";
 import { distance, straighten, tidyTurn } from "./geometry.js";
 import { perPage, scaleProblem } from "./judge.js";
 import { parseValue, plain, showValue, unitSign } from "./values.js";
@@ -169,6 +170,7 @@ function chooseUnit({ value: unit }) {
   const changed = app.work.drawing.unit !== unit;
   const kept = setUnit(app.work, unit);
   app.work.drawing.unit_from = "person";
+  chosen(app.work, "unit");
   remember(unit);
   $("scale-error").textContent = "";
   showScale();
@@ -240,7 +242,10 @@ export function startScale(onTurned) {
     showChange();
     goToView();
   };
-  $("projection").onchange = () => { app.work.drawing.projection = $("projection").value || null; };
+  $("projection").onchange = () => {
+    app.work.drawing.projection = $("projection").value || null;
+    chosen(app.work, "projection");
+  };
   $("scale-form").onsubmit = setScale;
   for (const id of ["stop-straighten", "stop-scale", "scale-cancel"]) $(id).onclick = stopScale;
   for (const radio of units()) {

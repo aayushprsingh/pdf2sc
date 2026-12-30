@@ -17,26 +17,32 @@ pub fn is_off(value: f64, long: f64, per_point: f64) -> bool {
 }
 
 /// The largest group of lengths that say the same scale. `per_point`: the true length of a point.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Lines {
     pub per_point: f64,
     pub fit: usize,
     pub of: usize,
+    /// The texts of those that say another one.
+    pub not: Vec<String>,
 }
 
 pub fn lengths_say(items: &[Item], done: &Done, drawn: &Drawn) -> Option<Lines> {
+    let mut named = Vec::new();
     let all: Vec<(f64, f64)> = done
         .iter()
         .filter(|(i, got)| !items[**i].main.reference && got.place.turn.is_none())
         .filter_map(|(i, got)| {
             let main = &items[*i].main;
             let long = drawn.length_of(main.sort, &got.place);
-            Some((main.value.filter(|v| *v > 0.0)? / long, long))
+            let ratio = main.value.filter(|v| *v > 0.0)? / long;
+            named.push(&main.text);
+            Some((ratio, long))
         })
         .collect();
-    let mut best: Option<(usize, f64, f64)> = None;
+    let is_same = |ratio: f64, x: &(f64, f64)| (x.0 / ratio - 1.0).abs() < 0.01 + SLIP / x.1;
+    let mut best: Option<(usize, f64, f64, f64)> = None;
     for (ratio, _) in &all {
-        let same = |x: &&(f64, f64)| (x.0 / ratio - 1.0).abs() < 0.01 + SLIP / x.1;
+        let same = |x: &&(f64, f64)| is_same(*ratio, x);
         let (mut fit, mut long, mut sum) = (0, 0.0, 0.0);
         for (r, l) in all.iter().filter(same) {
             fit += 1;
@@ -44,12 +50,21 @@ pub fn lengths_say(items: &[Item], done: &Done, drawn: &Drawn) -> Option<Lines> 
             sum += r * l;
         }
         if best.is_none_or(|b| fit > b.0 || (fit == b.0 && long > b.1)) {
-            best = Some((fit, long, sum / long));
+            best = Some((fit, long, sum / long, *ratio));
         }
     }
     let of = all.len();
     best.filter(|b| b.0 >= 2 && 2 * b.0 >= of)
-        .map(|(fit, _, per_point)| Lines { per_point, fit, of })
+        .map(|(fit, _, per_point, ratio)| {
+            let not = named.iter().zip(&all).filter(|(_, x)| !is_same(ratio, x));
+            let not = not.map(|(text, _)| (*text).clone()).collect();
+            Lines {
+                per_point,
+                fit,
+                of,
+                not,
+            }
+        })
 }
 
 /// Do the title block and the lengths say the same?
@@ -76,17 +91,21 @@ pub struct Scale {
     pub per_words: Option<f64>,
     /// How the title block writes it, or scales that do not agree: then none of them is taken.
     pub said: Option<String>,
+    /// The same as numbers: so much on the paper for so much of the part.
+    pub ratio: Option<[f64; 2]>,
     pub unsure: Vec<String>,
     /// How many sizes fit the scale of the lengths, and how many have a line.
     pub fit: usize,
     pub of: usize,
+    /// The texts of those that have a line and do not fit it.
+    pub not: Vec<String>,
 }
 
 pub fn weigh(
     said: Option<&Said>,
     unsure: Vec<String>,
     unit: Option<Unit>,
-    lines: Option<Lines>,
+    lines: Option<&Lines>,
 ) -> Scale {
     let by = |u: Unit| {
         let inch = if u == Unit::Inch { 1.0 } else { 25.4 };
@@ -111,8 +130,10 @@ pub fn weigh(
         per_point: lines.map(|l| l.per_point),
         per_words: said.and(found).map(by),
         said: said.map(|s| s.text.clone()),
+        ratio: said.map(|s| [s.of, s.to]),
         unsure,
         fit: lines.map_or(0, |l| l.fit),
         of: lines.map_or(0, |l| l.of),
+        not: lines.map_or_else(Vec::new, |l| l.not.clone()),
     }
 }

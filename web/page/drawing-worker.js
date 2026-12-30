@@ -1,11 +1,11 @@
 // Opens and paints the drawing, in a worker of its own (#2): a PDF with pdf.js (Mozilla, Apache-2.0,
-// its public API), a picture with the browser. A drawing is hostile input: when it takes too long,
+// its public API), a picture with the browser. What a PDF says is read by the Rust reader (#303). A drawing is hostile input: when it takes too long,
 // the page ends this worker (engine.js) and stays alive. No scripts of a PDF run: the part of pdf.js
 // that could run them is not in the page. Original code.
 
 let limits;
 let pdfjs = null;
-let reader = null; // content.js, linework.js and read.js
+let reader = null; // {readPdf, module}: read-pdf.js and reader.bin, compiled
 let pictures = null; // pictures.js
 let data = null; // of pdf.js: name -> bytes
 let open = null; // {kind, bytes, doc, page, turning, picture, task}; page: the last one that was shown
@@ -65,18 +65,18 @@ function unpack(buffer) {
   return new Map(Object.entries(index).map(([name, [at, length]]) => [name, new Uint8Array(buffer, 4 + n + at, length)]));
 }
 
-async function init({ scripts, engine, limits: l }) {
+async function init({ scripts, engine, reader: module, limits: l }) {
   limits = l;
   data = unpack(engine);
   await import(scripts.worker); // pdf.js then does its reading in this same worker
   pdfjs = await import(scripts.main);
-  reader = { ...(await import(scripts.content)), ...(await import(scripts.lines)), ...(await import(scripts.read)) };
+  reader = { ...(await import(scripts.read)), module };
   pictures = await import(scripts.pictures);
 }
 
 async function openPdf() {
   open.doc = await pdfjs.getDocument({
-    data: open.bytes,
+    data: open.bytes.slice(), // pdf.js keeps what it gets; the reader needs the file too
     maxImageSize: limits.pixels,
     disableFontFace: true, // letters are drawn as shapes; no font of a file reaches the browser
     useSystemFonts: false,
@@ -192,16 +192,10 @@ async function detail({ matrix, width, height }) {
   }
 }
 
-// What the open page says by itself (#5, #6): the texts and lines of a PDF, put together by read.js.
+// What the open page says by itself (#5, #6), with the lines for the plugin (#7).
 async function read() {
   if (!open.page) return { state: "picture", sizes: [], others: [], scale: { state: "none" }, unit: null, turn: 0, tell: [] };
-  const { width, height } = open.page.getViewport({ scale: 1 });
-  const layers = await open.doc.getOptionalContentConfig();
-  const found = await reader.content(open.page, pdfjs.OPS, layers);
-  const result = reader.readPage(found, { width, height });
-  // For the plugin (#7). Without them the page still does all of its own work.
-  const lines = result.state === "read" ? await reader.linework(open.page, pdfjs.OPS, layers).catch(() => null) : null;
-  return { ...result, lines, projection: reader.projection(found.texts) };
+  return reader.readPdf(reader.module, open.bytes, open.page.pageNumber, open.page.getViewport({ scale: 1 }));
 }
 
 let recognize = null;

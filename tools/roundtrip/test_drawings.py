@@ -1,5 +1,5 @@
 """The made-up test drawings (#4) through the page and the plugin (#7): python3 test_drawings.py <package folder> <built page>
-<pdf.min.mjs> <scratch folder>
+<scratch folder>
 
 The first 14 are no full drawings: they were made to test reading, and each lacks a size, a view or an answer. So the plugin has to
 refuse each one, and name what is missing. One is finished here as a person would do it on the page, with the size that the
@@ -54,11 +54,11 @@ def shaft(file):
     return math.pi / 4 * (1 * 2.5 + 1.75**2 * 1.75 + 0.75**2 * 1.75)
 
 
-def main(package, page, pdfjs, scratch):
+def main(package, page, scratch):
     scratch = pathlib.Path(scratch).resolve()
     drawings = sorted((HERE.parents[1] / "tests/drawings").glob("*.pdf"))
     assert [d.stem for d in drawings] == sorted([*SAID, "15-shop-sheet"])
-    subprocess.run(["node", str(HERE / "pagefile.mjs"), page, pdfjs, str(scratch / "files"), *map(str, drawings)], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["node", str(HERE / "pagefile.mjs"), page, str(scratch / "files"), *map(str, drawings)], check=True, stdout=subprocess.DEVNULL)
     (scratch / "host").mkdir()
     host = Host("solidcraft-cli", pathlib.Path(package).resolve(), scratch / "host")
     for name, words in SAID.items():

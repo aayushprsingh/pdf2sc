@@ -13,7 +13,7 @@
 | **A diameter beside its circle** belongs to it | two extension lines lead to the sides of the circle, or it stands at two walls that are in line with the circle and as wide | a circle without a size, as before |
 | **The hole in a counterbore** goes through without a word | the section shows its walls from the one face to the floor of the counterbore, and that floor, and the walls of the counterbore from there to the other face | a question, as before |
 
-**Only in the importer:** all that is read from the sheet here: the turned sheet, because the web page has its own step to straighten a drawing, the letters without a table, the symbol, `TYP` below a chamfer note, and two drawn Ø on one line. The page's own reader does not change. What is built from the sizes is one code for both. The picture in the work is turned with the lines, so a person sees both in one place.
+**Only in the importer:** the turned sheet, because the web page has its own step to straighten a drawing. The rest the web page has for PDFs too, since it reads them with the same library ([#303](https://github.com/mkinney/pdf2sc/issues/303)); a projection from the symbol is named as assumed there, in its file and in its design ([303](303-assumed-about-the-sheet.md)). Its reader for scans does not change. What is built from the sizes is one code for both. The picture in the work is turned with the lines, so a person sees both in one place.
 
 **Why the symbol says what it says.** Both circles are drawn as seen. The small one is seen only from the narrow end of the cone, so the eye stands there. When the circles stand beside the narrow end, a view stands on the side that it is seen from: third angle. Beside the wide end: first angle.
 

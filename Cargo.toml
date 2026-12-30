@@ -1,7 +1,8 @@
-# The reader and the importer (#166). `plugin/` is a package of its own, with its own lock file and its own release.
+# The reader, the reader for the web page (#303) and the importer (#166). `plugin/` is a package of its own, with its own lock file
+# and its own release.
 [workspace]
 resolver = "3"
-members = ["reader", "plugin/importer"]
+members = ["reader", "reader/page", "plugin/importer"]
 exclude = ["plugin"]
 
 [workspace.package]

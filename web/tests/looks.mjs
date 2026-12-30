@@ -128,7 +128,7 @@ const FONT = {
 await test("what is not read is told", {}, async (h) => {
   await open(h, await h.file("commented.pdf", pages(2, COMMENTED, FONT)));
   const more = await h.text("reading-more");
-  for (const words of [/1 line with two arrows has no number/, /comments, stamps or form fields \(1\)/, /2 pages\. Only page 1 was read/]) assert.match(more, words);
+  for (const words of [/1 dimension line has no number/, /Comments, stamps and form fields are not read as sizes \(1\)/, /2 pages\. Only page 1 was read/]) assert.match(more, words);
   await step(h, 2);
   assert.equal(await h.run(`${h.id("others")}.open`), true, "the list is not closed");
   assert.equal(await h.text("others-title"), "Not taken as sizes: 2 texts, and 1 other place to look at");

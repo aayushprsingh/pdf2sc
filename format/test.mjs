@@ -138,6 +138,16 @@ assert.deepEqual(broken(plate, (f, d) => { for (const x of d) delete x.key; }), 
 for (const file of [plate, lined]) assert.deepEqual(broken(file, (f, d, w) => { delete w.unit_from; }), []);
 assert.deepEqual([plate, pin].map((file) => newest(file).drawing.unit_from), ["person", undefined], "version 2 says what version 1 said");
 
+// So is what was assumed about the whole sheet (#303).
+for (const file of [plate, lined]) {
+  const assumed = (list) => broken(file, (f, d, w) => { w.assumed = list; });
+  const one = { about: "projection", text: "From the symbol." };
+  assert.deepEqual([assumed([]), assumed([one])], [[], []]);
+  assert.match(assumed([{ ...one, about: "name" }])[0], /^drawing\.assumed\[0\]\.about: must be one of/);
+  assert.match(assumed([{ ...one, text: "" }])[0], /^drawing\.assumed\[0\]\.text: must not be empty/);
+  assert.match(assumed(Array(11).fill(one))[0], /^drawing\.assumed: has too many entries/);
+}
+
 // The general tolerance and the role are optional in both versions (#56), and version 2 says what version 1 said.
 for (const file of [plate, lined]) {
   assert.deepEqual(broken(file, general({})), []);

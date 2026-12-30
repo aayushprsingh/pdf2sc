@@ -13,8 +13,9 @@ pub fn about(sizes: &Sizes) -> Result<Vec<[String; 2]>, Why> {
         return Ok(Vec::new());
     };
     if !holes.off.is_empty() {
+        let rows: Vec<&str> = holes.off.iter().map(|o| o.text.as_str()).collect();
         return Err(Why {
-            about: format!("{}.", holes.off.join(". ")),
+            about: format!("{}.", rows.join(". ")),
             more: "The place or the size in the table is another one than that of the circle."
                 .into(),
             ..Why::new(OFF)

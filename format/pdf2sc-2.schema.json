@@ -70,6 +70,20 @@
             "additionalProperties": false
           }
         },
+        "assumed": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "optional (added for #303): what a reader assumed about the whole sheet, because no word on it says it. A program that builds says each. Missing: nothing",
+          "items": {
+            "type": "object",
+            "properties": {
+              "about": {"enum": ["projection", "unit", "origin", "holes"], "description": "projection: it is from a drawn symbol. unit: the sheet gives its sizes in both. origin: a small circle marks the origin of a table and is no hole. holes: rows of a table of holes that fit no circle"},
+              "text": {"type": "string", "minLength": 1, "maxLength": 500, "description": "one or more sentences for the person"}
+            },
+            "required": ["about", "text"],
+            "additionalProperties": false
+          }
+        },
         "title_block": {
           "type": "object",
           "description": "as it stands on the drawing; null for what is not there or was not read",

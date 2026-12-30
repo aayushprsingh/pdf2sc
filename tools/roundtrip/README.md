@@ -2,14 +2,14 @@
 
 STEP file → drawing (PDF) → reader → part → compared with the STEP file (#8). What came out: [docs/results.md](../../docs/results.md), the earlier rounds in [docs/results-details.md](../../docs/results-details.md), and the first trial with 100 parts in [docs/round-trip.md](../../docs/round-trip.md).
 
-It needs Python 3 (no packages), Node, solidcraft-cli, git, and pdf.js as an ordinary npm package outside of the repository, in the release that [web/vendor.py](../../web/vendor.py) names. SolidCraft itself is never started.
+It needs Python 3 (no packages), Node, solidcraft-cli, git, and the built page, whose reader it takes: that needs Rust too ([web/build.sh](../../web/build.sh)). SolidCraft itself is never started.
 
 ```sh
-npm install --ignore-scripts --prefix target/reader pdfjs-dist@6.5.438
+sh web/build.sh target/web-page
 python3 tools/roundtrip/library.py fetch target/library      # the FreeCAD library at one commit, 4.2 GB with git's own copy
 python3 tools/roundtrip/sort.py target/library --out target/sorted
 python3 tools/roundtrip/roundtrip.py --sorted target/sorted --root target/library --part work --out target/run \
-  --reader web/page --pdfjs target/reader/node_modules/pdfjs-dist/legacy/build/pdf.min.mjs
+  --page target/web-page
 ```
 
 `--part aside` does the same with the parts that are set aside, and prints only totals. Both programs work with five at once (`--workers`), write each finished part into a journal and go on there when they are started again. A part gets one minute for each step, so a slow or busy computer can leave out a few more. A run over all parts of the library takes about an hour.
@@ -30,7 +30,7 @@ Tests: `test_roundtrip.py`, `test_whole.py`, `test_smooth.py`, `test_same.py`, `
 | plan | `plan.py` | which size goes into which view, each once |
 | draw | `sheet.py` | scale, paper, title block, rows of sizes, PDF |
 | check | `fixed.py` | do the texts on the sheet alone fix the part? If not, it is left out |
-| read | `read.mjs` | the page's own reader on the PDF, and the lines by their kind: width, and whole, dashed or a chain |
+| read | `read.mjs` | the reader of the page on the PDF, and the lines by their kind: width, and whole, dashed or a chain |
 | score | `score.py` | sizes read against sizes set |
 | build | `linework.py`, `places.py`, `corners.py`, `windows.py`, `left_over.py`, `closed.py`, `rebuild.py`, `explain.py` | plates, stepped blocks with holes and windows, and turned parts from the reading, or "not built" with the reason |
 | look again | `looks.py` | draws the built part in the views of the sheet: a line that is left over or missing, or a size that is not there, ends with "not built" and is named |
@@ -48,7 +48,7 @@ If the part is not the same, it is built once more from the sizes as they were s
 `pagefile.mjs` writes for each sheet the file that the page saves when a person has confirmed all that fits. `by_plugin.py` lets the [plugin](../../docs/plugin.md) build from it, compares the part with its STEP file as `bodies.py` does, and changes one size to see whether the part follows. `test_drawings.py` does it with the 14 [test drawings](../../tests/README.md). `test_models.py` goes the whole way with the [models of other people](../../tests/README.md#models-that-are-not-ours): each has its outcome of today and an issue in the test, and any other outcome makes it fail.
 
 ```sh
-node tools/roundtrip/pagefile.mjs target/web-page <pdf.min.mjs> target/files target/run/*.pdf
+node tools/roundtrip/pagefile.mjs target/web-page target/files target/run/*.pdf
 python3 tools/roundtrip/by_plugin.py <package folder> target/run target/files --out target/by-plugin.jsonl
 ```
 

@@ -1,22 +1,14 @@
-// Reads PDFs with the page's own reader (web/page/read.js, #6) and writes what it found as JSON, one line for each
-// file. It gets nothing but the PDF. For the builder it adds the lines of the sheet, apart by their kind. Uses
-// pdf.js (Mozilla, Apache-2.0) as the page does. Original code.
-// Usage: node tools/roundtrip/read.mjs <folder with the reader's modules> <pdf.min.mjs> <pdf>...
+// Reads PDFs with the reader of the page (read-pdf.js and reader.bin, #303) and writes what it found as JSON, one line for
+// each file. It gets nothing but the PDF. For the builder it has the lines of the sheet, apart by their kind. Original code.
+// Usage: node tools/roundtrip/read.mjs <built page> <pdf>...
 
 import { readFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [modules, engine, ...files] = process.argv.slice(2);
-const load = (path) => import(pathToFileURL(resolve(path)).href);
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await load(engine);
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(dirname(engine), "pdf.worker.min.mjs")).href;
-const parts = ["content.js", "linework.js", "read.js"].map((name) => load(join(modules, name)));
-const [{ content }, { linework, projection }, { readPage }] = await Promise.all(parts);
-const { OPS } = pdfjs;
+const [built, ...files] = process.argv.slice(2);
+const { readPdf } = await import(pathToFileURL(resolve(built, "read-pdf.js")).href);
+const reader = await WebAssembly.compile(await readFile(join(built, "reader.bin")));
 
 // The kinds of lines as the builder takes them. `more`: there are more kinds or lines than a file may hold.
 const forBuilder = (kinds) => ({
@@ -32,13 +24,8 @@ const forBuilder = (kinds) => ({
 for (const file of files) {
   let out;
   try {
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(await readFile(file)), verbosity: 0 }).promise;
-    const page = await doc.getPage(1);
-    const { width, height } = page.getViewport({ scale: 1 });
-    const layers = await doc.getOptionalContentConfig();
-    const found = await content(page, OPS, layers);
-    out = { page: { width, height }, read: readPage(found, { width, height }), texts: found.texts.map(({ text, at }) => ({ text, at })), ...forBuilder(await linework(page, OPS, layers)), projection: projection(found.texts) };
-    await doc.loadingTask.destroy();
+    const { lines, projection, width, height, ...read } = await readPdf(reader, new Uint8Array(await readFile(file)), 1);
+    out = { page: { width, height }, read, ...forBuilder(lines), projection };
   } catch (error) {
     out = { error: String(error?.message ?? error) };
   }

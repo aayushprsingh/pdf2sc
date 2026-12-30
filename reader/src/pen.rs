@@ -17,6 +17,15 @@ pub struct Pen {
 }
 
 impl Pen {
+    /// Of a line that is drawn as a thin filled box.
+    pub(crate) fn of_box(width: f64) -> Self {
+        Self {
+            width: (width * 100.0).round() / 100.0,
+            dash: "none",
+            color: None,
+        }
+    }
+
     pub(crate) fn of(props: &StrokeProps, transform: Affine, paint: &Paint<'_>) -> Self {
         let scale = transform.determinant().abs().sqrt();
         let mut long: Vec<i64> = props

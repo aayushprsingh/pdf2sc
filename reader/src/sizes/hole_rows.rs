@@ -9,7 +9,7 @@ use super::finish::doubt_file;
 use super::geometry::{Area, box_of, holds, round};
 use super::ground::Ground;
 use super::hole_cells::GAP;
-use super::hole_table::{Holes, Row, Table, number, table_of, whole};
+use super::hole_table::{Holes, Off, Row, Table, number, table_of, whole};
 use super::leaders::{circle_at, circles_of, leaders_of};
 use super::letters::tidy;
 use super::read::read_page;
@@ -185,8 +185,13 @@ impl Table {
             let Some(c) = circle else {
                 let [x, y, across] = &row.said;
                 let across = across.trim_start_matches('Ø');
-                let row = format!("{}: X {x}, Y {y}, Ø{across}", row.name);
-                self.holes.off.push(row);
+                let ([left, right], low) = (self.wide, row.at[1]);
+                let high = low - row.high;
+                self.holes.off.push(Off {
+                    name: row.name.clone(),
+                    text: format!("{}: X {x}, Y {y}, Ø{across}", row.name),
+                    corners: [[left, low], [right, low], [right, high], [left, high]].map(round),
+                });
                 continue;
             };
             let doubts = row.doubts(self.wide, &all.drawn);

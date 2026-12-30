@@ -6,14 +6,11 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { pageReader } from "./pdf.mjs";
 
 const load = (name) => import(pathToFileURL(resolve(process.argv[2], name)).href);
-const warn = console.warn;
-console.warn = () => {}; // pdf.js misses the canvas of a browser, which reading does not need
-const pdfjs = await load("pdf.min.mjs");
-console.warn = warn;
-pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(resolve(process.argv[2], "pdf.worker.min.mjs")).href;
-const [{ content }, { readPage }, { angle }] = [await load("content.js"), await load("read.js"), await load("geometry.js")];
+const { angle } = await load("geometry.js");
+const readPdf = await pageReader(process.argv[2]);
 
 const RAD = Math.PI / 180;
 
@@ -60,10 +57,7 @@ function pdf(body) {
 }
 
 async function read(...given) {
-  const doc = await pdfjs.getDocument({ data: pdf(drawing(...given)), verbosity: 0 }).promise;
-  const page = await doc.getPage(1);
-  const got = readPage(await content(page, pdfjs.OPS, await doc.getOptionalContentConfig()), { width: 612, height: 612 });
-  await doc.loadingTask.destroy();
+  const got = await readPdf(pdf(drawing(...given)));
   const [s, ...more] = got.sizes.filter((o) => o.kind === "angle");
   assert.equal(more.length, 0);
   return s;

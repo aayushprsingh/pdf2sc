@@ -12,7 +12,7 @@ from linework import NotBuilt, View, outer_loop
 from rebuild import Script, polygon
 from score import joined
 from test_smooth import solid
-from test_whole import HAVE, PDFJS
+from test_whole import HAVE, PAGE
 
 
 def turned(contour, *cuts):
@@ -24,7 +24,7 @@ def turned(contour, *cuts):
     return script.steps
 
 
-@unittest.skipUnless(HAVE and PDFJS.is_file(), "needs solidcraft-cli and pdf.js, see README.md")
+@unittest.skipUnless(HAVE and (PAGE / "reader.bin").is_file(), "needs solidcraft-cli and the built page, see README.md")
 class Same(unittest.TestCase):
     state = test_smooth.Smooth.state
 

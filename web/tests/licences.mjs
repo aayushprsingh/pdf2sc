@@ -33,6 +33,8 @@ for (const notice of ["musl as a whole is licensed under the following standard 
 assert.match(text, /@tesseract\.js-data\/eng.*MIT.*tessdata_best.*Apache-2\.0/);
 // The rules of the plugin: what is built into them.
 assert.ok(/The rules of the SolidCraft plugin as WebAssembly.*- serde_json .*- zmij .*UNICODE LICENSE V3/.test(text), "licences.txt has the notices of the rules");
+// The reader of PDFs: what is built into it.
+assert.ok(/The reader of PDFs as WebAssembly.*- brotli .*- hayro-interpret .*- kurbo /.test(text), "licences.txt has the notices of the reader");
 assert.ok(!/both Apache-2\.0/.test(text));
 assert.ok(!/GNU (?:Lesser )?General Public License/i.test(text), "nothing under the GPL or LGPL");
 console.log("licences: ok");
