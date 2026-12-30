@@ -1,0 +1,105 @@
+# name | what it shows | unit | how it is drawn | the right answer
+text-letters-0-1-2-3-4-5-6-7-8-9 | digits and letters | inch | row digits and letters: 0 1 2 3 4 5 6 7 8 9 | letters
+text-letters-0-o-0-o | digits and letters | inch | row digits and letters: 0 O 0 O | letters
+text-letters-1-l-i-7-1 | digits and letters | inch | row digits and letters: 1 l I 7 1 | letters
+text-letters-5-s-5-s | digits and letters | inch | row digits and letters: 5 S 5 S | letters
+text-letters-6-8-9-6-8 | digits and letters | inch | row digits and letters: 6 8 9 6 8 | letters
+text-letters-3-8-3-8 | digits and letters | inch | row digits and letters: 3 8 3 8 | letters
+text-letters-2-z-2-z | digits and letters | inch | row digits and letters: 2 Z 2 Z | letters
+text-letters-abcdefghijklm | digits and letters | inch | row digits and letters: ABCDEFGHIJKLM | letters
+text-letters-nopqrstuvwxyz | digits and letters | inch | row digits and letters: NOPQRSTUVWXYZ | letters
+text-decimal-point-5 | decimals | inch | row decimals: .5 | length 0.5
+text-decimal-0-5 | decimals | inch | row decimals: 0.5 | length 0.5
+text-decimal-point-500 | decimals | inch | row decimals: .500 | length 0.5
+text-decimal-12-70 | decimals | inch | row decimals: 12.70 | length 12.7
+text-decimal-1-234-5 | decimals | inch | row decimals: 1,234.5 | length 1234.5
+text-decimal-12-7 | decimals | inch | row decimals: 12,7 | length 12.7
+text-fraction-1-by-2 | fractions | inch | row fractions: 1/2 | length 0.5
+text-fraction-1-1-by-2 | fractions | inch | row fractions: 1-1/2 | length 1.5
+text-fraction-1-1-by-2-2 | fractions | inch | row fractions: 1 1/2 | length 1.5
+text-fraction-13-by-64 | fractions | inch | row fractions: 13/64 | length 0.203125
+text-fraction-63-by-64 | fractions | inch | row fractions: 63/64 | length 0.984375
+text-fraction-level-bar-1-by-2 | fractions | inch | row fractions: {bar 1 ^ 2} | length 0.5
+text-fraction-level-bar-11-by-2 | fractions | inch | row fractions: 1{bar 1 ^ 2} | length 1.5
+text-fraction-level-bar-13-by-64 | fractions | inch | row fractions: {bar 13 ^ 64} | length 0.203125
+text-fraction-slanted-1-by-2 | fractions | inch | row fractions: {slant 1 ^ 2} | length 0.5
+text-fraction-slanted-11-by-2 | fractions | inch | row fractions: 1{slant 1 ^ 2} | length 1.5
+text-fraction-slanted-63-by-64 | fractions | inch | row fractions: {slant 63 ^ 64} | length 0.984375
+text-angle-45-deg | angles | inch | row angles: 45° | angle 45
+text-angle-7-5-deg | angles | inch | row angles: 7.5° | angle 7.5
+text-angle-36-deg-52-min | angles | inch | row angles: 36°52' | angle 36.8667
+text-angle-36-deg-52-min-12-sec | angles | inch | row angles: 36° 52' 12" | angle 36.87
+text-angle-30-deg-plus-minus-1-deg | angles | inch | row angles: 30° ±1° | angle 30, +1/-1
+text-sign-dia-point-500 | signs | inch | row signs: Ø.500 | diameter 0.5
+text-sign-small-dia-point-500 | signs | inch | row signs: ø.500 | diameter 0.5
+text-sign-dia-point-500-2 | signs | inch | row signs: ⌀.500 | diameter 0.5
+text-sign-point-500-dia | signs | inch | row signs: .500 DIA | diameter 0.5
+text-sign-r-point-25 | signs | inch | row signs: R.25 | radius 0.25
+text-sign-point-25-r | signs | inch | row signs: .25 R | radius 0.25
+text-sign-sr-point-50 | signs | inch | row signs: SR.50 | radius 0.5
+text-sign-s-dia-point-75 | signs | inch | row signs: SØ.75 | diameter 0.75
+text-sign-2x-point-75 | signs | inch | row signs: 2X .75 | length 0.75, 2 times
+text-sign-2-times-point-75 | signs | inch | row signs: 2× .75 | length 0.75, 2 times
+text-sign-square-point-625 | signs | inch | row signs: □.625 | length 0.625
+text-sign-point-06-x-45-deg | signs | inch | row signs: .06 X 45° | chamfer 0.06
+text-sign-point-06-times-45-deg | signs | inch | row signs: .06 × 45° | chamfer 0.06
+text-sign-depth-point-75 | signs | inch | row signs: ↧.75 | depth 0.75
+text-sign-bore-dia-point-500 | signs | inch | row signs: ⌴Ø.500 | diameter 0.5
+text-sign-sink-dia-point-500 | signs | inch | row signs: ⌵Ø.500 | diameter 0.5
+text-sign-arc-1-25 | signs | inch | row signs: ⌒1.25 | length 1.25
+text-sign-slope-point-125-to-1 | signs | inch | row signs: ⌳.125:1 | none
+text-sign-taper-point-2-to-1 | signs | inch | row signs: ⌲.2:1 | none
+text-thread-1-by-4-20-unc-2b | threads | inch | row threads: 1/4-20 UNC-2B | thread 1/4-20 UNC-2B
+text-thread-1-by-2-13-unc-2a | threads | inch | row threads: 1/2-13 UNC 2A | thread 1/2-13 UNC 2A
+text-thread-no-10-24 | threads | inch | row threads: #10-24 | thread #10-24
+text-thread-no-10-24-unc | threads | inch | row threads: #10-24 UNC | thread #10-24 UNC
+text-thread-m6x1-0 | threads | inch | row threads: M6x1.0 | thread M6x1.0
+text-thread-m6-times-1 | threads | inch | row threads: M6 × 1 | thread M6 × 1
+text-thread-m6 | threads | inch | row threads: M6 | thread M6
+text-thread-1-by-8-npt | threads | inch | row threads: 1/8 NPT | thread 1/8 NPT
+text-thread-g1-by-4 | threads | inch | row threads: G1/4 | thread G1/4
+text-tolerance-point-500-plus-minus-point-005 | tolerances | inch | row tolerances: .500 ±.005 | length 0.5, +0.005/-0.005
+text-tolerance-stacked-point-500-plus-point-002-by-point-000 | tolerances | inch | row tolerances: .500{stack +.002 ^ -.000} | length 0.5, +0.002/0
+text-tolerance-stacked-point-500-plus-point-002-by-minus-point-001 | tolerances | inch | row tolerances: .500{stack +.002 ^ −.001} | length 0.5, +0.002/-0.001
+text-tolerance-point-500-plus-point-002-point-000 | tolerances | inch | row tolerances: .500 +.002 -.000 | length 0.5, +0.002/0
+text-tolerance-point-500-plus-point-002-by-point-001 | tolerances | inch | row tolerances: .500 +.002/-.001 | length 0.5, +0.002/-0.001
+text-tolerance-stacked-point-502-by-point-498 | tolerances | inch | row tolerances: {stack .502 ^ .498} | length 0.502, 0/-0.004
+text-tolerance-point-498-point-502 | tolerances | inch | row tolerances: .498-.502 | length 0.502, 0/-0.004, or 0.498 +0.004/0
+text-tolerance-25-h7 | tolerances | inch | row tolerances: 25 H7 | length 25
+text-tolerance-25-g6 | tolerances | inch | row tolerances: 25 g6 | length 25
+text-tolerance-25-h7-by-g6 | tolerances | inch | row tolerances: 25 H7/g6 | length 25
+text-tolerance-1-50-max | tolerances | inch | row tolerances: 1.50 MAX | length 1.5
+text-tolerance-point-38-min | tolerances | inch | row tolerances: .38 MIN | length 0.38
+text-tolerance-boxed-1-250 | tolerances | inch | row tolerances: {box 1.250} | length 1.25, basic
+text-tolerance-bracket-1-500 | tolerances | inch | row tolerances: (1.500) | length 1.5, reference
+text-tolerance-1-500-ref | tolerances | inch | row tolerances: 1.500 REF | length 1.5, reference
+text-count-2x-dia-point-250 | counts | inch | row counts: 2X Ø.250 | diameter 0.25, 2 times
+text-count-dia-point-250-4-plcs | counts | inch | row counts: Ø.250 4 PLCS | diameter 0.25, 4 times
+text-count-r-point-12-typ | counts | inch | row counts: R.12 TYP | radius 0.12
+text-count-dia-point-250-3-holes | counts | inch | row counts: Ø.250 3 HOLES | diameter 0.25, 3 times
+text-count-6x-dia-point-250-eq-sp | counts | inch | row counts: 6X Ø.250 EQ SP | diameter 0.25, 6 times
+text-count-4x-dia-point-250-thru | counts | inch | row counts: 4X Ø.250 THRU | diameter 0.25, 4 times
+text-frame-position-dia-point-010-m-a-b-c | frames | inch | row frames: {frame ⌖ ^ Ø.010Ⓜ ^ A ^ B ^ C} | none
+text-frame-flat-point-002 | frames | inch | row frames: {frame ⏥ ^ .002} | none
+text-frame-square-to-point-005-a | frames | inch | row frames: {frame ⟂ ^ .005 ^ A} | none
+text-frame-parallel-point-003-b | frames | inch | row frames: {frame ∥ ^ .003 ^ B} | none
+text-frame-runout-point-002-a-b | frames | inch | row frames: {frame ↗ ^ .002 ^ A-B} | none
+text-frame-concentric-dia-point-004-a | frames | inch | row frames: {frame ◎ ^ Ø.004 ^ A} | none
+text-frame-profile-point-010-a-b | frames | inch | row frames: {frame ⌓ ^ .010 ^ A ^ B} | none
+text-frame-round-point-001 | frames | inch | row frames: {frame ○ ^ .001} | none
+text-frame-cylinder-point-002 | frames | inch | row frames: {frame ⌭ ^ .002} | none
+text-frame-angular-point-015-c | frames | inch | row frames: {frame ∠ ^ .015 ^ C} | none
+text-frame-a | frames | inch | row frames: {frame A} | none
+text-title-dwg-no-d4471 | title block | inch | row title block: DWG NO D4471 | none
+text-title-rev-c | title block | inch | row title block: REV C | none
+text-title-material-to-6061-t6 | title block | inch | row title block: MATERIAL: 6061-T6 | none
+text-title-sheet-1-of-3 | title block | inch | row title block: SHEET 1 OF 3 | none
+text-title-date-2026-03-14 | title block | inch | row title block: DATE 2026-03-14 | none
+text-title-weight-1-25-lb | title block | inch | row title block: WEIGHT 1.25 LB | none
+text-title-scale-1-to-1 | title block | inch | row title block: SCALE 1:1 | none
+text-note-notes-to | general notes | inch | row general notes: NOTES: | none
+text-note-1-break-all-sharp-edges-point-010-max | general notes | inch | row general notes: 1. BREAK ALL SHARP EDGES .010 MAX. | none
+text-note-2-heat-treat-to-58-62-hrc-at-1550-f-for-45 | general notes | inch | row general notes: 2. HEAT TREAT TO 58-62 HRC AT 1550 F FOR 45 MINUTES. | none
+text-note-3-paint-with-2-coats-24-hours-apart | general notes | inch | row general notes: 3. PAINT WITH 2 COATS, 24 HOURS APART. | none
+text-note-4-mark-each-part-with-d4471-03-in-1-by-8-high | general notes | inch | row general notes: 4. MARK EACH PART WITH D4471-03 IN 1/8 HIGH LETTERS. | none
+text-note-5-pack-25-parts-in-a-box-4-boxes-on-a-pall | general notes | inch | row general notes: 5. PACK 25 PARTS IN A BOX, 4 BOXES ON A PALLET. | none

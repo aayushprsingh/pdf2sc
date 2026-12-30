@@ -27,3 +27,6 @@ jobs:
       - name: The same in five new looks, where no part may be wrong without a mark
         if: ${{ !cancelled() }}
         run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/more" --more $(($(date -u +%s) / 86400 * 5)) 5
+      - name: All sheets that were made to get a wrong part, against the list of those that do (#301)
+        if: ${{ !cancelled() }}
+        run: python3 tests/hunt/run.py target/pdf2sc-open "$RUNNER_TEMP/hunt"

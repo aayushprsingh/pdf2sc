@@ -34,7 +34,8 @@ fn painted(name: &str, dpi: f32) -> Vec<u8> {
     let drawing = Drawing::open(sheet(name)).expect("a PDF");
     let (_, turn) = drawing.read_upright(0).expect("a page");
     let picture = drawing.paint_at(0, turn, dpi / 72.0).expect("painted");
-    picture.expect("a picture").png
+    let picture = picture.expect("a picture").packed();
+    picture.expect("a PNG").png
 }
 
 /// What the report says about the part.

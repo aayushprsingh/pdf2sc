@@ -25,6 +25,8 @@ class Luck:
         return self.pick(said) if isinstance(said, list) else said
 
 
+# Not by hand: also for a sheet that has a look of its own, as the charts have (paper.py).
+BY_MACHINE = {"by_hand": False, "fractions": False, "marks": "", "zeros": True, "ruled": 0, "crossed": False}
 BASE = {
     # Lines, in points of 1/72 inch
     "thick": (1.0, 1.9), "thin_share": (0.35, 0.5), "dash": ["4 2", "5 2.5", "6 3"], "chain": ["10 2 2 2", "12 3 3 3", "8 2 1 2"],
@@ -50,6 +52,10 @@ BASE = {
     # other view; a detail, so many times larger; a view that is broken. `clear`: more room for that beside a view. `strokes`: each dash is a line.
     "section": False, "hatch": (5, 9), "hatch_turn": [45, 45, 135], "cut_across": [True, False], "detail": None, "broken": False,
     "break": ["wave", "zigzag"], "clear": 0, "strokes": False,
+    # A sheet as people made them before there were computers. `by_hand`: its sizes are written by hand, in the words of that time (script.py, byhand.py,
+    # wording.py): with fractions or not, with which marks for feet and inches, with zeros behind a number or not. `ruled`: how far lines by ruler
+    # and compass miss (ruler.py), 0 is a machine. `crossed`: somebody changed a size or two.
+    **BY_MACHINE,
     # Is the sheet a picture (raster.py)? "screen": a clean screenshot; "grey", "two": a scan in grey, or in black and white only. `tilt`: how it lay on
     # the glass, in degrees; `pull`: how much longer the scan is than the sheet; `soft`: over how many dots an edge fades.
     "picture": None, "dpi": 150, "tilt": (-1.1, 1.1), "pull": (-0.004, 0.004), "soft": (1.2, 2.0),
@@ -57,10 +63,26 @@ BASE = {
     "filled": None, "count": "4X",
     # Why no part may come from the sheet (unfit.py): the name of what is changed; or it shows an assembly.
     "wrong": None, "assembly": False,
+    # An old sheet as a picture ("picture": "old", aged.py). Each trouble is a switch, 0 is none and 1 is much. The paper: `yellow`, and `uneven` light.
+    # The ink: it `ran`, or thin lines are `faint` and break. `dust`, `creases`, a `torn` corner, `stains`, the `back` of the sheet shines through, and `atop` a size
+    # stands a stamp or a pencil note. `bent`: how much it curved on the glass, in points. `hard`: black and white only; `copies`: so many copies of
+    # copies; `blue`: a blueprint. `lost`: nobody can read one of its sizes.
+    "yellow": 0, "uneven": 0, "ran": 0, "faint": 0, "dust": 0, "creases": 0, "torn": 0, "stains": 0, "back": 0, "atop": None, "bent": 0, "hard": False,
+    "copies": 0, "blue": 0, "lost": None,
 }
 
 # What a sheet needs that becomes a picture: raster.py paints lines and shapes, no text and no dashes of the PDF.
 PAINTED = {"letters": ["filled", "filled", "lines"], "hand": [None, None, None, 0.5], "pen": (0.09, 0.13), "strokes": True}
+
+# Sizes by hand; then the lines too; then such a sheet after fifty years.
+WRITTEN = {"by_hand": True, "letters": "written", "hand": (0, 1), "pen": (0.07, 0.105), "size": (12.5, 16), "arrows": ["fill", "open"], "arrow": (7, 11.5), "spread": (0.11, 0.2),
+           "words": ["above", "gap", "gap"], "upright": [True, False, False], "fractions": [True, True, False], "marks": ["", "inch", "inch", "feet"], "zeros": [True, False],
+           "step": (27, 34), "zones": False, "angle_symbol": False}
+INKED = {**WRITTEN, "ruled": (0.6, 1.3), "thick": (1.3, 2.3), "thin_share": (0.32, 0.45), "chain": ["18 3 3 3", "24 4 2 4", "14 3 4 3"], "dash": ["5 2.5", "7 3", "4 2.5"],
+         "border": (1.0, 2.2), "section": [True, False, False]}
+AGED = {**INKED, "same": "inked", "picture": "old", "dpi": [110, 125, 150, 150], "tilt": (-2, 2), "soft": (1.2, 2), "bent": [0, 1, 2, 3], "yellow": (0, 1), "uneven": (0.1, 1), "ran": [0, 0.4, 0.9],
+        "faint": [0, 0.4, 0.9], "dust": [0.2, 0.5, 1], "creases": [0, 0, 0.5, 1], "torn": [0, 0, 0.5, 1], "stains": [0, 0, 0.5, 1], "back": [0, 0, 0.5, 1],
+        "atop": [None, None, "stamp", "pencil"]}
 
 STYLES = {
     "tidy": {"about": "nothing but the views, their sizes, a frame and a title block that names all"},
@@ -92,6 +114,14 @@ STYLES = {
     "screenshot": {"about": "a clean picture of the screen, a PNG and no PDF", "picture": "screen", "dpi": [110, 130, 150, 200], **PAINTED},
     "scan": {"about": "a rough scan of the same sheet as in screenshot: a PDF that holds only a picture, turned a little, with noise and dust", "same": "screenshot",
              "picture": ["grey", "grey", "two"], "dpi": [150, 150, 200, 200], **PAINTED},
+    "written": {"about": "sizes and notes written by hand, no sign like the next one: fractions, DIA. and DRILL in words", **WRITTEN},
+    "inked": {"about": "all of it by hand: lines by ruling pen and compass that miss a little, and sizes as in written", **INKED},
+    "old-scan": {"about": "a scan or copy of a sheet as in inked, after many years: yellow, worn, stained, torn, bent, copied", **AGED, "hard": [False, False, True], "copies": [0, 0, 1, 2]},
+    "blueprint": {"about": "white lines on uneven blue, of a sheet as in inked", **AGED, "blue": (0.3, 1), "atop": [None, None, "pencil"], "creases": [0, 0.5, 1]},
+    "crossed": {"about": "by hand, and one size or two are crossed out: the new number beside it counts; some of them are scans", **INKED, "crossed": True, "picture": [None, None, "old"],
+                "dpi": [125, 150], "tilt": (-1, 1), "yellow": (0, 1), "uneven": (0, 0.6), "dust": (0.1, 0.4)},
+    "unreadable": {"about": "an old scan on which nobody can read one of the sizes: no part without a question", **AGED, "same": "unreadable", "hard": [False, True],
+                   "copies": [0, 1], "stains": [0.5, 1], "creases": [0.5, 1], "torn": [0.5, 1], "lost": ["blot", "hole", "rubbed"]},
 }
 
 
@@ -109,4 +139,10 @@ def looks(style, luck):
     # The rules of drawing ask for room for the number between two lines.
     look["step"] = max(look["step"], 1.9 * look["size"])
     look["spread"] = min(look["spread"], math.pi / 4)
+    if look["by_hand"]:
+        look["step"] = max(look["step"], 2.3 * look["size"])
+        if look["section"]:  # its line and letters need room
+            look["clear"], look["first"], look["lift"] = 24, max(48, look["first"]), max(36, look["lift"])
+        if look["fractions"]:  # their small digits need more dots
+            look["dpi"] = max(150, look["dpi"])
     return look

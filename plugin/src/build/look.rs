@@ -6,14 +6,13 @@
 
 use super::look_bend::slight;
 use super::look_hidden::{bare, none, shown_elsewhere};
-use super::look_middle::{on_middle, pitch};
+use super::look_middle::{on_middle, pitch, ring};
 use super::look_thread::{as_built, in_place, reach, walls};
 use super::page::{Arc, Line, P, View, dist, near};
 use super::places::AGREE;
 use super::rounded::nearest;
 use super::sheet::{Lines, Marked, Sheet};
-use super::sides::{runs, toward, upward};
-use serde_json::{Value, json};
+use serde_json::Value;
 use std::f64::consts::TAU;
 
 /// Points: two lines at one place.
@@ -206,43 +205,6 @@ impl Built {
     }
 }
 
-/// Where in the design the part is built: in the active component.
-#[derive(Default)]
-pub struct Place {
-    /// The placements from the top of the design to the active component.
-    pub path: Vec<u64>,
-    /// The bodies that are in it already.
-    pub bodies: Vec<String>,
-    /// The placements of other components in it.
-    pub children: Vec<u64>,
-}
-
-/// How SolidCraft is asked for each view: only the part itself is to be seen, nothing else of the design.
-pub fn questions(sheet: &Sheet, place: &Place) -> Vec<Value> {
-    let body = |b: &String| json!({"path": place.path, "body": b});
-    let bodies: Vec<Value> = place.bodies.iter().map(body).collect();
-    let under = |id: &u64| [place.path.as_slice(), &[*id]].concat();
-    let children: Vec<Vec<u64>> = place.children.iter().map(under).collect();
-    let unit = |axis: usize, sign: f64| {
-        let mut out = [0.0; 3];
-        out[axis] = sign;
-        out
-    };
-    sheet
-        .views
-        .iter()
-        .map(|v| {
-            let role = v.view().role;
-            let (axis, sign) = toward(role);
-            json!({
-                "view": {"direction": unit(axis, -sign), "up": unit(runs(role)[1].0, upward(role, 1))},
-                "scale": "1:1", "visual_style": "visible_hidden", "tangent_edges": "show",
-                "source": {"occurrences": [place.path]}, "hide_bodies": bodies, "hide": children,
-            })
-        })
-        .collect()
-}
-
 /// The lines of the built part in each view, and how many points of the page a mm of it is.
 pub fn built(sheet: &Sheet, shots: &[Value]) -> Result<(f64, Vec<Built>), String> {
     let strange = || "SolidCraft's picture of the part cannot be read".to_string();
@@ -297,6 +259,9 @@ fn side_holes(sheet: &Sheet, view: usize, scale: f64) -> Vec<(usize, f64, f64)> 
 
 /// What is not as on the drawing, in words with `{3}` for size 3. `shots`: the answers to `questions`.
 pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
+    if sheet.no_witness {
+        return Ok(());
+    }
     let (scale, built) = built(sheet, shots)?;
     in_place(sheet, scale)?;
     // Lengths first: a hole at a wrong place comes from one of them.
@@ -325,6 +290,7 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
                     });
                 (size, any)
             }
+            Marked::Pitch(size, radius) => (size, built.iter().any(|b| ring(b, *radius))),
             // flat.rs has compared it.
             Marked::Thick(..) => continue,
         };

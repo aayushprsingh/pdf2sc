@@ -1,0 +1,28 @@
+# The unit of a sheet that does not state it: from how its numbers, tolerances and threads are written. Found this way it is
+# never sure: `marked` (RULES 47, "Mark the unit that was found this way", ours).
+
+1.250 ±.005 ¦ .500 ±.005 ¦ 2.000 | unit inch | marked | RULES 47: a bare point and zeros up to the places of the tolerance are the inch way (A2009 1.6.1-1.6.2, p.9)
+40 ±0.1 ¦ 12.5 ±0.1 ¦ 0.5 | unit mm | marked | RULES 47: a zero before the point is the mm way (A2009 1.6.1, p.9)
+.500 ¦ .250 ¦ .125 | unit inch | marked | RULES 47: lengths below one with a bare point
+0.5 ¦ 0.8 ¦ 12 | unit mm | marked | RULES 47: lengths below one with a zero
+0,5 ¦ 12,5 ¦ 40 | unit mm | marked | RULES 54: a comma as decimal mark means ISO habit and mm (I2018 4.1.1, p.3)
+4.00 ¦ 2.50 ¦ 1.75 | unit inch | marked | RULES 47: zeros at the end are kept on inch sheets and left off on mm sheets (A2009 1.6.1-1.6.2, p.9)
+40 ¦ 25 ¦ 60 ¦ 120 | unit mm | marked | RULES 47: whole numbers without a point speak for mm
+Ø.250 THRU ¦ 1.50 ¦ 2.25 | unit inch | marked | RULES 47
+3/4 ¦ 1-1/2 ¦ 2-5/8 | unit inch | marked | shop use: common fractions are fractions of an inch
+TOLERANCES ±.005 ¦ 2 ¦ 3 | unit inch | marked | RULES 47: the general tolerance is written the inch way
+TOLERANCES ±0.1 ¦ 40 ¦ 25 | unit mm | marked | RULES 47: the general tolerance is written the mm way
+.XX ±.01 ¦ .XXX ±.005 ¦ 2.50 | unit inch | marked | RULES 15: a table by decimal places is the way of inch sheets (DOD87 fig. 200-1, p.200-2)
+X.X ±0.1 ¦ X.XX ±0.05 ¦ 40 | unit mm | marked | RULES 47: the values of the table have a zero before the point
+ISO 2768-m ¦ 40 ¦ 25 | unit mm | marked | RULES 14: an ISO sheet without a unit is in mm; year not known, so the unit is marked
+M8x1.25 ¦ 30 ¦ 45 ¦ 12 | unit mm | marked | RULES 47, with a metric thread that says the same
+1/4-20 UNC ¦ 2.50 ¦ 1.75 | unit inch | marked | RULES 47, with an inch thread that says the same
+M6 ¦ 1.250 ¦ .500 | unit inch | marked | RULES 48: a metric thread on an inch sheet proves nothing (ASME B1.1-1989 App. C3, p.143); the numbers are written the inch way
+1/4-20 UNC ¦ 40 ¦ 12,5 | unit mm | marked | RULES 48 and 54: an inch thread proves nothing, the comma speaks for mm
+1/4-20 UNC ¦ 3 | unit ? | asked | RULES 48: a thread alone proves nothing, and one whole number is too little
+0.4° ¦ 1.250 ¦ .750 | unit inch | marked | RULES 48: a zero before an angle below one degree proves nothing (A2009 1.5.5, p.9)
+0.5° ¦ 30° ¦ 45° | unit ? | asked | RULES 48: angles carry their own unit and say nothing about lengths
+25 mm ¦ 40 mm ¦ 12 mm | unit mm | sure | RULES 49: each size names its unit itself (A2009 1.5.4, p.8)
+1.50" ¦ 3.00" ¦ .75" | unit inch | sure | RULES 49: each size names its unit itself
+1'-6" ¦ 3" | unit inch | sure | shop use: feet and inches, each with its sign
+7 | unit ? | asked | shop use: one whole number says nothing

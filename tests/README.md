@@ -2,7 +2,7 @@
 
 Each drawing in this repository has a row here. No row, no drawing.
 
-Untidy made-up sheets, each with its known part, are made by one command and not kept here: [sheets/README.md](sheets/README.md).
+Untidy made-up sheets, each with its known part, are made by one command and not kept here: [sheets/README.md](sheets/README.md). So are the charts that try one skill of the reader each, a font, a sign or a way of dimensioning: [charts/README.md](charts/README.md). Two more folders hold tests that are made when they run: [signs/README.md](signs/README.md), one sign of a drawing at a time, and [hunt/README.md](hunt/README.md), sheets that were made to get a wrong part.
 
 | File | What it shows | Source, figure and page | Licence |
 |---|---|---|---|
@@ -13,6 +13,7 @@ Untidy made-up sheets, each with its known part, are made by one command and not
 | [../docs/window-report.png](../docs/window-report.png) | the window of SolidCraft with the report about drawing 01, on 2026-12-28 | made up, drawn by [drawings/make.py](drawings/make.py); no real part | Apache-2.0, as this repository |
 | [../docs/window-shop-sheet.png](../docs/window-shop-sheet.png) | the same with drawing 15, dropped on the window | made up, drawn by [drawings/shop.py](drawings/shop.py); no real part | Apache-2.0, as this repository |
 | [../docs/without-fonts.png](../docs/without-fonts.png) | the web page with a PDF that names ten fonts and carries none | made up, drawn by [web/tests/fonts.mjs](../web/tests/fonts.mjs); no real part | Apache-2.0, as this repository |
+| [signs/overview.png](signs/overview.png) | 236 signs of drawings, each once as if by hand | made up, drawn by [signs/sheets.py](signs/sheets.py) from strokes of our own; no drawing and no font | Apache-2.0, as this repository |
 | [../format/examples/plate-with-lines.pdf2sc.json](../format/examples/plate-with-lines.pdf2sc.json) | no drawing, but the lines and sizes of one: a plate with a hole through it and one that is 9 deep | made up, the part `plate-blind-bore` of [tools/roundtrip/own_parts.py](../tools/roundtrip/own_parts.py), drawn and read by our own programs; no real part | Apache-2.0, as this repository |
 | [../web/tests/made-pictures.mjs](../web/tests/made-pictures.mjs), `AVIF` | a frame of 200 x 120 pixels as an AVIF picture, written as Base64: Chrome opens this kind and cannot write it | made up, drawn by us for [web/tests/pictures.mjs](../web/tests/pictures.mjs); no real part | Apache-2.0, as this repository |
 | [drawings/01-plate.pdf](drawings/01-plate.pdf) | ISO look: words above the line and turned with it | made up, drawn by [drawings/make.py](drawings/make.py); no real part | Apache-2.0, as this repository |
@@ -48,6 +49,37 @@ Untidy made-up sheets, each with its known part, are made by one command and not
 
 [drawings/truth.json](drawings/truth.json) says for each of the twenty what stands on it and where: kind, value, tolerance, count, and the line or circle it belongs to. The script writes it while it draws. [web/tests/reading.mjs](../web/tests/reading.mjs) counts what the page reads right, wrong, not at all and too much, and checks that the files are what the script draws.
 
+## What runs where
+
+The made-up tests of signs, texts and fonts, and what the CI does with each (#311). "Before" is the state before this table was written: the small sets with each pull request, the large ones once a day, and four sets nowhere. Now each set runs in full with each pull request that touches code, but for one: of the 78,753 single signs a pull request runs one of four, always the same 19,554, and each push to `main` runs all. Nothing in a pull request is chosen by chance: the same commit gives the same answer. New seeds run on `main` only, and a find there becomes a fixed case by a line in [signs/found.txt](signs/found.txt).
+
+"Here" is one run on a desk computer with 16 cores that did other work too; "CI" is the step on a runner of GitHub with 4 cores, in four runs on 2026-12-30; the same step took up to half as long again from one run to the next. The jobs run side by side on one build of the reader ([reader.yml](../.github/workflows/reader.yml), about 4 minutes), in [signs.yml](../.github/workflows/signs.yml); the two tables of texts run in the job `rust` of [ci.yml](../.github/workflows/ci.yml) with `cargo test`.
+
+| Set | Asks | Cases | Here | CI | Job | Before | Now |
+|---|---|---|---|---|---|---|---|
+| [What a text means](meaning/README.md), `cargo test --test meaning` | the Rust reader, in Rust | 6087 rows | 2 s | | `rust` | each pull request | each pull request |
+| [What the texts say about the sheet](meaning/README.md#what-the-texts-say-about-the-sheet), `cargo test --test sheets` | the Rust reader, in Rust | 259 rows | 1 s | | `rust` | not there | each pull request |
+| The checks of the test tools, `signs/test_*.py` | no reader | 6 files | 3 s | 4 s | `signs` | one of them | each pull request |
+| [Each sign, the small set](signs/README.md), `signs/run.py` | PDF: the Rust program; pictures: the page | 1451 | 5 s | 11 s | `signs` | each pull request, by counts | each pull request, case by case |
+| Each sign in each hand, font, size and trouble, `signs/run.py --large` | the same | 78,753 | 167 s | 354 s | `large` | once a day | each push to `main` |
+| One of four of them, `signs/run.py --share` | the same | 19,554 | 37 s | 90 s | `large` | not there | each pull request |
+| [The surface sign](signs/README.md#the-surface-sign-and-its-look-alikes), `signs/finish.py` | the same | 327 | 2 s | 4 s | `signs` | no | each pull request |
+| [All signs on tiny sheets](signs/README.md#all-signs-one-tiny-sheet-at-a-time), `signs/every_sign.py --all` | the same | 7040 | 28 s | 55 s | `signs` | no | each pull request |
+| [Both doors to the Rust reader](signs/README.md#both-doors-to-the-rust-reader), `signs/same.py` | the Rust program and the page, compared | 459 sheets | 5 s | 7 s | `signs` | not there | each pull request |
+| [Scanner fuzz](signs/README.md#the-scanner-fuzz) of signs and numbers, fixed seeds, `signs/fuzz.py` | the page (pictures) | 600 | 10 s | 23 s | `damage` | no | each pull request |
+| [Scanner fuzz of whole texts](signs/README.md#the-fuzz-of-whole-texts), fixed seeds, `signs/text_fuzz.py` | the page (pictures) | 56 | 6 s | 13 s | `damage` | no | each pull request |
+| Each text in each font, with damage, `signs/text_fuzz.py --all` | the page (pictures) | 3864 | 198 s | 2 to 3.5 minutes for each of 4 parts | `texts`, 4 jobs | no | each pull request |
+| New seeds, 1000 for signs and 300 for texts | the page (pictures) | 1300 | | 159 s | `new-seeds` | no | each push to `main` |
+| [The charts](charts/README.md), all typefaces, `charts/run.py --all` | the Rust programs | 1170 charts, 108,040 rows | 162 s | about 1, 2.5 and 2.5 to 4 minutes for the 3 parts | `charts`, 3 jobs | once a day; 43 charts with each pull request | each pull request |
+| Each box and row of the charts alone, `charts/run_cases.py` | the Rust programs | 2166 | 2 s | 6 s | `ways` | each pull request | each pull request |
+| [The ways to write a tolerance](charts/tolerances/README.md), `charts/tolerances/run.py --all` | a probe around the Rust reader | 2544 | 12 s | 8 s | `ways` | once a day; 318 with each pull request | each pull request |
+| [Inch or mm](charts/units/README.md), `charts/units/run.py` | a probe around the Rust reader | 182 sheets | 5 to 19 s | 7 s | `ways` | once a day; 79 with each pull request | each pull request |
+| Of inch and mm at one size, `charts/units/both/score.py` | the probe and the Rust program | 340 | 28 s | 16 s | `ways` | once a day | each pull request |
+
+A picture is read by the page only: the reader of scans and photos is JavaScript, and no Rust program reads a picture yet. All that is a PDF asks the example program of `reader/`, and `same.py` shows on 459 sheets that the page gives the same answer.
+
+When a set is red, its lines name the case, what was read, what is right and the one command that runs this case alone: [signs/README.md](signs/README.md#when-a-test-is-red).
+
 ## Drawings that are not ours
 
 Real sheets of single parts, for all to use (#4). [public/SHA256SUMS](public/SHA256SUMS) has the sum of each file, and the test checks it.
@@ -69,6 +101,8 @@ Real sheets of single parts, for all to use (#4). [public/SHA256SUMS](public/SHA
 | [made/clean.pdf](made/clean.pdf) | a step plate as it should be; the test makes three bad pictures of it | made up, drawn by [made/make.py](made/make.py); no real part | Apache-2.0, as this repository |
 | [made/missing.pdf](made/missing.pdf) | the same without one dimension | made up, drawn by [made/make.py](made/make.py); no real part | Apache-2.0, as this repository |
 | [made/not-adding-up.pdf](made/not-adding-up.pdf) | the same, a row of sizes that is longer than the part | made up, drawn by [made/make.py](made/make.py); no real part | Apache-2.0, as this repository |
+| [full/full-14-0-0.pdf](full/full-14-0-0.pdf) | a sheet as full as a real one: a base with 14 ribs and holes in three views, a hatched section, chains of sizes, zones, notes, a list of parts; the importer's work on it is counted (#288) | made up, drawn by [sheets/full.py](sheets/full.py); no real part | Apache-2.0, as this repository |
+| [full/full-6-2-0.pdf](full/full-6-2-0.pdf) | the same with 6 ribs, and two holes whose place has no size | made up, drawn by [sheets/full.py](sheets/full.py); no real part | Apache-2.0, as this repository |
 | [unit/inch-by-tolerance.pdf](unit/inch-by-tolerance.pdf) | a plate that names no unit: numbers such as .375 and a tolerance of ±.005 say inches; printed to 94 % | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/inch-by-fractions.pdf](unit/inch-by-fractions.pdf) | the same: fractions, also with one sign such as ½, and lines at 1:1 say inches | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/inch-by-thread.pdf](unit/inch-by-thread.pdf) | the same: its numbers and a thread 1/4-20 UNC in a note say inches; printed to 94 % | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
@@ -114,8 +148,24 @@ Real sheets of single parts, for all to use (#4). [public/SHA256SUMS](public/SHA
 | [pictures/plate-dark.png](pictures/plate-dark.png) | the same, light on dark, as many screens show a drawing | the same | the same |
 | [pictures/plate-smaller.webp](pictures/plate-smaller.webp) | the same as WebP, made smaller, 1500 pixels wide | the same | the same |
 | [pictures/two-tones.png](pictures/two-tones.png) | [looks/two-tones.pdf](looks/two-tones.pdf), painted at 150 dpi | painted from our own drawing with our own reader; no real part | the same |
+| [assembly/all-signs.pdf](assembly/all-signs.pdf) | a shaft with two collars that is three parts: numbers in circles, a list with quantities, AS LISTED: no part | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/list-from-below.pdf](assembly/list-from-below.pdf) | the same with dots for arrows, a list without lines that is read upwards, and no AS LISTED: no part | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/circles-and-as-listed.pdf](assembly/circles-and-as-listed.pdf) | the same with the circles and AS LISTED, without the list: no part | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/list-and-title.pdf](assembly/list-and-title.pdf) | the same with the list and the title SHAFT ASSEMBLY: no part | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/exploded.pdf](assembly/exploded.pdf) | the three parts taken apart along their axis: no part | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/beside-each-other.pdf](assembly/beside-each-other.pdf) | a plate and another part beside it, each with its name and how many: no part | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/circles-alone.pdf](assembly/circles-alone.pdf) | the lines of the shaft, and numbers in circles that point to it: the part, and a question | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/list-alone.pdf](assembly/list-alone.pdf) | the same with a list of three parts: the part, and a question | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/as-listed-alone.pdf](assembly/as-listed-alone.pdf) | the same with AS LISTED for its material: the part, and a question | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/one-part.pdf](assembly/one-part.pdf) | the shaft as one part, without any of these signs | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/one-part-one-circle.pdf](assembly/one-part-one-circle.pdf) | the same with one number in a circle and a list with one row | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/one-part-inspected.pdf](assembly/one-part-inspected.pdf) | the same with the numbers of an inspection plan at its sizes | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/one-part-of-assembly.pdf](assembly/one-part-of-assembly.pdf) | the same with NEXT ASSEMBLY, USED ON and QTY in its title block | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [assembly/one-plate.pdf](assembly/one-plate.pdf) | a plate with its name and how many | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
 
 [unit/truth.json](unit/truth.json) has the volume and the box of each plate of `unit/` by school arithmetic; null means that no part may come from the sheet. The reason stands in [samples.json](../plugin/importer/tests/samples.json).
+
+[assembly/truth.json](assembly/truth.json) says what has to come from each sheet of `assembly/`: the right part, the part with a question whether the sheet shows one, or none; and the volume and the box by school arithmetic ([why](../docs/decisions/293-several-parts.md)).
 
 [public/truth.json](public/truth.json) is the list of the 206 sizes and notes on them: what stands there, kind, value, tolerance, count, and the place in pixels of the picture or points of the PDF. `unit` and `general` hold for the whole sheet; null means that the sheet does not say it. `also`: another kind that is right too, as for a round without a Ø. Two agents read each sheet by eye, the second without the list of the first. They agreed on each value, tolerance and count. What a reader cannot decide stands in `open`. No person has checked the lists yet.
 

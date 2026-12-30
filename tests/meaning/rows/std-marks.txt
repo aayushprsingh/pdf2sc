@@ -1,0 +1,149 @@
+# Edges, welds, knurls, torque, weight, names of views (#311). All numbers are made up.
+# In brackets behind each way: its case in tests/charts/STANDARDS.md. A look-alike means something else.
+# text | unit | what | means | answer | why
+
+# --- all edges in one note [std-edge-break]
+BREAK ALL SHARP EDGES .015 MAX | inch | edge | ? | asked | a small cut at each edge
+BREAK SHARP EDGES .005-.015 | inch | edge | ? | asked | from one to another
+BREAK EDGES 0.2 x 45° | mm | edge | ? | asked | a chamfer at each edge, not at one
+BREAK EDGES 0.3 | mm | edge | ? | asked | a small cut at each edge
+EDGES BROKEN .008 +.012 | inch | edge | ? | asked | the least cut, and how much more
+ALL EDGES R.02 MAX | inch | edge | ? | asked | a small round at each edge
+SHARP EDGES .4 MAX | mm | edge | ? | asked | a small cut at each edge
+CORNERS .02 R MAX | inch | edge | ? | asked | a small round at each corner
+DEBURR AND BREAK ALL SHARP EDGES | inch | edge | - | ignored | without a number
+DEBURR 0.2 | mm | edge | ? | asked | how much is cut
+KANTEN GEBROCHEN 0,3 x 45° | mm | edge | ? | asked | German: edges broken
+ENTGRATEN 0,2 | mm | edge | ? | asked | German: deburr
+SHARP | mm | edge | - | ignored | the edge stays as it is
+0.2 x 45° | mm | size | chamfer 0.2 45 | taken | look-alike: one chamfer with its size
+.02 X 45° | inch | size | chamfer 0.02 45 | taken | look-alike: one chamfer with its size
+40 // below BREAK SHARP EDGES 0.3 | mm | edge | len 40 | taken | the note leaves the size alone
+.75 // below BREAK SHARP EDGES .010 MAX | inch | edge | len 0.75 | taken | its MAX is not that of the size
+
+# --- the sign of an edge with its number [std-corner-sign]
+∟ -0.4 | mm | edge | - | ignored | how much is cut away at an edge
+∟ +0.2 | mm | edge | - | ignored | how much may stand out at an edge
+∟ -0.1 -0.5 | mm | edge | - | ignored | from one to another
+∟ ±0.05 | mm | edge | - | ignored | a sharp edge
+ISO 13715 ∟ -0.3 | mm | edge | - | ignored | with its standard
+40 // behind ∟ -0.3 | mm | edge | len 40 | taken | the edge is no tolerance of the size
+40 -0.3 | mm | tolerance | len 40 tol 0 -0.3 | asked | look-alike: a limit of the size
+
+# --- weld sizes and lengths [std-weld-a, std-weld-z, std-weld-s, std-weld-length]
+a5 | mm | weld | ? | asked | how high a weld is, or a name
+a5 ⊿ | mm | weld | - | ignored | how high a weld is
+z7 ⊿ | mm | weld | - | ignored | how long the leg of a weld is
+z5 △ 60 | mm | weld | - | ignored | with its length
+a5 ⊿ 140 | mm | weld | - | ignored | with its length
+a5 △ 140 | mm | weld | - | ignored | with its length, another sign
+s6 ‖ | mm | weld | - | ignored | how deep a weld must go
+s8 V 90 | mm | weld | - | ignored | how deep a weld must go, and its length
+1/4 ⊿ | inch | weld | - | ignored | the American way
+3/16 FILLET WELD | inch | weld | - | ignored | in words
+WELD 3/16 ALL AROUND | inch | weld | - | ignored | in words
+FILLET WELD a4 | mm | weld | - | ignored | in words
+FILLET R4 | mm | size | rad 4 | taken | look-alike: a round, no weld
+A5 | mm | none | - | ignored | look-alike: the size of the paper, or a field
+
+# --- broken, spot and plug welds [std-weld-broken, std-weld-spots]
+5 x 40 (60) | mm | weld | ? | asked | five pieces with their gap, or a size
+a4 ⊿ 5 x 40 (60) | mm | weld | - | ignored | with its height
+1/4 ⊿ 2-6 | inch | weld | - | ignored | the American way: how long, and how far apart
+WELD 2-6 STAGGERED | inch | weld | - | ignored | how long, and how far apart
+7 ○ 6 (45) | mm | weld | - | ignored | spots: their size, count and distance
+SPOT WELD Ø7 6 PLACES | mm | weld | - | ignored | no holes
+6 SPOTS Ø7 | mm | weld | ? | asked | spots of a weld, or of paint
+5 x 40 | mm | count | len 40 x5 | taken | look-alike: five times
+
+# --- process and place of a weld [std-weld-process, std-weld-on-site, std-weld-all-round]
+<135 | mm | weld | - | ignored | the code of a process
+135 ISO 5817-C | mm | weld | - | ignored | process and class
+WPS 12 | mm | weld | - | ignored | how it is welded
+E7018 | inch | weld | - | ignored | the rod
+GTAW 1/8 ROOT | inch | weld | - | ignored | a process and a gap
+40 // below a5 ⊿ 140 | mm | weld | len 40 | taken | the weld leaves the size alone
+135 | mm | size | len 135 | taken | look-alike: a length
+
+# --- knurls [std-full-knurl, std-knurl-before-and-after]
+.75 FULL KNURL | inch | knurl | len 0.75 | taken | how long the knurl is
+18 KNURL LENGTH | mm | knurl | len 18 | taken | how long the knurl is
+0.8 PITCH DIAMOND KNURL | mm | knurl | - | ignored | how fine it is
+KNURL 1.2 PITCH | mm | knurl | - | ignored | how fine it is
+96 DP DIAMOND KNURL | inch | knurl | - | ignored | how fine it is, no depth
+MEDIUM DIAMOND KNURL 21 TPI | inch | knurl | - | ignored | how fine it is
+P 0.8 RAISED DIAMOND KNURL | mm | knurl | - | ignored | how fine it is
+DIN 82-RGE 0,8 | mm | knurl | - | ignored | German: by its standard
+RÄNDEL RAA 0,8 | mm | knurl | - | ignored | German: with straight teeth
+KNURL Ø18 | mm | knurl | dia 18 | marked | the diameter of the knurl
+Ø18 BEFORE KNURLING | mm | knurl | dia 18 | marked | the diameter that is turned
+Ø18.5 MIN AFTER KNURLING | mm | knurl | dia 18.5 | marked | what the knurl makes of it
+Ø18 // below 0.8 PITCH DIAMOND KNURL | mm | knurl | dia 18 | taken | the knurl leaves the size alone
+0.8 DP | mm | size | deep 0.8 | taken | look-alike: deep
+
+# --- torque, force and pressure
+TORQUE 12 NM | mm | torque | - | ignored | how hard to turn a screw
+TORQUE TO 12 ±2 N·m | mm | torque | - | ignored | with a tolerance
+12 N·m | mm | torque | - | ignored | the unit alone says it
+12 Nm | mm | torque | - | ignored | the unit alone says it
+25 FT-LB | inch | torque | - | ignored | the unit alone says it
+25 FT LBS | inch | torque | - | ignored | without a dash
+80-90 IN-LB | inch | torque | - | ignored | from one to another
+80 IN LBS | inch | torque | - | ignored | IN is not the unit of a size here
+80 IN. LB. | inch | torque | - | ignored | IN is not the unit of a size here
+TIGHTEN TO 35 FT-LBS | inch | torque | - | ignored | with its word
+MA = 24 Nm | mm | torque | - | ignored | German: how hard to turn a screw
+PRESS 5 kN | mm | torque | - | ignored | a force
+PRELOAD 1200 LBF | inch | torque | - | ignored | a force
+TEST AT 150 PSI | inch | torque | - | ignored | a pressure
+PN 16 | mm | torque | - | ignored | the pressure class of a flange
+6 BAR | mm | torque | - | ignored | a pressure
+M9 // below 24 Nm | mm | torque | thread M9 | taken | the torque leaves the thread alone
+40 // behind 12 Nm | mm | torque | len 40 | taken | the torque leaves the size alone
+80 IN | inch | size | len 80 | taken | look-alike: a length
+
+# --- weight
+WEIGHT: 1.8 KG | mm | weight | - | ignored | a weight
+MASS 1.8 kg | mm | weight | - | ignored | a weight
+MASS: 0,42 kg | mm | weight | - | ignored | with a comma
+350 g | mm | weight | - | ignored | a weight
+350 GRAMS | mm | weight | - | ignored | a weight
+WT 3.75 LBS | inch | weight | - | ignored | a weight
+APPROX. WT. 3.75 | inch | weight | - | ignored | a weight without its unit
+3.75 # | inch | weight | ? | asked | an old sign for pounds, or a sign that got lost
+EST. WEIGHT // below 3.75 | inch | weight | - | ignored | the weight below its word
+DENSITY 7.85 | mm | weight | - | ignored | a property of the metal
+40 // below 1.8 KG | mm | weight | len 40 | taken | the weight leaves the size alone
+3.75 LG | inch | size | len 3.75 | taken | look-alike: long
+
+# --- names of views [std-arrow-view, std-view-small-letter, std-stepped-cut]
+SECTION B-B | inch | view | - | ignored | the name of a cut
+SECTION B - B | inch | view | - | ignored | with blanks
+Section C–C | mm | view | - | ignored | with a long dash
+A-A | mm | view | - | ignored | the name of a cut alone
+A–A | mm | view | - | ignored | the name with a long dash
+b | mm | view | - | ignored | a small letter at an arrow
+VIEW D-D | inch | view | - | ignored | the name of a view
+SECTION B2-B2 | inch | view | - | ignored | a name with numbers
+SECTION 3-3 | inch | view | - | ignored | a name of numbers
+VIEW 2 | inch | view | - | ignored | a name of a number
+DETAIL 12 | mm | view | - | ignored | a name of a number
+SEE DETAIL 4 | inch | view | - | ignored | a place on the sheet
+SEE SECTION 2-2 SHEET 3 | inch | view | - | ignored | a place on another sheet
+FRONT VIEW | mm | view | - | ignored | the name of a view
+CORTE B-B | mm | view | - | ignored | Spanish: a cut
+ANSICHT Y | mm | view | - | ignored | German: a view
+EINZELHEIT Z | mm | view | - | ignored | German: a detail
+3-3 | inch | view | ? | asked | look-alike: the name of a cut, or a range
+
+# --- a view with its scale [std-detail-scale, std-scale-stroke, std-scale-colon]
+DETAIL B SCALE 2:1 | mm | scale | scale 2:1 | taken | the view is larger, the sizes are true
+DETAIL D, SCALE 10/1 | mm | scale | scale 10:1 | taken | with a stroke
+DETAIL B // below SCALE 4:1 | mm | scale | scale 4:1 | taken | in two rows
+DETAIL B (2:1) | mm | scale | scale 2:1 | taken | in brackets
+Z (5:1) | mm | scale | scale 5:1 | taken | the letter alone
+SECTION A-A 1:2 | mm | scale | scale 1:2 | taken | without the word
+SCALE 1/4 | inch | scale | scale 1:4 | taken | with a stroke
+SCALE: 1 / 4 | inch | scale | scale 1:4 | taken | with blanks
+2.5 // below DETAIL B SCALE 5:1 | mm | scale | len 2.5 + scale 5:1 | taken | the size is true, the view is larger
+1/4 | inch | size | len 0.25 | taken | look-alike: a size

@@ -170,6 +170,7 @@ pub fn own_sizes(file: &mut File) {
     let all: Vec<Dimension> = file.dimensions.iter().filter_map(new).collect();
     let room = crate::MAX_ROWS.saturating_sub(file.dimensions.len());
     file.dimensions.extend(all.into_iter().take(room));
+    super::bolt_circle::own_sizes(file);
 }
 
 /// The note with the depth of its hole, or with the question about it when the file had no room for one more size.

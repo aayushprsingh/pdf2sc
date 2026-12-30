@@ -4,8 +4,8 @@
 
 use pdf2sc_plugin::mark::{COLOR, strip, words};
 use pdf2sc_reader::Drawing;
-use pdf2sc_reader::picture::Picture;
-use std::io::{Cursor, Write};
+use pdf2sc_reader::picture::{Painted, Picture};
+use std::io::Write;
 
 /// `Drawing::paint` makes two pixels of each point.
 const PIXELS: f64 = 2.0;
@@ -34,29 +34,23 @@ fn page(wide: f64, high: f64, with_part: bool) -> Vec<u8> {
     .into_bytes()
 }
 
-/// Both pictures as one, row by row: a large sheet unpacked would take 256 MB.
-fn stacked(above: &Picture, below: &Picture) -> Option<Picture> {
-    let open = |p: &Picture| {
-        png::Decoder::new(Cursor::new(p.png.clone()))
-            .read_info()
-            .ok()
-    };
-    let mut both = [open(above)?, open(below)?];
-    let kind = both[1].output_color_type();
-    if both[0].output_color_type() != kind || above.pixels[0] != below.pixels[0] {
+/// Both pictures as one. PNG can write each row as what it differs in from the one above. To look for the best way takes three times
+/// as long on a drawing, which is white nearly everywhere, and makes the file 6 to 11 % smaller (#288).
+fn stacked(above: &Painted, below: &Painted) -> Option<Picture> {
+    let [[wide, high], [its, more]] = [below.pixels(), above.pixels()];
+    if wide != its {
         return None;
     }
-    let pixels = [below.pixels[0], above.pixels[1] + below.pixels[1]];
+    let pixels = [wide, high + more];
     let mut out = Vec::new();
     let mut encoder = png::Encoder::new(&mut out, pixels[0], pixels[1]);
-    encoder.set_color(kind.0);
-    encoder.set_depth(kind.1);
+    encoder.set_color(png::ColorType::Rgb);
+    encoder.set_depth(png::BitDepth::Eight);
+    encoder.set_filter(png::Filter::NoFilter);
     let mut writer = encoder.write_header().ok()?;
     let mut rows = writer.stream_writer().ok()?;
-    for reader in &mut both {
-        while let Some(row) = reader.next_row().ok()? {
-            rows.write_all(row.data()).ok()?;
-        }
+    for row in [above, below].iter().flat_map(|p| p.rows()) {
+        rows.write_all(&row).ok()?;
     }
     rows.finish().ok()?;
     writer.finish().ok()?;
@@ -64,8 +58,8 @@ fn stacked(above: &Picture, below: &Picture) -> Option<Picture> {
 }
 
 /// None when the line cannot be painted: then the name of the picture alone says it.
-pub fn marked(sheet: &Picture, with_part: bool) -> Option<Picture> {
-    let wide = f64::from(sheet.pixels[0]) / PIXELS;
+pub fn marked(sheet: &Painted, with_part: bool) -> Option<Picture> {
+    let wide = f64::from(sheet.pixels()[0]) / PIXELS;
     let high = (strip(wide).high * PIXELS).ceil() / PIXELS;
     let line = Drawing::open(page(wide, high, with_part)).ok()?;
     stacked(&line.paint(0).ok()??, sheet)
@@ -74,6 +68,7 @@ pub fn marked(sheet: &Picture, with_part: bool) -> Option<Picture> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Cursor;
 
     /// The rows of a picture.
     fn rows(p: &Picture) -> Vec<Vec<u8>> {
@@ -93,13 +88,13 @@ mod tests {
         let sheet = sheet.paint(0).expect("a page").expect("a picture");
         for with_part in [true, false] {
             let both = marked(&sheet, with_part).expect("a picture");
-            let (all, old) = (rows(&both), rows(&sheet));
+            let old: Vec<Vec<u8>> = sheet.rows().collect();
+            let all = rows(&both);
             let above = all.len() - old.len();
-            assert_eq!(both.pixels, [sheet.pixels[0], all.len() as u32]);
+            assert_eq!(both.pixels, [sheet.pixels()[0], all.len() as u32]);
             assert!(all[above..] == old[..], "the sheet is as it was");
             let red = |p: &[u8]| p[0] > 150 && p[1] < 80 && p[2] < 80;
-            let bytes = old[0].len() / sheet.pixels[0] as usize;
-            let is_red = |row: &Vec<u8>| row.chunks(bytes).rposition(red);
+            let is_red = |row: &Vec<u8>| row.chunks(3).rposition(red);
             let ends: Vec<usize> = all[..above].iter().filter_map(is_red).collect();
             let end = *ends.iter().max().expect("letters") as f64 / f64::from(both.pixels[0]);
             // All of the words are there, and none runs over the edge.

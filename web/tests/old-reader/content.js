@@ -56,11 +56,13 @@ function flatsOf(points) {
   return long.flatMap((l, i) => (l > most ? [i] : []));
 }
 
-// A closed ring of short strokes whose places are on a grid of up to 0.12: one circle, by all of its corners (#201).
+// A ring of short strokes whose places are on a grid of up to 0.12: one arc, by all of its corners (#201). A closed one, or more than
+// half of one, as around a thread: less does not say well enough where its middle is.
 function ringOf(points) {
-  if (distance(points[0], points.at(-1)) > 0.01 || flatsOf(points).length) return null;
+  if (flatsOf(points).length) return null;
   const c = bestCircle(points.slice(1));
-  return c && arcOn(points, c, Math.min(0.11, 0.03 * c.radius));
+  const ring = c && arcOn(points, c, Math.min(0.11, 0.03 * c.radius));
+  return ring && ring.sweep > Math.PI ? ring : null;
 }
 
 // Lines and arcs of a round with straight sides in one path (#89): each step that is much longer than the others is a line, and

@@ -15,14 +15,14 @@ pub struct Balloons {
     pub lines: HashSet<usize>,
 }
 
-fn is_number(text: &str) -> bool {
+pub fn is_number(text: &str) -> bool {
     !text.is_empty()
         && text.len() <= 3
         && text.bytes().all(|c| c.is_ascii_digit())
         && text.parse::<u32>().is_ok_and(|n| n >= 1)
 }
 
-fn circle_of(ground: &Ground, r: &Run) -> Option<(Point, f64, Vec<usize>)> {
+pub fn circle_of(ground: &Ground, r: &Run) -> Option<(Point, f64, Vec<usize>)> {
     let (at, em) = (r.middle(), r.size);
     let arc = ground
         .arcs_in(around(at, 1.0))
@@ -59,7 +59,7 @@ fn is_shelf(run: &Run, c: Point, r: f64, p: Point, q: Point) -> bool {
 }
 
 /// If `q` is a clean degree-2 bend with no arrow head and no line passing through it, return the next line's index.
-fn next_leg(ground: &Ground, idx: usize, q: Point) -> Option<usize> {
+pub fn next_leg(ground: &Ground, idx: usize, q: Point) -> Option<usize> {
     if !ground.heads.within(around(q, 1.5)).is_empty() {
         return None;
     }

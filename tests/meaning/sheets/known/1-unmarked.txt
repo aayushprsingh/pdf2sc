@@ -1,0 +1,29 @@
+# Wrong, or a guess, and nothing says so: the worst. Only this file may hold such a row, and each needs its cause by hand.
+# A line: how it fails | the file of the row | its texts. ../../README.md says more.
+
+== A word for the unit against a note
+why: METRIC is no word for a unit to the reader, so DIMENSIONS ARE IN INCHES decides alone, and nothing says that the sheet says two things.
+repair: unit.rs (units_of): METRIC and HYBRID as words of the title block; then two units are a question, as with two notes.
+unmarked | contradictions.txt | METRIC ¦ DIMENSIONS ARE IN INCHES ¦ 2.5
+
+== A scale beside NOT TO SCALE
+why: NOT TO SCALE is not known, so SCALE 1:2 on the same sheet is taken as it stands.
+repair: said.rs (scale_of) and scale.rs (weigh): NOT TO SCALE, NTS and SCALE: NONE say that no scale holds; beside a scale it is a question.
+unmarked | contradictions.txt | SCALE 1:2 ¦ NOT TO SCALE ¦ 40
+
+== Two projections in two languages
+why: PROJEKTIONSMETHODE 1 is not known, so THIRD ANGLE beside it wins without a word.
+repair: projection.rs (named): PROJEKTIONSMETHODE 1 and 3.
+unmarked | contradictions.txt | THIRD ANGLE PROJECTION ¦ PROJEKTIONSMETHODE 1
+
+== The scale of one view is taken for the sheet
+why: SCALE 5:1 below DETAIL C is the only scale on the sheet, and becomes the scale of the sheet.
+repair: areas.rs (sheet_of): a scale below or behind the name of a view goes to `views` also when the sheet has no other one.
+unmarked | scale.txt | DETAIL C // below SCALE 5:1 ¦ 3
+
+== Two units at each size, and the first one counts as named
+why: 1.000 [25.40] has no note. The unit outside the brackets is given as named by the sheet (By::Sizes), without `both` and without a mark.
+repair: unit.rs (named) and where `Sizes::both` is filled: a unit that only pairs of sizes say is handed on as a choice.
+unmarked | unit-mixed.txt | 1.000 [25.40] ¦ 2.500 [63.50]
+unmarked | unit-mixed.txt | 25.40 [1.000] ¦ 63.50 [2.500]
+unmarked | unit-mixed.txt | 12.7 [.500] ¦ 6.35 [.250] ¦ 40

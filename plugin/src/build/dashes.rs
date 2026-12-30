@@ -4,6 +4,8 @@
 
 use super::page::{Arc, Group, Line, MOST, P, dist, near};
 use super::strokes::fit;
+use super::work;
+use std::collections::BTreeMap;
 use std::f64::consts::{PI, TAU};
 
 /// Points: one stroke ends where the next one begins.
@@ -43,6 +45,39 @@ struct Row {
     closed: bool,
 }
 
+/// The ends of strokes by their place, so that each is compared only with those around it (#288).
+struct Near(BTreeMap<[i64; 2], Vec<usize>>);
+
+impl Near {
+    /// As wide as the farthest that is asked for: then all of it lies in a cell or in one beside it.
+    fn cell(p: P) -> [i64; 2] {
+        p.map(|v| (v / GAP).floor() as i64)
+    }
+
+    fn new(ends: impl Iterator<Item = P>) -> Self {
+        let mut cells: BTreeMap<_, Vec<usize>> = BTreeMap::new();
+        for (e, p) in ends.enumerate() {
+            cells.entry(Self::cell(p)).or_default().push(e);
+        }
+        Near(cells)
+    }
+
+    /// All that can be nearer than `GAP`, in their order: of two that are equally near, the first one counts.
+    fn around(&self, p: P) -> Vec<usize> {
+        let [x, y] = Self::cell(p);
+        let beside = |v: i64| [v.saturating_sub(1), v, v.saturating_add(1)];
+        let cells = beside(x)
+            .into_iter()
+            .flat_map(|x| beside(y).map(|y| [x, y]));
+        let ends = cells.filter_map(|cell| self.0.get(&cell)).flatten();
+        let mut out: Vec<usize> = ends.copied().collect();
+        out.sort_unstable();
+        out.dedup();
+        work::compared(out.len());
+        out
+    }
+}
+
 /// The strokes of one pen. The end 2n is the first one of stroke n, and 2n + 1 its last one.
 struct Strokes {
     all: Vec<Vec<P>>,
@@ -63,18 +98,18 @@ impl Strokes {
             next: Vec::new(),
         };
         let ends = 0..2 * out.all.len();
+        let near = Near::new(ends.clone().map(|e| out.end(e)));
         let touch: Vec<Vec<usize>> = ends
             .clone()
             .map(|e| {
                 let at = |f: &usize| *f != e && dist(out.end(e), out.end(*f)) < MEET;
-                ends.clone().filter(at).collect()
+                near.around(out.end(e)).into_iter().filter(at).collect()
             })
             .collect();
         // Where three strokes meet, or two of them at a corner, a line ends.
         let nearest = |e: usize| {
-            let free = ends
-                .clone()
-                .filter(|f| touch[*f].is_empty() && f / 2 != e / 2);
+            let free = near.around(out.end(e)).into_iter();
+            let free = free.filter(|f| touch[*f].is_empty() && f / 2 != e / 2);
             let far = |f: &usize| dist(out.end(e), out.end(*f));
             let gaps = free.filter(|f| far(f) < GAP && out.goes_on(e, *f, true));
             gaps.min_by(|f, g| far(f).total_cmp(&far(g)))

@@ -163,7 +163,8 @@ impl Page {
                     (arc.from + by + std::f64::consts::PI).rem_euclid(TAU) - std::f64::consts::PI;
             }
         }
-        self.fills.iter_mut().flatten().for_each(on);
+        let shapes = self.fills.iter_mut().chain(&mut self.blot_shapes);
+        shapes.flatten().for_each(on);
         let opaque = self.opaque.0.iter_mut().chain(&mut self.picture_boxes.0);
         let boxes = self.blots.iter_mut().chain(opaque);
         for [left, top, right, bottom] in boxes {

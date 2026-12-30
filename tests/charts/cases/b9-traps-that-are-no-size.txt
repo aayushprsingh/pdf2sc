@@ -1,0 +1,21 @@
+# name | what it shows | unit | how it is drawn | the right answer
+trap-letters-section | letters of a section | inch | box traps that are no size: letters of a section | none
+trap-words-under-section | words under a section | inch | box traps that are no size: words under a section | none
+trap-letters-under-detail | letters under a detail | inch | box traps that are no size: letters under a detail | none
+trap-how-large-drawn | how large it is drawn | inch | box traps that are no size: how large it is drawn | none
+trap-numbers-parts-circles | numbers of the parts, in circles | inch | box traps that are no size: numbers of the parts, in circles | none
+trap-change-triangle | a change in a triangle | inch | box traps that are no size: a change in a triangle | none
+trap-note-number-hexagon | a note number in a hexagon | inch | box traps that are no size: a note number in a hexagon | none
+trap-zones-edge-frame | zones at the edge of a frame | inch | box traps that are no size: zones at the edge of a frame | none
+trap-day-word | a day, with its word | inch | box traps that are no size: a day, with its word | none
+trap-day-alone | a day alone | inch | box traps that are no size: a day alone | none
+trap-number-drawing | number of the drawing | inch | box traps that are no size: number of the drawing | none
+trap-part-number-leader | a part number at a leader | inch | box traps that are no size: a part number at a leader | none
+trap-roughness-number | roughness, a number | inch | box traps that are no size: roughness, a number | none
+trap-roughness-machined | roughness, machined | inch | box traps that are no size: roughness, machined | none
+trap-roughness-ra | roughness, Ra | inch | box traps that are no size: roughness, Ra | none
+trap-weld | a weld | inch | box traps that are no size: a weld | none
+trap-datum | a datum | inch | box traps that are no size: a datum | none
+trap-tolerance-frame | a tolerance frame | inch | box traps that are no size: a tolerance frame | none
+trap-hardness-heat | hardness and heat | inch | box traps that are no size: hardness and heat | none
+trap-text-be-cut-into-part | text to be cut into the part | inch | box traps that are no size: text to be cut into the part | none

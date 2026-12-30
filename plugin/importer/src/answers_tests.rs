@@ -1,7 +1,8 @@
 //! A plate that is drawn from one side, with what the person types into the form (#148, #188), and a file that the web page saved.
 //! With SolidCraft itself: ci/test_import.py. Original code.
 
-use crate::part::{Built, part};
+use crate::not_to_scale::part;
+use crate::part::Built;
 use crate::sizes::{Read, Source, read};
 use crate::tests::{MODEL, StandIn};
 use crate::tried::{Answers, Doubt, tried};

@@ -19,6 +19,8 @@ mod formula;
 mod meet;
 #[path = "../../importer/src/model.rs"]
 mod model;
+#[path = "../../importer/src/not_to_scale.rs"]
+mod not_to_scale;
 #[allow(dead_code)] // `refusal` is a way of the importer only
 #[path = "../../importer/src/part.rs"]
 mod part;
@@ -66,6 +68,7 @@ mod sizes {
     use pdf2sc_plugin::file::File;
     use std::collections::BTreeMap;
 
+    #[derive(Clone)]
     pub struct Read {
         pub file: File,
         /// Why a size is not sure, by its number in the file.
@@ -83,6 +86,7 @@ use pdf2sc_plugin::build::page::Line;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::build::sides::READ;
 use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
+use pdf2sc_plugin::build::unseen::ONLY_END;
 use pdf2sc_plugin::file::{File, Unit};
 use pdf2sc_plugin::measure::tidy;
 use pdf2sc_plugin::sketches::{Sketches, title};
@@ -233,8 +237,11 @@ pub fn ready(
     }
     if let Ok(plan) = plan_with(&file, Which::None) {
         let text = |i: usize| file.dimensions[i].text.clone().unwrap_or_default();
-        let is_taken =
-            |t: &&String| t.starts_with(HOLE) || t.ends_with(AS_THE_EDGE) || t.contains(ONE_MIDDLE);
+        // A window is no hole, and goes through by the same rule (open_windows.rs).
+        let is_taken = |t: &&String| {
+            let by_its_end = [ONLY_END, AS_THE_EDGE].iter().any(|end| t.ends_with(end));
+            t.starts_with(HOLE) || by_its_end || t.contains(ONE_MIDDLE)
+        };
         for told in plan.assumed.iter().filter(is_taken) {
             let many = if told.ends_with(CAN_BE_DEEPER) { 2 } else { 1 };
             for i in sizes_in(told).take(many) {
@@ -248,7 +255,7 @@ pub fn ready(
     }
     let sheet = design::Paper::new(&file);
     let (unit, named_unit) = (file.drawing.unit, unit_named(&file, against));
-    let mut built = part::part(read(file, &doubts)).map_err(|why| Why {
+    let mut built = not_to_scale::part(read(file, &doubts)).map_err(|why| Why {
         rule: why.rule,
         about: why.about,
         more: why.more,

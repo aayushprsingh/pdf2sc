@@ -19,13 +19,14 @@ use super::lack::with_lack;
 use super::look_hidden::{ASSUMED, bare};
 use super::lost::no_shared_width;
 use super::mouths::restored;
-use super::num::sizes_in;
+use super::not_to_scale::by_sizes_alone;
 use super::over::{HATCH, hidden_in_face, passed_over};
 use super::page::{P, Role, bounds, views_of};
 use super::places::NO_SIZE;
 use super::prism::prism;
 use super::reference::{by_reference, only_for_reference};
 use super::rounded::by_its_print;
+use super::rounding::with_rounding;
 use super::scale::{drawn_otherwise, on_part, scale};
 use super::sheet::{Marked, Section, Sheet};
 use super::side_drill::all_threads;
@@ -38,13 +39,12 @@ use super::unseen::no_word_against;
 use super::unused::{Left, each_depth_used, left_out};
 use super::views::{Chosen, NO_PROJECTION};
 use super::which_end::{Ends, the_one_that_fits};
-use super::{Given, Res, Stop, stop};
+use super::{Given, Res, Stop, known, stop, work};
 use crate::file::{File, Kind, Projection, Unit};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct Plan {
     pub kind: String,
     pub will: Vec<String>,
@@ -80,6 +80,9 @@ pub struct Plan {
     /// The edges that are seen from both ends of a turned part.
     #[serde(skip)]
     pub ends: Ends,
+    /// The sizes that differ from the sum of others as after rounding, and what is to say about each (rounding.rs).
+    #[serde(skip)]
+    pub rounded: Vec<(usize, String)>,
 }
 
 /// With more steps than this the part is built with fewer of the dimensions that only carry a tolerance: one click has
@@ -128,7 +131,7 @@ fn with(file: &File, chosen: &Chosen, first: bool, which: Which) -> Res<Plan> {
         return flat_plan(file, chosen, &all, per_mm);
     }
     no_thickness(file, &chosen.groups, &all)?;
-    let made = |all| made(file, chosen, first, &turn, all);
+    let made = |all| with_rounding(file, all, |all| made(file, chosen, first, &turn, all));
     match either(&all, made) {
         // Without any size for reference it would be the same again, and a list of missing sizes asks many times.
         Err(why) if all.aside.is_empty() => Err(why),
@@ -173,6 +176,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         return Err(stop("a size without a place on the drawing", &s.name()));
     }
     let mut assumed = only_for_reference(&mut all, side.is_some())?;
+    if all.beside_axis {
+        assumed.extend(super::bolt_circle::ready(&views, groups, &mut all.used));
+    }
     let mut sizes = all.used.clone();
     // What is for reference only is not used, but it may be what the person looks for.
     let hint = |why: Stop| {
@@ -310,6 +316,7 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
         taps: taps.collect(),
         chamfers: edges.said,
         ends: draft.ends,
+        rounded: Vec::new(),
         sheet,
         kind: draft.kind.into(),
         will: draft.will,
@@ -334,9 +341,14 @@ pub fn plan_with(file: &File, which: Which) -> Res<Plan> {
     if file.drawing.lines.is_none() {
         return Err(stop("no lines of the drawing in the file", ""));
     }
+    known::plan(file, which, || new_plan(file, which))
+}
+
+fn new_plan(file: &File, which: Which) -> Res<Plan> {
+    work::planned();
     let chosen = Turn::new(file.drawing.turn).and_then(|turn| Chosen::new(file, &turn));
     let out = chosen.and_then(|c| of_chosen(file, &c, which).map_err(|why| c.question(why)));
-    let out = out.map(|plan| crate::whole_sheet::told(file, plan));
+    let out = out.map(|plan| crate::whole_sheet::told(file, by_sizes_alone(file, plan)));
     out.map_err(|why| Stop {
         about: on_part(&why.about, &file.drawing),
         ..why
@@ -368,10 +380,5 @@ impl Plan {
     fn same(&self, other: &Plan) -> bool {
         let text = |p: &Plan| serde_json::to_string(p).ok();
         text(self).is_some() && text(self) == text(other)
-    }
-
-    /// The sizes that a step needs.
-    pub fn needs(args: &Value) -> BTreeSet<usize> {
-        sizes_in(&args.to_string()).collect()
     }
 }

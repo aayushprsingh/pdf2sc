@@ -36,3 +36,8 @@ picture = ["dep:hayro"]
 [[test]]
 name = "meaning"
 path = "../tests/meaning/meaning.rs"
+
+# What is known about a sheet from its texts, without a drawing (#311): the second table, beside the first one.
+[[test]]
+name = "sheets"
+path = "../tests/meaning/sheets/sheets.rs"

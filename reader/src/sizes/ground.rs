@@ -5,6 +5,7 @@ use super::geometry::{Area, around, box_of};
 use super::near::{Near, Work};
 use crate::shapes::{Point, distance};
 use crate::{Page, Text};
+use std::cell::Cell;
 use std::cmp::Ordering;
 use std::collections::HashSet;
 
@@ -60,6 +61,12 @@ pub struct Ground {
     pub far: usize,
     pub near: Near<Shape>,
     pub shapes: Near<usize>,
+    /// Small filled shapes of too many corners, and where they are.
+    pub blots: Near<usize>,
+    blot_boxes: Vec<Area>,
+    blot_shapes: Vec<Vec<Point>>,
+    /// The work on the shapes of signs (sign_shape.rs).
+    pub painted: Cell<usize>,
     /// The corners of what can be a filled arrow, and the middles of its sides: a line can end at its back.
     pub heads: Near<(usize, usize)>,
     corners: Near<(usize, usize)>,
@@ -198,6 +205,10 @@ impl Ground {
             texts: once(texts, &work),
             near: Near::new(&work),
             shapes: Near::new(&work),
+            blots: Near::new(&work),
+            blot_boxes: page.blots.clone(),
+            blot_shapes: page.blot_shapes.clone(),
+            painted: Cell::new(0),
             heads: Near::new(&work),
             corners: Near::new(&work),
             aside: HashSet::new(),
@@ -207,7 +218,20 @@ impl Ground {
         ground
     }
 
+    /// The box of a small filled shape.
+    pub fn blot(&self, i: usize) -> Area {
+        self.blot_boxes[i]
+    }
+
+    /// Its corners; none when they are too many.
+    pub fn blot_shape(&self, i: usize) -> &[Point] {
+        self.blot_shapes.get(i).map_or(&[], Vec::as_slice)
+    }
+
     fn index(&mut self) {
+        for (i, b) in self.blot_boxes.iter().enumerate() {
+            self.blots.add(i, *b);
+        }
         for (i, f) in self.fills.iter().enumerate() {
             self.shapes.add(i, box_of(f));
             if f.len() > 4 {

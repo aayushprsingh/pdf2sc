@@ -1,0 +1,6 @@
+{
+"e-as-plus-minus": {
+ "says": "A letter E drawn as lines before 40 is taken for ±: the size 40 is gone, and a tolerance ±40 stands in its place.",
+ "tests": {
+  "E": {"pdf as clean lines, beside 40": "wrong: ±40 (a tolerance that belongs to no size for sure)"}}}
+}

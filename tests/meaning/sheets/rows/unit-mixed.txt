@@ -1,0 +1,22 @@
+# Sheets with both units: one odd size, two units at each size, signs that speak against each other.
+
+ALL DIMENSIONS ARE IN MILLIMETERS ¦ 40 ¦ 1.375 IN | unit mm | sure | RULES 49: one size with its own IN leaves the unit for this size only (A2009 1.5.4, p.8)
+DIMENSIONS ARE IN INCHES ¦ 2.50 ¦ 1.75 ¦ Ø9 mm | unit inch | sure | RULES 49 and HARM 5
+1.000 [25.40] ¦ 2.500 [63.50] | unit inch | marked | RULES 78 and 160: the size in square brackets is the second unit; no note names the first, so it is marked
+25.40 [1.000] ¦ 63.50 [2.500] | unit mm | marked | RULES 78 and 160
+12.7 [.500] ¦ 6.35 [.250] ¦ 40 | unit mm | marked | RULES 78: the single size follows the first unit
+DIMENSIONS IN INCHES, [ ] IN MILLIMETERS ¦ 1.000 [25.40] | unit inch | sure | RULES 46 and 78: the note names both and says which is first
+DUAL DIMENSIONING: MM [INCH] ¦ 25.40 [1.000] | unit mm | sure | RULES 46 and 78
+1.000 IN ¦ 25 mm ¦ 40 | unit ? | asked | RULES 49: two sizes name different units, and the third one has none
+.500 ¦ .250 ¦ 0,5 ¦ 12,5 | unit ? | asked | RULES 47 and 54 speak against each other on one sheet
+40 ±0.1 ¦ 1.250 ±.005 | unit ? | asked | RULES 47: one tolerance is written the mm way, the other the inch way
+0.5 ¦ 0.8 ¦ .500 ¦ .250 | unit ? | asked | RULES 47: both ways of writing a length below one
+METRIC ¦ 1/4-20 UNC ¦ 40 | unit mm | sure | RULES 46 and 48: the word decides, an inch thread on a metric sheet proves nothing
+DIMENSIONS ARE IN INCHES ¦ M6x1 ¦ 2.50 | unit inch | sure | RULES 46 and 48
+HYBRID ¦ 40 ¦ 1.500 | unit ? | asked | STANDARDS std-unit-word-hybrid: the word says that both units are there (NASA X-673-64-1F:1994 fig. 2b, p.6)
+12 ¦ 20 ¦ 35 ¦ 1/2 NPT | unit mm | marked | RULES 47; the name of a pipe thread is a trade size and proves nothing (STANDARDS std-trade-fraction: A2009 1.6, p.9)
+3/4 ¦ 1-1/4 ¦ M5 | unit inch | marked | RULES 48: the metric thread proves nothing; the fractions are inches (shop use)
+ALL DIMENSIONS IN MM ¦ 1.250 ±.005 ¦ .500 | unit mm | sure | HARM 4: the note beats the look of the numbers
+DIMENSIONS ARE IN INCHES ¦ 0,5 ¦ 12,5 | unit inch | sure | RULES 46: the note decides, also against a comma
+1.50" ¦ 2.25" ¦ 3.00" ¦ 40 mm | unit inch | marked | RULES 49: the one size in mm is the odd one; the sheet itself has no note, so its unit is marked
+25 mm ¦ 40 mm ¦ 60 mm ¦ 1.5" | unit mm | marked | RULES 49: the one size in inches is the odd one

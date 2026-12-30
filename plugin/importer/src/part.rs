@@ -16,6 +16,7 @@ use pdf2sc_plugin::build::num::{named, sizes_in};
 use pdf2sc_plugin::build::page::Line;
 use pdf2sc_plugin::build::plan::{Plan, Which, plan_with};
 use pdf2sc_plugin::build::rounded::{on_the_part, rounded};
+use pdf2sc_plugin::build::sane::{Odd as Misfit, odd as misfits, why as probably};
 use pdf2sc_plugin::build::{Stop, flat};
 use pdf2sc_plugin::file::{File, Kind, Unit};
 use pdf2sc_plugin::kept::Kept;
@@ -38,6 +39,10 @@ pub struct Why {
     #[allow(dead_code)] // only the page lights it up (plugin/save)
     pub odd: Option<Line>,
 }
+
+type Doubts = BTreeMap<usize, Vec<Question>>;
+/// How the reader says that a size does not fit its line (reader/src/sizes/doubt.rs).
+pub const OFF_ITS_LINE: &str = "does not fit the length of its line";
 
 /// The reason of the importer itself (reasons.txt), and a question: a yes builds the part all the same.
 pub const ODD: &str = "one line that does not fit the others";
@@ -122,18 +127,51 @@ fn refused(stop: &Stop, rows: &[Row]) -> Why {
     }
 }
 
+/// Behind the reason, which size is probably the wrong one (sane.rs).
+fn and_probably(mut why: Why, size: &str, rows: &[Row]) -> Why {
+    if !size.is_empty() {
+        why.about = format!("{} {}.", why.about, told(size, rows));
+        why.about = why.about.trim_start().into();
+    }
+    why
+}
+
+/// The doubts of the reader, with the sizes that do not fit their lines, and those that add up only as after rounding.
+fn with_misfits(mut doubts: Doubts, misfits: &[Misfit], plan: &Plan, rows: &[Row]) -> Doubts {
+    let mut ask = |i: usize, short: String, whole: &str| {
+        let all = doubts.entry(i).or_default();
+        // The reader has seen it already.
+        if !all.iter().any(|q| q.whole.contains(OFF_ITS_LINE)) {
+            all.push(Question::new(short, format!("{}.", told(whole, rows))));
+        }
+    };
+    for odd in misfits {
+        odd.sizes().for_each(|i| ask(i, odd.ask(), &odd.told()));
+    }
+    for (i, whole) in &plan.rounded {
+        ask(
+            *i,
+            "its chain adds up only nearly. Is it right?".into(),
+            whole,
+        );
+    }
+    doubts
+}
+
 /// Why the builder makes nothing from this file, with the sizes as the drawing has them.
 pub fn refusal(file: File, stop: &Stop) -> Why {
+    let probably = probably(&file);
     let mut kept = Kept::new(file, None);
     table::start(&mut kept, &[]);
-    refused(stop, &table::rows(&kept, &[]))
+    let rows = table::rows(&kept, &[]);
+    and_probably(refused(stop, &rows), &probably, &rows)
 }
 
 /// `wanted`: the numbers of the sizes that become parameters; `None` for all that can.
 fn params(
     kept: &Kept,
     rows: &[Row],
-    doubts: &BTreeMap<usize, Vec<Question>>,
+    doubts: &Doubts,
     wanted: Option<&BTreeSet<usize>>,
 ) -> Result<Params, Why> {
     let mut out = Params {
@@ -218,11 +256,12 @@ pub fn review(read: Read) -> Result<(Params, Vec<String>), Why> {
     Ok((params, not))
 }
 
-/// The part with its parameters, or why there is none.
-pub fn part(read: Read) -> Result<Built, Why> {
+/// The part with its parameters, or why there is none. `seen`: that it looks like the drawing is known already (not_to_scale.rs).
+pub fn compared(read: Read, seen: bool) -> Result<Built, Why> {
     let yes = read.file.despite;
     let its_unit = read.file.drawing.unit.unwrap_or(Unit::Mm);
     let unit = (its_unit.factor(), its_unit.sign());
+    let (misfits, probably) = (misfits(&read.file), probably(&read.file));
     // Without dimensions that only carry a tolerance: the comments of the parameters have them all.
     let plan = plan_with(&read.file, Which::None);
     let ways = [", through", " from end to end"];
@@ -238,32 +277,38 @@ pub fn part(read: Read) -> Result<Built, Why> {
         .ok()
         .and_then(|_| Sketches::new(&read.file, false));
     let text = |odd: &Odd| odd.text(views.as_ref().and_then(|v| v.number_at(odd.middle())));
-    let mut kept = Kept::new(read.file, None);
-    kept.part = match plan {
+    let plan = match plan {
         Ok(plan) => Its::Can(Box::new(plan)),
         Err(stop) => Its::Cannot(stop),
     };
+    let mut kept = Kept::with(read.file, None, vec![plan]);
     table::start(&mut kept, &[]);
     let rows = table::rows(&kept, &[]);
     let plan: &Plan = match &kept.part {
         Its::Can(plan) => plan,
-        Its::Cannot(stop) => return Err(refused(stop, &rows)),
+        Its::Cannot(stop) => return Err(and_probably(refused(stop, &rows), &probably, &rows)),
     };
     let texts = plan.steps.iter().map(|s| s.1.to_string());
     let mut needed: BTreeSet<usize> = texts
         .flat_map(|t| sizes_in(&t).collect::<Vec<_>>())
         .collect();
     needed.extend(&plan.sizes);
-    let params = params(&kept, &rows, &read.doubts, Some(&needed))?;
-    let unknown = || Why::new("it has a shape that cannot be checked");
+    let doubts = with_misfits(read.doubts, &misfits, plan, &rows);
+    let params = params(&kept, &rows, &doubts, Some(&needed))?;
+    let unknown = || {
+        let why = Why::new("it has a shape that cannot be checked");
+        and_probably(why, &probably, &rows)
+    };
     let features = features(&plan.steps, &params.values).ok_or_else(unknown)?;
     let solid = Solid::new(&features).ok_or_else(unknown)?;
     let ends = Skin::new(&solid).ends().ok_or_else(unknown)?;
     let shots = shots(&solid, &plan.sheet).ok_or_else(unknown)?;
     let whole = json!({"bbox": {"min": ends[0], "max": ends[1]}});
-    let looks = flat::thick(&plan.sheet, &whole).map_err(|why| (why, None));
-    let odd = looks.and_then(|()| agree(&plan.sheet, &shots, unit, yes));
-    let odd = odd.map_err(|(why, odd)| match odd {
+    let mut sheet = plan.sheet.clone();
+    sheet.no_witness |= seen;
+    let looks = flat::thick(&sheet, &whole).map_err(|why| (why, None));
+    let odd = looks.and_then(|()| agree(&sheet, &shots, unit, yes));
+    let unlike = |(why, odd): (String, Option<Odd>)| match odd {
         None => Why {
             about: format!("{}.", told(&why, &rows)),
             ..Why::new("what its sizes make does not look like the drawing")
@@ -273,7 +318,8 @@ pub fn part(read: Read) -> Result<Built, Why> {
             odd: Some(odd.line),
             ..Why::new(ODD)
         },
-    })?;
+    };
+    let odd = odd.map_err(|why| and_probably(unlike(why), &probably, &rows))?;
     let mut asks: Vec<(usize, Question)> = Vec::new();
     if let Some(odd) = &odd {
         let whole = format!("One line does not fit the others. {}.", text(odd));
@@ -290,7 +336,7 @@ pub fn part(read: Read) -> Result<Built, Why> {
     let params = if asks.is_empty() {
         params
     } else {
-        let mut doubts = read.doubts.clone();
+        let mut doubts = doubts;
         for (i, ask) in asks {
             doubts.entry(i).or_default().push(ask);
         }

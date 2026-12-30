@@ -29,7 +29,7 @@ const INSIDE: f64 = 1.0;
 /// Of its radius: a cut that is so near to the middle of a hole goes through it for sure.
 const SURELY: f64 = 0.95;
 
-fn taken(given: &Given) -> String {
+pub(super) fn taken(given: &Given) -> String {
     let hole = given.name();
     format!("the hole {hole} goes through: nothing beside its size says so, and {ONLY_END}")
 }
@@ -74,14 +74,13 @@ pub fn unseen_bore<'a>(
     narrowest: f64,
     section: bool,
 ) -> Res<Option<(&'a Given, Option<String>)>> {
-    let bare = |v: &View| v.dashed.is_empty() && v.dashed_arcs.is_empty();
     let not_shown = known.not_shown();
     let Some(first) = not_shown.first() else {
         return Ok(None);
     };
     let (r, given) = (first.on_page, first.given);
     let is_bore = views.len() > 1
-        && views.iter().all(bare)
+        && !views.iter().any(View::shows_hidden)
         && ends(views, side).all(|v| not_shown.iter().all(|k| has_circle(v, k.on_page)))
         && given.depth.is_none()
         && given.value / 2.0 < narrowest;
@@ -154,8 +153,7 @@ pub fn hole(
             return Err(question(given, &why));
         }
     }
-    let bare = |v: &View| v.dashed.is_empty() && v.dashed_arcs.is_empty();
-    let has_hidden = !solver.views.iter().all(bare);
+    let has_hidden = solver.views.iter().any(View::shows_hidden);
     for (i, w) in solver.views.iter().enumerate() {
         let Some(k) = (0..2).find(|k| runs(w.role)[1 - k].0 == deep) else {
             continue;

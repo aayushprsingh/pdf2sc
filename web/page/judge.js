@@ -62,8 +62,13 @@ export function agrees(d, drawing) {
   return Math.min(off, d.kind === "angle" ? Math.abs(360 - m - d.value) : off) <= margin(d, drawing);
 }
 
-// What a person has to look at: [{flag, sign, text}]. The sign and the words say it, not only a color.
-export function flags(d, drawing) {
+// A size that a reader of the page read when the work was made, and that nobody has confirmed: is it not found on this drawing now?
+// How sure the page was then says nothing any more (#54). `reading`: what the page read now (proposals.js).
+export const NOT_NOW = "the page does not read it on this drawing now";
+export const isLost = (d, reading) => d.read_by.who === "reader" && Boolean(d.read_by.name?.startsWith("pdf2sc ")) && !d.confirmed && !reading?.places?.has(d.id);
+
+// What a person has to look at: [{flag, sign, text}]. The sign and the words say it, not only a color. `lost`: isLost.
+export function flags(d, drawing, lost = false) {
   const out = [];
   if (d.kind !== "note" && d.value === null) {
     out.push({ flag: "missing", sign: "!", text: d.points.length ? "No value" : "Missing on the drawing" });
@@ -71,7 +76,7 @@ export function flags(d, drawing) {
   if (!d.confirmed && d.kind !== "note" && !d.points.length && d.value !== null) out.push({ flag: "unjoined", sign: "!", text: "Not joined to a line of the drawing" });
   const read = d.read_by.who === "reader" && !d.confirmed && d.confidence !== null; // then its own number says how sure it is
   if (d.doubtful && !read) out.push({ flag: "doubtful", sign: "?", text: "Not sure" });
-  if (!d.confirmed && !(fromScan(d) && !(d.confidence >= SURE))) out.push({ flag: "unconfirmed", sign: "i", text: read ? `Read by a program, ${Math.round(100 * d.confidence)} % sure, not confirmed` : d.read_by.who === "person" ? "Not confirmed" : d.read_by.name === MEASURED ? "Measured from the lines, not confirmed" : `Read by ${d.read_by.name ?? "a program"}, not confirmed` });
+  if (!d.confirmed && !(fromScan(d) && !(d.confidence >= SURE))) out.push({ flag: "unconfirmed", sign: "i", text: read && lost ? "Read before, not confirmed" : read ? `Read by a program, ${Math.round(100 * d.confidence)} % sure, not confirmed` : d.read_by.who === "person" ? "Not confirmed" : d.read_by.name === MEASURED ? "Measured from the lines, not confirmed" : `Read by ${d.read_by.name ?? "a program"}, not confirmed` });
   if (agrees(d, drawing) === false) {
     out.push({ flag: "differs", sign: "≠", text: `Does not fit: measures ${plain(measure(d, drawing), 2)}${unitSign(d.unit)}` });
   }
@@ -111,7 +116,7 @@ export function doubt(d, drawing, reading) {
     : d.doubtful || !(d.confidence >= SURE) ? "it is hard to read, or something speaks against it"
     : d.other_readings.length ? "it can be read in more than one way"
     : size && [d.words, d.name].some((w) => w && !HARMLESS.test(w)) ? "what stands beside it can change what it means"
-    : !reading?.hints.has(d.id) ? "the page does not read it on this drawing now"
+    : !reading?.hints.has(d.id) ? NOT_NOW
     : reading.looks.has(d.id) ? "it needs a look of its own"
     : size && agrees(d, drawing) !== true ? "it is not measured, the scale is not set" : null;
   return why && { flag: "unsure", sign: "?", text: `Not sure: ${why}` };
@@ -124,11 +129,15 @@ export function partners(d, reading) {
   return found && d.points.length === found.points.length && d.points.every((p, i) => distance(p, found.points[i]) < 0.1) ? found.others : [];
 }
 
-// All that the list says about a dimension, the doubt first.
+// All that the list says about a dimension, the doubt first. A size that is not found now says so beside any other doubt; on
+// another drawing its hint does (other-drawing.js).
 export function told(d, drawing, reading) {
   const why = doubt(d, drawing, reading);
-  const all = flags(d, drawing);
-  return [...(why?.flag === "unsure" && !all.some(({ text }) => text === why.text) ? [why] : []), ...all];
+  const lost = isLost(d, reading);
+  const all = flags(d, drawing, lost);
+  const out = [...(why?.flag === "unsure" && !all.some(({ text }) => text === why.text) ? [why] : []), ...all];
+  if (lost && !reading?.hints.has(d.id) && !out.some(({ text }) => text.includes(NOT_NOW))) out.push({ flag: "unsure", sign: "?", text: `Not sure: ${NOT_NOW}` });
+  return out;
 }
 
 // Whether the marks say this number: as it is rounded in the text, or nearly so. What is farther off and still within the margin can

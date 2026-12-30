@@ -1,12 +1,13 @@
 //! The unit that a person chose, where the drawing names none or the choice cannot matter, and why some signs are too few (#198).
 //! The sheets are those of tests/unit. Original code.
 
-use crate::part::part;
+use crate::not_to_scale::part;
 use crate::tests::{MODEL, StandIn};
 use crate::tried::Doubt;
 use crate::unit_tests::{read_for, read_in, sheet, summary};
 use crate::{Then, Want, open};
 use pdf2sc_reader::sizes::Unit;
+use serde_json::{Value, json};
 
 /// A choice can be left over from the drawing before, so the first line has it as long as nothing on the sheet speaks for it.
 #[test]
@@ -101,4 +102,19 @@ fn signs_that_are_too_few_say_why() {
             why.about
         );
     }
+}
+
+#[test]
+fn the_units_are_those_of_the_manifest() {
+    let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).expect("JSON");
+    let unit = &manifest["runtime"]["entries"][0]["input_schema"]["properties"]["unit"];
+    let read = |v: &Value| Want::new(&json!({"unit": v}).to_string()).unit;
+    assert_eq!(read(&unit["default"]), None);
+    let all: Vec<_> = unit["enum"]
+        .as_array()
+        .expect("choices")
+        .iter()
+        .map(read)
+        .collect();
+    assert_eq!(all, [None, Some(Unit::Inch), Some(Unit::Mm)]);
 }

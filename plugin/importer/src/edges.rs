@@ -6,6 +6,7 @@ use crate::meet::meet;
 use crate::path::{Path, SAME, dot, go, once, unit};
 use crate::solid::{P3, Solid};
 use crate::surfaces::{Surface, outline, rulings, surfaces};
+use std::cell::OnceCell;
 use std::f64::consts::{FRAC_PI_2, GOLDEN_RATIO, TAU};
 
 /// mm: how far around a place is looked.
@@ -72,6 +73,8 @@ pub struct Skin<'a> {
     pub surfaces: Vec<Surface>,
     ways: Vec<P3>,
     size: f64,
+    /// Found once: that takes long, and its box is asked for as well (#288).
+    edges: OnceCell<Option<Vec<Piece>>>,
 }
 
 impl<'a> Skin<'a> {
@@ -83,6 +86,7 @@ impl<'a> Skin<'a> {
             surfaces: surfaces(solid),
             ways: ways(),
             size: dot(all, all).sqrt(),
+            edges: OnceCell::new(),
         }
     }
 
@@ -156,6 +160,10 @@ impl<'a> Skin<'a> {
     /// All edges, and the lines at which a round runs into a face without one. `None`: two rounds run across each other, or a
     /// round across a slanted face, and such an edge is neither a line nor a circle.
     pub fn edges(&self) -> Option<Vec<Piece>> {
+        self.edges.get_or_init(|| self.find()).clone()
+    }
+
+    fn find(&self) -> Option<Vec<Piece>> {
         // With whether the two faces only touch there: else a face goes on over the line, and it is nothing on the part.
         let mut paths: Vec<(Path, bool)> = Vec::new();
         for (i, one) in self.surfaces.iter().enumerate() {

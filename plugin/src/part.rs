@@ -109,6 +109,18 @@ pub fn room(plan: &Plan, for_sizes: usize) -> Result<(), String> {
     Ok(())
 }
 
+/// The text with the signs that the name of a body can have.
+pub fn plain(text: &str) -> String {
+    let sign = |c: char| {
+        if c.is_alphanumeric() || " ,.-_()".contains(c) {
+            c
+        } else {
+            '_'
+        }
+    };
+    text.chars().map(sign).collect()
+}
+
 /// The name of the new body: which part, and which drawing it was made from. `used`: the bodies of the design.
 pub fn body_name(kept: &Kept, used: &[String]) -> String {
     let from = if kept.drawing.is_empty() {
@@ -120,14 +132,7 @@ pub fn body_name(kept: &Kept, used: &[String]) -> String {
         Some(title) if *title != from => format!("{title}, from {from}"),
         _ => format!("Part from {from}"),
     };
-    let plain = |c: char| {
-        if c.is_alphanumeric() || " ,.-_()".contains(c) {
-            c
-        } else {
-            '_'
-        }
-    };
-    let name = short(&name.chars().map(plain).collect::<String>(), 80);
+    let name = short(&plain(&name), 80);
     let free = |n: &String| !used.contains(n);
     let more = (2..).map(|n| format!("{name} {n}"));
     std::iter::once(name.clone())
@@ -211,7 +216,9 @@ pub fn result(
     out += &format!(
         " Measured afterwards: {} compared by number and right, {}",
         sizes(compared.len()),
-        if plan.otherwise.is_empty() {
+        if plan.sheet.no_witness {
+            "and no view with its lines, as the sheet is not to scale".into()
+        } else if plan.otherwise.is_empty() {
             "and each view looks like the drawing".into()
         } else {
             let all: Vec<String> = plan.otherwise.iter().map(|i| called(rows, *i)).collect();
@@ -237,7 +244,11 @@ pub fn result(
     }
     if !left.is_empty() {
         let all = short(&left.join(", "), 200);
-        out += &format!(" Compared only by the lines of the drawing: {all}.");
+        out += &if plan.sheet.no_witness {
+            format!(" Not compared: {all}.")
+        } else {
+            format!(" Compared only by the lines of the drawing: {all}.")
+        };
     }
     out += &tolerated::after(kept, plan, rows);
     Some(out + " Change a parameter and the part follows. One Undo takes all of it back.")

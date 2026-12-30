@@ -4,10 +4,10 @@ A table of texts, each with what it must mean ([#301](https://github.com/mkinney
 
 ## Add a row
 
-1. Open the file in `rows/` that fits: `sizes`, `holes`, `threads`, `tolerances`, `counts`, `general` (the whole sheet), `units`, `slips` (letters that a scan mixes up) or `none` (no size).
+1. Open the file in `rows/` that fits: `sizes`, `holes`, `threads`, `tolerances`, `counts`, `general` (the whole sheet), `units`, `slips` (letters that a scan mixes up) or `none` (no size). The files `std-*` hold what the drawing standards allow, see below.
 2. Write one line: `text | unit | what | means | answer | why`, for example `Ø.250 THRU | inch | size | dia .25 through | taken | a hole through the part`.
 3. **unit** of the sheet: `inch`, `mm` or `?` (not known).
-4. **what**: `size thread tolerance general count angle reference basic scale unit none`.
+4. **what**: `size thread tolerance general count angle reference basic scale unit none`, and the families that are no size: `finish hardness heat` (treatment and coating) `edge weld knurl stock` (material and bars) `torque weight view frame` (tolerance frames and datums). A size beside one of them, `40 // behind Ra 3.2`, belongs to the family too, and its means are those of the size.
 5. **means**: `-` nothing, `?` nobody can know, else the words in the table below. Two things in one text: ` + ` between them.
 6. **answer**: `taken` (a machinist reads it and does not ask), `marked` (the value is clear, but something needs a look, such as TYP), `asked` (a machinist would ask), `ignored` (no size).
 7. **why**: the reason or the source. Write what is right by a standard, a handbook or shop use, before you run the test. Never what the reader says today.
@@ -26,6 +26,45 @@ A table of texts, each with what it must mean ([#301](https://github.com/mkinney
 | `thread 1/4-20`, `chamfer .06 45` | a thread, a chamfer |
 | `places3 .005 -.005`, also `decimals`, `fractions`, `angles`, `all` | a general tolerance, and for which sizes |
 | `standard ISO2768-m`, `unit mm`, `scale 1:2` | what is said for the whole sheet |
+
+## What the standards allow
+
+`rows/std-*.txt` has the ways of `tests/charts/STANDARDS.md` ([#301](https://github.com/mkinney/pdf2sc/issues/301)) that the text says by itself ([#311](https://github.com/mkinney/pdf2sc/issues/311)). Above each group stands the way, with the name of its case in brackets, and in most groups a look-alike that means something else. Only lines, places or views tell the others: [no-text.md](no-text.md) lists them. All words and numbers are our own.
+
+A finish, a hardness or a torque is never a size, and never a tolerance of its neighbour. Behind the table the test prints how many texts that are no size would become one, with a mark, when a line of the drawing carries them. That is no fault here, and not good either.
+
+## What the texts say about the sheet
+
+A second table, in `sheets/` ([#311](https://github.com/mkinney/pdf2sc/issues/311)): the texts of one sheet, and what is known about the sheet from them. No drawing is needed here either. Run it: `cargo test -p pdf2sc-reader --test sheets -- --nocapture`, 259 rows in less than a second.
+
+A line of `sheets/rows/*.txt`, one file for each kind: `texts | what is known | how sure | why`, for example
+
+`DIMENSIONS ARE IN INCHES ¦ 2.50 ¦ Ø9 mm | unit inch | sure | RULES 49: one size with its own unit leaves the unit for this size only`
+
+1. **texts:** ` ¦ ` stands between texts that are apart on the sheet. Inside one of them ` // below `, ` // above ` and ` // behind ` are as in the first table.
+2. **what is known**, more than one thing with ` + `:
+
+| Written | Is |
+|---|---|
+| `unit mm`, `unit inch` | the unit of the sheet |
+| `scale 1:2`, `scale none` | picture to part; `none`: the sheet says that it must not be measured |
+| `projection first`, `projection third` | which way the views stand |
+| `thick .25`, `thick -` | how thick the part is; `-`: the number is not the thickness of the part |
+| `tol places3 .005 -.005`, also `places2`, `decimals`, `fractions`, `angles`, `all` | a general tolerance: for which sizes, upper and lower limit |
+| `standard ISO2768-m` | the standard that gives the general tolerance |
+| `count 4 .250`, `count 6 M5` | how often the size or the thread with this text is there |
+| `parts several`, `parts one`, `sheets 2` | several parts on the sheet; so many sheets belong together |
+| `sizes 40 12.5`, `sizes -` | these sizes and no others, each without a mark: the other texts do no harm |
+| `unit ?`, `scale ?`, `projection ?`, `thick ?`, `tol ?`, `count ? .250`, `sheets ?` | nobody can say it from these texts |
+
+3. **how sure:** `sure`; `marked` (the likely answer, and a person has to look: a unit that only the way of writing numbers says); `asked` when one of the things is a `?`, and only then. In a row with `asked` the other things are sure. `sizes` is always sure.
+4. **why:** write what is right before you run the test, by a standard or by shop use, never by what the reader says. `RULES 46` is rule 46 of [docs/standards/RULES.md](../../docs/standards/RULES.md), which names the paragraph and the page; `STANDARDS` is [tests/charts/STANDARDS.md](../charts/STANDARDS.md), `HARM` [docs/standards/HARM.md](../../docs/standards/HARM.md). All texts are made up.
+
+**How a row counts.** `right`; `marked`: right with a mark that it does not need, or wrong with a mark; `asked`: a question about something that the sheet says; `lost`: the reader says nothing; `unmarked`: another value, a guess, or a value where there is none, and nothing says so. For a `?`, each mark and each question of the reader is right, as in the first table. A number among other words is a size only at a line, and then with a mark: it counts as marked.
+
+**Red says what broke:** the name of the row (`scale.txt:22` and its texts), what is right, what was read, and the command for this row alone: `ROW=scale.txt:22 cargo test -p pdf2sc-reader --test sheets -- --nocapture`. `sheets/known/` has the faults of today in groups, each with `why:` and `repair:`; a line is `how it fails | the file of the row | its texts`. A new fault is red, and so is a row of the list that is right now or fails in another way: the test prints the line to take off or to change. Nothing writes this list by itself. A fault without a mark can stand only in `1-unmarked.txt`, under a cause that a person wrote.
+
+**Where the reader has no answer** to a question by itself, the test asks the smallest function that there is: [docs/sheet-facts.md](../../docs/sheet-facts.md) says which, and what is missing.
 
 ## The other files
 

@@ -22,7 +22,7 @@ const MOST_LOOKS: u64 = 60_000_000;
 pub struct Work(Rc<Cell<u64>>);
 
 impl Work {
-    fn add(&self, looks: usize) {
+    pub fn add(&self, looks: usize) {
         self.0.set(self.0.get().saturating_add(looks as u64));
     }
 

@@ -1,0 +1,11 @@
+{
+"point-invented": {
+ "slice": 2,
+ "says": "A decimal point stands in the size that nobody wrote.",
+ "tests": {
+  "236": ["R0,5 in stencil-narrow, 3.2 mm, slanted by -15 degrees, its line touches a letter", "letters", "236[strokes thinned 0.25]", "R,, => nothing", "R,, => nothing"],
+  "818": ["⌵Ø12 X 90° in cad-narrow, 3.2 mm, slanted by -15 degrees, in a gap of its line", "letters", "818[stain 0.25, fewer dots 0.4, bad threshold 0.75]", "vØ12 % 9p. => nothing", "vØ12 % 9p. => nothing"],
+  "920": ["TORQUE 25 NM in mono-dot, 3.2 mm, level, in a gap of its line", "letters", "920[fold 0.8]", "TORQ,,UE 25 NM => asks", "TORQ,,UE 25 NM => asks"],
+  "1362": ["Ø.250 .75 DP in stencil-round, 3.2 mm, level, in a gap of its line", "letters", "1362[fold 0.4, stain 0.7, stamp 0.3]", "Ø.250 .,75 DP => asks", "Ø.250 .,75 DP => asks"],
+  "3784": ["1.21-.02 in cad-narrow, 5.0 mm, level, its line close below", "letters", "3784[black border 0.25, book spine 0.2, bad threshold 0.45, turned 0.25]", "..21-.02 => asks", "..21-.02 => asks"]}}
+}

@@ -1,0 +1,24 @@
+{
+"letters-changed": {
+ "slice": 2,
+ "says": "A letter or sign was taken for another one.",
+ "tests": {
+  "143": ["30°15' in typewriter-2, 3.5 mm, level, in a gap of its line", "letters", "143[faded 0.15, book spine 0.6, jpeg 0.8]", "30 °15 ° => length 30 (°15 °) [marked]", "30 °15 ° => length 30 (°15 °) [marked]"],
+  "699": ["45° ±30' in narrow, 3.2 mm, level, its line touches a letter", "letters and size", "699[fewer dots 0.3, specks 0.05]", "45° ±3 ° => angle 45 +3 -3", "45° ±3 ° => angle 45 +3 -3"],
+  "898": ["1.500 REF in hand-3, 3.2 mm, upright, in a gap of its line", "letters", "898[gray paper 0.3, faded 0.65]", "1.500 REY => length 1.5 (REY) [marked]", "1.500 REY => length 1.5 (REY) [marked]"],
+  "957": ["2' in typewriter-2, 3.2 mm, level, its line close below", "letters", "957[streaks 0.75, turned 0.2]", "2 | => length 2 (|) [marked]", "2 | => length 2 (|) [marked]"],
+  "1223": ["1/4-20 UNC-2B in typewriter, 2.5 mm, level, its line close below", "letters", "1223[fold 0.7, fewer dots 0.9, faded 0.5]", "1/4-20 LNC-2B => nothing", "1/4-20 LNC-2B => nothing"],
+  "1449": ["(Ø12) in mono, 5.0 mm, level, its line close below", "letters", "1449[jpeg 0.3, faded 0.2, fewer dots 0.5]", "(B12) => nothing", "(B12) => nothing"],
+  "1737": ["⌵Ø.500 X 82° in cad-narrow, 1.8 mm, level, its line touches a letter", "letters", "1737[book spine 0.25, stretched 0.4]", "v@.500 X 8 ° => asks", "v@.500 X 8 ° => asks"],
+  "1738": ["⌵Ø12 X 90° in stencil-round, 5.0 mm, level, its line close below", "letters", "1738[book spine 0.8]", "vØ12 X 90° => nothing", "vØ12 X 90° => nothing"],
+  "1840": ["TORQUE 25 NM in cad, 1.8 mm, level, its line touches a letter", "letters", "1840[strokes broken 0.3, black border 0.35]", "TCRQU)± 25 NM—— => nothing", "TCRQU)± 25 NM—— => nothing"],
+  "1876": ["Ø1 1/4 in typewriter-2, 3.2 mm, level, its line close below", "letters", "1876[stain 0.35, gray paper 0.4, stretched 0.15, fold 0.95]", "¢1 ¦ 1 ¦ 4 => length 0.25 (¢1) [marked]", "¢1 ¦ 1 ¦ 4 => length 0.25 (¢1) [marked]"],
+  "1952": ["Ø20 H7 in narrow, 5.0 mm, level, in a gap of its line", "letters", "1952[bad threshold 0.35, faded 0.1]", "@20 H7 => asks", "@20 H7 => asks"],
+  "2096": ["Ø6 ↧12 in mono, 3.5 mm, level, its line close below", "letters", "2096[fewer dots 0.65]", "#6 T12 => asks", "#6 T12 => asks"],
+  "2657": ["⌵Ø.500 X 82° in stencil-round, 2.5 mm, upright, its line close below", "letters", "2657[strokes thinned 0.95]", "VvØ.500 X 82° => asks", "VvØ.500 X 82° => asks"],
+  "2694": ["1/4-20 UNC in hand-3, 5.0 mm, level, in a gap of its line", "letters and size", "2694[stain 0.25]", "1/4-20 UNG => thread 1/4-20 UNG", "1/4-20 UNG => thread 1/4-20 UNG"],
+  "2823": ["6X Ø0.25 in cad-narrow, 1.8 mm, level, its line close below", "letters", "2823[fold 0.65, bad threshold 1]", "6X$0.25 => asks", "6X$0.25 => asks"],
+  "3349": ["2' in mono, 5.0 mm, level, its line close below", "letters", "3349[jpeg 0.9, fax 0.7, fold 0.65]", "2[ => nothing", "2[ => nothing"],
+  "3352": ["1' - 0\" in serif, 5.0 mm, upright, its line close below", "letters", "3352[stamp 0.3, lines lost 0.7, strokes grown 0.4]", "1' - 0° => asks", "1' - 0° => asks"],
+  "3495": ["BLACK OXIDE in stencil-narrow, 3.5 mm, slanted by 15 degrees, its line close below", "letters", "3495[holes filled 0.1, streaks 0.4, bad threshold 0.6]", "ØLACKox\\ © => nothing", "ØLACKox\\ © => nothing"]}}
+}

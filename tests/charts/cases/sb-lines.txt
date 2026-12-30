@@ -1,0 +1,23 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Number at a leader that ends on the dimension line = std-number-at-leader
+std-number-at-leader | a thin line without an arrow from the number to its size line | mm | bar 6 text=shelf arrows=out say=6 | length 6
+#: Helper line broken where it crosses an arrow = std-broken-helper-line
+std-broken-helper-line | the line of 28 has a gap at the arrow of 30 | mm | gapped 30 28 say=30 // 28 | length 30 ; length 28
+#: Point fixed by two crossing helper lines = std-crossing-of-round-corner
+std-crossing-of-round-corner | to the crossing of two lines outside of a round | mm | sharp 41 r=7 say=41 | length 41
+#: Broken view, unbroken dimension line = std-broken-view-shaft
+std-broken-view-shaft | 640 over a shaft with a gap | mm | broken 56 kind=bar say=640 | length 640
+#: Leader dot inside a face = std-leader-dot
+std-leader-dot | GREY PAINT at a dot in the face | mm | beside words form=dot inside=10 say=40 // !GREY PAINT | length 40
+#: Leader ending in a wavy line = std-leader-wavy
+std-leader-wavy | a note at a leader that ends in a small wave | mm | beside words form=wavy inside=9 say=40 // !NO PAINT HERE | length 40
+#: One leader through several layers, one row of text for each = std-leader-layers
+std-leader-layers | three dots on one line, and three rows | mm | beside layers say=40 // RUBBER // STEEL // CORK | length 40
+#: Several leaders that start at one note = std-leaders-from-one-note
+std-leaders-from-one-note | one note, three arrows to three holes | mm | fan at=holes d=6 say=Ø6 | diameter 6, 3 times
+#: Arrow to a short stroke beside a thick pipe line = std-pipe-face
+std-pipe-face | from a wall to a short stroke at the side of a pipe | mm | thick_lines 50 form=wall say=50 | length 50
+#: Middle line or outline used as helper line = std-middle-line-as-helper
+std-middle-line-as-helper | 22 from the middle line of a hole | mm | to_axis 22 50 say=22 | length 22
+#: Size inside the outline = std-size-inside
+std-size-inside | 46 inside the part | mm | across_inside 46 40 say=46 | length 46

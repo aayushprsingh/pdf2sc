@@ -1,0 +1,20 @@
+# name | what it shows | unit | how it is drawn | the right answer
+angle-arrows-inside-text-arc | arrows inside, text in the arc | inch | box angles and chamfers: arrows inside, text in the arc | angle 35
+angle-arrows-outside | arrows from outside | inch | box angles and chamfers: arrows from outside | angle 15
+angle-text-outside-arc | text outside the arc | inch | box angles and chamfers: text outside the arc | angle 35
+angle-degrees-minutes | degrees and minutes | inch | box angles and chamfers: degrees and minutes | angle 32.5
+angle-groove | a groove | inch | box angles and chamfers: a groove | angle 60
+angle-right | a right angle | inch | box angles and chamfers: a right angle | angle 90
+angle-small-draft | a small draft | inch | box angles and chamfers: a small draft | angle 3
+angle-typ | an angle with TYP | inch | box angles and chamfers: an angle with TYP | angle 30
+angle-size-x | size x angle | inch | box angles and chamfers: size x angle | chamfer 0.25
+angle-x-size | angle x size | inch | box angles and chamfers: angle x size | chamfer 0.25
+angle-size-x-size | size x size | inch | box angles and chamfers: size x size | chamfer 0.25
+angle-letter-c | the letter C | inch | box angles and chamfers: the letter C | chamfer 0.25
+angle-word-cham | the word CHAM | inch | box angles and chamfers: the word CHAM | chamfer 0.25
+angle-count-before | a count before it | inch | box angles and chamfers: a count before it | chamfer 0.25, 2 times
+angle-chamfer-two-sizes | a chamfer as two sizes | inch | box angles and chamfers: a chamfer as two sizes | length 0.35 ; angle 45
+angle-taper-sign | a taper with its sign | inch | box angles and chamfers: a taper with its sign | taper 0.2
+angle-taper-words | a taper in words | inch | box angles and chamfers: a taper in words | taper 0.05
+angle-slope-sign | a slope with its sign | inch | box angles and chamfers: a slope with its sign | slope 0.1
+angle-countersink | angle of a countersink | inch | box angles and chamfers: angle of a countersink | angle 82

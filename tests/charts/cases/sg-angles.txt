@@ -1,0 +1,29 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Chamfer between faces that are not square = std-chamfer-skewed
+std-chamfer-skewed | 7 along each face of a corner of 70° | mm | skewed_corner 7 say=7 // 7 | length 7 ; length 7
+#: Edge break note = std-edge-break
+std-edge-break | EDGES BROKEN .006 + .010 | inch | beside words say=1.500 // !EDGES BROKEN .006 + .010 | length 1.5
+#: Taper by two Ø and a length = std-taper-two-ends
+std-taper-two-ends | Ø20, Ø15, 40 | mm | cone 20 15 40 say=Ø20 // Ø15 // 40 | diameter 20 ; diameter 15 ; length 40
+#: Taper by basic taper and basic Ø at a place = std-taper-basic-place
+std-taper-basic-place | Ø18 in a box at 24 in a box | mm | cone 24 12 48 form=place at=24 say={box Ø18} // {box 24} // 48 | diameter 18, basic ; length 24, basic ; length 48
+#: Taper by name = std-morse
+std-morse | MORSE TAPER 2 | mm | beside words say=40 // !MORSE TAPER 2 | length 40
+#: Limited stretch beside a face, thick dash-dot line = std-stretch
+std-stretch | 25 at a thick dash-dot line | mm | beside stretch say=40 // 25 | length 40 ; length 25
+#: Hatched area in a chain outline = std-patch
+std-patch | a patch of 15 x 10 | mm | patch 15 10 say=15 // 10 | length 15 ; length 10
+#: Cone by one Ø, a length and the taper or the whole angle = std-cone-whole-angle
+std-cone-whole-angle | Ø30, 45 and 12° | mm | cone 30 20.5402 45 form=angle say=Ø30 // 45 // 12° | diameter 30 ; length 45 ; angle 12
+#: Shaft chamfer by the end Ø and an angle = std-shaft-end
+std-shaft-end | Ø17 at the end of a shaft, 30° to the axis | mm | shaft_end 24 17 30 say=Ø17 // 30° | diameter 17 ; angle 30
+#: Corner sign with a number = std-corner-sign
+std-corner-sign | -0.3 at the sign of an edge | mm | beside corner_sign say=40 // -0.3 | length 40
+#: No angle written where lines are square = std-square-unwritten
+std-square-unwritten | a square corner without an angle | mm | coloured 40 24 colour=black say=40 // 24 | length 40 ; length 24
+#: Chamfer in a hole by Ø and angle = std-chamfer-in-hole
+std-chamfer-in-hole | Ø14 X 90° under Ø10 | mm | plate 14 inner=10 say=Ø10 // Ø14 ~ X 90° | diameter 10 ; diameter 14 ; angle 90
+#: Taper as percent, stroke or number to one = std-taper-percent, std-taper-stroke, std-taper-to-one
+std-taper-percent | 25 % at the sign of a cone | mm | cone 24 14 40 form=sign say=40 // 25 % | length 40 ; taper 0.25
+std-taper-stroke | 1/4 | mm | cone 24 14 40 form=sign say=40 // 1/4 | length 40 ; taper 0.25
+std-taper-to-one | 0.25:1 | mm | cone 24 14 40 form=sign say=40 // 0.25:1 | length 40 ; taper 0.25

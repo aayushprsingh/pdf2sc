@@ -266,8 +266,15 @@ impl Page {
                 out.add(unit, format!("{what} {}", shown(&all)), is_kind);
             }
         }
-        out.scale(sizes);
-        let clear = |(unit, is_strong): &(Unit, bool)| is_clear(*unit, *is_strong, &sizes.scale);
+        // The paper of a picture has no known size, so its lines have no scale that could be a usual one.
+        let is_picture = self.scanned.is_some();
+        if !is_picture {
+            out.scale(sizes);
+        }
+        let clear = |(unit, is_strong): &(Unit, bool)| match is_picture {
+            true => *is_strong,
+            false => is_clear(*unit, *is_strong, &sizes.scale),
+        };
         out.written = out.numbers.filter(clear).map(|n| n.0);
         out
     }

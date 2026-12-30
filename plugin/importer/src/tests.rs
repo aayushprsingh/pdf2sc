@@ -3,7 +3,8 @@
 
 use crate::compare::Host;
 use crate::edges::Skin;
-use crate::part::{Built, part};
+use crate::not_to_scale::part;
+use crate::part::Built;
 use crate::sizes::{Read, Source, read};
 use crate::solid::Solid;
 use crate::tried::{AT_FIRST, Answers, BUILD, Doubt, STOP};

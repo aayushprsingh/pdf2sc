@@ -1,0 +1,213 @@
+short form	meaning	kind of sheet	source
+MACH	machine	American	MIL-STD-12D:1981, p.44
+MATL	material	American	MIL-STD-12D:1981, p.46
+MAX	maximum	American	MIL-STD-12D:1981, p.46
+MC	machine	Indian	IS 11670:1993 Table 1, p.2
+MDL	middle	American	MIL-STD-12D:1981, p.47
+MECH	mechanical	Indian	IS 11670:1993 Table 1, p.2
+MISC	miscellaneous	Indian	IS 11670:1993 Table 1, p.2
+ML	mold line: where the faces of a bend would meet	American	ASME Y14.38-2007 p.99
+MLD	molded	American	MIL-STD-12D:1981, p.48
+MMB, LMB, RMB	maximum, least, any material boundary, for datums	both	Krulikowski, GD&T Pocket Guide, 2nd ed. p.3
+MMC	maximum material condition	American	MIL-STD-12D:1981, p.46
+MMR	maximum material requirement	ISO	ISO GPS Handbook (Nielsen, 2012) 6.1, p.192
+MOD	modified thread: outside or root changed	American	ASME B1.1-1989 6.7, p.15-16
+MORT	Morse taper	American	MIL-STD-12D:1981, p.48
+MSCR	machine screw	American	ASME Y14.38-2007 p.100
+MTHRD	male threaded	American	MIL-STD-12D:1981, p.45
+NC (in or beside an ISO frame)	not convex: must not bulge out	ISO	DSTU ISO 1101:2009 (ISO 1101:2004) Table 2, p.5
+NC-5	thread for a tight fit that stays	American	ASME Y14.6-2001 Table 1, p.3
+NEF	National extra fine thread	American	MIL-STD-12D:1981, p.49
+NF (at a size, ISO 1985)	not functional	ISO	PN-ISO 129:1996 (ISO 129:1985) p.5
+NGO, NGS, NGT, SGT	gas cylinder threads	American	ASME Y14.6-2001 Table 1, p.3
+NH, NPSH, NHR	hose coupling threads	American	ASME Y14.6-2001 Table 1, p.3
+NK	neck	American	MIL-STD-12D:1981, p.49
+NOM	nominal	American	MIL-STD-12D:1981, p.50
+NORM	normal, normalized	American	ASME Y14.38-2007 p.102
+NPSC	straight pipe thread in couplings	American	MIL-STD-12D:1981, p.69
+NPSI	straight pipe thread inside, dry seal	American	ASME Y14.6-2001 Table 1, p.3
+NPSM	straight pipe thread, loose mechanical joint	American	ASME Y14.6-2001 Table 1, p.3
+NPT	National taper pipe thread	American	MIL-STD-12D:1981, p.49
+NPTF	pipe thread for tight joints	American	MIL-STD-12D:1981, p.73
+NR	not rigid: soft part, see ISO 10579	ISO	ISO GPS Handbook (Nielsen, 2012) 7.4, p.229
+NTS	not to scale	American	MIL-STD-12D:1981, p.50
+NYL	nylon	American	ASME Y14.38-2007 p.102
+O TO O	out to out	American	MIL-STD-12D:1981, p.52
+OA	overall	American	MIL-STD-12D:1981, p.52
+OCT	octagon	American	MIL-STD-12D:1981, p.51
+OD	outside diameter	American	MIL-STD-12D:1981, p.52
+ODT	tube by its outside diameter	American	ASME Y14.38-2007 p.103
+OM	outside of metal	American	ASME Y14.38-2007 p.103
+OML	outside mold line: outer sharp corner of a bent sheet	American	ASME Y14.38-2007 p.103
+OPP	opposite	American	MIL-STD-12D:1981, p.51
+OPP HND	opposite hand (mirrored part)	American	MIL-STD-12D:1981, p.51
+OPTL	optional (other form: OPT)	American	MIL-STD-12D:1981, p.51
+OR	outside radius	American	MIL-STD-12D:1981, p.52
+ORIG	origin, original	American	MIL-STD-12D:1981, p.52
+OVH	oval head	American	MIL-STD-12D:1981, p.52
+OVP	oval point of a set screw	American	ASME Y14.38-2007 p.104
+P	pitch	American	MIL-STD-12D:1981, p.54
+PCD	pitch circle diameter: circle through the hole middles	Indian	IS 11670:1993 Table 1, p.2
+PCH	punch	American	MIL-STD-12D:1981, p.58
+PD	pitch diameter	American	MIL-STD-12D:1981, p.54
+PERP	perpendicular	American	MIL-STD-12D:1981, p.53
+PKT	pocket	American	ASME Y14.38-2007 p.106
+PL, SL, PT in square brackets	plane, straight line, point of a datum	ISO	ISO GPS Handbook (Nielsen, 2012) 5.7, p.182
+PLD	plated	American	ASME Y14.38-2007 p.106
+PLN	plane	American	MIL-STD-12D:1981, p.54
+PLSTC	plastic	American	ASME Y14.38-2007 p.106
+PN	part number	American	MIL-STD-12D:1981, p.53
+PNH	pan head	American	ASME Y14.38-2007 p.106
+PNT	paint	American	ASME Y14.38-2007 p.106
+POMOCNICZY	Polish for AUX, help size	ISO	PN-ISO 129:1996 (ISO 129:1985) p.6
+POSN	position (other form: POS)	American	MIL-STD-12D:1981, p.55
+PRC	pierce: a punched hole	American	ASME Y14.38-2007 p.107
+PRFT	press fit	American	MIL-STD-12D:1981, p.56
+PRL	parallel (other form: PAR)	American	MIL-STD-12D:1981, p.52
+QLY	quality	Indian	IS 11670:1993 Table 1, p.2
+QTRH	quarter hard	American	ASME Y14.38-2007 p.109
+QTRRD	quarter round	American	ASME Y14.38-2007 p.109
+QTY	quantity	American	MIL-STD-12D:1981, p.58
+Ra	roughness, arithmetic mean height	Indian and ISO	SP 46:2003 Table 15.3, no. 3, p.147
+RAD	radius (other form: R)	American	MIL-STD-12D:1981, p.59
+RBR	rubber	American	ASME Y14.38-2007 p.109
+RD HD	round head	Indian	IS 11670:1993 Table 1, p.2
+RDH	round head	American	ASME Y14.38-2007 p.110
+RECT	rectangle	American	MIL-STD-12D:1981, p.60
+REF	reference: only for help	American	MIL-STD-12D:1981, p.61
+REQD	required	American	MIL-STD-12D:1981, p.61
+RFS	regardless of feature size	American	MIL-STD-12D:1981, p.61
+RGH	rough	American	MIL-STD-12D:1981, p.63
+RHR	roughness height rating	American	MIL-STD-12D:1981, p.63
+RHS	right-hand side	American	ASME Y14.38-2007 p.111
+RLD	rolled	American	ASME Y14.38-2007 p.111
+RMR	reamer	American	MIL-STD-12D:1981, p.60
+RND	round (other form: RD)	American	MIL-STD-12D:1981, p.63
+RO	runout	American	MIL-STD-12D:1981, p.63
+ROOT RAD	radius at the bottom of the thread	American	ASME Y14.6-2001 p.10-12
+Rt	greatest height over the whole measured length	ISO	ISO GPS Handbook (Nielsen, 2012) 9.3, p.255
+RTANG	right angle	American	MIL-STD-12D:1981, p.62
+RVT	rivet	American	MIL-STD-12D:1981, p.62
+Rz	roughness, greatest height	Indian and ISO	SP 46:2003 Table 15.3, no. 1, p.147
+s (before a weld sign)	depth to which the weld goes	Indian and ISO	SP 46:2003 Table 18.5, no. 1, p.166
+S, N, L (after a thread class)	short, normal, long engagement	Indian and ISO	IS 10715-1:1999 (ISO 6410-1:1993) 4.1, p.5
+S1S	one side surfaced	American	ASME Y14.38-2007 p.113
+SCH	socket head	American	MIL-STD-12D:1981, p.67
+SCR	screw	American	MIL-STD-12D:1981, p.64
+SCRTHD	screw thread	American	MIL-STD-12D:1981, p.64
+SECT	section	American	MIL-STD-12D:1981, p.64
+SEP REQT	separate requirement	American	ASME Y14.5-2018 7.19, p.80
+SERR	serrate, serrated	American	MIL-STD-12D:1981, p.65
+SFACE	spotface	Indian	IS 11670:1993 Table 1, p.2
+SFO	spot face, other side	American	MIL-STD-12D:1981, p.68
+SFT	shaft	American	MIL-STD-12D:1981, p.65
+SH	sheet	American	MIL-STD-12D:1981, p.65
+SHLDR	shoulder	American	MIL-STD-12D:1981, p.65
+SHN	shown	American	MIL-STD-12D:1981, p.65
+SIM	simultaneous requirement; the same number belongs together	ISO	ISO 5458:2018 Table 1, p.3
+SIM REQT	simultaneous requirement	American	ASME Y14.5-2018 7.19, p.81
+SK	sketch (before a drawing number)	Indian	IS 11670:1993 Table 1, p.2
+SKT	socket	American	MIL-STD-12D:1981, p.67
+SL NO.	serial number	Indian	IS 11670:1993 Table 1, p.2
+SLDR	solder	American	ASME Y14.38-2007 p.115
+SLGH	Vietnamese: limit deviations	Vietnamese	Vietnamese school book on technical drawing, 2020, 6.2.2, p.69
+SLTD	slotted	American	MIL-STD-12D:1981, p.67
+SLV	sleeve	American	ASME Y14.38-2007 p.115
+SMLS	seamless	American	MIL-STD-12D:1981, p.64
+SPCL	special (other form: SPL)	American	MIL-STD-12D:1981, p.68
+SPCR	spacer	American	ASME Y14.38-2007 p.116
+SPEC	specification	American	MIL-STD-12D:1981, p.68
+SPHER	spherical	American	MIL-STD-12D:1981, p.68
+SPHERE	spherical	Indian	IS 11670:1993 Table 1, p.2
+SPLN	spline	American	MIL-STD-12D:1981, p.68
+SPR	spring	American	MIL-STD-12D:1981, p.68
+SQ	square	American	MIL-STD-12D:1981, p.68
+Sq	square thread, no standard shape (TCVN)	Vietnamese	Vietnamese school book on technical drawing, 2020, 7.1.2, p.79
+SQH	square head	American	MIL-STD-12D:1981, p.68
+SR	spherical radius	American	ASME Y14.5-2009 1.8.2.5, p.15
+SSCR	setscrew	American	MIL-STD-12D:1981, p.65
+SST	stainless steel	American	MIL-STD-12D:1981, p.68
+ST (in a six-sided sign)	statistical tolerance	American	ASME Y14.5-2009 2.17, p.36
+STD	standard	American	MIL-STD-12D:1981, p.68
+STI	thread hole for a wire insert	American	ASME Y14.6-2001 Table 1, p.3
+STK	stock	American	MIL-STD-12D:1981, p.69
+STL	steel	American	MIL-STD-12D:1981, p.69
+STP	strip	American	ASME Y14.38-2007 p.118
+STPR	stripper	American	ASME Y14.38-2007 p.118
+STR	straight	American	MIL-STD-12D:1981, p.69
+SUBASSY	subassembly	American	ASME Y14.38-2007 p.118
+SURF	surface	American	MIL-STD-12D:1981, p.70
+SW	spot weld	American	ASME Y14.38-2007 p.118
+SWG	Stubs or standard wire gage: a number, not a size	American	ASME Y14.38-2007 p.118
+SYMM	symmetrical (other form: SYM)	American	MIL-STD-12D:1981, p.70
+SZ	separate zones: each feature by itself	ISO	ISO 5458:2018 Table 1, p.3
+SØ	ball diameter	Indian	IS 11670:1993 Table 1, p.2
+T	teeth of a gear	American	ASME Y14.38-2007 p.119
+t	before = and a number: thickness	ISO	ISO 129-1:2018 7.16.1, p.42
+TAN	tangent	American	MIL-STD-12D:1981, p.71
+TBE	thread both ends	American	MIL-STD-12D:1981, p.72
+TBG	tubing	American	MIL-STD-12D:1981, p.75
+TC	thread cutting	American	ASME Y14.38-2007 p.119
+TCVN	Vietnamese national standard	Vietnamese	Vietnamese lecture slides on TCVN, slide 11
+TDG	twist drill gage	American	MIL-STD-12D:1981, p.75
+TED	theoretically exact dimension: the boxed size (ISO)	ISO	ISO 1101:2017 (preview) 3.7
+TEF	theoretically exact feature	ISO	ISO 5458:2018 3.5, p.2
+TEMP	temperature	Indian	IS 11670:1993 Table 1, p.2
+TF	thread forming screw	American	ASME Y14.38-2007 p.120
+TG	tongue and groove	American	ASME Y14.38-2007 p.120
+THD	thread	American	MIL-STD-12D:1981, p.72
+THDNK	threaded neck	American	ASME Y14.38-2007 p.120
+THK	thick	American	MIL-STD-12D:1981, p.72
+THKNS	thickness	American	MIL-STD-12D:1981, p.72
+THRU	through	American	MIL-STD-12D:1981, p.72
+TIM	total indicator movement	both	Krulikowski, Fundamentals of GD&T, 1997 p.300
+TIR	total indicator reading	American	MIL-STD-12D:1981, p.73
+TL	Vietnamese: scale (TL 1:2)	Vietnamese	Vietnamese school book on technical drawing, 2020, 1.1.3, p.8
+TOE	thread one end	American	MIL-STD-12D:1981, p.72
+TOL	tolerance	American	MIL-STD-12D:1981, p.73
+TP	true position	American	MIL-STD-12D:1981, p.75
+TPD	tapped	American	MIL-STD-12D:1981, p.71
+TPR	taper	American	MIL-STD-12D:1981, p.71
+TPTOL	true position tolerance	American	MIL-STD-12D:1981, p.75
+Tr	trapezoidal thread	Indian and ISO	IS 10715-1:1999 (ISO 6410-1:1993) 4.1, p.5; [5] in annex A, p.7
+TYP	typical: all like places have it	American	MIL-STD-12D:1981, p.75
+U, L	before a roughness letter: upper, lower limit	ISO	ISO GPS Handbook (Nielsen, 2012) 9.5, p.262
+UCUT	undercut	Indian	IS 11670:1993 Table 1, p.2
+UF	united feature: several faces taken as one	ISO	ISO 5458:2018 Table 1, p.3
+UN	unified thread	American	MIL-STD-12D:1981, p.76
+UNC	unified coarse thread	American	MIL-STD-12D:1981, p.76
+UNEF	unified extra fine thread	American	MIL-STD-12D:1981, p.76
+UNF	unified fine thread	American	MIL-STD-12D:1981, p.76
+UNJ	thread with controlled round root	American	NASA X-673-64-1F:1994 10.5, p.94
+UNM	miniature thread, size in mm	American	ASME Y14.6-2001 Table 1, p.3 and p.12
+UNR	unified bolt thread with a round root (outer threads only)	American	ASME B1.1-1989 1.3, p.1
+UNS	unified special thread	American	MIL-STD-12D:1981, p.76
+UOS	unless otherwise specified	American	MIL-STD-12D:1981, p.76
+USG	United States gage: a number, not a size	American	ASME Y14.38-2007 p.123
+UZ	zone not in the middle	ISO	ISO 1101:2012 10.2, p.24
+VC	virtual condition: the border that the face may not cross	American	ASME Y14.5-2018 5.9.4.1, p.37
+VERDADERO R	Spanish: true radius	ISO	IRAM-ISO 129-1:2019 annex D.1, p.70
+VERT	vertical	American	MIL-STD-12D:1981, p.77
+VH	Vickers hardness	American	MIL-STD-12D:1981, p.77
+VOL	volume	Indian	IS 11670:1993 Table 1, p.2
+VTX	vertex	American	ASME Y14.38-2007 p.124
+Vát, mép vát	Vietnamese: chamfer, chamfered edges	Vietnamese	Vietnamese school book on technical drawing, 2020, p.67
+W/	with	American	MIL-STD-12D:1981, p.79
+W/O	without	American	MIL-STD-12D:1981, p.79
+WAF	width across flats	American	MIL-STD-12D:1981, p.79
+WD	width, wide (other form: W)	American	MIL-STD-12D:1981, p.79
+WDF	Woodruff	American	MIL-STD-12D:1981, p.80
+WG	wire gage	American	ASME Y14.38-2007 p.125
+WL	water line: a height plane of a big part	American	ASME Y14.38-2007 p.125
+WLD	weld	American	ASME Y14.38-2007 p.125
+WRT (American sheets)	wrought	American	ASME Y14.38-2007 p.126
+WRT (Indian sheets)	with reference to	Indian	IS 11670:1993 Table 1, p.2
+WSHR	washer	American	MIL-STD-12D:1981, p.78
+WT	weight	American	MIL-STD-12D:1981, p.79
+X	by, between two sizes	American	MIL-STD-12D:1981, p.14
+XHVY	extra heavy pipe	American	ASME Y14.38-2007 p.126
+XSECT	cross section	American	MIL-STD-12D:1981, p.20
+XSTR	extra strong (pipe)	American	MIL-STD-12D:1981, p.28
+XX STR	double extra strong (pipe); also written XXSTR	American	MIL-STD-12D:1981, p.24; ASME Y14.38-2007 p.126
+YP	yield point	American	ASME Y14.38-2007 p.126
+z (before a weld sign)	leg of a fillet weld	Indian and ISO	SP 46:2003 fig. 18.7, p.165

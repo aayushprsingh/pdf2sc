@@ -1,0 +1,9 @@
+# name | alone | on the sheet | why
+words-only-plate | missed | missed | R3: not found; 80 x: not found; 50 x: not found
+words-only-list | missed | missed | Ø6: not found; 32: not found; 18: not found
+stock-size-on-thickness | missed | missed | 1.5 (STOCK SIZE): left out: a note
+stock-size-from-rod | asked | asked | 12 ROD: a length of 12.0
+table-minmax-two-heads | asked | right | made up: length 8.0; made up: length 7.8; made up: length 6.0
+slot-hole-note | missed | missed | 6 SLOT THRU: left out: a note
+slot-hole-note-count | marked, not at its place | marked, not at its place | 2X R4: Not joined to a line of the drawing.
+slot-curved-radius-and-angle | marked, not at its place | marked, not at its place | R28: Not joined to a line of the drawing.

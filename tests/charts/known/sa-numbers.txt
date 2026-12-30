@@ -1,0 +1,13 @@
+# name | alone | on the sheet | why
+std-thousands-space | asked | asked | 2 350: value 2.0
+std-odd-unit-inch | wrong | asked | 1.375 IN: value 1.375
+std-odd-unit-mm | wrong | asked | 20 mm: value 20.0
+std-odd-unit-mm-hole | wrong | asked | Ø8 mm: value 8.0
+std-angle-below-one-decimals | marked | marked | 0.4°: Not joined to a line of the drawing.
+std-angle-below-one-inch | marked | marked | 0.4°: Not joined to a line of the drawing.
+std-converted-inward | asked | asked | Ø.512/.508: tolerance None
+std-raised-point-length | asked | asked | 41·7: its number has no value
+std-raised-point-diameter | asked | asked | Ø8·5: its number has no value
+std-radians | asked | asked | 0.4 rad: a radius of 0.4
+std-angle-leading-zero-minutes | marked | marked | 0°20': Not joined to a line of the drawing.
+std-angle-leading-zero-seconds | marked | marked | 0°0'50": Not joined to a line of the drawing.

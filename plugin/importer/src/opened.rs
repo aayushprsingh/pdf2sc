@@ -1,13 +1,13 @@
 //! What a person opens: a PDF, of which the first page is read, or a picture. After that both are the same to the importer.
 //! Provenance: original code.
 
-use pdf2sc_reader::picture::Picture;
+use pdf2sc_reader::picture::Painted;
 use pdf2sc_reader::scan::{Format, Shot, format_of};
 use pdf2sc_reader::{Drawing, Page, Refusal};
 
 pub struct Seen {
     pub page: Page,
-    pub picture: Option<Picture>,
+    pub painted: Option<Painted>,
     pub pages: usize,
     /// As docs/format.md names it.
     pub kind: &'static str,
@@ -28,7 +28,7 @@ pub fn seen(bytes: Vec<u8>, name: &str) -> Result<Seen, Refusal> {
         drop(bytes);
         let page = shot.read()?;
         return Ok(Seen {
-            picture: shot.paint(),
+            painted: shot.paint(),
             page,
             pages: 1,
             kind: match format {
@@ -44,7 +44,7 @@ pub fn seen(bytes: Vec<u8>, name: &str) -> Result<Seen, Refusal> {
     let drawing = Drawing::open(bytes)?;
     let (page, turn) = drawing.read_upright(0)?;
     Ok(Seen {
-        picture: drawing.paint_turned(0, turn)?,
+        painted: drawing.paint_turned(0, turn)?,
         page,
         pages: drawing.pages(),
         kind: "pdf",

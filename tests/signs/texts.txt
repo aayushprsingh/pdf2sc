@@ -1,0 +1,244 @@
+# Whole dimension texts for the scanner fuzz (#309, #310, #311). text_rows.py reads this list, text_fuzz.py says how it is used.
+# Rows of tests/meaning/rows (branch issue-311-standard-texts), with their unit, meaning and answer as they stand there; tests/meaning/README.md
+# explains the columns: text | unit | means | answer. Rows marked * are not there and are made up here in the same form.
+# In a text: "// below" the next row, "// over" and "// under" two small rows behind it, "{1/2}" a stacked fraction, "[[1.500]]" a box around it.
+
+== plain, no leading zero
+.500 | inch | len 0.5 | taken
+.5 | inch | len 0.5 | taken
+.250 | inch | len 0.25 | taken *
+.0005 | inch | len 0.0005 | taken
+.06 | inch | len 0.06 | taken *
+.750 | inch | len 0.75 | taken *
+
+== plain, leading zero
+0.500 | inch | len 0.5 | taken
+0.5 | mm | len 0.5 | taken
+0.7 | inch | len 0.7 | taken
+0.125 | mm | len 0.125 | taken *
+
+== plain
+40 | mm | len 40 | taken
+79 | mm | len 79 | taken
+1.125 | inch | len 1.125 | taken *
+1.0000 | inch | len 1 | taken
+3.1875 | inch | len 3.1875 | taken
+25.4 | mm | len 25.4 | taken *
+1.250 | mm | len 1.25 | taken
+2. | inch | len 2 | taken
+118 | mm | len 118 | taken *
+
+== comma
+12,5 | mm | len 12.5 | taken
+0,5 | mm | len 0.5 | taken
+12,50 | mm | len 12.5 | taken
+0,125 | mm | len 0.125 | taken
+7,5 | mm | len 7.5 | taken *
+
+== fraction
+1/2 | inch | len 0.5 | taken
+13/64 | inch | len 0.203125 | taken
+1 1/2 | inch | len 1.5 | taken
+1-1/2 | inch | len 1.5 | taken
+2 3/16 | inch | len 2.1875 | taken
+12 7/8 | inch | len 12.875 | taken
+
+== stacked fraction
+{1/2} | inch | len 0.5 | taken *
+{13/64} | inch | len 0.203125 | taken *
+1{1/2} | inch | len 1.5 | taken *
+2{3/8} | inch | len 2.375 | taken *
+12{7/8} | inch | len 12.875 | taken *
+Ø1{1/4} | inch | dia 1.25 | taken *
+
+== feet and inches
+2' | inch | ? | asked
+2'-6" | inch | ? | asked
+5'-3 1/2" | inch | ? | asked
+1' - 0" | inch | ? | asked *
+
+== diameter
+Ø.500 | inch | dia 0.5 | taken
+Ø 12.5 | mm | dia 12.5 | taken
+Ø160 | mm | dia 160 | taken
+Ø1/2 | inch | dia 0.5 | taken
+.500 DIA | inch | dia 0.5 | taken
+.500 DIA. | inch | dia 0.5 | taken
+1 1/2 DIA. | inch | dia 1.5 | taken
+Ø7,5 | mm | dia 7.5 | taken *
+Ø12 | mm | dia 12 | taken *
+
+== radius
+R.25 | inch | rad 0.25 | taken
+R 5 | mm | rad 5 | taken
+R0,5 | mm | rad 0.5 | taken
+.25R | inch | rad 0.25 | taken
+.25 RAD | inch | rad 0.25 | taken
+R42 | mm | rad 42 | taken
+R.12 | inch | rad 0.12 | taken
+SR10 | mm | rad 10 | marked
+
+== hole with count or THRU
+4X Ø.250 THRU | inch | dia 0.25 x4 through | taken *
+Ø.250 THRU | inch | dia 0.25 through | taken
+Ø.250 THRU ALL | inch | dia 0.25 through | taken
+2X Ø.250 | inch | dia 0.25 x2 | taken
+12X Ø5 | mm | dia 5 x12 | taken
+6X Ø0.25 | mm | dia 0.25 x6 | taken
+7 x Ø9 | mm | dia 9 x7 | taken
+2X .500 | inch | len 0.5 x2 | taken
+4X R.25 | inch | rad 0.25 x4 | taken
+4 HOLES Ø6 THRU | mm | dia 6 x4 through | taken
+Ø.250 4 HOLES | inch | dia 0.25 x4 | taken
+1/4 DRILL | inch | dia 0.25 | taken
+.250 REAM | inch | dia 0.25 | taken
+
+== depth
+Ø.250 ↧.75 | inch | dia 0.25 deep 0.75 | taken
+Ø6 ↧12 | mm | dia 6 deep 12 | taken
+Ø.250 X .75 DEEP | inch | dia 0.25 deep 0.75 | taken
+Ø.250 .75 DP | inch | dia 0.25 deep 0.75 | taken
+2X Ø6 ↧12 | mm | dia 6 x2 deep 12 | taken
+
+== counterbore and countersink
+⌴Ø.500 ↧.25 | inch | cbore dia 0.5 deep 0.25 | taken
+⌴ Ø11 ↧6 | mm | cbore dia 11 deep 6 | taken
+.500 C'BORE | inch | cbore dia 0.5 | taken
+CBORE Ø.500 X .25 DEEP | inch | cbore dia 0.5 deep 0.25 | taken
+Ø.266 THRU // below ⌴Ø.438 ↧.25 | inch | dia 0.266 through + cbore dia 0.438 deep 0.25 | taken
+⌵Ø.500 X 82° | inch | csk dia 0.5 at 82 | taken
+⌵Ø12 X 90° | mm | csk dia 12 at 90 | taken
+CSK Ø.500 X 82° | inch | csk dia 0.5 at 82 | taken
+
+== plus-minus
+.500 ±.005 | inch | len 0.5 tol 0.005 -0.005 | taken
+.500±.005 | inch | len 0.5 tol 0.005 -0.005 | taken
+12,5 ±0,1 | mm | len 12.5 tol 0.1 -0.1 | taken
+40 ±0.1 | mm | len 40 tol 0.1 -0.1 | taken
+Ø.500 ±.001 | inch | dia 0.5 tol 0.001 -0.001 | taken
+2X Ø.250 ±.002 | inch | dia 0.25 x2 tol 0.002 -0.002 | taken
+R5 ±0.2 | mm | rad 5 tol 0.2 -0.2 | taken
+.500 +/-.005 | inch | len 0.5 tol 0.005 -0.005 | taken
+1 1/2 ±1/64 | inch | len 1.5 tol 0.015625 -0.015625 | taken
+
+== plus over minus
+.500 // over +.005 // under -.000 | inch | len 0.5 tol 0.005 0 | taken
+20 // over +0.1 // under 0 | mm | len 20 tol 0.1 0 | taken
+1.250 // over +.002 // under -.001 | inch | len 1.25 tol 0.002 -0.001 | taken *
+Ø20 // over +0.021 // under 0 | mm | dia 20 tol 0.021 0 | taken *
+Ø.625 // over +.000 // under -.003 | inch | dia 0.625 tol 0 -0.003 | taken *
+
+== plus and minus in line
+.500 +.005 -.000 | inch | len 0.5 tol 0.005 0 | taken
+.500 +.005/-.000 | inch | len 0.5 tol 0.005 0 | taken
+20 -0.02 -0.05 | mm | len 20 tol -0.02 -0.05 | taken
+20 +0,1/0 | mm | len 20 tol 0.1 0 | taken
+Ø20 +0.021 0 | mm | dia 20 tol 0.021 0 | taken
+.406 +.004 | inch | len 0.406 tol 0.004 0 | taken
+1.21-.02 | inch | len 1.21 tol 0 -0.02 | taken
+
+== limits
+.501 // below .499 | inch | len 0.501 tol 0 -0.002 | marked
+Ø.501 // below Ø.499 | inch | dia 0.501 tol 0 -0.002 | marked
+20.02 // below 19.98 | mm | len 20.02 tol 0 -0.04 | marked
+.505/.500 | inch | ? | asked
+.505 - .500 | inch | ? | asked
+.500 MAX | inch | len 0.5 | marked
+.500 MIN | inch | len 0.5 | marked
+
+== fit
+Ø20 H7 | mm | dia 20 | marked
+Ø20H7 | mm | dia 20 | marked
+20 H7 | mm | len 20 | marked
+Ø20 h6 | mm | dia 20 | marked
+Ø20 H7/g6 | mm | dia 20 | asked
+2X Ø6 H7 | mm | dia 6 x2 | marked
+
+== thread
+1/4-20 UNC | inch | thread 1/4-20 | taken
+1/4-20 UNC-2B | inch | thread 1/4-20 | taken
+#10-32 UNF | inch | thread 10-32 | taken
+#10-32 | inch | thread 10-32 | taken
+5/16 - 18 | inch | thread 5/16-18 | taken
+1/4-20 UNC ↧.50 | inch | thread 1/4-20 deep 0.5 | taken
+4X 1/4-20 UNC | inch | thread 1/4-20 x4 | taken
+M6 | mm | thread M6 | taken
+M6X1 | mm | thread M6X1 | taken
+M8 X 1.25 | mm | thread M8X1.25 | taken
+M10x1,5 | mm | thread M10X1,5 | taken
+M6x1-6H | mm | thread M6X1 | taken
+4X M6 | mm | thread M6 x4 | taken
+1/4 NPT | inch | thread 1/4 | taken
+
+== chamfer
+.06 X 45° | inch | chamfer 0.06 45 | taken
+45° X .06 | inch | chamfer 0.06 45 | taken
+2X .06 X 45° | inch | chamfer 0.06 45 x2 | taken
+1x45° | mm | chamfer 1 45 | taken
+0,5x45° | mm | chamfer 0.5 45 | taken
+
+== angle
+45° | mm | ang 45 | taken
+7.5° | inch | ang 7.5 | taken
+22,5° | mm | ang 22.5 | taken
+120° | mm | ang 120 | taken *
+45° ±1° | mm | ang 45 tol 1 -1 | taken
+45°±0.5° | mm | ang 45 tol 0.5 -0.5 | taken
+
+== angle with minutes
+30°15' | mm | ang 30.25 | taken
+30° 15' | mm | ang 30.25 | taken
+30°15'30" | mm | ang 30.258333 | taken
+0°24' | mm | ang 0.4 | taken
+45° ±30' | mm | ang 45 tol 0.5 -0.5 | taken
+
+== both units
+1.000 [25.40] | inch | len 1 | taken
+.500 [12.7] | inch | len 0.5 | taken
+25.40 [1.000] | mm | len 25.4 | taken
+25.4 (1.000) | mm | len 25.4 | taken
+Ø.250 [6.35] | inch | dia 0.25 | taken
+1.000 // below [25.40] | inch | len 1 | taken
+.500±.005 [12.7±0.13] | inch | len 0.5 tol 0.005 -0.005 | taken
+
+== unit at the number
+25 mm | ? | len 25 mm | taken
+1.5" | ? | len 1.5 inch | taken
+1 1/2" | inch | len 1.5 | taken
+1.5 IN | inch | len 1.5 | taken
+
+== reference
+(28) | mm | len 28 ref | taken
+(1.500) | inch | len 1.5 ref | taken
+(Ø12) | mm | dia 12 ref | taken
+1.500 REF | inch | len 1.5 ref | taken
+(60°) | mm | ang 60 ref | taken
+
+== basic
+[[1.500]] | inch | len 1.5 basic | marked *
+[[40]] | mm | len 40 basic | marked *
+[[Ø.375]] | inch | dia 0.375 basic | marked *
+1.500 BSC | inch | len 1.5 basic | marked
+30° BSC | inch | ang 30 basic | marked
+
+== typical
+.500 TYP | inch | len 0.5 | marked
+R.25 TYP | inch | rad 0.25 | marked
+45° TYP | inch | ang 45 | marked
+
+== note of one line
+.125 THK | inch | len 0.125 | taken
+3 THK | mm | len 3 | taken
+BREAK EDGES .010 MAX | inch | ? | asked
+ALL FILLETS R.09 | inch | ? | asked
+2 REQD | inch | - | ignored
+MAKE 2 | inch | - | ignored
+SCALE NONE | inch | - | ignored
+SEE CAD MODEL 4512 | mm | - | ignored
+
+== no harm: finish, hardness and the like
+Ra 3.2 | mm | - | ignored *
+63 RMS | inch | - | ignored
+HRC 58-62 | mm | - | ignored *
+BLACK OXIDE | inch | - | ignored *
+TORQUE 25 NM | mm | - | ignored *

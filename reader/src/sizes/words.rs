@@ -22,7 +22,7 @@ patterns! {
     /// A hole that a screw goes through: the thread is the one of the screw.
     CLEARANCE = new(r"^(?:(?<n>\d{{1,3}})(?: ?[X×]| (?:PLACES?|PLCS?)\.?| (?=CLEARANCE HOLES)),? ?)?CLEARANCE(?: HOLES?)?(?: FOR)? (?<a>.+)$|^(?<b>.+?) CLEARANCE(?: HOLES?)?(?:[ ,]+(?<behind>THRU(?: ALL)?|\(?\d{{1,3}} ?(?:[X×]|PLACES?\b|PLCS?\b\.?|HOLES?\b)\)?|\(\d{{1,3}}\)))?$");
     /// A size among other words: DRILL .213, .256 TO PIN, .7500 (.745).
-    AMONG = new(r#"^(?<before>[A-Z][A-Z .]{{1,24}} )?(?<size>(?:\d{{1,3}} ?[X×] ?)?{SIGN}? ?{NUMBER}(?: ?{})?(?: ?(?:°|"|(?:MM|INCH|IN)(?![A-Z]))(?!\d))?)(?<words>[ ,;(+/±*-].{{0,50}})?$"#, limits_form());
+    AMONG = new(r#"^(?<before>[A-Z][A-Z .]{{1,24}} )?(?<size>(?:\d{{1,3}} ?[X×] ?)?{SIGN}? ?{NUMBER}(?: ?{})?(?: ?(?:°(?: ?\d+ ?')?|"|(?:MM|INCH|IN)(?![A-Z]))(?!\d))?)(?<words>[ ,;(+/±*-].{{0,50}})?$"#, limits_form());
     /// What can stand beside a size as a text of its own: a tolerance, a count, a word such as TYP or a fit.
     APART = new(r"^\(?({}|[+-] ?(?=[\d ]*[.,/]){NUMBER}|\+ ?\d+)( ?(?:°|{UNIT}))?\)?$", limits_form());
     TIMES = new(r"^\(?(\d{{1,3}}) ?(?:[X×]|PLACES?|PLCS?\.?|HOLES?)\)?$");

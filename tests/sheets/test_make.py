@@ -5,6 +5,8 @@ compared with the sheet: its words stand there, its value is the distance on the
 opens a sheet with the reader: plugin/importer/ci/test_styles.py does. Original code, no packages.
 """
 
+import bisect
+import concurrent.futures
 import json
 import math
 import os
@@ -14,6 +16,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import traceback
 import unittest
 import zlib
 
@@ -29,6 +32,7 @@ import solid  # noqa: E402
 from paper import apart  # noqa: E402
 from parts import Bar, Part, Rod  # noqa: E402
 
+BY_HAND_STYLES = [name for name, style in make.STYLES.items() if style.get("by_hand")]
 SEEDS = range(int(os.environ.get("SEEDS", "2")))
 ROUND = math.pi / 4
 # (volume, box) in the unit of the part, by hand.
@@ -46,6 +50,13 @@ BY_HAND = {
     "clamp": ((72 * 24 - ROUND * 28**2 / 2) * 30 - ROUND * 2 * 8.5**2 * 24, (72, 30, 24)),
     "cover": ((96 * 70 - ROUND * 4 * 6.6**2) * 11 - ROUND * 42**2 * 6, (96, 11, 70)),
 }
+
+
+def read(words):
+    """The number in words by hand, as a person reads it: 0'-4 1/2", .406 DRILL, C'BORE 11/16 DIA. or 14 R."""
+    feet, whole, top, low, plain = re.search(r"(?:(\d+)'-)?(?:(?:(\d+) )?(\d+)/(\d+)|(\d*\.?\d+))", words).groups()
+    inches = int(whole or 0) + int(top) / int(low) if top else float(plain)
+    return 12 * int(feet or 0) + inches
 
 
 def by_rays(part, steps=240):
@@ -136,13 +147,27 @@ class Parts(unittest.TestCase):
             self.assertEqual(top, [seen], name)
 
 
+def tried(job):
+    """Runs one method of Sheets on one sheet, in a process of its own; gives what went wrong, or none."""
+    look, part, style, seed = job
+    try:
+        getattr(Sheets(), look)(*make.sheet(part, style, seed))
+    except Exception:
+        return traceback.format_exc()
+    return None
+
+
 class Sheets(unittest.TestCase):
     def each(self, look, seeds=SEEDS):
-        for style in make.STYLES:
+        """Gives each part in each style to the method with this name, in some processes at once: there are more than a thousand sheets."""
+        jobs = []
+        for style in [name for name, one in make.STYLES.items() if one.get("same", name) == name]:  # the others show the same sheet as one of these
             for part in [p for p in make.PARTS if make.fits(p, style)]:
-                for seed in seeds:
-                    with self.subTest(f"{part}/{style}/{seed}"):
-                        look(*make.sheet(part, style, seed))
+                jobs += [(look, part, style, seed) for seed in seeds]
+        with concurrent.futures.ProcessPoolExecutor(min(3, os.cpu_count() or 1)) as pool:
+            for (_, *name), why in zip(jobs, pool.map(tried, jobs, chunksize=8)):
+                with self.subTest("/".join(map(str, name))):
+                    self.assertIsNone(why, why)
 
     def test_same_bytes(self):
         """Also in another run of Python, which orders its sets in another way."""
@@ -170,15 +195,25 @@ class Sheets(unittest.TestCase):
             self.assertTrue(all(make.fits(*pair) for pair in pairs))
             self.assertLess(len(pairs), len(make.STYLES) + 6)
 
+    def test_the_same_sheet(self):
+        """What `each` leaves out is the sheet of another style: only what is painted of it differs."""
+        for style, one in make.STYLES.items():
+            if one.get("same", style) != style:
+                for seed in SEEDS:
+                    first, second = (make.sheet("plate", name, seed)[0] for name in (one["same"], style))
+                    self.assertEqual(first.out, second.out)
+                    self.assertEqual({k: v for k, v in first.labels.items() if k != "made"}, {k: v for k, v in second.labels.items() if k != "made"})
+
     def test_labels(self):
-        def look(s, _):
-            labels = json.loads(make.in_lines(s.labels))
-            self.assertEqual(labels, json.loads(json.dumps(s.labels)), "the file with one line for each says the same")
-            self.values(labels)
-            self.places(labels)
-            self.words(s, labels)
-            self.spots(s, labels)
-        self.each(look)
+        self.each("all_labels")
+
+    def all_labels(self, s, _):
+        labels = json.loads(make.in_lines(s.labels))
+        self.assertEqual(labels, json.loads(json.dumps(s.labels)), "the file with one line for each says the same")
+        self.values(labels)
+        self.places(labels)
+        self.words(s, labels)
+        self.spots(s, labels)
 
     def values(self, labels):
         """A number is the distance of its points on the paper, or its round is as large."""
@@ -204,6 +239,12 @@ class Sheets(unittest.TestCase):
                 self.assertAlmostEqual(max(way), drawn, delta=0.03 / k, msg=one)
                 points = [abs(a - b) / k for a, b in zip(*measures["points"])]
                 self.assertTrue(any(abs(n - drawn) < 0.03 / k for n in points), one)
+            if labels["made"].get("style") in BY_HAND_STYLES:
+                self.assertAlmostEqual(read(one["text"]), one["value"], 9, one)
+                if "crossed" in one:
+                    self.assertAlmostEqual(read(one["crossed"]["text"]), one["crossed"]["value"], 9, one)
+                    self.assertNotAlmostEqual(one["crossed"]["value"], one["value"], 6)
+                continue
             said = re.search(r"(\d*\.?\d+)(?: THRU(?: ALL)?)?(?: BC)?(?: \d (?:PLCS|PLACES)| TYP)?$", one["text"])
             self.assertAlmostEqual(float(said[1]), one["value"], 9, one)
 
@@ -233,10 +274,10 @@ class Sheets(unittest.TestCase):
         if s.letters in ("helvetica", "font"):
             self.assertGreater(len(found), len(labels["sizes"]))
             return
-        inked = [s.shown(float(x), float(y)) for x, y in re.findall(r"(-?[\d.]+) (-?[\d.]+) [ml]\b", drawn)]
+        inked = sorted(s.shown(float(x), float(y)) for x, y in re.findall(r"(-?[\d.]+) (-?[\d.]+) [ml]\b", drawn))
         for one in labels["sizes"]:
             a, b, c, d = one["box"]
-            self.assertGreaterEqual(sum(a <= x <= c and b <= y <= d for x, y in inked), 2 * len(one["text"].replace(" ", "")), one)
+            self.assertGreaterEqual(sum(b <= y <= d for _, y in inked[bisect.bisect_left(inked, [a]):bisect.bisect_right(inked, [c, math.inf])]), 2 * len(one["text"].replace(" ", "")), one)
 
     def spots(self, s, labels):
         """Each piece of text in the PDF begins in the box of a label that has these words."""
@@ -246,6 +287,15 @@ class Sheets(unittest.TestCase):
             words = "".join(letter[int(coded[i:i + 4], 16)] for i in range(0, len(coded), 4)) if coded else re.sub(r"\\(.)", r"\1", plain)
             x, y = s.shown(float(x), float(y))
             self.assertTrue(any(words in said and a - 0.1 <= x <= c + 0.1 and b - 0.1 <= y <= d + 0.1 for (a, b, c, d), said in boxes), (words, x, y))
+    def test_the_full_sheets(self):
+        """Those in the repository are what the command makes, and their labels are right."""
+        for ribs, left_out in ((14, 0), (6, 2)):
+            with self.subTest(ribs):
+                s, _ = make.full(ribs, left_out)
+                self.assertTrue((HERE.parent / "full" / f"full-{ribs}-{left_out}-0.pdf").read_bytes() == s.pdf(), "make it again")
+                labels = json.loads(make.in_lines(s.labels))
+                self.values(labels)
+                self.words(s, labels)
 
     def test_the_font(self):
         """Its tables have the sums that they say, and with its table of letters each letter leads to its shape."""
@@ -293,12 +343,13 @@ class Sheets(unittest.TestCase):
 
     def test_the_pdf_can_be_read(self):
         """The table of the file leads to each object, and the page has its size."""
-        def look(s, _):
-            data = s.pdf()
-            at = int(re.search(rb"startxref\n(\d+)", data)[1])
-            for i, place in enumerate(re.findall(rb"(\d{10}) 00000 n", data[at:]), 1):
-                self.assertTrue(data[int(place):].startswith(b"%d 0 obj" % i))
-        self.each(look, [3])
+        self.each("table_of_the_file", [3])
+
+    def table_of_the_file(self, s, _):
+        data = s.pdf()
+        at = int(re.search(rb"startxref\n(\d+)", data)[1])
+        for i, place in enumerate(re.findall(rb"(\d{10}) 00000 n", data[at:]), 1):
+            self.assertTrue(data[int(place):].startswith(b"%d 0 obj" % i))
 
 
 if __name__ == "__main__":

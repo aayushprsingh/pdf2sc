@@ -1,0 +1,69 @@
+# From the drawing to the part, slice by slice
+
+The way from a drawing to a SolidCraft part is divided into thirteen **slices**. Each slice answers one question. It has its own input and output, its own tests, its own score and its own issue. The numbers are those of [#301](https://github.com/mkinney/pdf2sc/issues/301), so depth is 10b. The rules and the reasons are in [the decision](decisions/301-slices.md).
+
+**Most of the division is only planned.** pdf2sc reads drawings and builds parts today, but its code is not divided like this yet: see [what is built and what is planned](#what-is-built-and-what-is-planned).
+
+```mermaid
+flowchart TD
+    file([PDF of a drawing]) --> s1[1 Page]
+    s1 -->|texts| s2[2 Letters] --> s3[3 Texts] --> s4[4 Statements]
+    s1 -->|lines| s5[5 Views] --> s6[6 Places]
+    s4 --> s7[7 Ties]
+    s6 --> s7
+    s7 --> s8[8 Settle] --> s9[9 Outline] --> s10[10 Features]
+    s10 --> s10b[10b Depth] --> s11[11 Check] --> s12[12 Report and design]
+    s12 --> part([Part in SolidCraft, with a report])
+```
+
+This is the plan, and only its main road. Some slices also use an earlier result: the table says which.
+
+## Three groups
+
+- **See** (slices 1 and 2): from ink to letters. Slice 2 is the text recognition. Text that the PDF names letter by letter does not need it.
+- **Read** (3 and 4): from letters to what a text says. No picture is needed: text goes in, meaning comes out.
+- **Understand** (5 to 12): from sizes and lines to the part.
+
+Between See and Read stands a text with its place, what else its letters can be, and its doubts. It has the same form whoever read the letters, so another text recognition can take the place of ours. And it is plain where a fault belongs: the letters are wrong, or the letters are right and the meaning is wrong ([#301](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8201022874)).
+
+## The slices
+
+| Slice | Its question | What goes in | What comes out | Code today | Folder later |
+|---|---|---|---|---|---|
+| 1 Page [#308](https://github.com/mkinney/pdf2sc/issues/308) | What is drawn? | the PDF | texts, lines, arcs and pictures, without a meaning | `reader/src/` | `slices/01-page/` |
+| 2 Letters [#309](https://github.com/mkinney/pdf2sc/issues/309) | Which letters are these, where the PDF does not name them? | the page | texts, with what else a letter can be | `reader/src/`, `reader/src/sizes/` | `slices/02-letters/` |
+| 3 Texts [#310](https://github.com/mkinney/pdf2sc/issues/310) | Which pieces are one text, and of what kind: at the part, title block, table, note? | texts | whole texts with their kind | `reader/src/sizes/` | `slices/03-texts/` |
+| 4 Statements [#311](https://github.com/mkinney/pdf2sc/issues/311) | What does one text say by itself? | whole texts | a size, a thread, a depth or a note, with count and tolerance; signs for mm or inch | `reader/src/sizes/` | `slices/04-statements/` |
+| 5 Views [#312](https://github.com/mkinney/pdf2sc/issues/312) | Which lines are which view of which part? | the lines, and no size | the views, and which projections they fit | `plugin/src/build/`, `reader/src/sizes/` | `slices/05-views/` |
+| 6 Places [#313](https://github.com/mkinney/pdf2sc/issues/313) | Which two places do these arrows and thin lines mark? | the lines and the views, and no number | pairs of places, rounds and angles | `reader/src/sizes/` | `slices/06-places/` |
+| 7 Ties [#314](https://github.com/mkinney/pdf2sc/issues/314) | Which statement belongs to which place? | statements and places | each size at its place, and the second best place | `reader/src/sizes/`, `plugin/src/build/` | `slices/07-ties/` |
+| 8 Settle [#315](https://github.com/mkinney/pdf2sc/issues/315) | With which unit, scale and projection do the most sizes fit? | the ties, the signs for the unit (4), the projections that fit (5) | one unit, one projection and a scale for each view, or a question | `reader/src/sizes/`, `plugin/src/build/`, `plugin/importer/src/` | `slices/08-settle/` |
+| 9 Outline [#316](https://github.com/mkinney/pdf2sc/issues/316) | What kind of part is it, and how large outside? | the views (5), the ties (7), what was settled (8) | turned, flat or a block, and at most three lengths | `plugin/src/build/` | `slices/09-outline/` |
+| 10 Features [#317](https://github.com/mkinney/pdf2sc/issues/317) | Which holes and steps, and where? | the outer body, the ties (7) | the steps that build the part | `plugin/src/build/` | `slices/10-features/` |
+| 10b Depth [#318](https://github.com/mkinney/pdf2sc/issues/318) | How deep is each hole and step? | the features, the other views (5), the words (4) | each depth, and what shows it | `plugin/src/build/`, `plugin/importer/src/` | `slices/10b-depth/` |
+| 11 Check [#319](https://github.com/mkinney/pdf2sc/issues/319) | Does the part, drawn again, show the sheet? | the steps that build the part, the page (1) | it fits, or what does not | `plugin/src/build/`, `plugin/importer/src/` | `slices/11-check/` |
+| 12 Report and design [#320](https://github.com/mkinney/pdf2sc/issues/320) | What does the person hear, and what does SolidCraft get? | all doubts, the steps that build the part | the report, and the design with its named sizes | `plugin/importer/src/` | `slices/12-report/` |
+
+[slices/today.txt](../slices/today.txt) says for nearly each file which slice it belongs to today. The files that it calls `road` lead through all slices and belong to none.
+
+## The three ideas
+
+1. **A seam is a type.** A seam is the place where one slice hands its result to the next. The result has a fixed form there, a type of the crate [`sheet`](../sheet/src/lib.rs). So people can work on two slices at the same time, and a test can give a slice the true answers of the slices before it.
+2. **A doubt is handed on and never dropped.** Each result carries what else it can be, and what is doubtful about it. Each slice may add a doubt. Only slices 8 and 11 may close one, and they write down why. In the end each doubt is a mark at a size, a question, or a written reason.
+3. **Each slice has its own score.** It gets the true answers of the slices before it, so a fault counts where it happens. Its results are counted as right, marked, asked or wrong. **Wrong without a mark has to be 0 in every slice.**
+
+## What is built and what is planned
+
+| | State |
+|---|---|
+| Reading a PDF, building simple parts, the check, the report | **Built**, in `reader/` and `plugin/`. [What works and what does not](../README.md#works-today) |
+| This order of the slices | **Planned.** Today the unit is chosen before the sizes are tied to their places, and the builder finds the views last, with the help of the sizes |
+| The types at the seams, and the test that no doubt gets lost | **Built** in `sheet/`, but **no program uses them yet**. What slices 10, 11 and 12 hand on has no type there yet |
+| Each doubt goes through all slices | **Planned.** Today some are lost between the reader and the builder ([the plan](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8197724416), part 3) |
+| A score for each slice alone | **Planned.** What there is: a table of [what a text means](../tests/meaning/README.md), for slices 3 and 4, where some texts are still wrong without a mark, and [made-up sheets](../tests/sheets/README.md) that judge the whole part |
+| A folder for each slice | **Planned.** `slices/` holds only the list of today's files |
+| A check in CI that a pull request changes one slice | The script [one_slice.py](../scripts/one_slice.py) is **built**. That CI runs it on each pull request is **planned** |
+
+The next steps are in [the decision](decisions/301-slices.md#the-way-there).
+
+**The web page** reads a PDF with the same Rust reader, in `reader/` ([how](reading.md), [#303](https://github.com/mkinney/pdf2sc/issues/303)). Only scans and photos are still read in JavaScript, until a decision moves them: `web/page/read.js` and `read-*.js` are there for them alone and get no new repair.

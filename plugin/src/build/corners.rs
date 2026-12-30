@@ -2,11 +2,12 @@
 //! another round from the round itself. In the paper's directions: to the right, and up.
 //! Provenance: original code; plane geometry. The rules of tools/roundtrip/corners.py, and more for a round at a slanted edge.
 
+use super::apart::apart;
 use super::lost::no_shared_place;
 use super::num::{Num, sizes_in};
 use super::outer::{Corner, Loop};
 use super::page::{Arc, P, dist, near};
-use super::places::{AGREE, Round, Solver, apart};
+use super::places::{AGREE, Round, Solver};
 use super::sides::{runs, upward};
 use super::{Res, Stop, stop};
 

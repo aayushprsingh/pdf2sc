@@ -1,0 +1,24 @@
+# Several sheets of paper, or several parts on one. `sheets <n>`: so many sheets belong together. `parts several`, `parts one`.
+
+SHEET 1 OF 2 | sheets 2 + sizes - | sure | shop use: the title block counts the sheets; what the part needs can stand on the other one
+SHEET 2 OF 3 | sheets 3 + sizes - | sure | shop use
+SH 1 OF 4 | sheets 4 + sizes - | sure | shop use: the word cut short
+SHEET 1/2 | sheets 2 + sizes - | sure | shop use: a stroke for OF; it is no fraction of an inch
+PAGE 2 OF 2 | sheets 2 + sizes - | sure | shop use
+BLATT 1 VON 2 | sheets 2 + sizes - | sure | shop use on German sheets
+SHEET 1 OF 1 | sheets 1 + sizes - | sure | shop use: this sheet is all there is
+SHEET 1 OF 2 ¦ 40 | sheets 2 + sizes 40 | sure | shop use: the numbers of the sheet do no harm to the size
+SHEET 2 OF 2 ¦ 12.5 | sheets 2 + sizes 12.5 | sure | shop use
+CONTINUED ON SHEET 2 | sheets 2 + sizes - | sure | shop use: there is a second sheet at least
+SEE SHEET 2 FOR DETAIL A | sheets 2 + sizes - | sure | shop use: there is a second sheet at least
+1 OF 2 | sheets 2 + sizes - | marked | shop use: without the word it is most often the sheet, but it can count something else
+PUMP ASSEMBLY ¦ SEE PARTS LIST | parts several | sure | shop use: the title and the list both say that the sheet shows more than one part
+BRACKET ASSEMBLY ¦ AS LISTED | parts several | sure | shop use
+WELDMENT ¦ BILL OF MATERIALS | parts several | sure | shop use: a weldment is made of several pieces, and the sheet has their list
+EXPLODED VIEW ¦ PARTS LIST | parts several | sure | shop use
+LEFT BRACKET // below 2 REQD ¦ RIGHT BRACKET // below 2 REQD | parts several | sure | shop use: two parts by name, each with how many are needed
+-1 SHOWN ¦ -2 OPPOSITE | parts several | sure | HARM 2: one part is shown, the other is its mirror
+BRACKET ASSEMBLY | parts several | marked | shop use: one word alone; the name of a single part can have it too
+ITEM 3 ¦ Ø10 | parts several | marked | shop use: a part with a number of its own belongs to a list of several
+MOUNTING PLATE ¦ 4X Ø6 ¦ 80 | parts one | sure | shop use: nothing on the sheet speaks of a second part
+SPACER ¦ Ø20 ¦ 12 ¦ SHEET 1 OF 1 | parts one + sheets 1 | sure | shop use

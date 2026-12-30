@@ -1,0 +1,4 @@
+# name | alone | on the sheet | why
+std-frame-two-lengths | asked | asked | made up: length 0,08
+std-target-circle | asked | asked | made up: diameter Ø4
+std-frame-angle-at-arrow | asked | asked | made up: angle 53°

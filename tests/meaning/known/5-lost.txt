@@ -18,24 +18,56 @@ why: FRACTIONS ±1/64 or ANGLES ±1° as a text of its own is one row of a title
 repair: statement.rs: one rule with its name is enough for a question; the Swedish words in SPEAKS.
 lost | inch | .XXX ¦ XXX ±.005 ¦ FRACTIONS ±1/64 ¦ FRACTIONAL ±1/32 ¦ FRACT. ±1/64 ¦ ANGLES ±1°
 lost | mm | GENERELL TOLERANS ±0,1
+lost | inch | FRACTIONAL ±1/32 // below ANGULAR ±1/2°
+lost | mm | ANGLES ±0°30'
 
 == A radius or a bore without a number
 why: FULL R is half the width of a slot. CSK FAR SIDE belongs to a hole.
 repair: words.rs: a question that says what is missing.
 lost | inch | CSK FAR SIDE ¦ FULL R
 lost | mm | FULL RADIUS
+lost | inch | FULL RAD
 
 == A letter of a drill
 why: F DRILL is .257 (wiki-drill).
 repair: the table of drill sizes, as for the numbers.
 lost | inch | H DRILL ¦ X DRILL ¦ Q DRILL ¦ F DRILL ¦ "F" DRILL
+lost | inch | Q DRILL THRU
 
 == A letter in front of a number
 why: D12, C1, CR5 and t3 can be a diameter, a chamfer, a radius and a thickness, or names: that is a question.
 repair: words.rs: a question when nothing else says that the text is a name (zones, items).
 lost | mm | C1 ¦ CR5 ¦ t3 ¦ D12
+lost | mm | MT3 ¦ a5 ¦ CR6 ¦ C6 ¦ DN65 ¦ C45 ¦ X26 Y11
 
 == Letters that a scan mixes up
 why: Q12 is Ø12, Ml0 is M10, l50 is 150. No value is taken, and that is right, but nobody asks.
 repair: words.rs: a question for a text of digits with one letter of l, O, Q, S.
 lost | mm | l50 ¦ Q8 ¦ Q16 ¦ Ml0 ¦ Q12
+
+== A general tolerance that is not known
+why: Castings and machined faces have one each; ISO 22081, ISO 8062, DIN 7168 and IS 2102 are standards for it. All sizes hang on them, and nobody asks.
+repair: statement.rs: STANDARD takes the names, without values, and gives a question; so do CAST and MACHINED with a tolerance each.
+lost | mm | CAST ±1.5, MACHINED ±0.2 ¦ MEDIUM IS 2102 ¦ ISO 22081 ¦ ISO 8062-3 DCTG 9 ¦ DIN 7168-m
+lost | inch | CASTINGS ±.03 MACHINED ±.005
+
+== A sentence about all sizes
+why: SIZES WITHOUT A TOLERANCE ARE BASIC takes the general tolerance away, SEE MODEL says that sizes are missing on the sheet.
+repair: statement.rs: BASIC in a sentence about all sizes gives a question; asides.rs says that the model has more sizes.
+lost | inch | SIZES WITHOUT A TOLERANCE ARE BASIC
+lost | mm | ALL DIMENSIONS BASIC UNLESS TOLERANCED ¦ BASIC DIMENSIONS PER CAD MODEL ¦ SEE MODEL FOR DIMENSIONS NOT SHOWN
+
+== METRIC as the unit of the sheet
+why: The word METRIC in the title block is often the only sign of the unit.
+repair: unit.rs: METRIC alone, or with UNITS or DRAWING. ISO METRIC THREAD says nothing about the sheet.
+lost | ? | METRIC ¦ UNITS: METRIC ¦ THIS DRAWING IS METRIC
+
+== The scale behind the name of a view
+why: DETAIL B (2:1) and SECTION A-A 1:2 have their scale without the word SCALE. Who does not know it measures the view wrong.
+repair: said.rs: SCALE takes a ratio behind the name of a view, in brackets or not.
+lost | mm | DETAIL B (2:1) ¦ Z (5:1) ¦ SECTION A-A 1:2
+
+== A height that looks like a limit
+why: +8,250 is a height in metres on a building sheet. The reader keeps it as a tolerance that belongs to no size.
+repair: words.rs (mark_of): a limit of more than 1 alone is a question.
+lost | mm | +8,250

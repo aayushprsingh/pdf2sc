@@ -1,0 +1,71 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: 9. An extra pictorial view = page-pictorial-*
+page-pictorial-lines | a view with its size, and a small pictorial view in lines | mm | pictorial say=28 | length 28
+page-pictorial-shaded | the pictorial view shaded | mm | pictorial fill=yes say=28 | length 28
+#: 9. Text that was added on the sheet = page-stamp-*
+page-stamp-and-day | a large pale word, and Downloaded 2031-04-05 | mm | stamped 44 say=44 | length 44
+#: 9. A logo and the sign of the projection = page-signs-*
+page-signs-projection-and-logo | the two views of a cone, and a round logo | mm | signs 40 say=40 | length 40
+#: 9. The unit only in a note, or nowhere = page-unit-*
+page-unit-in-a-corner | UNITS: MM in small letters | mm | listed 40 say=40 // UNITS: MM | length 40
+page-unit-nowhere | no unit on the sheet | mm | bar 40 say=40 | length 40
+#: 9. Black film edges and punch holes = page-film-*
+page-film-edge | a black edge with three round holes | mm | film 40 say=40 | length 40
+#: 9. Letters and rows of a change = page-revision-*
+page-revision-letter-at-size | B in a circle beside the size, and a turned row at the side | mm | revised 40 say=40 // REVISED (A) 3 MAY 61 | length 40
+#: 9. General tolerances in the title block = page-tolerances-*
+page-tolerances-by-decimals | .X, .XX, .XXX and ANGLES | mm | title say=TOLERANCES ; .X ±0.5 // .XX ±0.2 ; .XXX ±0.05 // ANGLES ±1° ; UNLESS NOTED | none
+page-tolerances-by-work | by the kind of work | mm | title say=MACHINED ±0.1 ; CAST ±1 // WELDED ±2 ; SAWN ±1.5 | none
+#: 9. A page of a book = page-book-*
+page-book-figure | text, and a small figure with FIGURE 3-2 | mm | page_of_a_book say=24 | length 24
+#: 9. The drawing number upside down = page-number-*
+page-number-upside-down | the number twice, once upside down | mm | upside_down 40 say=40 // 7731-204 | length 40
+#: 9. An assembly with few sizes = page-assembly-*
+page-assembly-one-length | three parts with their numbers, and one length | mm | assembly 54 say=54 | length 54
+#: 9. Marks of a user = page-marks-*
+page-marks-struck-out | 38.5 with a line through it, and 39.0 by hand | mm | struck 39 say=38.5 // 39.0 | length 39
+#: 9. Words only at a leader = page-words-*
+page-words-at-leaders | WELD HERE, RUBBER, BOTH FACES | mm | words_at say=WELD HERE // RUBBER // BOTH FACES | none
+#: 9. A table of data that are no lengths = page-data-*
+page-data-of-a-gear | teeth 24, angle 20°, pitch 16 | mm | listed say=TEETH ; 24 // PRESSURE ANGLE ; 20° // PITCH ; 16 // LOAD ; 350 N | none
+#: 9. The scale as 1"=4", ranges = page-scale-*
+page-scale-with-ticks | SCALE 1"=4" in a title block | inch | title 1.5 say=1.50 // SCALE 1"=4" ; SHEET 1-3 | length 1.5
+#: 9. Words in another language = page-language-*
+page-language-german | 4 x 5 durch | mm | many 4 5 say=4 x 5 durch | diameter 5, 4 times
+page-language-french | 4 trous 5 | mm | many 4 5 say=4 trous 5 | diameter 5, 4 times
+#: 9. Four pages on one = page-four-*
+page-four-small-sheets | four small sheets, each with its frame | mm | sheets_on_a_page 20 16 24 18 say=20 // 16 // 24 // 18 | length 20 ; length 16 ; length 24 ; length 18
+page-cut-at-the-edge | a drawing that ends at a break line | mm | broken_off say=14 | length 14
+#: 9. The whole drawing turned = page-turned-*
+page-turned-by-90 | all turned by 90 degrees | mm | turned bar 40 text=over say=40 | length 40
+page-turned-by-180 | all turned by 180 degrees | mm | turned bar 40 angle=180 text=over say=40 | length 40
+page-turned-hole-by-90 | a hole note turned by 90 degrees | mm | turned many 4 8 across=2 step=12 say=4X Ø8 THRU | diameter 8, 4 times
+#: 9. The number of a note at the view = page-flag-*
+page-flag-hexagon | 5 in a hexagon at a face and at the note | mm | flagged 40 say=40 // 5 // PAINT THIS FACE. | length 40
+#: 9. A whole sentence with a number at a leader = page-sentence-*
+page-sentence-at-leader | THE DIFFERENCE ... SHALL NOT EXCEED .003 | inch | words_at rows=yes say=THE DIFFERENCE // OF THE TWO ENDS // SHALL NOT // EXCEED .003 | none
+#: 9. The weight = page-weight-*
+page-weight-in-title | WEIGHT 0,73 kg beside the scale | mm | title 40 say=40 // WEIGHT ; 0,73 kg ; SCALE ; 1:1 | length 40
+#: 9. Empty frames = page-empty-*
+page-empty-frames | a frame of five empty cells, and an empty datum box | mm | odd_frame empty say=x | none
+#: 9. A bar scale = page-ruler-*
+page-ruler-under-plate | 0, 10, 20, 30 with ticks | mm | ruler say=0 // 10 // 20 // 30 | none
+#: 9. SEE NOTE, SEE SHEET = page-see-*
+page-see-note-under-size | (NOTE 4) under a width | mm | bar 40 text=over below=(NOTE_4) say=40 | length 40
+page-see-sheet-2 | SEE SHEET 2 at a cutting line | mm | cutting 36 form=steps say=C // Ø36 // SEE SHEET 2 | diameter 36
+#: 9. A hatched area that is no section = page-keep-*
+page-keep-clear | a hatched square with KEEP CLEAR | mm | keep_free 40 say=40 // KEEP CLEAR | length 40
+#: 9. General notes that go on in another corner = page-notes-*
+page-notes-continued | NOTES 5 to 8 | mm | listed at=left say=NOTES CONTINUED: // 5. PLATE WITH 8 UM NICKEL. // 6. PACK 10 IN A BOX. // 7. ALL WELDS 3 MM. // 8. KEEP DRY. | none
+#: 9. A parts list = page-parts-*
+page-parts-list | ITEM, QTY, NUMBER, NAME | mm | listed say=ITEM ; QTY ; NUMBER ; NAME // 3 ; 4 ; 6120-14 ; SCREW // 2 ; 1 ; 6120-03 ; PLATE // 1 ; 1 ; 6120-01 ; BODY | none
+#: 9. A cutting line with a bend = page-cutting-*
+page-cutting-line-bent | B and B, the line bends by 60 degrees in the middle | mm | cutting 36 say=B // Ø36 | diameter 36
+#: 9. Datum targets = page-targets-*
+page-targets-on-a-face | A1, A2 and A3 in circles with a bar | mm | target say=A1 // A2 // A3 | none
+#: 9. A word in place of a size = page-open-*
+page-open-window | OPEN in a window | mm | keep_free 40 words_at_=inside say=40 // OPEN | length 40
+#: 9. A small table from inch to mm = page-convert-*
+page-convert-inch-to-mm | two inch sizes, and the same in a table | inch | with_table 1 0.75 say=1.000 // .750 ;; INCH ; MM // 1.000 ; 25.40 // .750 ; 19.05 | length 1 ; length 0.75
+#: 9. A size in a rounded frame = page-check-*
+page-check-size-in-rounded-frame | 45 in a long round frame | mm | checked 45 say=45 | length 45

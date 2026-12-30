@@ -73,7 +73,7 @@ fn is_named(letter: &str, runs: &[Run]) -> bool {
 
 /// Does a text begin with one of the numbers 1 to `most`, as a note does, or stand such a number alone before words in its row?
 /// `circled`: the numbers in circles. In the title block a bare number can be that of the sheet: there a 2 has to stand below it.
-fn is_listed(runs: &[Run], others: &[Option<Why>], circled: &[usize], most: usize) -> bool {
+pub fn is_listed(runs: &[Run], others: &[Option<Why>], circled: &[usize], most: usize) -> bool {
     let plain: Vec<usize> = (0..runs.len()).filter(|i| !circled.contains(i)).collect();
     let some = |n: usize| n >= 1 && n <= most;
     let known = |n: usize, signs: &str| some(n) && (n == 1 || !signs.trim().is_empty());

@@ -1,0 +1,34 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: One-sided plus in a hole table or note = std-only-plus
+std-only-plus | Ø.312 +.005 | inch | plate 0.312 say=Ø.312 +.005 | diameter 0.312, +0.005/0
+#: min., máx. in other languages = std-max-spanish, std-min-spanish
+std-max-spanish | 34,5 máx. | mm | bar 34.5 say=34,5 máx. | length 34.5
+std-min-spanish | 34,5 min. | mm | bar 34.5 say=34,5 min. | length 34.5
+#: Limits first, fit letters in brackets = std-limits-then-fit
+std-limits-then-fit | Ø17.98/17.96 (18 f7) | mm | plate 17.98 34 26 dx=-56 say=Ø17.98/17.96 (18 f7) | diameter 17.98, 0/-0.02, or 17.96 +0.02/0
+#: Fit with words or item numbers before each = std-fit-of-two-items
+std-fit-of-two-items | one size line, a value for the hole and one for the pin | mm | fit_of_two 36 say=1: Ø36 +0.03/0 // 2: Ø36 -0.02/-0.04 | diameter 36, +0.03/0 ; diameter 36, -0.02/-0.04
+#: General tolerance struck out and changed = std-general-struck-out
+std-general-struck-out | ±.010 with a line through it, ±.005 under it | inch | struck_general 1.5 say=1.500 // ±.010 // ±.005 | length 1.5
+#: Note: untoleranced sizes are basic = std-untoleranced-basic
+std-untoleranced-basic | UNTOLERANCED DIMENSIONS ARE BASIC under a part | mm | listed 40 say=40 // UNTOLERANCED DIMENSIONS ARE BASIC | length 40, basic
+#: Sizes hold before or after plating = std-after-plating
+std-after-plating | DIMENSIONS APPLY AFTER PLATING | mm | listed 40 say=40 // DIMENSIONS APPLY AFTER PLATING | length 40
+#: ST in a six-sided sign = std-st-sign
+std-st-sign | ST in a six-sided sign behind 12 ±0.2 | mm | beside six_sided say=40 // 12 ±0.2 // ST | length 40 ; length 12, +0.2/-0.2
+#: CF in a six-sided sign = std-cf-sign
+std-cf-sign | CF in a six-sided sign behind Ø20 | mm | beside six_sided say=40 // Ø20 // CF | length 40 ; diameter 20
+#: Ⓘ after a size = std-letter-i
+std-letter-i | Ø14 Ⓘ | mm | plate 14 say=Ø14 Ⓘ | diameter 14
+#: Ⓔ after a size = std-letter-e
+std-letter-e | Ø14 Ⓔ | mm | plate 14 say=Ø14 Ⓔ | diameter 14
+#: Tolerance in a table with a TOL letter = std-tol-letter
+std-tol-letter | TOL K in a frame, and K: 0.2 under the part | mm | beside frame over=TOL_K_=_0.2 say=40 // ⌖ ^ TOL K ^ A | length 40
+#: Own general tolerance for cast and for machined sizes = std-cast-and-machined
+std-cast-and-machined | CAST ±2, MACHINED ±0.3 | mm | listed 40 say=40 // TOLERANCES: CAST ±2, MACHINED ±0.3 | length 40
+#: Fit of two parts with a dash = std-fit-with-dash
+std-fit-with-dash | Ø20 H8-f7 | mm | shaft 20 off=40 say=Ø20 H8-f7 | diameter 20
+#: One-sided tolerance in the row, no second value = std-only-minus
+std-only-minus | .640-.008 | inch | bar 1.28 text=over nts=yes say=.640-.008 | length 0.64, 0/-0.008
+#: Class of the general tolerance as a word = std-general-class-word
+std-general-class-word | MEDIUM IS 2102 | mm | title 40 say=40 // TOLERANCES ; MEDIUM IS 2102 | length 40

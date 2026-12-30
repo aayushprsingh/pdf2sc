@@ -37,6 +37,7 @@ jobs.push([here("scan-keeps.mjs"), dir]);
 jobs.splice(12, 0, ...[...KINDS.keys(), "public"].map((kind) => [here("scans.mjs"), dir, out, chrome, String(kind)]), ...["screenshot", "scan"].map((style) => [here("made-sheets.mjs"), dir, out, chrome, style]), [here("scan-ways.mjs"), dir, out, chrome], [here("scan-fractions.mjs"), dir, out, chrome], [here("scan-book.mjs"), dir, out, chrome], ...[0, 1, 2, 3, 4, 5].map((part) => [here("scan-frames.mjs"), dir, out, chrome, String(part)]), ...[0, 1, 2, 3].map((part) => [here("scan-chains.mjs"), dir, out, chrome, String(part)]), ...["scans-1", "scans-2", "clean"].map((which) => [here("old-us.mjs"), dir, out, chrome, which]));
 jobs.push([here("saves.mjs"), dir], [here("broken.mjs"), dir]);
 jobs.push([here("lost.mjs"), dir]);
+jobs.push([here("again.mjs"), dir]);
 jobs.push(...["gone", "bare", "blurred", "wrong", "few", "holes", "proof", "file", "back", "others"].map((group) => [here("flat.mjs"), dir, group]));
 jobs.push(...["pieces.mjs", "agree.mjs", "stairs.mjs", "one-side.mjs"].map((name) => [here(name), dir]));
 jobs.push([here("two-units.mjs"), dir]);

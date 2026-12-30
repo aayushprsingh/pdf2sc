@@ -1,0 +1,63 @@
+# The reader says nothing about it.
+# A line: how it fails | the file of the row | its texts. ../../README.md says more.
+
+== How many sheets there are
+why: The reader has no answer. SHEET 1 OF 2 is put aside, rightly as no size, and nothing says that a second sheet belongs to the part.
+repair: no function in the reader today (docs/sheet-facts.md): title.rs could have a field for it.
+lost | contradictions.txt | SHEET 1 OF 2 ¦ SHEET 1 OF 3
+lost | sheets-parts.txt | SHEET 1 OF 2
+lost | sheets-parts.txt | SHEET 2 OF 3
+lost | sheets-parts.txt | SH 1 OF 4
+lost | sheets-parts.txt | SHEET 1/2
+lost | sheets-parts.txt | PAGE 2 OF 2
+lost | sheets-parts.txt | BLATT 1 VON 2
+lost | sheets-parts.txt | SHEET 1 OF 1
+lost | sheets-parts.txt | SHEET 1 OF 2 ¦ 40
+lost | sheets-parts.txt | SHEET 2 OF 2 ¦ 12.5
+lost | sheets-parts.txt | CONTINUED ON SHEET 2
+lost | sheets-parts.txt | SEE SHEET 2 FOR DETAIL A
+lost | sheets-parts.txt | 1 OF 2
+lost | sheets-parts.txt | SPACER ¦ Ø20 ¦ 12 ¦ SHEET 1 OF 1
+
+== A general tolerance for angles, fractions or decimals alone
+why: ANGLES ±1°, FRACTIONS ±1/64, DECIMALS ±.005 and LINEAR ±0.5 give no rule and no question.
+repair: statement.rs and general.rs: these labels without the head TOLERANCES (see also ../../known/4-needless.txt, the head DECIMALS).
+lost | general.txt | .XX ±.01 ¦ .XXX ±.005 ¦ ANGLES ±1°
+lost | general.txt | LINEAR ±0.5 ¦ ANGULAR ±1°
+lost | general.txt | ANGLES ±1°
+lost | general.txt | ANGULAR: ±0.5°
+lost | general.txt | ANGULAR ±0°30'
+lost | general.txt | FRACTIONS ±1/64
+lost | general.txt | FRACTIONAL ±1/32
+lost | general.txt | DECIMALS ±.005
+lost | general.txt | FRACTIONS ±1/64 ¦ DECIMALS ±.005 ¦ ANGLES ±1/2°
+
+== A tolerance alone, or the head of a block without a value
+why: ±0.1 far from each size, and UNLESS OTHERWISE SPECIFIED with nothing behind it, raise no question.
+repair: general.rs (general_of): a tolerance that belongs to no size, and a head without its block, are asked.
+lost | general.txt | ±0.1 ¦ 40
+lost | general.txt | UNLESS OTHERWISE SPECIFIED ¦ 40
+
+== MASSSTAB, and a scale without its word
+why: The German word is not known, and 1:2 alone is nothing.
+repair: said.rs (scale_of) and areas.rs: MASSSTAB and MAßSTAB; a ratio alone in a corner of the sheet, with a mark.
+lost | scale.txt | MASSSTAB 1:2 ¦ 60
+lost | scale.txt | MAßSTAB 1:5 ¦ 200
+lost | scale.txt | 1:2 ¦ 40
+
+== NOT TO SCALE
+why: NOT TO SCALE, NTS and SCALE: NONE are put aside. No scale is taken, but nothing knows that the sheet forbids one.
+repair: said.rs (scale_of): these words as a scale that says "none"; `Scale` hands it on.
+lost | scale.txt | NOT TO SCALE ¦ 40
+lost | scale.txt | SCALE: NONE ¦ 40
+lost | scale.txt | NTS ¦ 40
+lost | scale.txt | SCALE: NTS ¦ 40
+
+== Several parts by words alone
+why: WELDMENT, BILL OF MATERIALS, two names with 2 REQD each, -1 SHOWN and -2 OPPOSITE, ITEM 3: no sign of several parts.
+repair: assembly.rs (signs_of): its signs need a title block, a drawn list or circles; these words alone are not among them.
+lost | sheets-parts.txt | WELDMENT ¦ BILL OF MATERIALS
+lost | sheets-parts.txt | LEFT BRACKET // below 2 REQD ¦ RIGHT BRACKET // below 2 REQD
+lost | sheets-parts.txt | -1 SHOWN ¦ -2 OPPOSITE
+lost | sheets-parts.txt | BRACKET ASSEMBLY
+lost | sheets-parts.txt | ITEM 3 ¦ Ø10

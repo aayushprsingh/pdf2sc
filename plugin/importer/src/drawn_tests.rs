@@ -1,7 +1,7 @@
 //! Letters that nobody has read are told in the report (#50): in its first row beside a part, and right below the reason without one.
 //! The sheets are those of tests/unit/make.py. Original code.
 
-use crate::part::part;
+use crate::not_to_scale::part;
 use crate::tests::{MODEL, StandIn};
 use crate::unit_tests::{read_in, sheet, summary};
 use crate::{Then, Want, open};

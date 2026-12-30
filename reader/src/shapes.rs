@@ -4,7 +4,7 @@
 
 use crate::stairs;
 use hayro_interpret::kurbo::{Affine, BezPath, PathEl};
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 
 pub type Point = [f64; 2];
 
@@ -76,14 +76,15 @@ pub(crate) fn best_circle(ring: &[Point]) -> Option<(Point, f64)> {
     Some(([mean[0] + a, mean[1] + b], radius))
 }
 
-/// A closed ring of short strokes whose places are on a grid of up to 0.12.
+/// A ring of short strokes whose places are on a grid of up to 0.12: a closed one, or more than half of one, as around a thread.
 fn ring_of(points: &[Point]) -> Option<Arc> {
-    let (first, last) = (points.first()?, points.last()?);
-    if distance(*first, *last) > 0.01 || !flats_of(points).is_empty() {
+    if !flats_of(points).is_empty() {
         return None;
     }
     let (centre, radius) = best_circle(&points[1..])?;
-    arc_on(points, (centre, radius), 0.11_f64.min(0.03 * radius))
+    let ring = arc_on(points, (centre, radius), 0.11_f64.min(0.03 * radius))?;
+    // Less of a circle does not say well enough where its middle is.
+    (ring.sweep > PI).then_some(ring)
 }
 
 fn arc_of(points: &[Point]) -> Option<Arc> {

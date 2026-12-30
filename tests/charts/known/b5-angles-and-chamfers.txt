@@ -1,0 +1,8 @@
+# name | alone | on the sheet | why
+angle-typ | marked | marked | 30° TYP: Typical (TYP): it counts for more places than this one. How many is not said.
+angle-x-size | asked | asked | 45° X .25: read as 45°
+angle-size-x-size | marked | marked | .25 X .25: It can be a chamfer, or two sizes.
+angle-letter-c | missed | missed | C.25: left out: a note
+angle-taper-sign | missed | missed | ⌲ 1:5: left out: a note
+angle-taper-words | missed | missed | TAPER .600 PER FT: left out: a note
+angle-slope-sign | missed | missed | ⌳ 1:10: left out: a note

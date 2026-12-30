@@ -18,6 +18,8 @@ unmarked | inch | 5/16-18 UNC-2B LEFT HAND ¦ 1/2-13 UNC L.H. ¦ #6-32 UNC-2B L.
 unmarked | inch | 1/4-20 UNC-2B LEFT HAND ¦ #4-40 UNC L.H. ¦ #10-24 UNC-2B L.H. ¦ 5/8-11 UNC LH ¦ 3/4-10 UNC-2B LH ¦ 3/4-10 UNC-2B LEFT HAND
 unmarked | inch | 5/16-18 UNC-2B L.H. ¦ 1/2-13 UNC LH ¦ 5/16-18 UNC LEFT HAND ¦ 1/4-20 UNC LH ¦ 1/4-20 UNC-LH
 unmarked | mm | M16 LH ¦ M4 LH ¦ M10 LH ¦ M6 LH
+unmarked | mm | M12 LH
+unmarked | inch | 3/8-16 UNC-2A-LH
 
 == A diameter through a part is a length
 why: .250 THRU can only be a hole: a length does not go through. The sign for the diameter is missing, and that needs a mark.
@@ -36,6 +38,7 @@ unmarked | inch | 1/16 X 45° TYP. ¦ 0.015 X 45° (TYP) ¦ 1/32 X 45° TYP ¦ .
 unmarked | inch | 0.015 X 45° // below TYP ¦ .06 X 45° // below TYP ¦ .125 X 45° // below TYP ¦ .06 X 45° TYP ¦ .06 CHAM
 unmarked | mm | 0.8 X 45° TYP ¦ 2.5 X 45° (TYP) ¦ 1.5 X 45° TYP. ¦ 0,5 X 45° TYP ¦ 1.5 X 45° (TYP) ¦ 2.5 X 45° TYP. ¦ 2.5 X 45° TYP
 unmarked | mm | 0,5 X 45° TYP. ¦ 0.8 X 45° // below TYP ¦ 0.5 X 45° // below TYP
+unmarked | inch | .05 X 45° EACH END ¦ .05 X 45° BOTH ENDS
 
 == A tolerance on a size for reference
 why: A size for reference has no tolerance. One of the two is wrong, and both are taken.
@@ -48,6 +51,7 @@ why: M6 X 12 is a screw of the length 12, M6x20 one of 20: threads.rs itself say
 repair: threads.rs: may_be_pitch has the check for metric threads already, it is for a count only; and a table of the usual pairs for BARE.
 unmarked | inch | 1/4-19
 unmarked | mm | M6 X 12 ¦ M6x20
+unmarked | mm | M12 x 45 ¦ M10 x 22
 
 == m6 is a fit or a thread
 why: The small letter is the fit of a shaft, the large one a thread. The reader makes all letters large before it looks.
@@ -68,3 +72,20 @@ unmarked | mm | ISO 2768
 why: 1.4301 is a stainless steel. (4) is a count more often than a size for reference.
 repair: no_sizes.rs: the numbers of steels (1. and four digits) get a doubt; measure.rs: a whole number in brackets, alone, gets MaybeCount as in twice.rs.
 unmarked | mm | 1.4301 ¦ (4)
+unmarked | mm | (12)
+
+== Words behind an inch thread are not looked at
+why: TOE is a thread at one end of a rod, TBE and BOTH ENDS at both, MIN THD the least length. Behind UNC the pattern takes any words, and no doubt says so.
+repair: threads.rs: the tail of THREAD behind UN, NC and NPT gets the list of words that a metric thread has; what is left over is a doubt.
+unmarked | inch | 1/2-13 UNC TOE ¦ 3/8-16 UNC-2A TBE ¦ 1/2-13 UNC BOTH ENDS ¦ 1/2-13 UNC X .90 MIN THD
+
+== Equal angles with their sum are a chamfer
+why: 6X 20° (=120°) is six turns of 20 degrees. It is taken as a chamfer of 6 by 20°: only the bare 6X 20° asks.
+repair: words.rs (chamfer): SOME_ANGLES takes a sum behind it, (=120°) or = 120°, and reads an angle with its count.
+unmarked | mm | 6X 20° (=120°)
+unmarked | inch | 3X 40° = 120°
+
+== Radians are a radius
+why: 0.6 rad can be an angle of 34 degrees or a radius. The reader makes all letters large before it looks, and takes the radius.
+repair: measure.rs (sort_of): a doubt when the drawing has rad in small letters on a sheet in mm.
+unmarked | mm | 0.6 rad

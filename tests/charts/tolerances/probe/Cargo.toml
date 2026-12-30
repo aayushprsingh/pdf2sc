@@ -1,0 +1,21 @@
+# Only for run.py beside it (#301). A package of its own, so that it changes nothing of the reader's workspace.
+[workspace]
+
+[package]
+name = "tolerance-probe"
+description = "Prints what the importer's reader finds on a sheet, and which tolerance the plugin's rules then give each size"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+# serde_json (MIT or Apache-2.0) prints what was found; the reader and the plugin have it already.
+[dependencies]
+pdf2sc-reader = { path = "../../../../reader" }
+pdf2sc-plugin = { path = "../../../../plugin", default-features = false }
+serde_json = "1"
+
+# Reading the sheets takes a second or two either way: a quick build is worth more than quick code.
+[profile.release]
+opt-level = 0

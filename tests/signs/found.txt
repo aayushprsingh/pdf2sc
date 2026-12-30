@@ -1,0 +1,5 @@
+# Seeds that a run with new seeds found on main (fuzz.py --new, text_fuzz.py --new): each is a fixed case since, and runs with each pull request.
+# New seeds never run in a pull request: the same commit gives the same answer there.
+# A line, by hand:   set | seed | the commit of main that found it
+# The sets: fuzz (signs and numbers), text (whole dimension texts). The find is WRONG without a mark, so it also needs its cause in
+# wrong-by-hand.txt before --write takes it into the list.

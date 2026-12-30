@@ -9,8 +9,10 @@ use super::ground::Ground;
 use super::join::{Drawn, Item, candidates};
 use super::pairs::Pair;
 use super::read::item;
+use super::reading::Sort;
 use super::run::Run;
 use super::scale::is_off;
+use super::words::is_number;
 use super::{Unit, none};
 use crate::shapes::Point;
 use std::collections::HashSet;
@@ -161,8 +163,11 @@ pub fn place(items: Vec<Item>, done: &Done, head: &[usize], sheet: &mut Sheet) -
     let is_kept = |i: usize| {
         let main = &items[i].main;
         // On a page with dimension lines a hole or a radius among other words is a size also without one: BORE Ø20 (PART B).
-        let hole = !done.is_empty() && main.is_round() && items[i].run.text.chars().count() <= 40;
-        !alone(i) || (!many && (!main.loose || hole))
+        let short = items[i].run.text.chars().count() <= 40;
+        let hole = !done.is_empty() && main.is_round() && short;
+        // So is a text that begins with an angle: 30° +1° -2° -3° stood in the list of the notes, and nobody was asked (#301).
+        let angle = main.sort == Sort::Angle && short && is_number(&items[i].run.text);
+        !alone(i) || (!many && (!main.loose || hole || angle))
     };
     let kept: Vec<bool> = (0..items.len()).map(is_kept).collect();
     let mut out = Placed {

@@ -2,7 +2,8 @@
 //! (#188), all the way to the part. The plate is made up here. Original code.
 
 use crate::both_tests::common as sheet;
-use crate::part::{Built, part};
+use crate::not_to_scale::part;
+use crate::part::Built;
 use crate::sizes::{Source, read};
 use crate::tests::{MODEL, StandIn};
 use crate::{Opened, open};

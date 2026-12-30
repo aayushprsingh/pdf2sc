@@ -1,0 +1,14 @@
+# What the importer's reader says about the unit of a sheet, for run.py. A package of its own, so that no other file has to name it.
+[workspace]
+
+[package]
+name = "pdf2sc-unit-probe"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+# serde_json (MIT or Apache-2.0) prints the answer; the reader has it for its own examples already.
+[dependencies]
+pdf2sc-reader = { path = "../../../../reader" }
+serde_json = "1"

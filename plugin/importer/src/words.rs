@@ -93,7 +93,8 @@ mod tests {
     }
 
     /// Texts of the builder that begin as a reason does and are none.
-    const OTHERS: [&str; 11] = [
+    const OTHERS: [&str; 12] = [
+        pdf2sc_plugin::build::bolt_circle::AS_IT_IS_DRAWN,
         pdf2sc_plugin::build::unseen::ONLY_END,
         pdf2sc_plugin::build::pictures::MARK,
         pdf2sc_plugin::build::pictures::PICTURE,

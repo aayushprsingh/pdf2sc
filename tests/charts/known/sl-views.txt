@@ -1,0 +1,8 @@
+# name | alone | on the sheet | why
+std-hole-turned-into-cut | right | marked | 4X Ø4: The drawing says 4 of this size, but 5 circles of it are drawn.
+std-half-lines-run-over | marked | marked | 56: Not joined to a line of the drawing.
+std-oblique-half-depth | marked | marked | 26: The number does not fit the length of its line.
+std-detail-scale | right | marked | 1.4: It stands in the title block, where a number is seldom a size of the part.; The number does not fit the length of its line.
+std-scale-stroke | asked | marked | made up: length 1/4
+std-scale-colon | right | marked | 40: It stands in the title block, where a number is seldom a size of the part.
+std-tall-item-number | asked | asked | made up: length 7

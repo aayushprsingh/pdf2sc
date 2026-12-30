@@ -3,16 +3,18 @@
 
 use super::Unit;
 use super::doubt::Doubt;
-use super::measure::{size, unit_of};
+use super::measure::{limits_form, size, unit_of};
 use super::pattern::{Found, patterns};
 use super::reading::Reading;
 use super::run::Run;
-use super::value::plain;
+use super::value::{Tolerance, plain, tolerance};
 
 const OWN: &str = r#"(?:mm|inch|in\.?|")?"#;
 
 patterns! {
-    SQUARE = any_case(r"(?<=\d ?{OWN}) ?\[ ?[\d.,]+ ?{OWN} ?\]");
+    /// Also with its own tolerance: 45 ±0.1 [1.772 ±.004] (#301).
+    SQUARE = any_case(r"(?<=\d ?{OWN}) ?\[ ?[\d.,]+(?: ?{})? ?{OWN} ?\]", limits_form());
+    INSIDE = any_case(r"^\[ ?(?<number>[\d.,]+)(?: ?(?<limits>[±+0-].*?))? ?{OWN} ?\]$");
     /// Round brackets say many things: they hold a second unit only when it is the same size, 2.00 (50.8).
     ROUND = any_case(r"(?<=\d ?{OWN}) ?\( ?([\d.,]+) ?{OWN} ?\)$");
     MAY_COUNT = new(r"^ ?\( ?\d+ ?\)$");
@@ -66,13 +68,25 @@ pub fn square(text: &str) -> (String, Vec<String>) {
     (SQUARE.without(text), inside)
 }
 
+/// Do both units say the same tolerance? Each number is rounded by itself, and never by a third.
+fn is_same_tolerance(own: Tolerance, other: Tolerance, times: f64, slip: f64) -> bool {
+    let pairs = [(own.upper, other.upper), (own.lower, other.lower)];
+    pairs.into_iter().all(|(a, b)| {
+        let (a, b) = (a * times, b);
+        (a - b).abs() <= slip.min(0.34 * a.abs().max(b.abs()) + 1e-9)
+    })
+}
+
 /// Is it the same size, but for the last places of both? Then the two numbers say the unit of the first one, also when it is
 /// not written.
 pub fn second(read: &mut Reading, inside: &[String], unit: Option<Unit>) {
     let told: Vec<&str> = inside.iter().map(|s| s.trim()).collect();
     let told = told.join(" ");
+    let parts = INSIDE.find(&told);
+    let number = parts.as_ref().and_then(|p| p.named("number"));
+    let limits = parts.and_then(|p| p.named("limits"));
     let digits = |c: &char| c.is_ascii_digit() || matches!(c, '.' | ',');
-    let n = plain(&told.chars().filter(digits).collect::<String>());
+    let n = plain(&number.unwrap_or_else(|| told.chars().filter(digits).collect()));
     let same = |mm: f64, inch: f64, a: &str, b: &str| {
         (mm - 25.4 * inch).abs() <= (0.01 * mm).min(0.6 * (last(a) + 25.4 * last(b)))
     };
@@ -81,7 +95,16 @@ pub fn second(read: &mut Reading, inside: &[String], unit: Option<Unit>) {
         let inch = same(n, v, &told, &read.text).then_some(Unit::Inch);
         inch.or(same(v, n, &read.text, &told).then_some(Unit::Mm))
     });
-    let Some(same) = same else {
+    let agrees = |unit: &Unit| {
+        let Some(text) = &limits else { return true };
+        let (times, slip) = match unit {
+            Unit::Inch => (25.4, last(text)),
+            Unit::Mm => (1.0 / 25.4, 1.1 * last(text)),
+        };
+        let both = read.tolerance.zip(tolerance(text, None));
+        both.is_some_and(|(own, other)| is_same_tolerance(own, other, times, slip))
+    };
+    let Some(same) = same.filter(agrees) else {
         read.word(told.clone());
         read.doubt(Doubt::NotTheSame(told));
         return;

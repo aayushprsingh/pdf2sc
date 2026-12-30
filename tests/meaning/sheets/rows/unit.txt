@@ -1,0 +1,25 @@
+# The unit that the sheet states in words. A line: texts of one sheet | what is known | how sure | why. README.md says how to write one.
+# RULES n: docs/standards/RULES.md, rule n. STANDARDS: tests/charts/STANDARDS.md. HARM n: docs/standards/HARM.md.
+
+ALL DIMENSIONS ARE IN MILLIMETERS ¦ 40 ¦ 12.5 | unit mm | sure | RULES 46: a note decides the unit, and then no size needs one (A2009 1.5.3, p.8; I1985 3.2.4)
+ALL DIMENSIONS IN MM ¦ 25 | unit mm | sure | RULES 46
+DIMENSIONS ARE IN INCHES ¦ 1.250 ¦ .500 | unit inch | sure | RULES 46
+ALL DIMENSIONS IN INCHES ¦ 2.00 | unit inch | sure | RULES 46
+UNLESS OTHERWISE SPECIFIED DIMENSIONS ARE IN INCHES ¦ 3.75 | unit inch | sure | RULES 46: the usual sentence of a title block
+UNLESS OTHERWISE SPECIFIED: // below DIMENSIONS ARE IN MILLIMETERS ¦ 18 | unit mm | sure | RULES 46: the same in two rows
+UNITS: MM ¦ 60 | unit mm | sure | RULES 46: a field of the title block
+UNITS: INCH ¦ 4.5 | unit inch | sure | RULES 46
+METRIC ¦ 80 ¦ 12 | unit mm | sure | STANDARDS std-unit-word-metric: the word of the title block for the unit system (NASA X-673-64-1F:1994 fig. 2b, p.6)
+DIMENSIONS IN mm ¦ 18 | unit mm | sure | RULES 46: small letters say the same
+DIMENSIONS IN MM UNLESS NOTED ¦ 22 | unit mm | sure | RULES 46 and 49: single sizes may leave it, the sheet keeps it
+ALLE MASSE IN MM ¦ 45 | unit mm | sure | shop use on German sheets, as RULES 46
+MASSE IN MM ¦ 30 | unit mm | sure | shop use on German sheets
+MAßE IN mm ¦ 16 | unit mm | sure | shop use on German sheets
+DIMENSIONS ARE IN INCHES ¦ 40 ¦ 125 ¦ 60 | unit inch | sure | HARM 4: the note beats the look of the numbers
+ALL DIMENSIONS ARE IN MILLIMETERS ¦ .500 ¦ .250 | unit mm | sure | HARM 4: the note beats the look of the numbers
+DIMENSIONS ARE IN INCHES [MILLIMETERS] ¦ 1.000 [25.40] | unit inch | sure | RULES 78: square brackets hold the second unit, so the first one is that of the sheet
+DIMENSIONS ARE IN MILLIMETERS [INCHES] ¦ 25.40 [1.000] | unit mm | sure | RULES 78
+DIMENSIONS IN CM ¦ 12 | unit ? | asked | shop use: centimetres are neither mm nor inches, and 12 must not be built as 12 mm
+ALL DIMENSIONS IN FEET ¦ 12 | unit ? | asked | shop use: feet are neither mm nor inches
+ALL DIMENSIONS IN METERS ¦ 2.4 | unit ? | asked | shop use: metres are neither mm nor inches
+INTERPRET DRAWING PER ASME Y14.5 ¦ 2.5 | unit ? | asked | shop use: the standard allows both units, and one number is no sign (RULES 46: A2009 1.5.3 asks for a note)

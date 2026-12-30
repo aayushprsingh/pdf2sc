@@ -6,7 +6,7 @@ use super::Given;
 use super::diagonal::{aslant, ends};
 use super::page::{P, View, dist, near};
 use super::unplaced::{is_round, own};
-use crate::file::Kind;
+use crate::file::{File, Kind};
 
 /// Points of the paper: how far a length on the paper may be from what its number says. A length that is measured can be off by
 /// as much, because its ends are drawn no better.
@@ -99,7 +99,7 @@ pub fn mm_per_point(v: &View, sizes: &[&Given]) -> Option<f64> {
 }
 
 /// What a sheet says when nobody may measure on it, in capital letters and in the languages of the sheets that were seen.
-const NOT_TO_SCALE: [&str; 11] = [
+const NOT_DRAWN_SO: [&str; 10] = [
     "NO SCALE",
     "OUT OF SCALE",
     "NICHT MASSST",
@@ -109,9 +109,10 @@ const NOT_TO_SCALE: [&str; 11] = [
     "SANS \u{c9}CHELLE",
     "SIN ESCALA",
     "FUORI SCALA",
-    "\u{4e0d}\u{53ef}\u{6309}",         // may not be ... by
     "\u{4e0d}\u{6309}\u{6bd4}\u{4f8b}", // not by the scale
 ];
+/// May not be ... by.
+const NOT_BY: &str = "\u{4e0d}\u{53ef}\u{6309}";
 /// So many words can stand between NOT and what is not to be done: NOT DRAWN TO SCALE, NOT TO BE USED FOR SCALING.
 const BETWEEN: usize = 4;
 const DONE: [&str; 5] = ["SCALE", "SCALED", "SCALING", "MEASURE", "MEASURED"];
@@ -141,7 +142,8 @@ pub fn is_against(text: &str) -> bool {
         let mut then = words[i + 1..].iter().take(BETWEEN + 1);
         is_not(w) && then.any(|w| DONE.contains(w))
     };
-    NOT_TO_SCALE.iter().any(|t| text.contains(t))
+    NOT_DRAWN_SO.iter().any(|t| text.contains(t))
+        || text.contains(NOT_BY)
         || words.iter().any(|w| w.replace('.', "") == "NTS")
         || words.iter().enumerate().any(forbids)
         || words
@@ -149,9 +151,36 @@ pub fn is_against(text: &str) -> bool {
             .any(|w| LABEL.contains(&w[0]) && NONE.contains(&w[1]))
 }
 
+/// Whether this text says that the drawing is not to scale. That nobody shall measure on it does not say so.
+pub fn is_not_drawn_so(text: &str) -> bool {
+    let said = plain(text);
+    let words: Vec<&str> = said.split(' ').collect();
+    let phrase = |i: usize| {
+        matches!(
+            &words[i..],
+            ["NOT", "TO", "SCALE", ..] | ["NOT", "DRAWN" | "SHOWN", "TO", "SCALE", ..]
+        )
+    };
+    let none = |w: &[&str]| LABEL.contains(&w[0]) && NONE.contains(&w[1]);
+    NOT_DRAWN_SO.iter().any(|t| said.contains(t))
+        || words.iter().any(|w| w.replace('.', "") == "NTS")
+        || (0..words.len()).any(phrase)
+        || words.windows(2).any(none)
+}
+
 /// The same for the value of the field "scale" of a title block: NONE alone says it there.
 pub fn is_no_scale(value: &str) -> bool {
     is_against(value) || is_against(&format!("{} {value}", LABEL[0]))
+}
+
+/// A text of the sheet that forbids to go by its lines, wherever it stands.
+pub fn against(file: &File) -> Option<&String> {
+    let sizes = file.dimensions.iter();
+    let texts = sizes.flat_map(|d| d.text.iter().chain(d.words.iter()));
+    let scale = file.drawing.title_block.scale.as_ref();
+    let mut all = texts.chain(&file.texts);
+    let field = || scale.filter(|t| is_no_scale(t));
+    all.find(|t| is_against(t)).or_else(field)
 }
 
 /// How far the nearest corner of a text is behind and below this one, and how far its middle is above the line of this one, all in

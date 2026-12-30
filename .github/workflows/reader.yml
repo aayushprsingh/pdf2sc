@@ -1,0 +1,34 @@
+# Builds the reader once for the jobs that only ask it (#311): the example programs `read` and `sizes`, the page with the same reader as
+# WebAssembly, and the two probes of tests/charts. They go on as one archive, so that a program keeps its right to run. The jobs that get
+# it need no Rust. Used by ci.yml and charts.yml.
+name: Reader
+on:
+  workflow_call:
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.99.1
+      - run: cargo build --locked --release --package pdf2sc-reader --example read --example sizes
+      - run: sh web/build.sh target/web-page
+      - name: The probes of tests/charts, small programs of the judges around the reader
+        run: |
+          cargo build --locked --release --manifest-path tests/charts/tolerances/probe/Cargo.toml --target-dir target/charts-probe
+          cargo build --locked --manifest-path tests/charts/units/probe/Cargo.toml --target-dir target/unit-probe
+      - name: One archive of all of it
+        run: >
+          tar -czf "$RUNNER_TEMP/reader.tar.gz" target/release/examples/read target/release/examples/sizes target/web-page
+          target/charts-probe/release/tolerance-probe target/unit-probe/debug/pdf2sc-unit-probe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reader
+          path: ${{ runner.temp }}/reader.tar.gz
+          if-no-files-found: error
+          retention-days: 3

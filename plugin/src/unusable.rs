@@ -6,7 +6,7 @@ use crate::build::given::Turn;
 use crate::file::{Dimension, File, Kind};
 use crate::general::Role;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Unusable {
     pub kind: Kind,
     pub text: String,

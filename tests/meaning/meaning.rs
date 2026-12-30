@@ -13,7 +13,7 @@ use judge::{Outcome, judge};
 use known::{Known, NEXT};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use table::{Row, lines, row};
+use table::{Answer, Row, lines, row};
 
 /// So many texts of one fault stand in one line of the list, and so many faults are printed.
 const IN_LINE: usize = 6;
@@ -64,10 +64,15 @@ fn rows() -> (Vec<Row>, usize) {
     (out, hand)
 }
 
-/// Each row judged, on all cores of the computer up to four.
-fn judged(rows: &[Row]) -> Vec<Outcome> {
+/// Each row judged, on all cores of the computer up to four. Behind it: is it no size, and would its number become one, with a
+/// mark, when a line of the drawing carries it?
+fn judged(rows: &[Row]) -> Vec<(Outcome, bool)> {
+    let has_value = |t: &seen::Thing| t.level != seen::Level::Asked;
     let one = |r: &Row| match seen::seen(r) {
-        Ok(seen) => judge(r, &seen),
+        Ok(seen) => {
+            let at_line = r.answer == Answer::Ignored && seen.loose.iter().any(has_value);
+            (judge(r, &seen), at_line)
+        }
         Err(why) => panic!("{}: {}: {why}", r.from, r.text()),
     };
     let part = rows.len().div_ceil(4).max(1);
@@ -98,6 +103,23 @@ fn table_of(rows: &[Row], outcomes: &[Outcome]) -> String {
         );
     }
     out
+}
+
+/// How many texts that are no size would become one at a line, for each kind. It is no fault here: whether a line carries them is
+/// not known without a drawing.
+fn at_lines(rows: &[Row], at_line: &[bool]) -> String {
+    let mut by: BTreeMap<&str, [usize; 2]> = BTreeMap::new();
+    for (r, at) in rows.iter().zip(at_line) {
+        if r.answer == Answer::Ignored {
+            let n = by.entry(&r.what).or_default();
+            *n = [n[0] + usize::from(*at), n[1] + 1];
+        }
+    }
+    let each = by.iter().filter(|(_, n)| n[0] > 0);
+    let each: Vec<String> = each
+        .map(|(k, [n, of])| format!("{k} {n} of {of}"))
+        .collect();
+    each.join(", ")
 }
 
 /// For a person who looks why a row fails.
@@ -148,9 +170,11 @@ fn as_known(new: &[(&Row, Outcome)]) -> String {
 #[test]
 fn each_text_means_what_the_table_says() {
     let (rows, hand) = rows();
-    let outcomes = judged(&rows);
+    let (outcomes, at_line): (Vec<_>, Vec<_>) = judged(&rows).into_iter().unzip();
     println!("{hand} rows by hand, {} by rule", rows.len() - hand);
     println!("{}", table_of(&rows, &outcomes));
+    let at_line = at_lines(&rows, &at_line);
+    println!("No size, but used as one, with a mark, when a line carries it: {at_line}");
     let mut known = Known::default();
     for (name, file) in files(&folder().join("known")) {
         known.add(&file, &name).unwrap();

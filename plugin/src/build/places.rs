@@ -3,11 +3,13 @@
 //! from assume.rs, as a size with a mark.
 //! Provenance: original code, the same rules as tools/roundtrip/places.py of this repository.
 
+use super::apart::apart;
 use super::lack::Open;
 use super::num::{Num, sizes_in};
-use super::over_round::ends_at;
-use super::page::{Arc, P, View, dist, near};
+use super::over_round;
+use super::page::{Arc, P, View, dist, near, way_of};
 use super::sides::{place_on, runs};
+use super::slots::ends_at;
 use super::{Gap, Given, Res, Stop, measured, stop};
 use crate::file::Kind;
 use std::collections::BTreeSet;
@@ -17,10 +19,6 @@ use std::f64::consts::{FRAC_PI_2, TAU};
 pub const AGREE: f64 = 0.004;
 
 pub const NO_SIZE: &str = "a place without a size";
-/// So little apart, in mm, two ways to one place can be from rounded numbers or a tolerance, and no size has to be wrong.
-const ROUNDED: f64 = 0.05;
-pub const NEARLY: &str = "sizes that add up only nearly, as after rounding";
-
 /// A circle or an arc of a view with its size.
 #[derive(Clone)]
 pub struct Round {
@@ -111,19 +109,6 @@ impl Axis {
     }
 }
 
-/// Two ways to one place that differ by `off`: the sizes on these ways are named.
-pub fn apart(off: &Num) -> Stop {
-    let all: BTreeSet<usize> = sizes_in(&off.text()).collect();
-    let named: Vec<String> = all.iter().map(|i| format!("{{{i}}}")).collect();
-    let by = crate::measure::tidy(off.value.abs(), 3);
-    let rule = if off.value.abs() <= ROUNDED {
-        NEARLY
-    } else {
-        "sizes that do not add up"
-    };
-    stop(rule, &format!("{} differ by {by} mm", named.join(", ")))
-}
-
 pub struct Solver<'a> {
     pub views: &'a [View],
     pub sizes: &'a [Given],
@@ -160,7 +145,7 @@ impl<'a> Solver<'a> {
             if solver.aslant(s)? {
                 continue;
             }
-            let k = usize::from(!near(p[1], q[1], 0.3));
+            let k = way_of(p, q);
             let view = solver
                 .view_of(p, q, k)
                 .ok_or_else(|| stop("a length that belongs to no view", &s.name()))?;
@@ -184,7 +169,8 @@ impl<'a> Solver<'a> {
         place_on(&self.views[view], k, value)
     }
 
-    /// The view that a length belongs to: both ends stand at a line or a middle of it, or else at the outermost point of a round.
+    /// The view that a length belongs to: both of its ends stand at a line or a middle of it, or else where a slot ends, or else at
+    /// the outermost point of a round.
     pub fn view_of(&self, p: P, q: P, k: usize) -> Option<usize> {
         let has = |v: &View, value: f64| {
             let straight = |(a, b): &(P, P)| near(a[k], b[k], 0.05) && near(a[k], value, 0.4);
@@ -209,13 +195,14 @@ impl<'a> Solver<'a> {
             };
             (low - at).max(at - high).max(0.0)
         };
-        let over = |v: &View, value: f64| has(v, value) || ends_at(v, k, value);
-        let nearest = |has: &dyn Fn(&View, f64) -> bool| {
-            (0..self.views.len())
-                .filter(|&i| has(&self.views[i], p[k]) && has(&self.views[i], q[k]))
-                .min_by(|a, b| away(&self.views[*a]).total_cmp(&away(&self.views[*b])))
+        let nearest = |also: fn(&View, usize, f64) -> bool| {
+            let there = |v: &View, at: f64| has(v, at) || also(v, k, at);
+            let fits = |i: &usize| [p, q].iter().all(|e| there(&self.views[*i], e[k]));
+            let fits = (0..self.views.len()).filter(fits);
+            fits.min_by(|a, b| away(&self.views[*a]).total_cmp(&away(&self.views[*b])))
         };
-        nearest(&has).or_else(|| nearest(&over))
+        nearest(|_, _, _| false)
+            .or_else(|| nearest(ends_at).or_else(|| nearest(over_round::ends_at)))
     }
 
     /// The straight sides of a view that an arc runs into smoothly: along which way of the paper, and where.

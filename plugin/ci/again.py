@@ -8,6 +8,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from builds import BUILD, MEASURE, bodies, part  # noqa: E402
 from clicks import LIST, MAKE, Host, by_name, example, opened, rename, row, tick  # noqa: E402
 
 
@@ -120,11 +121,36 @@ def formulas(host):
     assert row(r[4], "d3")["design"] == "0.5 in = 12.7 mm", r[4]
 
 
+def an_older_part(host):
+    """A part that is in the design uses the same sizes: its name stands there before a tick changes it, and afterwards (#54)."""
+    old, changed = "Part from own-plate.pdf", part()
+    changed["dimensions"][0].update(text="15", value=15)
+    r, error = host.run(opened(part()), BUILD, MEASURE, opened(changed), tick("d1"), MAKE, MEASURE)
+    assert error is None, error
+    assert r[0]["older"] == "" and r[1]["older"] == "", "a part that is alone needs no word"
+    assert f'"{old}"' in r[4]["older"] and "then 15 mm" in r[4]["older"], r[4]["older"]
+    assert bodies(r[2])[old]["volume_mm3"] != bodies(r[6])[old]["volume_mm3"], "the older part changes"
+    assert f'changed too: "{old}"' in r[5]["status"], r[5]["status"]
+    # The same sizes for both: nothing changes now, and a later change is one of both.
+    r, error = host.run(opened(part()), BUILD, MEASURE, opened(part()), BUILD, MEASURE)
+    assert error is None, error
+    for text in (r[3]["older"], r[4]["status"]):
+        assert f'"{old}"' in text and "both parts change" in text, text
+    assert set(bodies(r[5])) == {old, f"{old} 2"} and bodies(r[5])[old] == bodies(r[2])[old], r[5]
+    # A body of the person that uses such a size is named by its measures.
+    box = ("solid.box", {"corner": [200, 0, 0], "length": "total_width", "width": 5, "height": 5, "operation": "new", "body_name": "Mine"})
+    wider = part()
+    next(d for d in wider["dimensions"] if d["id"] == "d9").update(text="65", value=65)
+    r, error = host.run(opened(part()), MAKE, box, opened(wider), tick("d9"), MAKE)
+    assert error is None, error
+    assert "every part of the design" in r[4]["older"] and 'changed too: "Mine"' in r[5]["status"], r
+
+
 def main(package, scratch, cli="solidcraft-cli"):
     host = Host(cli, pathlib.Path(package).resolve(), pathlib.Path(scratch).resolve() / "again")
     failed = 0
     for test in (an_id_used_again, an_id_used_again_without_keys, another_page, another_drawing,
-                 two_files_of_one_page, doubt_and_names, formulas):
+                 two_files_of_one_page, doubt_and_names, formulas, an_older_part):
         try:
             test(host)
             print(f"{test.__name__}: ok")

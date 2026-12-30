@@ -6,9 +6,12 @@ One command makes one sheet ([#266](https://github.com/mkinney/pdf2sc/issues/266
 python3 -I tests/sheets/make.py --list                     # the parts and the styles
 python3 -I tests/sheets/make.py block marks                # block-marks-0.pdf and its two files, in target/sheets
 python3 -I tests/sheets/make.py block marks --seed 7       # the same part in another look of the same style
+python3 -I tests/sheets/make.py --full 14 --left-out 3     # one sheet as full as a real one: 14 ribs, 3 holes without a place
 ```
 
-It needs Python and nothing else. The same part, style and seed give the same bytes. The sheets are not kept in the repository: whoever needs one makes it.
+To try one skill of the reader and not a whole part, there are [charts](../charts/README.md).
+
+It needs Python and nothing else. The same part, style and seed give the same bytes. The sheets are not kept in the repository: whoever needs one makes it. Only two full ones are, in [../full](../full), for the test that counts how much work the importer has with them ([#288](https://github.com/mkinney/pdf2sc/issues/288)).
 
 **All of it is made up:** parts, sizes, names, numbers and layouts. Nothing is traced, copied or resized from a drawing. Do not make real parts from these sheets.
 
@@ -17,15 +20,15 @@ It needs Python and nothing else. The same part, style and seed give the same by
 | File | What it holds |
 |---|---|
 | `block-marks-7.pdf` | the sheet; a PNG in the style `screenshot` |
-| `block-marks-7.truth.json` | the part: its unit, why the importer `must_ask` if it must, and in mm its volume, box (wide, deep, high as the front view stands), middle of mass and holes, from the lower left front corner. A table for three parts and an assembly have no volume: there is no one right part. A slot and a groove are not among the holes; the judge sees them by the volume and the middle of mass |
+| `block-marks-7.truth.json` | the part: its unit, why the importer `must_ask` if it must, what somebody `changed` by hand (which size, what it was, what it is now, in the unit of the part: the new number counts), and in mm its volume, box (wide, deep, high as the front view stands), middle of mass and holes, from the lower left front corner. A table for three parts and an assembly have no volume: there is no one right part. A slot and a groove are not among the holes; the judge sees them by the volume and the middle of mass |
 | `block-marks-7.labels.json` | what stands where on the sheet |
 
-In the labels, places are points of 1/72 inch from the top left corner of the page, y down. A box is `[left, top, right, bottom]`. Where the sheet is a picture, `picture` has its `matrix` `[a, b, c, d, e, f]`: the place `x, y` of the labels is the dot `a x + c y + e`, `b x + d y + f`.
+In the labels, places are points of 1/72 inch from the top left corner of the page, y down. A box is `[left, top, right, bottom]`. Where the sheet is a picture, `picture` has its `matrix` `[a, b, c, d, e, f]`: the place `x, y` of the labels is the dot `a x + c y + e`, `b x + d y + f`. An old scan also has `bend` `[p, q]`, because the sheet curved on the glass: before the matrix, `x` becomes `x + p sin(pi y / height)` and `y` becomes `y + q sin(pi x / width)`, both from the `x` and `y` of the label and the size of the page. Its `troubles` are the switches of its style with their strength, and `damage` says what lies where: a crease, a stain, a torn corner, a stamp or a pencil note over a size.
 
 | In the labels | For each |
 |---|---|
 | `views` | its name, from where it is seen, and the box around its outline. A `detail` also has the view that it is `of`, and how many `times` larger it is |
-| `sizes` | its words, value, kind (`length`, `diameter`, `radius`, `depth`), how many it counts for, its view (the number in `views`, from 0), the box and the turn of its words, the ends of its dimension line, and what it measures: two `points` or a `circle` `[x, y, radius]` of the view. `broken`: a piece of what it measures is not on the paper. `drawn`: what it measures, where another number stands. `letter`: it stands there and no number does |
+| `sizes` | its words, value, kind (`length`, `diameter`, `radius`, `depth`), how many it counts for, its view (the number in `views`, from 0), the box and the turn of its words, the ends of its dimension line, and what it measures: two `points` or a `circle` `[x, y, radius]` of the view. `broken`: a piece of what it measures is not on the paper. `drawn`: what it measures, where another number stands. `letter`: it stands there and no number does. `crossed`: the old number beside it that is crossed out, with its words, value and box. `lost`: nobody can read this size; the word says why (`blot`, `hole`, `rubbed`) |
 | `others` | what is no view and no size, with its kind and box: the frame, the title block, notes, a logo, a stamp, a small symbol (`form` says which: `surface`, `balloon`, `revision`, `datum`), a picture of the part, a `table` with its rows, the words below a view (`caption`), the letters of a section or a detail. The symbol of the projection has no words; `means` says which it is |
 
 ## The styles
@@ -53,6 +56,14 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `assembly` | several parts put together, with numbers in circles and a list. It has three sheets of its own: `collars`, `pins`, `capped` |
 | `screenshot` | a clean picture of the screen, 110 to 200 dots per inch: a PNG and no PDF |
 | `scan` | a rough scan of the same sheet: a PDF that holds only a picture, turned a little, grey or black and white, with noise and dust. The same part and seed give the same sheet as `screenshot` |
+| `written` | sizes and notes written by hand: no sign is like the next one, fractions, inch marks, DIA., DRILL and REAM in words, R behind the number, rows that are not even |
+| `inked` | the lines are by hand too: corners that do not meet or run over, a width that changes, circles that do not close quite, uneven dashes and hatching |
+| `old-scan` | the sheet of `inked` as a scan or a copy after many years. Each trouble is a switch of its own: yellow paper, uneven light, ink that ran, lines that break, dust, creases, a torn corner, stains, the back that shines through, a stamp or a pencil note over a size, a bent sheet, black and white only, a copy of a copy |
+| `blueprint` | the sheet of `inked` in white lines on uneven blue, with the same troubles |
+| `crossed` | by hand, and one size or two are crossed out. The new number stands beside it with a letter in a triangle, and the notes say what it was. **The new number counts.** One in three is a scan. The views already have the new size |
+| `unreadable` | an old scan on which a blot, a hole or rubbing took one size. **No part may come from it without a question** |
+
+On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`.
 
 Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there.
 
@@ -115,8 +126,14 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [drawn.py](drawn.py), [title.py](title.py), [paper.py](paper.py) | a view with its sizes; the frame, title block and notes; the pen and the labels |
 | [cuts.py](cuts.py) | a section, a detail, a broken view |
 | [raster.py](raster.py) | paints a sheet as a picture: a screenshot or a scan |
+| [full.py](full.py) | the full sheet: a base with as many ribs as you say, in place of a part and a style |
 | [letters.py](letters.py), [font.py](font.py) | letters of our own as strokes of a pen, plain or by hand; the TrueType font that is made of them |
+| [script.py](script.py) | writing by hand: a few shapes for each sign as strokes, drawn anew each time |
+| [ruler.py](ruler.py) | lines, circles, dashes and arrows as a ruling pen, a compass and a hand leave them |
+| [wording.py](wording.py), [byhand.py](byhand.py) | how an old sheet says a size and what its title block says; where the words stand, and a size that is crossed out |
+| [aged.py](aged.py), [wear.py](wear.py) | an old scan: what happens to the ink, the paper and the picture; folds, stains, a torn corner, a stamp over a size |
 | [asides.py](asides.py) | what is no view: logos, stamps, symbols, pictures, aslant notes |
+| [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 2 of a pull request; the daily run has 20 |
 
 What was decided, and why: [266-made-up-sheets.md](../../docs/decisions/266-made-up-sheets.md).

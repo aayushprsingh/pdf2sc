@@ -1,0 +1,16 @@
+{
+ "all-signs": {"is": "none"},
+ "list-from-below": {"is": "none"},
+ "circles-and-as-listed": {"is": "none"},
+ "list-and-title": {"is": "none"},
+ "exploded": {"is": "none"},
+ "beside-each-other": {"is": "none"},
+ "circles-alone": {"is": "marked", "volume_mm3": 44943.62450225558, "box_mm": [120, 34, 34]},
+ "list-alone": {"is": "marked", "volume_mm3": 44943.62450225558, "box_mm": [120, 34, 34]},
+ "as-listed-alone": {"is": "marked", "volume_mm3": 44943.62450225558, "box_mm": [120, 34, 34]},
+ "one-part": {"is": "right", "volume_mm3": 44943.62450225558, "box_mm": [120, 34, 34]},
+ "one-part-one-circle": {"is": "right", "volume_mm3": 44943.62450225558, "box_mm": [120, 34, 34]},
+ "one-part-inspected": {"is": "right", "volume_mm3": 44943.62450225558, "box_mm": [120, 34, 34]},
+ "one-part-of-assembly": {"is": "right", "volume_mm3": 44943.62450225558, "box_mm": [120, 34, 34]},
+ "one-plate": {"is": "right", "volume_mm3": 40000, "box_mm": [100, 50, 8]}
+}

@@ -5,7 +5,7 @@
 | What | Taken when | Else |
 |---|---|---|
 | **A circle in another width than the outline is a hole** | all of the rows below are so | it is named as a line that is not built, as before |
-| **A ring of short strokes is one circle** | it is closed, has 11 strokes or more, none much longer than the others, and each corner is within 0.11 points of the best circle, and within 3 % of its radius | it stays strokes |
+| **A ring of short strokes is one circle** | it is closed, has 11 strokes or more, none much longer than the others, and each corner is within 0.11 points of the best circle, and within 3 % of its radius. More than half of a ring is one arc by the same rule | it stays strokes |
 | **A size at a hole is not for a corner of the same radius**, nor the other way round | the size counts for exactly the equal rounds of its own kind, or the other kind has a size too | all equal rounds are counted together, as before |
 | **The two middle lines across a view** are passed over, and the panel and the report name them | they are the only ones of that view without a reason, one is level and one upright, and both go on beyond the view at both ends | a middle line without a round is a question, as before |
 
@@ -15,6 +15,7 @@
 - It lies in the material of a view, and no edge of the view ends in it.
 - No other circle has its middle in it or on it. So the round of a thread, a countersink, the line through the middles of some holes, and a circle around a detail are not taken.
 - No line leads to it, or a diameter or a radius stands at it. A number in a circle has a leader.
+- It is not the sign for a diameter in a text that the file draws as lines: one line in its own width goes aslant through its middle and a little beyond it at both ends, and no other line or round of the sheet, however long, goes through its middle. A level or an upright line is a middle line of a hole. A circle with a size at it, or at an equal one in its width, is never a sign.
 
 Such a hole needs a size like every other one. Without one there is no part, and the circle is named. Before, the part was built without the hole, and only a line in the report said so.
 

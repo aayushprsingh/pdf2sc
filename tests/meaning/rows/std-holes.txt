@@ -1,0 +1,205 @@
+# Ways that the drawing standards allow (#311): holes, chamfers, tapers, threads, gears and springs. All numbers are made up.
+# In brackets behind each way: its case in tests/charts/STANDARDS.md. A look-alike means something else.
+# text | unit | what | means | answer | why
+
+# --- limits, then the depth [std-limits-then-depth]
+Ø6.2 - 6.5 ↧ 14 | mm | tolerance | ? | asked | two limits of the hole and its depth
+Ø.318/.312 ↧.60 | inch | tolerance | ? | asked | with a slash
+Ø6.2 ±0.1 ↧ 14 | mm | tolerance | dia 6.2 tol 0.1 -0.1 deep 14 | taken | look-alike: a tolerance, not two limits
+
+# --- counterbore with the radius at its floor [std-cbore-with-radius]
+⌴ Ø.72 ↧ .30 R.04 | inch | size | cbore dia 0.72 deep 0.3 + rad 0.04 | taken | the round at its floor
+⌴Ø19↧7 R0.5 | mm | size | cbore dia 19 deep 7 + rad 0.5 | taken | without blanks
+⌴ Ø.72 ↧ .30 // below R.04 | inch | size | cbore dia 0.72 deep 0.3 + rad 0.04 | taken | in two rows
+Ø.72 R.04 | inch | size | ? | asked | look-alike: a diameter and a radius, and no bore
+
+# --- countersink by depth and angle [std-csk-by-depth]
+⌵ ↧ 2.5 X 90° | mm | size | ? | asked | its depth in place of its diameter
+2.5 DEEP, 90° | mm | size | ? | asked | without a sign
+⌵ Ø9 X 90° | mm | size | csk dia 9 at 90 | taken | look-alike: the diameter
+
+# --- counterdrill [std-counterdrill]
+CDRILL Ø.44 ↧ .28 | inch | size | ? | asked | a step with a cone at its floor
+Ø.22, CDRILL Ø.44 ↧ .28 | inch | size | ? | asked | with its hole
+COUNTERDRILL Ø11 X 6 DEEP | mm | size | ? | asked | in full
+CENTER DRILL #4 | inch | size | ? | asked | look-alike: the hole for a lathe centre
+
+# --- the count in other languages [std-count-spanish]
+6 agujeros Ø 8 | mm | count | dia 8 x6 | taken | Spanish: holes
+5 taladros Ø4,5 | mm | count | dia 4.5 x5 | taken | Spanish: drilled holes
+3 FORI Ø7 | mm | count | dia 7 x3 | taken | Italian: holes
+6 agujeros M5 | mm | count | thread M5 x6 | taken | Spanish: threaded holes
+6 VISTAS | mm | none | - | ignored | look-alike: Spanish: views
+
+# --- the wide part on the other side [std-other-side, std-far-side]
+CSKO Ø.42 X 82° | inch | size | csk dia 0.42 at 82 | marked | on the far face
+CBOREO Ø.62 X .20 DP | inch | size | cbore dia 0.62 deep 0.2 | marked | on the far face
+SFO Ø.88 | inch | size | cbore dia 0.88 | marked | a spotface on the far face
+Ø.19 ↧.25 FS | inch | size | dia 0.19 deep 0.25 | marked | on the far side
+2X Ø.19 NS | inch | size | dia 0.19 x2 | marked | on the near side
+Ø.19 FAR SIDE | inch | size | dia 0.19 | marked | in full
+.62 O.D. | inch | size | dia 0.62 | taken | look-alike: O is outside
+
+# --- centre holes [std-centre-hole]
+ISO 6411 - A 2/4,25 | mm | size | ? | asked | a centre hole by its standard
+ISO 6411-B 2,5/8 | mm | size | ? | asked | another form of it
+A 2/4,25 DIN 332 | mm | size | ? | asked | by an older standard
+A 2 | mm | none | - | ignored | look-alike: a field of the sheet
+
+# --- distance between middles [std-crs]
+52 CRS | mm | size | len 52 | taken | from middle to middle
+1.75 C TO C | inch | size | len 1.75 | taken | from middle to middle
+52 C/C | mm | size | len 52 | taken | from middle to middle
+1018 CRS | inch | stock | - | ignored | look-alike: cold rolled steel
+
+# --- the count alone at a leader [std-count-alone]
+9x | mm | count | - | ignored | the size stands beside it
+10 × | mm | count | - | ignored | with a blank
+6x Ø10 | mm | count | dia 10 x6 | taken | look-alike: the size is there
+
+# --- a bolt or rivet with its length [std-bolt-with-length, std-rivet-with-length, std-thread-length-only]
+M12 x 45 | mm | thread | thread M12 | asked | a bolt and its length, or a thread so deep
+M10 x 22 | mm | thread | thread M10 | asked | a thread and its length
+Ø8 x 30 | mm | size | dia 8 | asked | a rivet and its length
+M12 x 1.75 | mm | thread | thread M12X1.75 | taken | look-alike: its pitch
+
+# --- two counterbores in one note [std-two-cbores]
+⌴ Ø15 ↧ 7 // below ⌴ Ø20 ↧ 2.5 | mm | size | cbore dia 15 deep 7 + cbore dia 20 deep 2.5 | taken | each row is a step
+⌴ Ø15 ↧ 7 ⌴ Ø20 ↧ 2.5 | mm | size | cbore dia 15 deep 7 + cbore dia 20 deep 2.5 | taken | in one row
+Ø.28 THRU // below ⌴ Ø.44 ↧.30 // below ⌴ Ø.70 ↧.10 | inch | size | dia 0.28 through + cbore dia 0.44 deep 0.3 + cbore dia 0.7 deep 0.1 | taken | with its hole
+⌴ Ø15 ↧ 7 2X | mm | size | cbore dia 15 x2 deep 7 | taken | look-alike: the same one twice
+
+# --- spotface [std-spotface-sign, std-spotface-not-drawn]
+SF Ø1.1 | inch | size | cbore dia 1.1 | marked | only until it is flat
+[SF] Ø18 | mm | size | cbore dia 18 | marked | the letters in the sign
+⌴ SF Ø18 | mm | size | cbore dia 18 | marked | the letters behind the sign
+Ø18 S.F. | mm | size | cbore dia 18 | marked | the word last
+SØ18 | mm | size | dia 18 | marked | look-alike: a ball
+
+# --- hole letters with one note or a key [std-hole-letters-one-note, std-hole-letters-key]
+6X Ø5.2 INDICATED H | mm | size | dia 5.2 x6 | taken | all holes with this letter
+4X Ø.21 HOLES MARKED C | inch | size | dia 0.21 x4 | taken | all holes with this letter
+K = 5 x Ø8 | mm | size | dia 8 x5 | taken | a key
+B: 3X Ø.34 THRU | inch | size | dia 0.34 x3 through | taken | a key with a colon
+Ø5 H8 | mm | tolerance | dia 5 | marked | look-alike: a fit
+
+# --- a drill by its number or letter [std-drill-number]
+#21 DRILL ↧.50 | inch | size | dia 0.159 deep 0.5 | taken | wiki-drill: number 21
+DRILL NO. 43 | inch | size | dia 0.089 | taken | wiki-drill: number 43
+Q DRILL THRU | inch | size | dia 0.332 through | taken | wiki-drill: letter Q
+2X #36 DRILL | inch | size | dia 0.1065 x2 | taken | wiki-drill: number 36
+ITEM #21 | inch | none | - | ignored | look-alike: a line in the list of parts
+
+# --- a circle of holes [std-pcd]
+PCD 62 | mm | size | dia 62 | marked | a circle through holes is no hole
+Ø62 P.C.D. | mm | size | dia 62 | marked | with points
+5 x Ø8 PCD 62 | mm | size | ? | asked | the holes and their circle in one text
+5 x Ø8 // below PCD 62 | mm | size | dia 8 x5 + dia 62 | marked | in two rows
+PC 62 | mm | none | - | ignored | look-alike: the number of a piece
+
+# --- a chamfer at a hole or a shaft end [std-chamfer-in-hole, std-shaft-end]
+Ø12 X 90° | mm | size | ? | asked | the diameter at the face and the whole angle
+Ø.34 X 82° | inch | size | ? | asked | the diameter at the face and the whole angle
+Ø14 X 30° | mm | size | ? | asked | the end of a shaft and its angle
+Ø21, 20° | mm | size | ? | asked | the end of a shaft and its angle
+1.4 X 30° | mm | size | chamfer 1.4 30 | taken | look-alike: a chamfer by its length
+
+# --- taper [std-taper-percent, std-taper-stroke, std-taper-to-one]
+20 % | mm | angle | ? | asked | how much a cone grows, no 20
+20% TAPER | mm | angle | ? | asked | with its word
+TAPER 1:8 | mm | angle | ? | asked | the cone as a ratio
+1/8 TAPER | inch | angle | ? | asked | the cone as a stroke
+0.125:1 | inch | angle | ? | asked | number to one
+SCALE 1:8 | mm | scale | scale 1:8 | taken | look-alike: a scale
+20 | mm | size | len 20 | taken | look-alike: a length
+
+# --- taper by name [std-morse]
+MORSE TAPER 3 | mm | angle | ? | asked | a cone from a table
+MORSE NO. 4 | inch | angle | ? | asked | a cone from a table
+MT3 | mm | angle | ? | asked | in short
+M3 | mm | thread | thread M3 | taken | look-alike: a thread
+
+# --- the fall of a pipe [std-fall-percent, std-fall-ratio, std-fall-degrees]
+0.5 % | mm | angle | ? | asked | how much a pipe falls
+FALL 1:200 | mm | angle | ? | asked | the same as a ratio
+SLOPE 3 % | mm | angle | ? | asked | the same with its word
+SCALE 1:200 | mm | scale | scale 1:200 | taken | look-alike: a scale
+
+# --- older names of threads [std-thread-old-nf, std-thread-old-nc]
+5/16-18 NC-2 | inch | thread | thread 5/16-18 | taken | the old name for coarse, with its class
+3/8-24 NF-2A | inch | thread | thread 3/8-24 | taken | the old name for fine
+1/2-28 NEF-2 | inch | thread | thread 1/2-28 | taken | the old name for extra fine
+.625-14 NS-2 | inch | thread | thread .625-14 | taken | the old name for special
+NC PROGRAM 5-16 | inch | none | - | ignored | look-alike: the number of a program
+
+# --- threads with a round root [std-thread-rounded-root-unjf, std-thread-rounded-root-mj]
+.250-28 UNJF-3A | inch | thread | thread .250-28 | taken | a round root
+1/4-20 UNRC-2A | inch | thread | thread 1/4-20 | taken | a round root
+MJ8 x 1 - 4h6h | mm | thread | thread MJ8X1 | taken | the metric one
+MJ8x1 | mm | thread | thread MJ8X1 | taken | without its class
+MK 8 | mm | none | - | ignored | look-alike: a name
+
+# --- threads with many starts [std-thread-many-starts]
+M20 X L5 - P2.5 | mm | thread | thread M20 | marked | L is the lead and P the pitch
+M20 x Ph5 P2.5 | mm | thread | thread M20 | marked | a newer way of it
+Tr 40 x 14 (P7) LH | mm | thread | thread TR40X14 | marked | two starts, left hand
+P2.5 | mm | none | ? | asked | look-alike: a pitch alone
+
+# --- a letter behind the class, and the fit of two threads [std-thread-class-letter, std-thread-fit]
+M10 x 1.25 - 6H - L | mm | thread | thread M10X1.25 | taken | how long the threads hold each other
+M12-6g-S | mm | thread | thread M12 | taken | the same without a pitch
+M10-6H/6g | mm | thread | thread M10 | marked | the class of the nut and of the bolt
+M14 x 1.5 - 6H/6g | mm | thread | thread M14X1.5 | marked | the same with its pitch
+Ø14 H7/g6 | mm | tolerance | dia 14 | asked | look-alike: the fit of a hole and a shaft
+
+# --- left hand and right hand [std-thread-lh-metric, std-thread-lh-inch, std-thread-rh]
+M12 LH | mm | thread | thread M12 | marked | left hand
+M12 x 1.5 - LH | mm | thread | thread M12X1.5 | marked | left hand, behind a dash
+3/8-16 UNC-2A-LH | inch | thread | thread 3/8-16 | marked | left hand, behind its class
+M12 RH | mm | thread | thread M12 | taken | right hand is usual
+1/2-13 UNC-2A RH | inch | thread | thread 1/2-13 | taken | right hand is usual
+LH DOOR 12 | mm | none | - | ignored | look-alike: a name
+
+# --- thread and drill in one note [std-thread-and-drill, std-thread-and-depth]
+M10 x 18/Ø8,5 x 24 | mm | thread | thread M10 deep 18 + dia 8.5 deep 24 | taken | the thread, then the drill
+M5x10/Ø4.2x13 | mm | thread | thread M5 deep 10 + dia 4.2 deep 13 | taken | without blanks
+M10 x 18/24 | mm | thread | thread M10 deep 18 + deep 24 | taken | the depth of the thread and of the hole
+M6 x 11/15 | mm | thread | thread M6 deep 11 + deep 15 | taken | the depth of the thread and of the hole
+18/24 | mm | none | ? | asked | look-alike: a stroke between two numbers
+
+# --- threaded at the ends [std-thread-toe, std-thread-tbe]
+1/2-13 UNC TOE | inch | thread | thread 1/2-13 | marked | at one end only
+3/8-16 UNC-2A TBE | inch | thread | thread 3/8-16 | marked | at both ends
+1/2-13 UNC BOTH ENDS | inch | thread | thread 1/2-13 | marked | in full
+TOE 1/2 | inch | none | ? | asked | look-alike: the toe of a weld or a foot
+
+# --- the end of a thread [std-thread-run-out]
+RUN-OUT 4 | mm | thread | ? | asked | where the thread ends, it does not count in its length
+22 + RUN-OUT 4 | mm | thread | ? | asked | the thread and its end
+RUNOUT 0.04 | mm | frame | ? | asked | look-alike: how true it turns
+
+# --- the least length of a thread [std-thread-least-length]
+M12 x 1.75, 22 min. LENGTH | mm | thread | thread M12X1.75 deep 22 | marked | at least so long
+M12 X 22 MIN | mm | thread | thread M12 deep 22 | marked | at least so long
+1/2-13 UNC X .90 MIN THD | inch | thread | thread 1/2-13 deep 0.9 | marked | at least so long
+22 MIN | mm | size | len 22 | marked | look-alike: a length without a thread
+
+# --- trapezoid and pipe threads [std-thread-tr, std-thread-g]
+Tr 28 x 5 | mm | thread | thread TR28X5 | taken | a trapezoid thread
+G 3/8 | mm | thread | thread G3/8 | taken | a pipe thread
+G3/8 B | mm | thread | thread G3/8 | taken | with its class
+Rp 1/2 | mm | thread | thread RP1/2 | taken | a pipe thread in a hole
+Rc 1/2 | mm | thread | thread RC1/2 | taken | a pipe thread in a cone
+Rc 48 | mm | hardness | - | ignored | look-alike: hardness
+
+# --- tables of a gear and of a spring [std-gear-table, std-spring-line, std-spring-lh]
+TEETH 28 | inch | none | - | ignored | how many teeth a gear has
+NO. OF TEETH 28 | inch | none | - | ignored | the same in full
+D.P. 12 | inch | none | - | ignored | the pitch of a gear, no depth
+MODULE 2.5 | mm | none | - | ignored | the pitch of a metric gear
+PRESSURE ANGLE 20° | inch | none | - | ignored | the angle of the teeth, not of the part
+11 COILS | mm | none | - | ignored | how often a spring is wound
+WIRE Ø1.6 | mm | size | dia 1.6 | marked | the wire of a spring
+WOUND LH, 11 COILS | mm | none | - | ignored | the hand of a spring
+SPRING LH, 8 COILS | mm | none | - | ignored | the hand of a spring
+.12 DP | inch | size | deep 0.12 | taken | look-alike: deep

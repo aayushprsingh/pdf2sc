@@ -1,10 +1,17 @@
 # 301: The work is split into slices, and the code follows the split
 
-**Status: the split is decided, the rest is proposed** on the branch that adds this file. Nothing here is decided by the owner but what has a link.
+**Status: the split is decided by the owner** on 2026-12-29: the work is divided into the slices #308 to #320, and after the two bundles of finished branches this is how the work goes on ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200642513)). The same comment settles four details, which stand under "Settled details". The rest was proposed with [#321](https://github.com/mkinney/pdf2sc/pull/321), which added this file: nothing in it is decided by the owner but what has a link.
 
-What is recorded: the plan with twelve slices was taken over, with depth as a slice of its own, doubts that are handed on and never dropped, a score for each slice alone, and new files only until the open pull requests are in ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8197724416)). After the first measurement the order changed: views and the projection first, then the outline, then the ties witness is joined ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8198406463)). Then the owner decided that the work is split into the slices of the plan. Settled as details: the folders are `slices/NN-name/`; slice 5 says which projections the views fit, and slice 8 chooses; a pull request that must touch two slices says which and why, and its reviewer checks the reason ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200642513)).
+What was recorded before: the plan with twelve slices was taken over, with depth as a slice of its own, doubts that are handed on and never dropped, a score for each slice alone, and new files only until the open pull requests are in ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8197724416)). After the first measurement the order changed: views and the projection first, then the outline, then the ties witness is joined ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8198406463)).
 
-This file proposes the rules that make the split hold in the code.
+This file has the rules that make the split hold in the code. For a first look at the way from the drawing to the part, read [the architecture page](../architecture.md).
+
+## Settled details
+
+- **The folders** are `slices/NN-name/`, as in the table below. They stand outside of `reader/` and `plugin/`, because the plugin has a lock file and a release of its own, and both use the slices.
+- **The projection:** slice 5 says which projections the views fit, and slice 8 chooses.
+- **A pull request that must touch two slices** says in its text which ones and why, and its reviewer checks that reason. There is no label that only the owner can set.
+- **At most five pull requests are open** at a time.
 
 ## The slices
 
@@ -28,7 +35,7 @@ Each slice has one question, one input and one output, its own tests and its own
 
 A folder holds all of its slice: `src/` (a crate), `tests/`, `sheets/` with its test sheets and what is known to fail, and `changes/` with one file for each change. The types between the slices are in `sheet/`. The numbers stay as they are in #301, so depth is 10b and no other slice gets a new number.
 
-Until a slice has its folder, [slices/today.txt](../../slices/today.txt) says for each file of `reader/src/`, `reader/src/sizes/`, `plugin/src/build/` and `plugin/importer/src/`, and for some tests in `reader/tests/`, which slice it belongs to: 270 files, each in one line. The files that the plan does not name were sorted by their first line, by an agent, and two lines differ from the plan on purpose: `symbol.rs` and `symbol_alone.rs` read the sign of the projection and are in slice 5, not 2; `meets.rs` finds closed shapes and is in slice 5, not 11. Sixteen files are the one road through all slices (`read.rs`, `mod.rs`, `lib.rs`, `plan.rs` and their like) and belong to none.
+Until a slice has its folder, [slices/today.txt](../../slices/today.txt) says for each file of `reader/src/`, `reader/src/sizes/`, `plugin/src/build/` and `plugin/importer/src/`, and for some tests in `reader/tests/`, which slice it belongs to: 303 files, each in one line. The files that the plan does not name were sorted by their first line, by an agent, and two lines differ from the plan on purpose: `symbol.rs` and `symbol_alone.rs` read the sign of the projection and are in slice 5, not 2; `meets.rs` finds closed shapes and is in slice 5, not 11. Twenty-one files are the one road through all slices (`read.rs`, `mod.rs`, `lib.rs`, `plan.rs` and their like) and belong to none.
 
 ## The rules
 
@@ -41,7 +48,7 @@ Until a slice has its folder, [slices/today.txt](../../slices/today.txt) says fo
 
 ## The CI rule: one pull request, one slice
 
-A pull request changes files of one slice. One that must touch two says in its description which and why, and its reviewer checks the reason ([comment](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200642513)). [scripts/one_slice.py](../../scripts/one_slice.py) says which slices a change touches, from `slices/today.txt` and later from the folder.
+A pull request changes files of one slice. One that must touch two gives its reason, as settled above. [scripts/one_slice.py](../../scripts/one_slice.py) says which slices a change touches, from `slices/today.txt` and later from the folder.
 
 - What is in no slice is free: documents, the workflows, the made-up sheets that all slices use, the web page, the send service.
 - The road is a class of its own: a change of `read.rs` or `plan.rs` is not made together with a change of a slice.
@@ -79,10 +86,10 @@ A pull request changes files of one slice. One that must touch two says in its d
 - **Three slices have no type yet.** The steps that build a part, the verdict of the check and the report get theirs when their slice is cut out. A type that nobody has used is a guess.
 - **The name `Claim`** is also used on two branches that wait, for other things: the numbers that ask for a place (`issue-301-ties`) and a length with its witnesses (`issue-301-outline`). They are private there. Each gets a name of its own when it meets the seam.
 
-## For the owner
+## Still open, for the owner
 
-- The numbers "done for a first usable release" in the thirteen issues are proposals.
+The numbers "done for a first usable release" in the thirteen issues are proposals.
 
-**Dropped.** One crate for each slice now: each move of a file collides with the open pull requests. A percent for how sure a claim is: two witnesses that agree are sure, two that differ are a mark. A doubt as a sentence: code would steer by its words, as the plan found it doing today in two places. A slice that may drop a doubt that it thinks is answered: only the two that see the whole sheet may, and they write by what.
+**Dropped.** A label that only the owner can set, for a pull request that touches two slices: the reviewer checks the reason instead. The slices as folders inside `reader/` and `plugin/`. The choice of the projection in slice 5. One crate for each slice now: each move of a file collides with the open pull requests. A percent for how sure a claim is: two witnesses that agree are sure, two that differ are a mark. A doubt as a sentence: code would steer by its words, as the plan found it doing today in two places. A slice that may drop a doubt that it thinks is answered: only the two that see the whole sheet may, and they write by what.
 
 **Cost to change.** Small today: new files, no user. It grows with each slice that uses a seam type; from then on a seam is a format that others depend on, and its change is a decision.

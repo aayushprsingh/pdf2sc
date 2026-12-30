@@ -1,0 +1,15 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: 2. Many sizes in a small place = chain-crowded-*
+chain-crowded-twelve | twelve sizes about a small part, some share an arrow | mm | crowded say=7 // 6 // 7 // 8 // 6 // 6 // 20 // 20 // 40 // 6 // 7 // 7 | length 7 ; length 6 ; length 7 ; length 8 ; length 6 ; length 6 ; length 20 ; length 20 ; length 40 ; length 6 ; length 7 ; length 7
+#: 2. Places as coordinates in words = chain-coordinates-*
+chain-coordinates-in-brackets | (-20, 12) beside each hole | mm | points say=(-20, 12) // (20, 12) // (20, -12) | none
+chain-coordinates-x-and-y | X=20 Y=-12 beside each hole | mm | points say=X=-20 Y=12 // X=20 Y=12 // X=20 Y=-12 | none
+#: 2. Coordinate lines that are bent = chain-bent-*, chain-ordinates-bent-line
+chain-bent-ordinates | five places in 24 mm, four of the lines step aside | mm | ordinates 0 3 5 8 24 bent=-16,-8,0,8,8 say=0 // 3 // 5 // 8 // 24 | length 0 ; length 3 ; length 5 ; length 8 ; length 24
+#: 2. Coordinates in boxes, with a count, or on both sides of a zero = chain-both-*
+chain-both-sides-of-zero | the same values left and right of a zero in the middle | mm | ordinates -25 -15 -7 0 7 15 25 say=25 // 15 // 7 // 0 // 7 // 15 // 25 | length 25 ; length 15 ; length 7 ; length 0 ; length 7 ; length 15 ; length 25
+chain-both-boxed-and-counted | two of the values in a box, one with 2X | mm | ordinates 0 10 25 40 say=0 // {box 10} // {box 25} // 2X 40 | length 0 ; length 10, basic ; length 25, basic ; length 40, 2 times
+#: 2. Equal steps in one text = chain-equal-*
+chain-equal-steps-at-line | 5 EQ SP @ 10 = 50 over the whole row | mm | spaces 5 10 say=5 EQ SP @ 10 = 50 | length 10, 5 times
+chain-equal-spaces-at-line | 4 SPACES AT 12 = 48 | mm | spaces 4 12 say=4 SPACES AT 12 = 48 | length 12, 4 times
+chain-equal-steps-in-words | HOLES SPACED 10 APART at a leader | mm | spaces 5 10 form=words say=HOLES SPACED 10 APART | length 10

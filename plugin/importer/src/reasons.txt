@@ -14,6 +14,8 @@ no outlines that the sizes belong to | no outline was found that the sizes belon
 more lines than a simple part has | it has more lines than a simple part | yourself
 more lines close to each other than the builder can look through | it has too many lines close to each other | yourself
 # Which views are the part.
+one sign of several parts | it is not clear if the sheet shows one part | other: open this file again and choose "Build it, and mark each guess", if it shows one part
+several parts on one sheet | the sheet shows several parts, not one | other: open a drawing that shows one of these parts alone
 views that do not line up with one front view | its views do not line up with each other | there: save its sizes. Then open that file here, and type which views to use
 views that are pictures | its views may be pictures, and only lines are read here | other: save the PDF again with its views as lines, not shaded, and open that one
 two views on the same side | two of its views show the same side | there: save its sizes. Then open that file here, and type which views to use
@@ -76,6 +78,7 @@ a length that belongs to no view | one length stands at no view of the part | th
 a length that lies aslant | it has a slanted length | yourself
 a radius on a turned part | it is a turned part with a radius | yourself
 a diameter off the middle of a turned part | it is a turned part with a hole off its middle | yourself
+holes around the axis that are not drawn evenly | no size says at which angles its holes stand | yourself
 a diameter that the side view does not show | the side view does not show one of the diameters | there: check the size that is named below
 a diameter or radius of a round that only dashed lines show | one size is at a round that only dashed lines show | yourself
 a diameter or radius that is marked at lines that are no arc | a round is drawn as straight lines | yourself

@@ -1,0 +1,13 @@
+{
+"sign-lost": {
+ "slice": 2,
+ "says": "A minus, a plus or a ± is lost or became something else.",
+ "tests": {
+  "94": ["20 +0.1 / 0 in serif, 5.0 mm, level, its line close below", "letters", "94[lines lost 0.5, faded 0.5]", "20° ¦ 0.1 ¦ 0 => length 0.1 [marked]; angle 20 [marked]", "20° ¦ 0.1 ¦ 0 => length 0.1 [marked]; angle 20 [marked]"],
+  "858": ["5/16 - 18 in cad, 5.0 mm, level, in a gap of its line", "letters", "858[fewer dots 0.25, stain 0.35, strokes grown 0.25, gray paper 0.75]", "5/16 ¦ I ¦ oo => length 0.3125 [marked]", "5/16 ¦ I ¦ oo => length 0.3125 [marked]"],
+  "1049": ["M6x1-6H in stencil-round, 1.8 mm, level, its line touches a letter", "letters", "1049[faded 0.05]", "M6 ¦ x ¦ 6 => length 6 [marked]; thread M6 [marked]", "M6 ¦ x ¦ 6 => length 6 [marked]; thread M6 [marked]"],
+  "1372": [".500 ±.005 in hand-2, 5.0 mm, level, its line close below", "letters", "1372[streaks 0.65]", ". 00 +.005 => asks", ". 00 +.005 => asks"],
+  "2539": ["45° ±30' in typewriter, 2.5 mm, level, in a gap of its line", "letters", "2539[streaks 0.7]", "45° ¦ +I ¦ 0 ' => angle 45 (+I?) [marked]", "45° ¦ +I ¦ 0 ' => angle 45 (+I?) [marked]"],
+  "3085": ["45° ±1° in hand-2, 3.2 mm, level, in a gap of its line", "letters", "3085[stretched 0.35]", "45° +1° => nothing", "45° +1° => nothing"],
+  "3718": ["2'-6\" in mono-dot, 3.2 mm, slanted by -15 degrees, in a gap of its line", "letters", "3718[stain 0.3]", "2'. ¦ 6\" => length 6 (2') [marked]", "2'. ¦ 6\" => length 6 (2') [marked]"]}}
+}

@@ -1,0 +1,31 @@
+# How thick the part is, when a text says it. `thick -`: the number is not the thickness of the part and must not become it.
+
+1/4 THK | thick .25 | sure | tests/signs/SIGNS.tsv, thickness: THK before or behind a number is a thickness
+.250 THK | thick .25 | sure | tests/signs/SIGNS.tsv, thickness
+3 THK | thick 3 | sure | tests/signs/SIGNS.tsv, thickness
+THK 3 | thick 3 | sure | tests/signs/SIGNS.tsv, thickness: the word in front
+THICKNESS 6 | thick 6 | sure | shop use: the word written out
+THICKNESS: 6 | thick 6 | sure | shop use
+6 THICK | thick 6 | sure | shop use
+T=8 | thick 8 | sure | RULES 114: with `t=` one view can be enough (I2018 fig. 103, p.56)
+t=2 | thick 2 | sure | RULES 114
+DICKE 10 | thick 10 | sure | shop use on German sheets
+BLECHDICKE 1,5 | thick 1.5 | sure | shop use on German sheets: the thickness of the sheet metal
+1/4 THK ¦ .250 THK | thick .25 | sure | shop use: said twice, and the same
+6 THK ¦ ALL DIMENSIONS IN MM ¦ 80 | thick 6 | sure | tests/signs/SIGNS.tsv, thickness
+MATL 3/16 IN ALUM | thick .1875 | marked | shop use: the stock is 3/16 thick; the part is as thick unless a face is cut, so it needs a look
+MATERIAL: 6 MM STEEL PLATE | thick 6 | marked | shop use: the plate of the stock, as above
+MATL: 1018 CRS .125 | thick .125 | marked | shop use: the size behind the steel is that of the stock; 1018 is the name of the steel
+BLECH 2 | thick 2 | marked | shop use on German sheets: sheet metal, 2 thick
+PL 8 | thick 8 | marked | shop use: PL before a number is a plate; behind a number it is "places" (RULES 62), so it needs a look
+8 x 200 x 450 | thick 8 | marked | RULES 31: a plate as three numbers; the smallest is the thickness, checked with the view and marked (SP46 fig. 17.3, p.155; the mark is ours)
+PL .25 X 4 X 6 | thick .25 | marked | RULES 31
+STOCK: 1/2 X 2 X 6 | thick .5 | marked | RULES 31
+.060 (16 GA) | thick .06 | marked | STANDARDS std-gauge-in-brackets: the linear size counts, the gauge is help (ASME Y14.5-2009 1.4(h), p.8); no word says thickness
+5 PLATE | thick ? | asked | shop use: five plates, or a plate 5 thick: the text does not say which
+16 GA | thick ? | asked | STANDARDS std-gauge-in-brackets: a gauge number is no size; it needs a table and the material
+PLATING THICKNESS .0004 | thick - | sure | STANDARDS std-coating: a coat is added to the face, it is not the part (NASA X-673-64-1F:1994 2.4.4.4, p.18)
+.0004 THK PLATE | thick - | sure | STANDARDS std-coating: "makes a sheet .0004 thick" is the mistake
+PAINT 50 µm THICK | thick - | sure | STANDARDS std-coating
+SHEET 2 OF 3 | thick - | sure | shop use: the number of the sheet of paper, not sheet metal
+MATERIAL: 6061-T6 | thick - | sure | shop use: the name of an alloy has no size in it

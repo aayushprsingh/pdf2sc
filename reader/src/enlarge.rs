@@ -34,7 +34,8 @@ impl Page {
             arc.radius *= by;
             pen.width *= by;
         }
-        self.fills.iter_mut().flatten().for_each(on);
+        let shapes = self.fills.iter_mut().chain(&mut self.blot_shapes);
+        shapes.flatten().for_each(on);
         let opaque = self.opaque.0.iter_mut().chain(&mut self.picture_boxes.0);
         let boxes = self.blots.iter_mut().chain(opaque);
         boxes.flatten().for_each(|n| *n *= by);

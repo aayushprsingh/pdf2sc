@@ -10,7 +10,7 @@ use crate::file::{self, Refused};
 use crate::kept::{self, Kept};
 use crate::manifest::FOLDER;
 use crate::panel::{self, PANEL};
-use crate::{table, tolerated, with_picture};
+use crate::{older, table, tolerated, with_picture};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as Cell};
 use craft::plugin::ui::{
     self, ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode,
@@ -62,14 +62,28 @@ fn write(cells: Vec<(String, String)>) -> Result<(), PluginError> {
     ui::set_data(PANEL, &cells)
 }
 
+/// The names of all bodies of the design.
+pub fn bodies() -> Result<Vec<String>, PluginError> {
+    let reply = run("inspect.measure", &json!({"names_only": true}))?;
+    let all = reply.get("bodies").and_then(Value::as_array);
+    let name = |b: &Value| b.get("name").and_then(Value::as_str).map(String::from);
+    Ok(all.into_iter().flatten().filter_map(name).collect())
+}
+
 /// Keeps the table and shows it.
-pub fn show(kept: &Kept, rows: &[table::Row], status: &str) -> Result<Value, PluginError> {
+pub fn show(
+    kept: &Kept,
+    rows: &[table::Row],
+    design: &[Parameter],
+    status: &str,
+) -> Result<Value, PluginError> {
     let record = kept.save().map_err(PluginError::Unsupported)?;
     user_storage::set(kept::KEY, &record)?;
     ui::clear_data(PANEL)?;
-    write(panel::cells(rows, status, kept))?;
+    let older = older::before(kept, rows, design, &bodies()?);
+    write(panel::cells(rows, status, kept, &older))?;
     ui::show_panel(PANEL, true)?;
-    Ok(panel::reply(rows, status, kept))
+    Ok(panel::reply(rows, status, kept, &older))
 }
 
 /// Says why nothing was done. The table stays as it is.
@@ -162,7 +176,8 @@ fn open(params: &Value) -> Result<Value, PluginError> {
     let design = read_design()?;
     let kept = table::opened(file, id, &design);
     let rows = table::rows(&kept, &design);
-    show(&kept, &rows, &panel::opened(&rows, &kept, name.as_deref()))
+    let status = panel::opened(&rows, &kept, name.as_deref());
+    show(&kept, &rows, &design, &status)
 }
 
 /// The table that was opened for this design; else what to do.
@@ -184,7 +199,7 @@ fn tick(params: &Value) -> Result<Value, PluginError> {
         Err(why) => return say(why),
     };
     match panel::picked(params).and_then(|row| table::tick(&mut kept, &design, row)) {
-        Ok(status) => show(&kept, &table::rows(&kept, &design), &status),
+        Ok(status) => show(&kept, &table::rows(&kept, &design), &design, &status),
         Err(why) => say(&why),
     }
 }
@@ -215,7 +230,7 @@ fn rename(params: &Value) -> Result<Value, PluginError> {
         .trim();
     let status =
         table::rename(&mut kept, &design, row, name).map_err(|why| invalid("name", why))?;
-    show(&kept, &table::rows(&kept, &design), &status)
+    show(&kept, &table::rows(&kept, &design), &design, &status)
 }
 
 /// Makes and changes the ticked sizes. When SolidCraft refuses one, or gives back another value than the
@@ -228,20 +243,28 @@ fn make() -> Result<Value, PluginError> {
     let calls = match table::calls(&mut kept, &design) {
         Ok(calls) => calls,
         Err(why) => {
-            show(&kept, &table::rows(&kept, &design), &why)?;
+            show(&kept, &table::rows(&kept, &design), &design, &why)?;
             return Ok(json!({"done": false, "status": why}));
         }
     };
+    let others = bodies()?;
+    let was = measures(&calls, &others)?;
     let failed = apply(&calls)?;
-    let old_parts = tolerated::old_parts(&calls, &design);
+    let old_parts = older::after(&calls, &design, &others, &was, &measures(&calls, &others)?)
+        + tolerated::old_parts(&calls, &design);
     let design = read_design()?;
     table::finish(&mut kept, &design);
     let rows = table::rows(&kept, &design);
-    show(
-        &kept,
-        &rows,
-        &(panel::made(&calls, &rows, &failed) + old_parts),
-    )
+    let status = panel::made(&calls, &rows, &failed) + &old_parts;
+    show(&kept, &rows, &design, &status)
+}
+
+/// What SolidCraft measures of all bodies, for older.rs. Null when these calls change none of them, or there are too many.
+pub fn measures(calls: &[table::Call], bodies: &[String]) -> Result<Value, PluginError> {
+    if !older::changes(calls) || bodies.is_empty() || bodies.len() > older::MOST {
+        return Ok(Value::Null);
+    }
+    run("inspect.measure", &json!({}))
 }
 
 /// Makes and changes parameters. Gives the features that SolidCraft could not build again with them.

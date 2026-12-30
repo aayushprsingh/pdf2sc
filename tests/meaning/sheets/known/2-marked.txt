@@ -1,0 +1,53 @@
+# Right with a mark that it does not need, or wrong with a mark.
+# A line: how it fails | the file of the row | its texts. ../../README.md says more.
+
+== Two times or two by
+why: 2X .500 alone. Only a drawing can show that it is a count and no slot of 2 by .500.
+repair: none in the reader: the check in times.rs stays (see ../../known/4-needless.txt). A person decides whether the table should want the mark.
+marked | counts.txt | 2X .500
+
+== A count as a text of its own
+why: 4X above its size, or 4 PLACES and 4 HOLES behind it: the count is taken, and marked as taken. With nothing else near there is one way to join them.
+repair: beside.rs: no doubt when only one size is near, in the same row or the next (the same as in ../../known/4-needless.txt).
+marked | counts.txt | 4X // below Ø.250
+marked | counts.txt | Ø.250 // behind 4 PLACES
+marked | counts.txt | R.12 // behind 2 PLACES
+marked | counts.txt | Ø6 // behind 2 PLCS
+marked | counts.txt | Ø.250 // behind 4 HOLES
+
+== A count that is not taken
+why: 4 PL, (4), (4) HOLES and 3 HOLES EQ SP behind a size: the size stays one, and a mark says that something stands near it.
+repair: measure.rs (counts): PL behind a number, a count in brackets, and HOLES with EQ SP behind it.
+marked | counts.txt | Ø.250 // behind 4 PL
+marked | counts.txt | Ø8 // behind 3 HOLES EQ SP
+marked | counts.txt | Ø.250 // behind (4) HOLES
+marked | counts.txt | Ø.250 // behind (4)
+
+== The sum behind equal steps
+why: 5X 14 (=70): five times 14 is right, and (=70) marks it as other words.
+repair: words.rs (among): a sum in brackets with = behind a count and its step is no doubt.
+marked | counts.txt | 5X 14 (=70)
+
+== The name of an assembly is no sign of several parts
+why: PUMP ASSEMBLY, BRACKET ASSEMBLY and PARTS LIST are not seen here; one sign is left, which is not enough to be sure.
+repair: assembly.rs (signs_of): it takes the title only from a title block, which needs drawn lines; a text alone that ends in ASSEMBLY is a sign too.
+marked | sheets-parts.txt | PUMP ASSEMBLY ¦ SEE PARTS LIST
+marked | sheets-parts.txt | BRACKET ASSEMBLY ¦ AS LISTED
+marked | sheets-parts.txt | EXPLODED VIEW ¦ PARTS LIST
+
+== A thickness is only a number among words
+why: The reader has no thickness. 1/4 THK gives a length that is a size only at a line, and then with a mark.
+repair: no function in the reader today (docs/sheet-facts.md): words.rs would name the word, and `Sizes` would hand the thickness on.
+marked | thickness.txt | 1/4 THK
+marked | thickness.txt | .250 THK
+marked | thickness.txt | 3 THK
+marked | thickness.txt | THK 3
+marked | thickness.txt | THICKNESS 6
+marked | thickness.txt | 6 THICK
+marked | thickness.txt | DICKE 10
+marked | thickness.txt | BLECHDICKE 1,5
+
+== A plate as three numbers is a count
+why: 8 x 200 x 450 is read as 8 times 200.
+repair: times.rs: three numbers with two crosses are no count.
+marked | thickness.txt | 8 x 200 x 450

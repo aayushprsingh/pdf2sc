@@ -53,6 +53,7 @@ asked | mm | Ø6.0 THRU C'BORE Ø9.5 X 6 DEEP ¦ Ø4.5 THRU, CBORE Ø18.0 X 10 D
 asked | mm | Ø8.4 THRU, C'BORE Ø11 X 4.5 DEEP ¦ Ø3.3 THRU C'BORE Ø14,5 X 6 DP ¦ Ø5.5 THRU, CBORE Ø20 X 6,5 DEEP ¦ Ø3.3 THRU CBORE Ø11 X 6 DP
 asked | mm | Ø5.5 THRU, C'BORE Ø9.5 X 12 DP ¦ Ø4.5 THRU C'BORE Ø20 X 15 DEEP ¦ Ø3.3 THRU, CBORE Ø14,5 X 6 DP ¦ Ø4,2 THRU CBORE Ø14,5 X 4.5 DEEP
 asked | mm | Ø5.5 THRU, C'BORE Ø20 X 4.5 DEEP ¦ Ø4.5 THRU C'BORE Ø15 X 6,5 DP ¦ Ø6.6 THRU, CBORE Ø11 X 4.5 DEEP
+asked | mm | ⌴ Ø15 ↧ 7 ⌴ Ø20 ↧ 2.5
 
 == A countersink in words, or with its angle
 why: ⌵ Ø.500 X 82° has its angle in the pattern for a chamfer only, and CSK, CSINK, C'SINK, COUNTERSINK and SENKUNG are no words for a hole.
@@ -84,6 +85,7 @@ asked | inch | ⌵ Ø.438X90° ¦ ⌵ Ø0.750× 82° ¦ ⌵Ø0.750x 100° ¦ ⌵
 asked | inch | C'SINK Ø7/16 X 120° ¦ C'SINK 5/8 X 90°
 asked | mm | ⌵ Ø15× 100° ¦ ⌵Ø9.5X 90° ¦ ⌵ Ø20x 100° ¦ ⌵Ø20×90° ¦ ⌵ Ø20X 82° ¦ ⌵Ø11x82° ¦ ⌵Ø18.0X82° ¦ ⌵Ø9.5× 90° ¦ C'SINK 14,5 X 90°
 asked | mm | C'SINK Ø9.5 X 100° ¦ C'SINK 18.0 X 120° ¦ C'SINK Ø20 X 82°
+marked | mm | ⌵ Ø9 X 90°
 
 == A hole and its countersink in one text
 why: As with a counterbore.
@@ -106,6 +108,9 @@ marked | mm | SF 20 ¦ SFACE Ø18.0 ¦ SPOTFACE 20 ¦ SF Ø15 ¦ SFACE 14,5 ¦ S
 marked | mm | SFACE Ø14,5 ¦ SPOTFACE 18.0 ¦ 14,5 DIA SPOTFACE ¦ 11 DIA S'FACE ¦ 11 DIA SPOTFACE ¦ 20 DIA S'FACE
 asked | inch | S'FACE Ø.438 ¦ S'FACE 1.125 ¦ S'FACE Ø5/8 ¦ S'FACE .500 ¦ S'FACE Ø1.00
 asked | mm | S'FACE 20 ¦ S'FACE Ø15 ¦ S'FACE 14,5 ¦ S'FACE Ø9.5
+marked | inch | SF Ø1.1
+marked | mm | Ø18 S.F.
+asked | mm | [SF] Ø18
 
 == A bore in words below its hole
 why: The two texts are joined to one note, and the bore is not read. With the sign it is, see the marks.
@@ -162,6 +167,8 @@ marked | mm | Ø4,2 ↧6± 0.2 ¦ DP 4.5 ¦ DEEP 6 ¦ DP 6 ¦ DEEP 15 ¦ DEPTH 1
 asked | inch | Ø0.332 1/2 DP ¦ Ø9/32 1/2 DEEP ¦ .266 DIA, 0.375 DEPTH ¦ .406 DIA, 1.00 DEEP ¦ .266 DIA, 3/8 DP ¦ .201 DIA, .25 DEPTH
 asked | inch | .201 DIA, 3/8 DEEP ¦ 0.332 DIA, .50 DP ¦ .250 WIDE X .125 DEEP ¦ Ø.250, .75 DEEP
 asked | mm | 8.4 DIA, 10 DEEP ¦ 4,2 DIA, 12 DP ¦ 4,2 DIA, 12 DEPTH ¦ 8.4 DIA, 4.5 DEEP ¦ 6.0 DIA, 6,5 DP ¦ 3.3 DIA, 10 DEPTH
+marked | inch | ⌴ Ø.70 ↧.20 BOTH SIDES
+marked | mm | ⌴ Ø15 ↧ 7 2X
 
 == The number or the letter of a drill
 why: #7 is .201 and F is .257 (wiki-drill). No value is given, also not where the size stands in brackets beside it.
@@ -171,6 +178,8 @@ marked | inch | No. 30 DRILL THRU ¦ NO. 30 (.1285) ¦ NO. 7 (.201) DRILL ¦ NO.
 marked | inch | NO. 25 (.1495) DRILL ¦ NO. 7 DRILL
 asked | inch | #21 DRILL THRU ¦ #25 DRILL ¦ #43 DRILL THRU ¦ #30 DRILL ¦ #43 (.089) DRILL ¦ #25 (.1495) ¦ #50 (.070) DRILL ¦ #50 (.070)
 asked | inch | #21 (.159) ¦ F (.257) DRILL ¦ I (.272) DRILL ¦ U (.368) DRILL ¦ Q (.332) DRILL ¦ #7 DRILL ¦ #7 (.201) DRILL ¦ DRILL #30
+marked | inch | DRILL NO. 43
+asked | inch | #21 DRILL ↧.50 ¦ 2X #36 DRILL
 
 == A drill or a reamer with THROUGH, a dash or a count
 why: cut reads DRILL and REAM, and the rest of the text is then no size.
@@ -182,3 +191,28 @@ marked | inch | 13/64 REAM - 3 PLCS ¦ DRILL 1/4 - 2 HOLES
 marked | mm | 6.6 DRILL THROUGH ¦ 3.3 REAM THROUGH ¦ 4,2 DRILL THROUGH ¦ 4,2 REAM THROUGH ¦ 5.5 REAM THROUGH ¦ REAM 4.5 THROUGH
 marked | mm | DRILL 4.5 THROUGH ¦ REAM 6.6 THROUGH ¦ DRILL 6.0 THROUGH ¦ 4.5 DRILL - 8 PLACES ¦ 8.4 REAM - 3 HOLES ¦ 4,2 DRILL - 3 HOLES
 marked | mm | 4.5 REAM - 6 PLCS ¦ 8.4 DRILL - 10 PLCS ¦ 6.6 REAM - 4 PLACES
+
+== The radius at the floor of a counterbore
+why: ⌴ Ø.72 ↧ .30 R.04 is usual in one row. The R behind the depth hides the depth.
+repair: words.rs: DEPTH takes a radius behind the depth, and it becomes a size of its own.
+marked | inch | ⌴ Ø.72 ↧ .30 R.04
+asked | mm | ⌴Ø19↧7 R0.5
+
+== The far side of a hole
+why: CSKO, CBOREO and SFO put the wide part on the other face, FS says the far side. The words are not known, and the bore or the depth goes with them.
+repair: words.rs: BORED takes the words with their O, and DEPTH takes NS, FS, FAR SIDE behind it, each with a doubt.
+marked | inch | CSKO Ø.42 X 82° ¦ SFO Ø.88 ¦ Ø.19 ↧.25 FS
+asked | inch | CBOREO Ø.62 X .20 DP
+
+== The letter of a hole at its size
+why: INDICATED H, MARKED C, K = and B: say which holes have this size. The size itself is clear.
+repair: words.rs: a name in front with = or a colon, and INDICATED or MARKED with a letter behind, go into the words of the size.
+marked | mm | 6X Ø5.2 INDICATED H
+marked | inch | 4X Ø.21 HOLES MARKED C
+asked | mm | K = 5 x Ø8
+asked | inch | B: 3X Ø.34 THRU
+
+== A thread and its drill in one note
+why: M10 x 18/Ø8,5 x 24 is the short form for a thread 18 deep in a hole 24 deep, M10 x 18/24 the same without its drill.
+repair: threads.rs: a form for thread, depth, stroke, drill and depth; it gives a thread and a hole.
+asked | mm | M10 x 18/Ø8,5 x 24 ¦ M5x10/Ø4.2x13 ¦ M10 x 18/24 ¦ M6 x 11/15

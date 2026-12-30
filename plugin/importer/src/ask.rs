@@ -18,6 +18,8 @@ pub struct Question {
     pub of_all: bool,
     /// The size comes from a picture, as all of them do then: the report says that once too.
     pub pictured: bool,
+    /// It is about the unit.
+    pub of_unit: bool,
 }
 
 impl Question {
@@ -28,14 +30,22 @@ impl Question {
             mild: false,
             of_all: false,
             pictured: false,
+            of_unit: false,
         }
     }
 
-    /// Its row in the report is written elsewhere (unit.rs).
+    /// Its row in the report is written elsewhere (unit.rs, guesses.rs).
     pub fn of_all(whole: impl Into<String>) -> Self {
         Question {
             of_all: true,
             ..Question::new("", whole)
+        }
+    }
+
+    pub fn of_unit(whole: impl Into<String>) -> Self {
+        Question {
+            of_unit: true,
+            ..Question::of_all(whole)
         }
     }
 }
@@ -76,6 +86,7 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::Strange => "a letter of it cannot be read",
         Doubt::DrawnText => "what is drawn beside it was not read",
         Doubt::OddSign => "what sign stands before it?",
+        Doubt::Beside => "what is drawn beside it?",
         Doubt::CrossedBar => "is it a fraction?",
         Doubt::TwoSigns | Doubt::NoSign => "is it a diameter or a radius?",
         Doubt::DrillNumber => "is it a size, a drill number or a count?",
@@ -91,11 +102,13 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::SquareBrackets => "is it the same size in another unit?",
         Doubt::NotJoined => "which line does it belong to?",
         Doubt::DoesNotFit => "it does not fit the length of its line",
+        Doubt::Underlined => "the sheet calls it not to scale. Is it right?",
         Doubt::UnsureLines => "does the drawing show its line?",
         Doubt::FontMissing => "is a sign missing before it?",
         Doubt::AsNear | Doubt::OnlyFits => "which of two lines does it belong to?",
         Doubt::Pushed => "another number stands at its line too",
         Doubt::OtherCircle => "which of two circles does it mean?",
+        Doubt::WhichCircle => "which circle has this size?",
         Doubt::Crowd => "which texts around it belong to it?",
         Doubt::Frame => "the tolerance frame at it is not read",
         Doubt::MoreComments => "a comment in the PDF may change it",

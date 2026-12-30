@@ -1,0 +1,138 @@
+//! What was read from a picture, up to the comments of the parameters. The pages are those of made-up PDF files that are taken for
+//! pictures, so each test knows what the reader saw. Original code.
+
+use crate::part::{Built, Why};
+use crate::sizes::{Read, Source, read};
+use crate::tried::{AT_FIRST, Answers, tried};
+use crate::unit::Choice;
+use pdf2sc_reader::scan::Doubtful;
+use pdf2sc_reader::sizes::{Doubt, Says, Sizes, Unit};
+use pdf2sc_reader::{Drawing, Page};
+
+/// As a picture shows it, and nothing on it was unclear.
+fn page(name: &str) -> Page {
+    let path = format!("{}/../../tests/{name}.pdf", env!("CARGO_MANIFEST_DIR"));
+    let drawing = Drawing::open(std::fs::read(path).expect("a file")).expect("a PDF");
+    let mut page = drawing.read(0).expect("a page");
+    page.scanned = Some(Vec::new());
+    page
+}
+
+fn sizes(page: &Page, unit: Unit) -> Sizes {
+    let sizes = page.sizes_in(Some(unit)).map_err(|e| e.to_string());
+    sizes.expect("its sizes")
+}
+
+fn as_read(page: &Page, unit: Unit) -> Read {
+    let source = Source {
+        name: "x.png",
+        sha256: &"a".repeat(64),
+        pages: 1,
+        kind: "png",
+    };
+    let choice = Choice::new(page, unit).map_err(|e| e.to_string());
+    let choice = choice.expect("a choice");
+    let read = read(page, &sizes(page, unit), &source, Some(&choice), AT_FIRST);
+    read.map_err(|w| w.rule).expect("read")
+}
+
+fn built(page: &Page, unit: Unit) -> Result<Built, Why> {
+    let answers = Answers {
+        thickness: None,
+        doubt: AT_FIRST,
+    };
+    let made = tried(as_read(page, unit), answers, &[]).1;
+    made.map(|t| t.built)
+}
+
+/// A depth, a thread and its drill come from notes, and they are sizes of the part as the others are.
+#[test]
+fn each_parameter_says_that_it_is_from_a_picture() {
+    let mut page = page("drawings/15-shop-sheet");
+    let notes = sizes(&page, Unit::Inch).notes;
+    let thread = notes.iter().find(|n| n.text.contains("#4-40"));
+    let at = thread.expect("the thread").at;
+    page.scanned = Some(vec![Doubtful {
+        at,
+        sign: '4',
+        other: Some('9'),
+    }]);
+    for note in sizes(&page, Unit::Inch).notes {
+        assert!(note.doubts.contains(&Doubt::Picture), "{note:?}");
+    }
+    let built = built(&page, Unit::Inch)
+        .map_err(|w| w.rule)
+        .expect("a part");
+    let all: Vec<&str> = (built.params.all.iter())
+        .filter_map(|p| p["comment"].as_str())
+        .collect();
+    for comment in &all {
+        let is_marked = comment.starts_with("?? check this:");
+        assert!(
+            is_marked && comment.contains("read from a picture"),
+            "{comment}"
+        );
+    }
+    assert!(all.iter().any(|c| c.contains("a depth")), "{all:#?}");
+    // What was not clear in the note is said at its drill.
+    let sign = Doubt::Sign('4', Some('9')).to_string();
+    let drill = all.iter().find(|c| c.contains("the usual drill"));
+    assert!(drill.expect("the drill").contains(&sign), "{drill:?}");
+}
+
+/// The paper of a picture has no known size: neither its lines nor its title block tell the unit, or that a scale is wrong.
+#[test]
+fn a_scale_on_a_picture_proves_nothing() {
+    for name in [
+        "mm-by-lines",
+        "mm-by-title",
+        "mm-by-title-alone",
+        "inch-by-title-alone",
+        "inch-weak-sign-at-its-scale",
+        "mm-numbers-usual-inch-lines",
+    ] {
+        let page = page(&format!("unit/{name}"));
+        let sizes = page.sizes().map_err(|e| e.to_string()).expect("its sizes");
+        assert_eq!((sizes.scale.unit, sizes.scale.per_words), (None, None));
+        let signs = page.unit_signs(&sizes);
+        let all = [Unit::Mm, Unit::Inch]
+            .map(|u| signs.of(u).join(" "))
+            .concat();
+        assert!(!all.contains("scale"), "{name}: {all}");
+        assert!(!matches!(signs.says(), Says::Likely(_)), "{name}");
+    }
+    let about = as_read(&page("unit/mm-by-title"), Unit::Inch).about;
+    let is_scale = |row: &[String; 2]| row[0].contains("does not fit the lines");
+    assert!(!about.iter().any(is_scale), "{about:?}");
+}
+
+/// The number is on the sheet, so nothing is measured in its place (docs/decisions/201-assumed.md).
+#[test]
+fn a_number_whose_line_was_not_found_speaks_against_measuring() {
+    for text in ["8", "60", "30", "70", "100"] {
+        let mut page = page("unit/mm-by-tolerance");
+        assert!(built(&page, Unit::Mm).is_ok());
+        lose(&mut page, text);
+        let left = sizes(&page, Unit::Mm).sizes;
+        assert!(left.iter().all(|s| s.text != text), "{text} is no size");
+        let why = built(&page, Unit::Mm).err().expect("a question");
+        let said = format!("the size \"{text}\" can be about this");
+        assert!(why.about.contains(&said), "{}", why.about);
+    }
+}
+
+/// The dimension line of this size was not found: neither the line nor its arrows.
+fn lose(page: &mut Page, text: &str) {
+    let all = sizes(page, Unit::Mm).sizes;
+    let size = all.iter().find(|s| s.text == text).expect("the size");
+    let [p, q] = size.points[..] else {
+        return;
+    };
+    let on = |a: &[f64; 2]| {
+        let k = usize::from((p[0] - q[0]).abs() < 0.5);
+        let ends = [p[k].min(q[k]), p[k].max(q[k])];
+        (a[1 - k] - p[1 - k]).abs() < 4.0 && ends[0] - 1.0 < a[k] && a[k] < ends[1] + 1.0
+    };
+    page.lines.retain(|(l, _)| !l.iter().all(on));
+    page.fills.retain(|f| !f.iter().all(on));
+}

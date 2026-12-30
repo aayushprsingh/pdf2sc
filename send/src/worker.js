@@ -3,13 +3,14 @@
 // Workers, R2 and Turnstile. The limits: limits.js. What we promise: docs/send.md.
 
 import { fits, keysOf, kindOf, newCode, readCode, readForm, Refused, ROLES } from "./check.js";
-import { DAY_MS, KEEP_DAYS, MAX_FILE, MAX_FORM, MAX_REFUSED } from "./limits.js";
+import { DAY_MS, KEEP_DAYS, MAX_FILE, MAX_FORM, MAX_REFUSED, REFUSED_MS } from "./limits.js";
 
 export { Counter } from "./counter.js";
 
 const VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const HEADERS = { "cache-control": "no-store", "x-content-type-options": "nosniff" };
 const answer = (status, body) => Response.json(body, { status, headers: HEADERS });
+const PIECE = 256 * 1024;
 const counter = (env) => env.COUNTER.get(env.COUNTER.idFromName("all"));
 const isOpen = (env) => env.OPEN === "yes" && Boolean(env.SITEKEY && env.TURNSTILE_SECRET);
 const mustBeOpen = (env) => {
@@ -88,15 +89,27 @@ const NOT_BEGUN = {
 
 // Reads what is still to come of a refused file and keeps nothing of it. The server closes the connection when the answer
 // goes out before that, and then the sender sees now and then a broken connection in place of the answer. In large
-// pieces, because the Free plan gives a request 10 ms of computing time.
+// pieces, because the Free plan gives a request 10 ms of computing time. Who sends too slowly gets the answer at once
+// when the time is over.
 async function readRest(body) {
   if (!body) return;
   const reader = body.getReader({ mode: "byob" });
-  let piece = new Uint8Array(1024 * 1024);
-  for (let read = 0; read < MAX_REFUSED; read += piece.length) {
-    const { value, done } = await reader.readAtLeast(piece.buffer.byteLength, new Uint8Array(piece.buffer));
-    if (done) return;
-    piece = value;
+  let timer;
+  const late = new Promise((done) => { timer = setTimeout(done, REFUSED_MS, "late"); });
+  const read = async () => {
+    let piece = new Uint8Array(PIECE);
+    for (let length = 0; length < MAX_REFUSED; length += piece.length) {
+      const { value, done } = await reader.readAtLeast(PIECE, new Uint8Array(piece.buffer));
+      if (done) return;
+      piece = value;
+    }
+  };
+  try {
+    const reading = read();
+    reading.catch(() => {}); // what still waits when the reader is cancelled
+    if ((await Promise.race([reading, late])) === "late") await reader.cancel();
+  } finally {
+    clearTimeout(timer);
   }
 }
 

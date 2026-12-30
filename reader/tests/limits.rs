@@ -125,6 +125,50 @@ fn masks_and_patterns_count_too() {
     assert_eq!(tiles("0.5"), Err(Refusal::TooMuch));
 }
 
+/// To paint a picture takes time too (#301).
+#[test]
+fn pictures_that_are_drawn_too_often() {
+    let of_file = "/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8";
+    let read = |one: &str, times: usize| {
+        let mut sheet = with(&one.repeat(times));
+        sheet.resources = "/XObject << /Dot 7 0 R >>";
+        sheet.more.push(stream(of_file, "a"));
+        sheet.read().map(|page| page.images)
+    };
+    let written = "BI /W 1 /H 1 /CS /G /BPC 8 ID a\nEI ";
+    for one in ["/Dot Do ", written] {
+        assert_eq!(read(one, 9_000), Ok(9_000), "{one}");
+        assert_eq!(read(one, 10_001), Err(Refusal::TooMuch), "{one}");
+    }
+}
+
+/// Such a picture needs more memory than a plugin has, whatever its data are. Its mask does too.
+#[test]
+fn a_picture_with_too_many_pixels() {
+    let read = |size: &str, mask: &str, line: &str| {
+        let entries = "/Type /XObject /Subtype /Image /ColorSpace /DeviceGray /BitsPerComponent 1";
+        let mut sheet = with("");
+        sheet.content = format!("{line} q 600 0 0 400 0 0 cm /Large Do Q");
+        sheet.resources = "/XObject << /Large 7 0 R >>";
+        let own = format!("{entries} {size} /SMask 8 0 R");
+        sheet.more.push(stream(&own, "a"));
+        sheet.more.push(stream(&format!("{entries} {mask}"), "a"));
+        sheet.read().map(|page| page.images)
+    };
+    let (small, line) = ("/Width 1 /Height 1", "10 10 m 200 10 l S");
+    // A3 with 600 dots to the inch.
+    let a3 = "/Width 9921 /Height 7016";
+    assert_eq!(read(a3, small, line), Ok(1));
+    let large = "/Width 10241 /Height 8192";
+    let refused = Err(Refusal::PictureOnPage);
+    assert_eq!(read(large, small, line), refused);
+    assert_eq!(read(small, large, line), refused);
+    // Of a page that is only a scan, that is said.
+    assert_eq!(read(large, small, ""), Err(Refusal::Picture));
+    let written = with("BI /W 10241 /H 8192 /CS /G /BPC 1 ID a\nEI ").read();
+    assert_eq!(written.err(), Some(Refusal::PictureOnPage));
+}
+
 /// This many megabytes of spaces, packed. Each piece ends at a whole byte, so that they can stand one after the other.
 fn packed(megabytes: usize) -> Vec<u8> {
     let mut one = DeflateEncoder::new(Vec::new(), Compression::best());
@@ -160,6 +204,23 @@ fn a_page_of_many_parts_is_measured_as_one() {
     assert!(sheet.read().is_ok());
     sheet.page = "/Contents [3 0 R 7 0 R 7 0 R 7 0 R 7 0 R]";
     assert_eq!(sheet.read().err(), Some(Refusal::TooMuch));
+}
+
+/// hayro keeps the groups of objects unpacked, so all of them together have a limit that fits a plugin (#301).
+#[test]
+fn groups_of_objects_that_are_too_long_together() {
+    let open = |groups: &[usize]| {
+        let mut sheet = with("");
+        for megabytes in groups {
+            let entries = "/Type /ObjStm /N 0 /First 0 /Filter [/ASCIIHexDecode /FlateDecode]";
+            sheet.more.push(stream(entries, &hex(&packed(*megabytes))));
+        }
+        Drawing::open(sheet.bytes()).err()
+    };
+    assert_eq!(open(&[12]), None);
+    assert_eq!(open(&[4, 4, 4]), None);
+    assert_eq!(open(&[13]), Some(Refusal::TooLong));
+    assert_eq!(open(&[4, 4, 5]), Some(Refusal::TooLong));
 }
 
 #[test]

@@ -96,6 +96,7 @@ pub fn flat_plan(file: &File, chosen: &Chosen, all: &Sizes, per_mm: Option<f64>)
         texts,
         over,
         otherwise: Vec::new(),
+        rounded: Vec::new(),
         assumed,
         taps: Vec::new(),
         chamfers: Vec::new(),

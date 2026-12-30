@@ -39,6 +39,8 @@ pub enum Doubt {
     OddSign,
     /// Letters that are drawn as lines stand at it.
     DrawnText,
+    /// Something is drawn before or behind it, in the place of a sign, that no rule knows (guard.rs).
+    Beside,
     CrossedBar,
     /// The signs of a diameter and of a radius.
     TwoSigns,
@@ -88,6 +90,8 @@ pub enum Doubt {
     MaybeCount(String),
     NotJoined,
     DoesNotFit,
+    /// It does not either, and a line under it says why.
+    Underlined,
     /// Some lines of the page may be hidden, and nobody knows which.
     UnsureLines,
     /// The file names a font that it does not have.
@@ -103,6 +107,8 @@ pub enum Doubt {
     /// The file does not name this sign: only its shape tells it, and nothing on the sheet confirms it.
     ByShape(char),
     OtherCircle,
+    /// One arrow stands for several sizes, and the circles do not show which of them has this one.
+    WhichCircle,
     /// Another number of circles is drawn than the callouts of this size say.
     Circles {
         said: usize,
@@ -163,6 +169,9 @@ impl Doubt {
             Self::DrawnText => {
                 "Letters that are drawn as lines stand beside it, and they were not read. They can change this size."
             }
+            Self::Beside => {
+                "Something is drawn beside this number that cannot be read. Compare it with the drawing."
+            }
             Self::CrossedBar => {
                 "A line of the drawing runs through the bar of this fraction. Look whether it is a fraction."
             }
@@ -182,6 +191,9 @@ impl Doubt {
             Self::SquareBrackets => "It stands in square brackets: often the size in another unit.",
             Self::NotJoined => "Not joined to a line of the drawing.",
             Self::DoesNotFit => "The number does not fit the length of its line.",
+            Self::Underlined => {
+                "It is underlined: the sheet calls this size not to scale. It was taken as it is written."
+            }
             Self::UnsureLines => {
                 "The file may hide some lines of this page. Look whether the drawing shows the line of this size."
             }
@@ -202,6 +214,9 @@ impl Doubt {
             }
             Self::OtherCircle => {
                 "Two circles lie one inside the other here, and the arrow ends at the other one. Look which of the two has this size."
+            }
+            Self::WhichCircle => {
+                "One arrow stands here for more than one size, and the circles do not show which of them has this one. Look which circle it is."
             }
             Self::Crowd => "So many texts stand around it that nobody can tell which belong to it.",
             Self::Frame => "A tolerance frame stands at it, and is not read.",

@@ -9,7 +9,7 @@ use super::pattern::patterns;
 use super::said::{is_month, scale_of};
 use super::speaks::speaks_of_shape;
 use super::unsaid::shown;
-use super::{Left, NoSizes, Sizes, Unit};
+use super::{Left, NoSizes, Sign, Sizes, Unit};
 use crate::Page;
 use crate::shapes::distance;
 
@@ -309,7 +309,10 @@ pub fn asides(page: &Page, sizes: &Sizes) -> Vec<Aside> {
         text: format!("The sheet names more than one scale, and none was taken: {t}."),
         each: plain(scales.clone()),
     });
-    let plan = sizes.plan.map(|n| Aside {
+    // Numbers that point into the views are no inspection plan.
+    let points = |s: &Sign| matches!(s, Sign::Circles(_));
+    let plan = sizes.plan.filter(|_| !sizes.assembly.iter().any(points));
+    let plan = plan.map(|n| Aside {
         topic: Topic::Plan,
         text: format!(
             "The numbers 1 to {n} stand in circles, each once, and were taken as those of an inspection plan."

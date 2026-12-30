@@ -1,0 +1,21 @@
+# name | what it shows | unit | how it is drawn | the right answer
+round-diameter-across-line | diameter across, in the line | inch | box rounds: diameter across, in the line | diameter 1.25
+round-diameter-leader | diameter at a leader | inch | box rounds: diameter at a leader | diameter 0.95
+round-diameter-outside-extension-lines | diameter outside, extension lines | inch | box rounds: diameter outside, extension lines | diameter 1.1
+round-diameter-side-view | diameter on the side view | inch | box rounds: diameter on the side view | diameter 0.8
+round-diameter-side-view-level | diameter on the side view, level | inch | box rounds: diameter on the side view, level | diameter 0.8
+round-half-shown-arrow | half shown, one arrow | inch | box rounds: half shown, one arrow | diameter 1.6
+round-through-middle-outside | through the middle to the outside | inch | box rounds: through the middle to the outside | diameter 0.9
+round-small-arrows-outside | a small round, arrows from outside | inch | box rounds: a small round, arrows from outside | diameter 0.25
+round-radius-middle | radius from its middle | inch | box rounds: radius from its middle | radius 0.6
+round-radius-without-middle | radius without a middle | inch | box rounds: radius without a middle | radius 0.3
+round-radius-arrow-text-inside | radius, arrow and text inside | inch | box rounds: radius, arrow and text inside | radius 0.8
+round-far-middle-bent-line | a far middle, bent line | inch | box rounds: a far middle, bent line | radius 3
+round-radius-ball | radius of a ball | inch | box rounds: radius of a ball | radius 0.4
+round-diameter-ball | diameter of a ball | inch | box rounds: diameter of a ball | diameter 1.05
+round-full-radius | full radius | inch | box rounds: full radius | length 0.6
+round-four-rounds-radius-typ | four rounds, one radius, TYP | inch | box rounds: four rounds, one radius, TYP | radius 0.2
+round-four-rounds-count | four rounds with a count | inch | box rounds: four rounds with a count | radius 0.2, 4 times
+round-two-rounds-middle | two rounds, one middle | inch | box rounds: two rounds, one middle | diameter 1.2 ; diameter 0.6
+round-word-dia | the word DIA | inch | box rounds: the word DIA | diameter 1
+round-length-arc | length of an arc | inch | box rounds: length of an arc | length 1.23

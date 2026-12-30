@@ -18,7 +18,13 @@ jobs:
       - run: python3 scripts/test_download.py
       - run: python3 scripts/test_text_only.py
       - run: python3 tests/sheets/test_make.py
+      - run: python3 tests/sheets/test_old.py
       - run: python3 tests/sheets/test_judge.py
+      - run: python3 tests/charts/test_charts.py
+      - run: python3 tests/charts/test_cases.py
+      - run: python3 tests/charts/test_standards.py
+      - run: python3 tests/charts/tolerances/test_score.py
+      - run: python3 tests/signs/test_signs.py
       - run: python3 scripts/check.py
       # The list of free drawings with a model (#115). The run over the drawings themselves needs their sources: no part of CI.
       - run: python3 tools/roundtrip/test_free_sheets.py
@@ -176,9 +182,20 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/saved"
           python3 ../tools/roundtrip/test_saved.py "$RUNNER_TEMP/page" "$RUNNER_TEMP/saved"
+  # The reader as programs and as the page, built once (reader.yml) for `compare` and for all jobs of `signs`.
+  reader:
+    needs: changes
+    if: needs.changes.outputs.text_only != 'true'
+    uses: ./.github/workflows/reader.yml
+  # All made-up tests of signs, texts and fonts, side by side (signs.yml, #311). On main: all cases, and new seeds.
+  signs:
+    needs: reader
+    uses: ./.github/workflows/signs.yml
+    with:
+      all: ${{ github.event_name == 'push' }}
   # The PDF reader and the importer that opens a PDF in SolidCraft (#166). It is in no release yet.
-  # Three jobs side by side: `rust` has the tests of the code, `compare` the page's reader against the Rust reader, and
-  # `open` what SolidCraft does with the importer.
+  # Side by side: `rust` has the tests of the code, `compare` the page's reader against the Rust reader, and `open` what SolidCraft
+  # does with the importer.
   rust:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
@@ -199,33 +216,28 @@ jobs:
           cargo clippy --locked --package pdf2sc-reader-page --lib --target wasm32-unknown-unknown -- -D warnings
       - run: cargo test --locked --workspace --all-features
   compare:
-    needs: changes
-    if: needs.changes.outputs.text_only != 'true'
+    needs: reader
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
-      - name: Install Rust
-        run: |
-          rustup toolchain install 1.99.1 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown
-          rustup default 1.99.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: {name: reader, path: "${{ runner.temp }}"}
+      - run: tar -xzf "$RUNNER_TEMP/reader.tar.gz"
       - name: The same texts, lines and sizes as the page's reader before #303
-        run: |
-          sh web/build.sh "$RUNNER_TEMP/page"
-          cargo build --locked --release --package pdf2sc-reader --example read --example sizes
-          node web/tests/readers.mjs "$RUNNER_TEMP/page" target/release/examples/read tests "$RUNNER_TEMP/page/example.pdf"
+        run: node web/tests/readers.mjs target/web-page target/release/examples/read tests target/web-page/example.pdf
       # The rules in Rust against those of the page (#167): each difference is on the list with its reason.
       - name: The sizes that the Rust library finds, and what it doubts
         run: |
-          node web/tests/sizes.mjs "$RUNNER_TEMP/page" target/release/examples/sizes --list reader/tests/differences.json tests "$RUNNER_TEMP/page/example.pdf"
+          node web/tests/sizes.mjs target/web-page target/release/examples/sizes --list reader/tests/differences.json tests target/web-page/example.pdf
           mkdir -p "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
           python3 -I tests/drawings/make.py "$RUNNER_TEMP/styles" --styles
           python3 -I tests/doubts/make.py "$RUNNER_TEMP/doubts"
           python3 -I tests/doubts/make.py "$RUNNER_TEMP/doubt-styles" --styles
-          node web/tests/sizes.mjs "$RUNNER_TEMP/page" target/release/examples/sizes "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
+          node web/tests/sizes.mjs target/web-page target/release/examples/sizes "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
       - name: The page gets the sizes that its reader before gave, on each page of all these drawings (#303)
-        run: node web/tests/same.mjs "$RUNNER_TEMP/page" tests "$RUNNER_TEMP/page/example.pdf" "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
+        run: node web/tests/same.mjs target/web-page tests target/web-page/example.pdf "$RUNNER_TEMP/styles" "$RUNNER_TEMP/doubts" "$RUNNER_TEMP/doubt-styles"
   open:
     needs: changes
     if: needs.changes.outputs.text_only != 'true'
@@ -261,6 +273,10 @@ jobs:
       # All pairs run once a day: made-up-sheets.yml.
       - name: Untidy made-up sheets, each part once and each style once, against the list of what is not right yet (#266)
         run: python3 plugin/importer/ci/test_styles.py target/pdf2sc-open "$RUNNER_TEMP/made-up" --small
+      - name: Whole parts, each with one thing that a drawing standard allows, against the list of what is not right yet (#301)
+        run: python3 -I tests/charts/whole/run.py target/pdf2sc-open
+      - name: Sheets that were made to get a wrong part, 24 of 138, against the list of those that do (#301)
+        run: python3 tests/hunt/run.py target/pdf2sc-open "$RUNNER_TEMP/hunt" --small
   # The same file on the other systems that people have (#130), with solidcraft-cli from its official release.
   systems:
     needs: pack
@@ -304,7 +320,7 @@ jobs:
   tested:
     # Also when the run is cancelled: a skipped job would count as passed. Not for a change of text: it packs nothing.
     if: ${{ always() && needs.changes.outputs.text_only != 'true' }}
-    needs: [changes, rules, pack, plugin, rust, compare, open, systems]
+    needs: [changes, rules, pack, plugin, rust, reader, signs, compare, open, systems]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -312,7 +328,7 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          if [ "$RESULTS" != "success success success success success success success success" ]; then
+          if [ "$RESULTS" != "success success success success success success success success success success" ]; then
             echo "::error::not all passed: $RESULTS"
             exit 1
           fi

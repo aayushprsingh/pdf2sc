@@ -14,6 +14,8 @@ const LINES: &str = "lines inside a view: a pocket, a rib or a step that no outl
 
 #[derive(Clone, Debug, Default)]
 pub struct Guesses {
+    /// One sign on the sheet says that it shows several parts, and it was built as one.
+    pub several: Option<String>,
     /// The unit, by nothing but the way in which the numbers are written (unit.rs). Its row stands with those of the unit.
     pub unit: Option<&'static str>,
     /// It is one flat plate, and so thick: `10 mm`.
@@ -59,6 +61,9 @@ fn many(n: usize, one: &str, more: &str) -> Option<String> {
 impl Guesses {
     fn all(&self, odd: Option<&str>) -> Vec<String> {
         let mut out = Vec::new();
+        if let Some(sign) = &self.several {
+            out.push(format!("Built as one part, but {sign}."));
+        }
         if let Some(thick) = &self.plate {
             out.push(format!("Built as one flat plate, {thick} thick."));
             out.extend(self.misfit.clone());
@@ -123,6 +128,14 @@ impl Guesses {
             let first = odd.split(". ").next().unwrap_or(odd);
             out.add(LEFT, "odd", "One line that does not fit the others", &more);
             out.add(LEFT, "odd", first, &more);
+        }
+        if let Some(sign) = &self.several {
+            let more = format!(
+                "{}. If the sheet shows several parts, put together or beside each other, this part is wrong. Each size says \"check this\" in Parameters.",
+                large(sign)
+            );
+            let row = "Guess: it is one part. Does the sheet show several?";
+            out.add(LOOK, "guess", row, &more);
         }
         if let Some(thick) = &self.plate {
             let its = self.misfit.as_deref().unwrap_or_default();

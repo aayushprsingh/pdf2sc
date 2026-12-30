@@ -267,8 +267,16 @@ pub fn places(
 ) -> Vec<(Turn, f64)> {
     let (c, em) = (r.middle(), r.size);
     let mut out = Vec::new();
+    // Of a long text, 30° +1° -2°, the middle can be far from the line at which its first number stands (#301).
+    let level = (r.low + r.high) / 2.0;
+    let ends = [r.x0 + 1.5 * em, r.x1 - 1.5 * em].map(|u| r.corner(u, level));
+    let is_long = r.x1 - r.x0 > 3.0 * em;
     for (i, fan) in fans.iter().enumerate() {
-        let far = (distance(c, fan.centre) - fan.radius).abs();
+        let off = |p: Point| (distance(p, fan.centre) - fan.radius).abs();
+        let mut far = off(c);
+        if is_long && far >= 3.0 * em {
+            far = ends.into_iter().map(off).fold(far, f64::min);
+        }
         let near = fan.tips.iter().map(|t| distance(*t, c));
         let nearest = near.fold(f64::INFINITY, f64::min);
         if far < 3.0 * em && (nearest < (6.0 * em).max(1.2 * fan.radius) || covers(fan, c)) {

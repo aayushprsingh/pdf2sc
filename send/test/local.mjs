@@ -1,6 +1,7 @@
 // The Worker on this machine, for the tests: Miniflare is Cloudflare's own local simulator, no account and no request to
 // the network. The check against robots is answered here: the token "good" passes. Original code.
 
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 
@@ -9,11 +10,22 @@ export const SITE = "http://localhost";
 // For the S3 address of the simulator, which checks signatures (fetch.test.mjs). Made up.
 export const S3 = { accessKeyId: "made-up-id", secretAccessKey: "made-up-secret" };
 
-export async function local({ page, open = "yes", host = "localhost" } = {}) {
+// `limits`: other numbers for some of limits.js, so that a test need not wait.
+function limitsWith(changes) {
+  let text = readFileSync(src("limits.js"), "utf8");
+  for (const [name, value] of Object.entries(changes)) {
+    const line = new RegExp(`(export const ${name} = )[^;]+;`);
+    if (!line.test(text)) throw new Error(`no limit ${name}`);
+    text = text.replace(line, `$1${value};`);
+  }
+  return text;
+}
+
+export async function local({ limits = {}, page, open = "yes", host = "localhost" } = {}) {
   const verified = [];
   const mf = new Miniflare(convertV4MiniflareOptions({
     rootPath: src(""),
-    modules: ["worker.js", "counter.js", "check.js", "limits.js"].map((name) => ({ type: "ESModule", path: src(name) })),
+    modules: ["worker.js", "counter.js", "check.js", "limits.js"].map((name) => ({ type: "ESModule", path: src(name), ...(name === "limits.js" && { contents: limitsWith(limits) }) })),
     compatibilityDate: "2026-12-15",
     cf: false,
     host: "127.0.0.1",

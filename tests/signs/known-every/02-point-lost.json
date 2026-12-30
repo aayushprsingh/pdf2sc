@@ -1,0 +1,7 @@
+{
+"point-lost": {
+ "says": "A decimal point or comma that is drawn beside digits that are text is not seen: .40 becomes 40, 12,5 becomes 125.",
+ "tests": {
+  "point": {"pdf as clean lines, beside 40": "wrong: 40 (size)", "pdf by hand 1, beside 40": "wrong: 40 (size)", "pdf by hand 2, beside 40": "wrong: 40 (size)", "pdf as clean lines, in *250": "wrong: 250 (size, marked NotJoined)", "pdf by hand 1, in *250": "wrong: 250 (size, marked NotJoined)"},
+  "comma": {"pdf as clean lines, in 12*5": "none: 125 (a note)", "pdf by hand 1, in 12*5": "none: 125 (a note)"}}}
+}

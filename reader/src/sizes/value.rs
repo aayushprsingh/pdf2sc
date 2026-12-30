@@ -90,7 +90,7 @@ fn number(s: &str) -> Result<f64, String> {
 }
 
 /// Minutes and seconds only behind the degrees: 30' alone is not cut into 3 degrees and 0 minutes.
-fn degrees(s: &str) -> Result<f64, String> {
+pub fn degrees(s: &str) -> Result<f64, String> {
     let wrong = || format!("{s} is no angle that can be read.");
     let m = ANGLE.find(s).ok_or_else(wrong)?;
     let part = |i: usize| m.group(i).map_or(Ok(0.0), |x| decimal(&x));

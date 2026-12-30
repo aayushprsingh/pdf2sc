@@ -7,6 +7,7 @@ use super::angles::Angles;
 use super::chamfers::Chamfers;
 use super::corners::{Side, outline, spot};
 use super::cut::cut;
+use super::divided::undivided;
 use super::ends::no_open_side;
 use super::explain::{Floor, explained, hidden_too, on_floor, shown};
 use super::floors::{depth_of, fits, taken_through};
@@ -23,8 +24,8 @@ use super::sides::{READ, roles, runs, toward};
 use super::steps::{Cut, How, Script};
 use super::unseen::{has_step, not_cut};
 use super::walls::through;
-use super::windows::{goes_through, stands_up, windows_of};
-use super::{Depth, Draft, Given, Res, stop};
+use super::windows::{stands_up, windows_of};
+use super::{Depth, Draft, Given, Res, open_windows, stop};
 use std::collections::BTreeSet;
 
 pub struct Prism<'a> {
@@ -54,7 +55,7 @@ pub fn prism<'a>(
     thick: Option<&'a Given>,
 ) -> Res<(Draft, Option<Section>)> {
     let front = roles(views, first)?;
-    let views = &*views;
+    let (divided, views) = (undivided(views, groups), &*views);
     // A section alone says that something is cut there, and no view shows what.
     if views.len() < 2 && (thick.is_none() || hatched.is_some()) {
         return Err(stop("only one view", ""));
@@ -75,6 +76,7 @@ pub fn prism<'a>(
         for round in all.iter().filter(|r| !r.arc.whole()) {
             solver.touch(v, round);
         }
+        solver.slot_tips(v);
     }
     solver.solve()?;
     let bent = solver.bent(open, &mut rounds)?;
@@ -126,7 +128,7 @@ pub fn prism<'a>(
     };
     let mut draft = Draft::new(kind);
     (draft.assumed, draft.not) = follows;
-    draft.assumed.extend(bent);
+    draft.assumed.extend(bent.into_iter().chain(divided));
     part.told(&mut draft, front, stepped)?;
     let (mut floors, mut open) = (Vec::new(), Vec::new());
     let faces = part.behind(&rounds, &mut floors, &mut script, &mut draft)?;
@@ -157,9 +159,8 @@ pub fn prism<'a>(
             part.drill_on(views[v].role, hole, &mut script, &mut draft);
         }
         for (n, w) in windows.iter().enumerate() {
-            if !thick.is_some_and(|t| t.through) {
-                goes_through(&part.solver, &part.loops, v, n, &windows)?;
-            }
+            let told = open_windows::through(&part, v, n, &windows)?;
+            draft.assumed.extend(told);
             let sides = outline(&part.solver, v, &w.outline, &rounds[v])?;
             let what = if w.arcs.is_empty() { "window" } else { "slot" };
             let name = format!("{what} {} in {}", open.len() + 1, views[v].called());

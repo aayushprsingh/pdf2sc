@@ -7,7 +7,8 @@
 use crate::answers::{BELOW, BEYOND, NOTHING, answered};
 use crate::compare::are_alike;
 use crate::guesses::{Guesses, misfit};
-use crate::part::{Built, Why, part};
+use crate::not_to_scale::part;
+use crate::part::{Built, Why};
 use crate::report::Said;
 use crate::sizes::Read;
 use crate::texts::asks_for_more;

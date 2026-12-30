@@ -12,6 +12,10 @@ def problems(files, rows, read):
     out = []
     for name in files:
         path = pathlib.PurePosixPath(name)
+        if path.suffix.lower() in (".ttf", ".otf"):  # a font: no lines, and its licence stands beside it
+            if str(path.with_suffix(".OFL.txt")) not in files:
+                out.append(f"{name}: a font without its licence beside it")
+            continue
         drawn = path.parts[0] == "tests" and path.suffix.lower() == ".svg"
         if drawn or path.suffix.lower() in DRAWINGS:
             if path.parts[0] == "tests" and name.removeprefix("tests/") not in rows:

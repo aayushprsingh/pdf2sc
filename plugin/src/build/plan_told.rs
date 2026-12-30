@@ -1,9 +1,11 @@
-//! A plan in plain words: what will be built, what was assumed for it, and what not.
-//! Provenance: original code.
+//! A plan in words, and the sizes that its steps need.
+//! Provenance: original code; moved out of plan.rs.
 
 use super::frame::with_frame;
-use super::num::named;
+use super::num::{named, sizes_in};
 use super::plan::Plan;
+use serde_json::Value;
+use std::collections::BTreeSet;
 
 impl Plan {
     /// What will be built, what was assumed for it, and what not. `name`: how a size is called.
@@ -28,5 +30,10 @@ impl Plan {
             assumed,
             with_frame(not, self.framed),
         ]
+    }
+
+    /// The sizes that a step needs.
+    pub fn needs(args: &Value) -> BTreeSet<usize> {
+        sizes_in(&args.to_string()).collect()
     }
 }

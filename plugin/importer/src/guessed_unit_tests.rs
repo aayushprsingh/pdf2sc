@@ -1,7 +1,7 @@
 //! A unit that nothing but the way of writing numbers says (#188): a part with that guess marked, or none for who wants to be told. What
 //! can mislead stays a question. The sheets are those of tests/unit. Original code.
 
-use crate::part::part;
+use crate::not_to_scale::part;
 use crate::points::ROW;
 use crate::tests::{MODEL, StandIn};
 use crate::tried::{Answers, Doubt};

@@ -1,0 +1,195 @@
+# Surface finish, hardness, heat treatment and coating (#311): no size, and no tolerance of a neighbour. All numbers are made up.
+# In brackets behind each way: its case in tests/charts/STANDARDS.md. A look-alike means something else.
+# text | unit | what | means | answer | why
+
+# --- Ra, Rz and other letters [std-rough-rz, std-rough-rp]
+Ra 6.3 | mm | finish | - | ignored | wiki-rough: how smooth
+Ra6.3 | mm | finish | - | ignored | without a blank
+Ra 12,5 | mm | finish | - | ignored | with a comma
+Ra 0.8 µm | mm | finish | - | ignored | with its unit
+Ra = 3.2 | mm | finish | - | ignored | with a sign
+Ra 0.8-3.2 | mm | finish | - | ignored | from one value to another
+Ra 3.2/0.8 | mm | finish | - | ignored | two limits
+Ra 3.2 MAX | mm | finish | - | ignored | at most
+RA 125 | inch | finish | - | ignored | in microinches
+125 Ra | inch | finish | - | ignored | the letters last
+Rz 16 | mm | finish | - | ignored | another way to measure
+Rz12.5 | mm | finish | - | ignored | without a blank
+Rz 6,3 | mm | finish | - | ignored | with a comma
+Rp 12 | mm | finish | - | ignored | how high the peaks are
+Rp 4,5 | mm | finish | - | ignored | with a comma
+Rt 16 | mm | finish | - | ignored | from peak to valley
+Rmax 6.3 | mm | finish | - | ignored | an older name
+Rq 0.4 | mm | finish | - | ignored | another mean
+CLA 32 | inch | finish | - | ignored | an old name of Ra
+R3.2 | mm | size | rad 3.2 | taken | look-alike: a radius
+R 12.5 | mm | size | rad 12.5 | taken | look-alike: a radius
+RAD 3.2 | mm | size | rad 3.2 | taken | look-alike: a radius
+
+# --- upper and lower limit [std-rough-u-and-l, std-rough-stacked]
+U Ra 3.2 // below L Ra 0.8 | mm | finish | - | ignored | upper and lower limit
+U Ra 3.2 | mm | finish | - | ignored | the upper limit
+L Ra 0.8 | mm | finish | - | ignored | the lower limit, no length
+U Rz 25; L Ra 1.6 | mm | finish | - | ignored | in one row
+Ra 6.3 // below Ra 1.6 | mm | finish | - | ignored | two values above each other
+L 0.8 | mm | size | len 0.8 | asked | look-alike: a length with its letter
+
+# --- microinches, RMS, AA
+125 ALL OVER | inch | finish | - | ignored | on all faces
+FINISH 125 ALL OVER | inch | finish | - | ignored | on all faces
+FINISH 63 RMS ALL OVER | inch | finish | - | ignored | on all faces
+32 µin | inch | finish | - | ignored | microinches
+32 µin Ra | inch | finish | - | ignored | microinches
+16 RMS | inch | finish | - | ignored | how smooth
+63 AA | inch | finish | - | ignored | how smooth
+63/ | inch | finish | - | ignored | the old sign as a stroke
+√ 32 | inch | finish | - | ignored | the sign and its value
+√63 ALL OVER | inch | finish | - | ignored | the sign and its value
+MACHINE FINISH 125 | inch | finish | - | ignored | how smooth
+125 MICROINCHES | inch | finish | - | ignored | in full
+MAX ROUGHNESS 63 | inch | finish | - | ignored | how smooth
+SURFACE TEXTURE 125 | inch | finish | - | ignored | how smooth
+ROUGHNESS Ra 1.6 UNLESS OTHERWISE STATED | mm | finish | - | ignored | for the whole sheet
+125 | mm | size | len 125 | taken | look-alike: a length
+125 OVERALL | mm | size | len 125 | taken | look-alike: a length with its word
+
+# --- classes and triangles [std-rough-class]
+N9 | mm | finish | - | ignored | a class of roughness
+N7 | mm | finish | - | ignored | a class of roughness, or a fit without its size
+√ N6 | mm | finish | - | ignored | the sign and its class
+N8 (√) | mm | finish | - | ignored | a class for all faces, some have another
+▽▽ | mm | finish | - | ignored | the old triangles
+▽▽▽ 6.3 | mm | finish | - | ignored | the old triangles with a value
+∇∇ | mm | finish | - | ignored | the old triangles, another letter
+~ | mm | finish | - | ignored | the old sign of a raw face
+Ø24 N7 | mm | tolerance | dia 24 | marked | look-alike: a fit
+
+# --- signs with brackets or a key [std-rough-second-sign, std-rough-key]
+Ra 6.3 (√) | mm | finish | - | ignored | for all faces, some have another
+Ra 6.3 (Ra 1.6, Ra 0.8) | mm | finish | - | ignored | for all faces, and what the others have
+√ Ra 6.3 (√ Ra 1.6) | mm | finish | - | ignored | with the signs
+√ = Ra 3.2 | mm | finish | - | ignored | what the short sign means
+√x = √ Ra 3.2 | mm | finish | - | ignored | what the letter means
+6.3 (1.6) | mm | none | ? | asked | look-alike: a size with a second one, or a finish that lost its signs
+
+# --- lengths for measuring, stock, and the lay [std-rough-measuring-lengths, std-rough-stock, std-rough-direction-square, std-rough-direction-c, std-rough-direction-r]
+0.8/Ra 1.6 | mm | finish | - | ignored | the length that is measured, then the value
+-0.8/Ra 3.2 | mm | finish | - | ignored | the same, an older way
+0.008-0.8 / Ra 1.6 | mm | finish | - | ignored | two lengths for measuring
+0.0025-0.8/Rz 6.3 | mm | finish | - | ignored | two lengths for measuring
+Ra 1.6 ⟂ | mm | finish | - | ignored | the marks of the tool run across
+Ra 1.6 = | mm | finish | - | ignored | the marks run along
+√ Ra 3.2 X | mm | finish | - | ignored | the marks cross
+√ Ra 3.2 M | mm | finish | - | ignored | the marks run in many ways
+√ Ra 3.2 C | mm | finish | - | ignored | the marks are circles, no chamfer
+√ Ra 3.2 R | mm | finish | - | ignored | the marks run to the middle, no radius
+√ 63 C | inch | finish | - | ignored | the marks are circles, no chamfer
+⟂ | mm | finish | - | ignored | the sign of the lay alone
+3 √ Ra 1.6 | mm | finish | - | ignored | what is left on for machining, and the value
+milled √ Ra 3.2 | mm | finish | - | ignored | how it is made
+Ra 1.6 GROUND | mm | finish | - | ignored | how it is made
+3.2 R | mm | size | rad 3.2 | taken | look-alike: a radius with its letter behind
+0.8/1.6 | mm | none | ? | asked | look-alike: a stroke between two numbers
+
+# --- a finish beside a size: the size stays as it is [std-rough-on-size, std-rough-on-line, std-rough-on-frame]
+40 // behind Ra 3.2 | mm | finish | len 40 | taken | the finish leaves the size alone
+40 // below Ra 3.2 | mm | finish | len 40 | taken | the finish leaves the size alone
+40 // above Ra 3.2 | mm | finish | len 40 | taken | the finish leaves the size alone
+40 ±0.1 // behind Ra 1.6 | mm | finish | len 40 tol 0.1 -0.1 | taken | the finish leaves the tolerance alone
+40 // below 3.2 // below 1.6 | mm | finish | len 40 | asked | a finish without its letters
+Ø24 H8 // behind Ra 0.8 | mm | finish | dia 24 | marked | the finish of a hole with a fit
+Ø24 H8 √ Ra 0.8 | mm | finish | dia 24 | marked | the finish of a hole with a fit, in one text
+Ø1.250 // behind √32 | inch | finish | dia 1.25 | taken | the finish leaves the size alone
+Ø1.250 // below 32 RMS | inch | finish | dia 1.25 | taken | the finish leaves the size alone
+2.75 // behind 63 | inch | finish | len 2.75 | asked | a finish without its sign
+1.2 X 45° // behind Ra 3.2 | mm | finish | chamfer 1.2 45 | taken | the finish leaves the chamfer alone
+M9 // below Ra 1.6 | mm | finish | thread M9 | taken | the finish leaves the thread alone
+R6 // behind Ra 3.2 | mm | finish | rad 6 | taken | the finish leaves the radius alone
+⊥ 0.06 B // above Ra 1.6 | mm | finish | - | ignored | the finish at a frame
+40 // behind R3.2 | mm | size | len 40 + rad 3.2 | taken | look-alike: a radius beside a length
+
+# --- which faces are machined [std-fao, std-f1s, std-f2s]
+F1S | inch | finish | - | ignored | finished on one side
+F2S | inch | finish | - | ignored | finished on two sides
+F.A.O. | inch | finish | - | ignored | finished all over
+FAO 125 | inch | finish | - | ignored | finished all over, and how smooth
+FINISH ALL OVER | inch | finish | - | ignored | finished all over
+2.75 F2S | inch | finish | len 2.75 | marked | a size, and both its faces are machined
+F6 | mm | none | - | ignored | look-alike: a field of the sheet, or a fit without its size
+
+# --- hardness
+HRC 40-45 | inch | hardness | - | ignored | wiki-rockwell
+HRC40 | mm | hardness | - | ignored | without a blank
+52±2 HRC | mm | hardness | - | ignored | with a tolerance
+52 ±2 HRC | mm | hardness | - | ignored | with a tolerance
+HRC 52 +4/0 | mm | hardness | - | ignored | with limits
+48-52 RC | inch | hardness | - | ignored | an older name
+RC 48/52 | inch | hardness | - | ignored | with a stroke
+C48-52 | inch | hardness | ? | asked | hardness in short, or a name
+Rb 85 | inch | hardness | - | ignored | a softer scale
+85 HRB | mm | hardness | - | ignored | a softer scale
+HRA 80 | mm | hardness | - | ignored | another scale
+HB 250 | mm | hardness | - | ignored | Brinell
+250 HB | mm | hardness | - | ignored | Brinell
+HB 230-270 | mm | hardness | - | ignored | Brinell, from one to another
+BHN 241 | inch | hardness | - | ignored | Brinell
+241-285 BHN | inch | hardness | - | ignored | Brinell
+HBW 250 | mm | hardness | - | ignored | Brinell with a hard ball
+HV 700 | mm | hardness | - | ignored | Vickers
+700 HV 10 | mm | hardness | - | ignored | Vickers with its load
+58 + 4 HRC | mm | hardness | - | ignored | with one limit
+70 SHORE A | inch | hardness | - | ignored | rubber
+70 DUROMETER | inch | hardness | - | ignored | rubber
+ROCKWELL C48 | inch | hardness | - | ignored | in full
+ROCKWELL B 85 | inch | hardness | - | ignored | a softer scale
+HARDNESS 40-45 | inch | hardness | - | ignored | with its word only
+HARDEN AND GRIND | inch | hardness | - | ignored | without a number
+HARDEN TO 58-60 HRC | inch | hardness | - | ignored | with its word
+Ø12 // below HRC 60 | mm | hardness | dia 12 | taken | the hardness leaves the size alone
+40 // behind 52±2 HRC | mm | hardness | len 40 | taken | the hardness and its tolerance leave the size alone
+40 // behind 60 HRC | mm | hardness | len 40 | taken | the hardness leaves the size alone
+.75 // below RC 48-52 | inch | hardness | len 0.75 | taken | the hardness leaves the size alone
+40-45 | mm | none | ? | asked | look-alike: the letters are not there
+52 ±2 | mm | tolerance | len 52 tol 2 -2 | taken | look-alike: a length
+
+# --- heat treatment and depth of a hard skin [std-case-depth]
+CASE DEPTH .030 | inch | heat | - | ignored | how deep it is hard, no hole
+CASE DEPTH .020-.030 | inch | heat | - | ignored | from one depth to another
+CASE .012 MIN | inch | heat | - | ignored | at least so deep
+.030 CASE | inch | heat | - | ignored | the word last
+.025-.035 CASE DEPTH | inch | heat | - | ignored | the words last
+CASE HARDEN 0.8 DEEP | mm | heat | - | ignored | how deep it is hard, no hole
+CASE HARDEN .030 DEEP TO 58-62 HRC | inch | heat | - | ignored | with its hardness
+CARBURIZE AND HARDEN .040 DEEP | inch | heat | - | ignored | how deep it is hard, no hole
+NITRIDE 0.3 DEEP | mm | heat | - | ignored | how deep it is hard, no hole
+Eht 0,8+0,4 | mm | heat | - | ignored | German: how deep it is hard
+CHD 0.8 +0.4 0 | mm | heat | - | ignored | how deep it is hard, by its newer name
+INDUCTION HARDEN 2 DEEP | mm | heat | - | ignored | how deep it is hard, no hole
+HARDEN THIS SURFACE .06 DEEP | inch | heat | - | ignored | how deep it is hard, no hole
+QUENCH & TEMPER TO 28-32 HRC | inch | heat | - | ignored | with its hardness
+TEMPER 2 HRS AT 400°F | inch | heat | - | ignored | a time and a temperature
+STRESS RELIEVE 1100°F 1 HR | inch | heat | - | ignored | a temperature and a time
+ANNEAL 650 °C | mm | heat | - | ignored | a temperature
+HEAT TREAT TO COND H900 | inch | heat | - | ignored | the state of a steel
+Ø12 // below CASE DEPTH 0.8 | mm | heat | dia 12 | taken | the hard skin leaves the hole alone
+Ø12 // below CASE HARDEN 0.8 DEEP | mm | heat | dia 12 | taken | it is not the depth of the hole
+.030 DEEP | inch | size | deep 0.03 | taken | look-alike: a depth
+
+# --- coating [std-coating, std-coating-code]
+0.0002 THK CHROME | inch | heat | - | ignored | how thick a coat is, no plate
+.0006 +.0002 THK PLATE | inch | heat | - | ignored | a coat with its limit
+.0005 THICK HARD ANODIZE | inch | heat | - | ignored | how thick a coat is
+CHROME PLATE .0002-.0004 | inch | heat | - | ignored | from one to another
+NICKEL PLATE .0005 MIN | inch | heat | - | ignored | at least so thick
+ELECTROLESS NICKEL .0008 ±.0002 | inch | heat | - | ignored | with a tolerance
+ZINC 8 µm | mm | heat | - | ignored | how thick a coat is
+ZINC PLATED 8 MICRONS | mm | heat | - | ignored | how thick a coat is
+Fe/Zn 12 c | mm | heat | - | ignored | a code of metal and coat
+Fe/Ni 20 b | mm | heat | - | ignored | a code of metal and coat
+ANODIZE 25 µm | mm | heat | - | ignored | how thick a coat is
+HARD ANODIZE .002 PER SIDE | inch | heat | - | ignored | how thick a coat is
+PAINT RAL 7035 | mm | heat | - | ignored | a colour
+POWDER COAT 60-80 µm | mm | heat | - | ignored | how thick a coat is
+Ø.750 // below CHROME PLATE .0002 | inch | heat | dia 0.75 | taken | the coat leaves the size alone
+40 // below ZINC 8 µm | mm | heat | len 40 | taken | the coat leaves the size alone
+.040 THK | inch | size | len 0.04 | taken | look-alike: a thin sheet

@@ -1,0 +1,4 @@
+# name | alone | on the sheet | why
+std-number-at-leader | marked, not at its place | marked, not at its place | 6: Not joined to a line of the drawing.
+std-broken-view-shaft | right | marked | 640: The number does not fit the length of its line.
+std-leaders-from-one-note | asked | asked | Ø6: count 1

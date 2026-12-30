@@ -1,0 +1,27 @@
+# How many: `count <n> <the size or thread that is counted>`. `count ?`: the text says "more than one" and not how many.
+
+4X Ø.250 THRU | count 4 .250 | sure | RULES 62: a number with X is a count (A2009 1.9.5, p.22)
+4x Ø6 | count 4 6 | sure | RULES 62, on an ISO sheet (I1985 6.3)
+4 X Ø9 | count 4 9 | sure | HARM 18: a Ø behind the cross makes it a count on every sheet
+10X Ø3 | count 10 3 | sure | RULES 62: two digits
+2X R.25 | count 2 .25 | sure | RULES 62
+2X .500 | count 2 .5 | sure | RULES 62 and 7: glued to its cross, it is the count
+4X // below Ø.250 | count 4 .250 | sure | RULES 62: the count in the row above its size
+6X M5 | count 6 M5 | sure | RULES 62, at a thread
+4X 1/4-20 UNC | count 4 1/4-20 | sure | RULES 62, at a thread
+Ø.250 // behind 4 PLACES | count 4 .250 | sure | RULES 62: PLACES is the same count (DOD87 p.100-9)
+Ø.250 // behind 4 PL | count 4 .250 | sure | RULES 62: PL behind the number is the same count
+R.12 // behind 2 PLACES | count 2 .12 | sure | RULES 62
+Ø6 // behind 2 PLCS | count 2 6 | sure | shop use: another short form of PLACES
+Ø.250 // behind 4 HOLES | count 4 .250 | sure | shop use: the count in words
+3 HOLES Ø8 | count 3 8 | sure | shop use: the count in words, in front
+Ø8 // behind 3 HOLES EQ SP | count 3 8 | sure | shop use: three holes, equally spaced
+Ø.250 // behind (4) HOLES | count 4 .250 | sure | shop use: the count in brackets with its word
+Ø.250 // behind (4) | count 4 .250 | marked | shop use: a number in brackets behind a size is a count on old sheets, but brackets also mean a help size (RULES 157), so it needs a look
+5X 14 (=70) | count 5 14 | sure | RULES 63: five spaces of 14; the sum in brackets is never one more size (A2009 1.9.5.2, p.23)
+Ø.250 | count 1 .250 | sure | STANDARDS std-note-without-count: without a count it is for the one feature at its leader (NASA X-673-64-1F:1994 2.4.5, p.23)
+Ø10 ¦ QTY 4 | count 1 10 | sure | shop use: QTY in the title block counts parts to make, not holes
+Ø.250 ¦ 2 REQD | count 1 .250 | sure | shop use: REQD counts parts to make
+R.06 // behind TYP | count ? .06 | asked | shop use: TYP says that there are more of them alike, and not how many
+R3 TYP | count ? 3 | asked | shop use
+.500 // below TYP | count ? .5 | asked | shop use

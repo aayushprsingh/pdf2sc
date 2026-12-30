@@ -16,7 +16,7 @@ const BESIDE: f64 = 1.0;
 const SHARE: f64 = 0.1;
 
 /// How far a place is from a line, between its two ends.
-fn away(p: P, (a, b): &Line) -> f64 {
+pub(super) fn away(p: P, (a, b): &Line) -> f64 {
     let (u, v) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
     let long = (u[0] * u[0] + u[1] * u[1]).max(f64::MIN_POSITIVE);
     let share = ((u[0] * v[0] + u[1] * v[1]) / long).clamp(0.0, 1.0);

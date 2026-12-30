@@ -323,7 +323,12 @@ fn plans(file: &File) -> Vec<Part> {
 
 impl Kept {
     pub fn new(file: File, design: Option<String>) -> Self {
-        let mut plans = plans(&file);
+        let plans = plans(&file);
+        Self::with(file, design, plans)
+    }
+
+    /// `plans`: the one of the part, and behind it those that are shorter. To make them again takes long (#288).
+    pub fn with(file: File, design: Option<String>, mut plans: Vec<Part>) -> Self {
         let unit = unit::line(&file);
         let dimensions: Vec<Size> = file
             .dimensions

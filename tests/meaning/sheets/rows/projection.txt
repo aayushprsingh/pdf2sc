@@ -1,0 +1,21 @@
+# Which way the views stand, as far as words say it. The drawn sign (cone and rings) is lines, and no text: tests/signs has it.
+
+THIRD ANGLE PROJECTION | projection third | sure | RULES 107: third angle, a view stands on the side that one looks from (V1982 2.2, p.2-4)
+FIRST ANGLE PROJECTION | projection first | sure | RULES 107: first angle, a view stands on the far side
+3RD ANGLE PROJECTION | projection third | sure | tests/signs/SIGNS.tsv, third-angle: written as 3RD ANGLE
+1ST ANGLE PROJECTION | projection first | sure | tests/signs/SIGNS.tsv, first-angle: written as 1ST ANGLE
+THIRD-ANGLE PROJECTION | projection third | sure | RULES 107: a dash changes nothing
+FIRST-ANGLE PROJECTION | projection first | sure | RULES 107
+THIRD ANGLE | projection third | sure | tests/signs/SIGNS.tsv, third-angle
+FIRST ANGLE | projection first | sure | tests/signs/SIGNS.tsv, first-angle
+PROJECTION: THIRD ANGLE | projection third | sure | RULES 107: a field of the title block
+PROJECTION METHOD: FIRST ANGLE | projection first | sure | RULES 107
+THIRD ANGLE PROJ. | projection third | sure | shop use: the word cut short
+THIRD ANGLE // below PROJECTION | projection third | sure | RULES 107: the same in two rows
+THIRD ANGLE PROJECTION ¦ SCALE 1:2 ¦ 40 | projection third | sure | RULES 107: other texts on the sheet change nothing
+FIRST ANGLE PROJECTION ¦ VIEW A ¦ 25 | projection first | sure | RULES 110: a view with a letter may stand anywhere, the sheet keeps its way
+PROJEKTIONSMETHODE 1 | projection first | sure | shop use on German sheets: method 1 is first angle
+PROJEKTIONSMETHODE 3 | projection third | sure | shop use on German sheets: method 3 is third angle
+40 ¦ 25 ¦ Ø8 | projection ? | asked | RULES 109: no sign and no word: the views have to be tried both ways, and texts cannot say it
+FIRST ARTICLE INSPECTION ¦ ANGLE 30° ¦ 40 | projection ? | asked | shop use: FIRST and ANGLE stand there, but not as the name of a projection
+THIRD REVISION ¦ ANGLES ±1° | projection ? | asked | shop use: THIRD and ANGLES name no projection

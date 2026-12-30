@@ -32,6 +32,8 @@ from no_part import a_little_off, is_refused  # noqa: E402
 from only_end import goes_through, without_unit  # noqa: E402
 from pictures import from_pictures  # noqa: E402
 from seats import SEATS  # noqa: E402
+from several import as_drawn, full_sheet, one_part  # noqa: E402
+from side_by_side import AT_ONCE, side_by_side  # noqa: E402
 from sheets import SHEETS, example, module, one_view, overfull, with_a_wrong_number, with_an_unclear_size, with_more, with_nothing_more  # noqa: E402
 from test_sheet import has_its_holes  # noqa: E402
 from units import INCH, MARK, MEASURE, SHOP, near, the_unit_is_chosen, unit_sheet, volume_and_box  # noqa: E402
@@ -320,55 +322,61 @@ def values(sizes):
     return [s["value"] for s in sizes if s.get("value")]
 
 
+def drawn_here(host, scratch, name, draw):
+    sheet, volume, box = draw()
+    path = scratch / f"{name}.pdf"
+    path.write_bytes(sheet.pdf())
+    review_first(host, name, path, is_built(host, name, path, volume, box, values(sheet.sizes)))
+
+
+def sample(host, name, why, plates):
+    """One of the drawings in tests/: what is known of it, or why it gives no part."""
+    if why is None and name.startswith("unit/"):
+        unit_sheet(host, name, plates[pathlib.Path(name).stem])
+    elif why is None and name.startswith("assembly/"):
+        one_part(host, name)
+    elif why is None and name.startswith("full/"):
+        full_sheet(host, name)
+    elif name == PIN:
+        the_step_pin(host)
+    elif why is None:
+        assert name == SHOP or name in BY_EDGES, f"{name}: its volume is not known here"
+        path = ROOT / "tests" / name
+        truth = json.loads((path.parent / "truth.json").read_text(encoding="utf-8"))[path.stem]
+        volume, box, unit = BY_EDGES[name][:3] if name in BY_EDGES else (shop.volume(DRILL) * INCH**3, SHOP_BOX, INCH)
+        built = is_built(host, name, path, volume, box, values(truth["sizes"]), unit)
+        review_first(host, name, path, built - len(BY_EDGES[name][3]) if name in BY_EDGES else built)  # nothing is measured there
+    else:
+        is_refused(host, name, ROOT / "tests" / name, why, MEASURE, LIST)
+
+
 def main(package, scratch, cli="solidcraft-cli"):
     scratch = pathlib.Path(scratch).resolve()
-    host = Importer(cli, pathlib.Path(package).resolve(), scratch / "host")
-    for name, draw in (SHEETS | SEATS).items():
-        sheet, volume, box = draw()
-        path = scratch / f"{name}.pdf"
-        path.write_bytes(sheet.pdf())
-        review_first(host, name, path, is_built(host, name, path, volume, box, values(sheet.sizes)))
-        wrong_numbers(host, name, draw, scratch)
+    scratch.mkdir(parents=True, exist_ok=True)
     samples = json.loads((HERE.parent / "tests/samples.json").read_text(encoding="utf-8"))
     there = {p.relative_to(ROOT / "tests").as_posix() for p in (ROOT / "tests").rglob("*.pdf")}
     assert there == set(samples), there ^ set(samples)
     subprocess.run([sys.executable, "-I", str(ROOT / "tests/unit/make.py"), str(scratch / "unit")], check=True)
     for path in (scratch / "unit").iterdir():
         assert path.read_bytes() == (ROOT / "tests/unit" / path.name).read_bytes(), f"{path.name} is not what make.py draws"
+    as_drawn(scratch)
     plates = json.loads((ROOT / "tests/unit/truth.json").read_text(encoding="utf-8"))
-    for name, why in samples.items():
-        if why is None and name.startswith("unit/"):
-            unit_sheet(host, name, plates[pathlib.Path(name).stem])
-        elif name == PIN:
-            the_step_pin(host)
-        elif why is None:
-            assert name == SHOP or name in BY_EDGES, f"{name}: its volume is not known here"
-            path = ROOT / "tests" / name
-            truth = json.loads((path.parent / "truth.json").read_text(encoding="utf-8"))[path.stem]
-            volume, box, unit = BY_EDGES[name][:3] if name in BY_EDGES else (shop.volume(DRILL) * INCH**3, SHOP_BOX, INCH)
-            built = is_built(host, name, path, volume, box, values(truth["sizes"]), unit)
-            review_first(host, name, path, built - len(BY_EDGES[name][3]) if name in BY_EDGES else built)  # nothing is measured there
-        else:
-            is_refused(host, name, ROOT / "tests" / name, why, MEASURE, LIST)
-    typed_answers(host, scratch)
-    goes_through(host, scratch, MEASURE, LIST)
-    assumes(host, scratch, MEASURE)
-    asks(host, scratch, MEASURE)
-    names_what_it_lacks(host, scratch, MEASURE)
-    has_its_bevel(host, scratch, MEASURE)
-    both_units(host, scratch, MEASURE)
-    depth_and_thickness(host, scratch)
-    saved_sizes(host)
-    saved_flat_plate(host, scratch)
-    the_unit_is_chosen(host, plates)
-    from_pictures(host, plates)
     likely = module("tests/unit/make.py").SHEETS["mm-by-lines"][1]
-    wrong_numbers(host, "mm-by-lines", lambda: (likely(),), scratch)
-    a_little_off(host, scratch, MEASURE, LIST)
-    says_what_is_not_used(host, scratch)
-    asks_on_a_full_sheet(host, scratch)
-    names_what_it_cannot_read(host, scratch)
-    in_each_style(host, scratch)
+    # The long ones first, so that none is left alone at the end.
+    jobs = [in_each_style, lambda host, folder: a_little_off(host, folder, MEASURE, LIST)]
+    jobs += [lambda host, folder, one=one: drawn_here(host, folder, *one) for one in (SHEETS | SEATS).items()]
+    jobs += [lambda host, folder, one=one: wrong_numbers(host, *one, folder) for one in (SHEETS | SEATS).items()]
+    jobs += [lambda host, folder: wrong_numbers(host, "mm-by-lines", lambda: (likely(),), folder)]
+    jobs += [lambda host, folder, one=one: sample(host, *one, plates) for one in samples.items()]
+    jobs += [typed_answers, depth_and_thickness, saved_flat_plate, says_what_is_not_used, asks_on_a_full_sheet, names_what_it_cannot_read]
+    jobs += [lambda host, folder: goes_through(host, folder, MEASURE, LIST)]
+    more = (assumes, asks, names_what_it_lacks, has_its_bevel, both_units)
+    jobs += [lambda host, folder, test=test: test(host, folder, MEASURE) for test in more]
+    jobs += [lambda host, folder: saved_sizes(host), lambda host, folder: the_unit_is_chosen(host, plates)]
+    jobs += [lambda host, folder: from_pictures(host, plates)]
+    package = pathlib.Path(package).resolve()
+    side_by_side([Importer(cli, package, scratch / f"host-{i}") for i in range(AT_ONCE)], scratch, jobs)
+    print(f"{len(jobs)} tests, all as they should be", flush=True)
 
 
 if __name__ == "__main__":

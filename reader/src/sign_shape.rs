@@ -142,6 +142,55 @@ impl Painted<'_> {
     }
 }
 
+impl Painted<'_> {
+    /// □: a line at each side, about square.
+    fn is_square(&self) -> bool {
+        let sides = |up: &f64| matches!(self.row(*up)[..], [[a, b], [c, d]] if a < 0.03 && b < 0.2 && c > 0.8 && d > 0.97);
+        (0.85..1.18).contains(&(self.box_.width() / self.box_.height()))
+            && self.is_level(0.03)
+            && self.is_level(0.97)
+            && [0.25, 0.4, 0.5, 0.6, 0.75].iter().all(sides)
+    }
+
+    /// R: an upright line at the left, a round at the head that closes about the middle, and a leg that goes out to the right.
+    fn is_radius(&self) -> bool {
+        let stem = |row: &[[f64; 2]]| row[0][0] < 0.15 && row[0][1] < 0.5;
+        // Where the right one of two pieces ends.
+        let right = |up: f64| match self.row(up)[..] {
+            [p, q] if stem(&[p]) => Some(q[1]),
+            _ => None,
+        };
+        let is_one =
+            |up: f64, least: f64| matches!(self.row(up)[..], [[a, b]] if a < 0.15 && b > least);
+        let (Some(foot), Some(leg), Some(bow)) = (right(0.06), right(0.25), right(0.75)) else {
+            return false;
+        };
+        (0.5..1.1).contains(&(self.box_.width() / self.box_.height()))
+            && is_one(0.96, 0.5)
+            && [0.4, 0.45, 0.5, 0.55].iter().any(|up| is_one(*up, 0.5))
+            && foot > 0.9
+            && foot > leg + 0.04
+            && bow > 0.7
+    }
+}
+
+/// As `sign_of`, for a filled shape before a number, where a letter R and a square are signs too (#301).
+pub fn painted_sign(path: &BezPath, done: &Cell<usize>) -> Option<char> {
+    sign_of(path, done).or_else(|| {
+        let box_ = path.bounding_box();
+        if path.elements().len() > MOST_PIECES || !(box_.width() > 0.0 && box_.height() > 0.0) {
+            return None;
+        }
+        let it = Painted { path, box_, done };
+        let sign = if it.is_square() {
+            Some('□')
+        } else {
+            it.is_radius().then_some('R')
+        };
+        sign.filter(|_| done.get() < MOST_WORK)
+    })
+}
+
 /// The sign that this shape of a font is, when its form leaves no doubt. `done` is the work so far; after `MOST_WORK` no shape is a
 /// sign any more.
 pub fn sign_of(path: &BezPath, done: &Cell<usize>) -> Option<char> {

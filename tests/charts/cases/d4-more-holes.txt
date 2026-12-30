@@ -1,0 +1,73 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: 4. The count in words = count-word-*
+count-word-dia-holes | 5 DIA 4 HOLES | mm | many 4 5 step=10 dx=-40 say=5 DIA 4 HOLES | diameter 5, 4 times
+count-word-dash-before | 2-6 DIA | mm | many 2 6 say=2-6 DIA | diameter 6, 2 times
+count-word-off | 4 OFF 5 DIA | mm | many 4 5 say=4 OFF 5 DIA | diameter 5, 4 times
+count-word-places | Ø5 3 PLACES | mm | many 3 5 say=Ø5 3 PLACES | diameter 5, 3 times
+count-word-plcs | Ø5 4 PLCS | mm | many 4 5 say=Ø5 4 PLCS | diameter 5, 4 times
+#: 4. C'BORE, CSK, SF, DEEP in words = hole-words-*, hole-spotface-words
+hole-words-cbore | 8 DRILL, and under it 14 C'BORE X 6 DEEP | mm | plate 14 inner=8 dx=-50 say=8 DRILL // 14 C'BORE ~ X 6 DEEP | diameter 8 ; diameter 14 ; depth 6
+hole-words-csk | 6 DRILL, and under it CSK 82° TO 12 DIA | mm | plate 12 inner=6 say=6 DRILL // CSK 82° TO 12 DIA | diameter 6 ; diameter 12
+hole-words-deep | Ø8 X 15 DEEP | mm | plate 8 say=Ø8 ~ X 15 DEEP | diameter 8 ; depth 15
+hole-words-dp | Ø8 12 DP | mm | plate 8 say=Ø8 ~ 12 DP | diameter 8 ; depth 12
+hole-words-sf | Ø7 THRU, and under it SF Ø15 | mm | plate 15 inner=7 say=Ø7 THRU // SF Ø15 | diameter 7 ; diameter 15
+#: 4. Equal holes, but only one has a size = hole-one-*
+hole-one-of-four-sized | four equal holes, one note, no count | mm | many 4 6 across=2 say=Ø6 | diameter 6
+#: 4. The work to be done, or the number of a drill = hole-work-*, hole-word-drill, hole-drill-ream-words
+hole-work-drill-number | DR NO. 30 (.128) THRU | inch | many 2 0.128 step=0.4 say=DR NO. 30 (.128) // !THRU 2 HOLES | diameter 0.128, 2 times
+hole-work-drill | DRILL 6 | mm | plate 6 say=DRILL 6 | diameter 6
+hole-work-ream | 10 REAM | mm | plate 10 say=10 REAM | diameter 10
+hole-work-tap | TAP M6 | mm | plate 5 dash=6 say=TAP M6 | thread M6
+#: 4. The screw that goes in, without a hole size = hole-screw-*
+hole-screw-below-surface | FOR M5 SOCKET SCREW, HEAD BELOW SURFACE | mm | plate 10 inner=5.5 dx=-62 say=!FOR M5 SOCKET SCREW // !HEAD BELOW SURFACE | none
+hole-screw-clearance | M5 CLEARANCE | mm | plate 5.5 say=!M5 CLEARANCE | none
+#: 4. A thread as drawn lines = thread-drawn-*
+thread-drawn-dashed | a bolt, its thread as dashed lines | mm | bolt 10 say=M10 | thread M10
+thread-drawn-bars | a bolt, its thread as long and short bars | mm | bolt 10 form=bars say=M10 | thread M10
+thread-drawn-zigzag | a bolt, its thread as a zigzag | mm | bolt 10 form=zigzag say=M10 | thread M10
+thread-drawn-circle | a dashed circle about a hole | mm | plate 6.8 dash=8 say=M8 | thread M8
+#: 4. A long leader that crosses other lines = hole-far-*
+hole-far-leader | the leader crosses an edge and two size lines | mm | far_leader 6 say=Ø6 // 26 // 52 | diameter 6 ; length 26 ; length 52
+#: 4. A thread only in the title or the notes = thread-title-*
+thread-title-only | SCREW, M6 X 30, FULLY THREADED in the title | mm | bolt 6 30 form=bars at=title say=SCREW, M6 X 30, FULLY THREADED | thread M6
+#: 4. The count behind the size, or in brackets = count-bracket-*
+count-bracket-behind | Ø6 (2x) | mm | many 2 6 say=Ø6 (2x) | diameter 6, 2 times
+count-bracket-before | (3x) Ø7 | mm | many 3 7 say=(3x) Ø7 | diameter 7, 3 times
+count-bracket-length | 25 (2x) at a length | mm | bar 25 text=over say=25 (2x) | length 25, 2 times
+#: 4. A curved leader = hole-curved-*
+hole-curved-leader | the leader is a free line like an S | mm | curvy 7 say=Ø7 | diameter 7
+#: 4. One note with several leaders = hole-shared-*
+hole-shared-chamfer-note | CHAMFER 2 with three leaders to three corners | mm | fan size=2 say=CHAMFER 2 | chamfer 2, 3 times
+hole-shared-note | Ø5 with three leaders to three holes | mm | fan at=holes d=5 say=3X Ø5 | diameter 5, 3 times
+#: 4. A wrong sign, because a typeface is missing = hole-wrong-*
+hole-wrong-sign-for-depth | M5 and a plain arrow down before the 12 | mm | plate 4.2 dash=5 say=M5 ~ ↓ 12 | thread M5 ; depth 12
+hole-wrong-sign-for-diameter | an empty box in place of the sign of a diameter | mm | plate 9 say=□9 | diameter 9
+#: 4. Holes that are explained in the general notes = hole-notes-*
+hole-notes-letter-a | three holes marked A, and a note HOLES A: 6 DIA THRU | mm | tagged form=note say=HOLES A: 6 DIA THRU | diameter 6, 3 times
+#: 4. A thread insert = thread-insert-*
+thread-insert-note | a drill size, and TAP FOR M4 INSERT under it | mm | plate 4.2 dash=5 dx=-52 say=Ø4.2 // !TAP FOR M4 INSERT // !2 X DIA LONG | diameter 4.2
+#: 4. A part code between the count and the size = hole-code-*
+hole-code-before-size | 2X BP12 Ø8.0 THRU | mm | many 2 8 step=13 dx=-44 say=2X BP12 Ø8.0 THRU | diameter 8, 2 times
+#: 4. NEAR SIDE, FAR SIDE = hole-sides-*
+hole-sides-near-and-far | a countersink on the near side, and one on the far side | mm | plate 10 inner=5 dx=-62 say=Ø5 THRU // ⌵ Ø10 X 90° NEAR SIDE // ⌵ Ø10 X 90° FAR SIDE | diameter 5 ; diameter 10 ; diameter 10
+#: 4. An M size on a length line; M8 x 25 is a length and M8 x 1.25 a pitch = thread-length-*
+thread-length-behind-x | M8 x 25: the second number is the length | mm | bolt 8 25 at=length say=M8 x 25 | thread M8
+thread-length-pitch-behind-x | M8 x 1.25: the second number is the pitch | mm | bolt 8 25 at=length say=M8 x 1.25 | thread M8 x 1.25
+#: 4. A thread as a letter, its size in a table = thread-letter-*
+thread-letter-in-table | THREAD T, and a table with T | inch | pipe 13.7 say=1/4 NPT | thread 1/4 NPT
+#: 4. A leader that ends with a dot in a face = hole-dot-*
+hole-dot-in-a-face | THIS FACE FLAT, the leader ends with a dot | mm | on_a_face say=THIS FACE FLAT | none
+#: 4. An inch thread with a decimal size = thread-decimal-*, thread-class-2b-size-decimals
+thread-decimal-unc | .8750-9 UNC-2A at a bolt | inch | bolt 0.875 1.2 at=leader say=.8750-9 UNC-2A | thread .8750-9 UNC-2A
+thread-decimal-unf | .1900-32 UNF-2B | inch | plate 0.16 dash=0.19 say=.1900-32 UNF-2B | thread .1900-32 UNF-2B
+#: 4. Holes on a circle that has no size = hole-circle-*
+hole-circle-without-size | six holes on a circle; only the holes and the outside have a size | mm | ring_of_holes 4 36 say=6X Ø4 // Ø36 | diameter 4, 6 times ; diameter 36
+#: 4. A table of holes with the whole note in a cell = hole-table-*, hole-letters-table
+hole-table-with-notes | TAG, SIZE and QTY; the row B has two rows of its own | mm | tagged say=Ø6 THRU // Ø5 THRU ~ TAP M6 | diameter 6 ; diameter 5 ; thread M6
+#: 4. A count that is split again = count-split-*
+count-split-near-and-far | 8X M6, 4 NEAR SIDE, 4 FAR SIDE | mm | many 8 5 dash=6 across=4 step=9 dx=-42 say=8X M6 // !4 NEAR SIDE // !4 FAR SIDE | thread M6, 8 times
+#: 4. Groups of holes in colours = hole-colour-*
+hole-colour-groups | two groups in two colours, and a table in the same colours | mm | tagged colour=yes say=Ø6 THRU // Ø5 THRU | diameter 6 ; diameter 5
+#: 1. As above: NOMINAL, and the sign with the word
+hole-nominal-dia | 19 NOM DIA | mm | plate 19 44 26 say=19 NOM DIA | diameter 19
+hole-dia-twice | Ø8 DIA: the sign and the word | mm | plate 8 say=Ø8 DIA | diameter 8

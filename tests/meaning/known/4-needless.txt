@@ -30,6 +30,7 @@ marked | mm | 8.4 REAM, 2 HOLES ¦ 3.3 DRILL 4 PLCS ¦ 5.5 REAM 10 PLACES ¦ 6.0
 marked | mm | 4,2 REAM 8 HOLES ¦ 8 HOLES REAM 4,2 ¦ 3 HOLES DRILL 4,2 ¦ 2 HOLES REAM 5.5 ¦ 12 HOLES DRILL 6.6 ¦ 8 HOLES REAM 8.4
 marked | mm | 12 HOLES DRILL 5.5 ¦ Ø6.0 DRILL & REAM ¦ 5.5 DRILL AND REAM ¦ Ø6.0 DRILL AND REAM ¦ 4.5 DRILL & REAM ¦ Ø5.5 DRILL & REAM
 marked | mm | 6.0 DRILL AND REAM ¦ Ø6.6 DRILL AND REAM ¦ 3.3 DRILL & REAM ¦ Ø4,2 DRILL & REAM ¦ 6.0 DRILL & REAM ¦ BORE 25 ¦ 7 DRILL
+marked | mm | BORE 22 +0.02/0
 
 == Typical with its count
 why: R.5 TYP 6 PLCS says at how many places, and the mark says that this is not said.
@@ -45,6 +46,7 @@ why: 3X .500 without a second size. The mark comes at each such row because noth
 repair: none in the reader. The check against the drawing in finish.rs (times) and times.rs stays: without it 2X 10 at a slot of 2 by 10 is a count without a mark (reader/tests/counts.rs). A person decides whether the table should want the mark.
 marked | inch | 3× 1/2 ¦ 12x 1.250 ¦ 6X .375 ¦ 10× .250 ¦ 8x 1/2 ¦ 4X 1.000 ¦ 8× .500 ¦ 4x .5 ¦ 8X 1/4 ¦ 2X .500 ¦ 2X.500
 marked | mm | 12× 0.8 ¦ 3X 20 ¦ 6x 12.5 ¦ 4× 25 ¦ 10X 31.75 ¦ 8x 63.5 ¦ 2× 3.2 ¦ 8X 12.5 ¦ 8x 40
+marked | mm | 2X 26 ¦ 5 x 40
 
 == A count with a blank before its X only, or a fraction with a tolerance
 why: 3 XØ.500 has all its letters read, and the mark says that some are left over.
@@ -63,13 +65,15 @@ marked | mm | 12,5 // behind ±0.02 ¦ 63.5 // behind 10X ¦ 0,5 // behind 4X ¦
 marked | mm | 20 // behind 3X
 
 == A hole with the rest of its callout below
-why: Two rows of one callout ask whether they belong together, and Ø.501 over Ø.499 are the two limits of a size.
-repair: callouts.rs for rows that begin with the sign of a bore or a thread, limits.rs for the limits.
+why: Two rows of one callout ask whether they belong together.
+repair: callouts.rs for rows that begin with the sign of a bore or a thread.
 marked | inch | Ø0.332 THRU // below ⌴ Ø.438 ↧.25 ¦ Ø1/4 THRU // below ⌴Ø7/16 ↧.25 ¦ Ø9/32 THRU // below ⌴ Ø.438 ↧.750
 marked | inch | Ø1/4 THRU // below ⌴Ø0.750 ↧.25 ¦ Ø.201 THRU // below ⌴ Ø7/16 ↧.50 ¦ Ø.266 THRU // below ⌴Ø1.125 ↧1.00
-marked | inch | Ø.266 THRU // below ⌴Ø.438 ↧.25 ¦ Ø.501 // below Ø.499
+marked | inch | Ø.266 THRU // below ⌴Ø.438 ↧.25
 marked | mm | Ø4.5 THRU // below ⌴Ø18.0 ↧15 ¦ Ø8.4 THRU // below ⌴ Ø9.5 ↧15 ¦ Ø6.6 THRU // below ⌴Ø11 ↧6,5 ¦ Ø6.6 THRU // below ⌴ Ø20 ↧6
 marked | mm | Ø5.5 THRU // below ⌴Ø14,5 ↧15 ¦ Ø3.3 THRU // below ⌴ Ø11 ↧6,5 ¦ Ø5 ↧15 // below M6 ↧12
+marked | inch | ⌴ Ø.72 ↧ .30 // below R.04 ¦ Ø.28 THRU // below ⌴ Ø.44 ↧.30 // below ⌴ Ø.70 ↧.10
+marked | mm | ⌴ Ø15 ↧ 7 // below ⌴ Ø20 ↧ 2.5
 
 == A bolt circle is no length
 why: 3.000 B.C. is the diameter of a circle. The mark says so, but the kind is a length.
@@ -98,3 +102,61 @@ asked | mm | 12.29.26 ¦ 29.12.2026 ¦ 29.12.26
 why: TOLÉRANCE GÉNÉRALE is asked, the same words in English and German are read.
 repair: statement.rs: SPEAKS and FILLER.
 asked | mm | TOLÉRANCE GÉNÉRALE ±0,1 ¦ TOLÉRANCES GÉNÉRALES ISO 2768-mK
+
+== A finish or a hardness beside a size is a size of its own
+why: Ra 3.2 beside 40 leaves the value 40, but marks it, and 3.2 becomes a second size with a mark; 52±2 HRC becomes a 52 with a tolerance.
+repair: words.rs (among): the words of a finish (Ra, Rz, RMS, √) and of a hardness (HRC, RC, HB, HV) make a note of their own kind; beside.rs joins such a note to no size.
+marked | mm | 40 // behind Ra 3.2 ¦ 40 // below Ra 3.2 ¦ 40 // above Ra 3.2 ¦ 40 ±0.1 // behind Ra 1.6 ¦ 1.2 X 45° // behind Ra 3.2
+marked | mm | M9 // below Ra 1.6 ¦ R6 // behind Ra 3.2 ¦ Ø12 // below HRC 60 ¦ 40 // behind 52±2 HRC ¦ 40 // behind 60 HRC
+marked | inch | Ø1.250 // behind √32 ¦ Ø1.250 // below 32 RMS ¦ .75 // below RC 48-52
+
+== A coat, a hard skin, a torque or a weight beside a size is a size of its own
+why: CASE DEPTH 0.8, ZINC 8 µm, 12 Nm and 1.8 KG name their own unit or work. Each marks its neighbour, and its number becomes a second size.
+repair: words.rs (among): these words and units make a note; beside.rs joins it to no size. CASE HARDEN 0.8 DEEP is no depth of the hole above it.
+marked | mm | Ø12 // below CASE DEPTH 0.8 ¦ Ø12 // below CASE HARDEN 0.8 DEEP ¦ 40 // below ZINC 8 µm ¦ 40 // behind 12 Nm
+marked | mm | M9 // below 24 Nm ¦ 40 // below 1.8 KG
+marked | inch | Ø.750 // below CHROME PLATE .0002
+
+== A material, a weld, a knurl or an edge note beside a size
+why: AISI 1045 becomes a size of 1045, a5 ⊿ 140 and ∟ -0.3 ask for a number, and the size beside them is marked.
+repair: words.rs (among): AISI, SAE, KNURL, BREAK EDGES and the signs ⊿ and ∟ make a note; beside.rs joins it to no size.
+marked | mm | 40 // below AISI 1045 ¦ 40 // below a5 ⊿ 140 ¦ Ø18 // below 0.8 PITCH DIAMOND KNURL ¦ 40 // below BREAK SHARP EDGES 0.3
+marked | mm | 40 // behind ∟ -0.3
+marked | inch | Ø1.25 // below 12L14 STEEL ¦ .75 // below BREAK SHARP EDGES .010 MAX
+
+== A tolerance frame as text beside a size
+why: ⏥ 0.04 below 40 is a frame whose box is not drawn. It asks for a number, and marks the size. [-C-] is a datum.
+repair: words.rs: a text that begins with a sign of form or place is a frame; beside.rs leaves the size alone.
+marked | inch | Ø.620 ±.003 // below ⌖ Ø.014 Ⓜ A B C ¦ Ø.620 // behind [-C-]
+marked | mm | 4X Ø5.5 // below ⌖ Ø0.25 A B ¦ 40 // below ⏥ 0.04 ¦ 40 // behind ∥ 0.03 A
+
+== A caption beside a size
+why: GRAIN DIRECTION and DETAIL B SCALE 5:1 have no size for their neighbour, and mark it.
+repair: beside.rs: a text without a number, or the name of a view, is no doubt.
+marked | mm | GRAIN DIRECTION // below 40 ¦ 2.5 // below DETAIL B SCALE 5:1
+
+== A number below its caption is a size
+why: 3.75 below EST. WEIGHT is a weight, 1.0503 beside MATERIAL: a steel. Both become sizes with a mark.
+repair: title.rs: a caption outside of a title block takes the number below or beside it, as DWG. NO. has to.
+marked | inch | EST. WEIGHT // below 3.75
+marked | mm | MATERIAL: // behind 1.0503
+
+== A steel that looks like a size with a fit
+why: 12L14 is a steel. It becomes a size of 12 with the fit L14.
+repair: measure.rs: FIT takes only the letters and grades that a fit can have; there is no L.
+marked | inch | 12L14
+
+== The class of a general tolerance as a word
+why: MEDIUM is the class m of ISO 2768. The reader asks.
+repair: statement.rs (standard): FINE, MEDIUM, COARSE and VERY COARSE for f, m, c, v.
+asked | mm | ISO 2768 MEDIUM
+
+== A block of general tolerances with the head DECIMALS
+why: The block is read below TOLERANCES, not below DECIMALS: then it asks.
+repair: general.rs: a head that is one of the words for a kind of size belongs to the block.
+asked | inch | DECIMALS // below .XX ±.015 // below .XXX ±.006
+
+== Two sizes beside each other
+why: 40 and R3.2 in one row are two sizes. Each has its value, and each is marked because the other one is near.
+repair: beside.rs: no doubt between two texts that are whole sizes by themselves; their lines say which is which (slice 7).
+marked | mm | 40 // behind R3.2

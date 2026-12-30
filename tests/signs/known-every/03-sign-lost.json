@@ -1,0 +1,8 @@
+{
+"sign-lost": {
+ "says": "A drawn sign that makes another thing of a number is not seen, and the number stays without a mark: ↧40, 40X, 40″, −40, ±40, 40° become the length 40.",
+ "tests": {
+  "minus": {"pdf as clean lines, beside 40": "wrong: 40 (size)", "pdf by hand 2, beside 40": "wrong: 40 (size)"},
+  "arc-length": {"pdf as clean lines, beside 40": "wrong: 40 (size)", "pdf by hand 1, beside 40": "wrong: 40 (size)", "pdf by hand 2, beside 40": "wrong: 40 (size)", "pdf by hand 3, beside 40": "wrong: 40 (size)"},
+  "depth": {"pdf as clean lines, beside 40": "wrong: 40 (size)", "pdf as a letter of the font signs-2, beside 40": "wrong: 40 (size)"}}}
+}

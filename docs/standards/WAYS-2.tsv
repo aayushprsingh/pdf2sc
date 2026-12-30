@@ -1,0 +1,226 @@
+id	how it is written (example with a made-up number)	meaning	standard and year	paragraph and page (same order)	sheet	replaces
+way-221	Note: untoleranced sizes are basic: UNTOLERANCED DIMENSIONS ARE BASIC	all plain sizes on the sheet are exact targets, the unwritten 90° and 0 too; the frames give the tolerance	ASME Y14.5-2009 | Krulikowski, GD&T Pocket Guide, 2nd ed. | Krulikowski, Fundamentals of GD&T, 1997 | ASME Y14.5-2018	2.1.1.2(b), p.24 | p.18 | p.55 | 4.1(k), 4.1(l), p.12 and 5.1.1.2(c), p.33	inch and metric	W224 A3
+way-222	Sizes hold before or after plating: DIMENSIONS APPLY AFTER PLATING	says which state is measured	ASME Y14.5-2009 | NASA X-673-64-1F:1994 | DOD-STD-00100D(AR):1987	2.4.1, p.26 | 2.4.4.1, p.16 | fig. 200-1	inch and metric	W225
+way-223	ST in a six-sided sign: 12 ±0.2 <ST>	tolerance found by statistics; the maker needs process control	ASME Y14.5-2009 | Krulikowski, GD&T Pocket Guide, 2nd ed.	2.17, p.36 | p.5	inch and metric	W226
+way-224	CF in a six-sided sign: Ø20 <CF>	broken surface counts as one	ASME Y14.5-2009 | Krulikowski, GD&T Pocket Guide, 2nd ed.	2.7.5, p.29 | p.3	inch and metric	W227
+way-225	Ⓘ after a size: Ø14 Ⓘ	form need not be perfect at the biggest size	ASME Y14.5-2009 | Krulikowski, GD&T Pocket Guide, 2nd ed.	2.7.3, p.28 | p.107	inch and metric	W228
+way-226	Ⓔ after a size: Ø14 Ⓔ	ISO: form must be perfect at the biggest size	Krulikowski, Fundamentals of GD&T, 1997 | Krulikowski, GD&T Pocket Guide, 2nd ed.	p.373 | p.107	metric	W229
+way-227	Tolerance in a table with a TOL letter: [⌖ TOL K]	frame has a letter, table gives the value	ASME Y14.5-2009	3.7, p.46	inch and metric	W230
+way-228	Class of the general tolerance as a word: MEDIUM IS 2102	the table of the named standard gives the tolerance by size	SP 46:2003	D-3, p.195	metric	W231
+way-229	Own general tolerance for cast and for machined sizes: CAST ±2, MACHINED ±0.3	which one holds depends on how the face is made	SP 46:2003	Annex A, example 1, p.183	metric	W232
+way-230	Fit of two parts with a dash: 20 H8-f7	same as with a stroke: hole, then shaft	SP 46:2003	B-6.4, p.187	metric	W233
+way-231	Tolerance frame: [⌖ Ø.012 Ⓜ A B]	sign, value, then datum letters in order	ASME Y14.5-2009 | NTC 1831:2001 (ISO 1101)	3.4, p.44 | 5.1, p.5	inch and metric	W234
+way-232	Count above a frame: 5X over the frame	frame is for n features	NTC 1831:2001 (ISO 1101) | ASME Y14.5-2009	5.2, p.5 | 1.9.5	inch and metric	W235
+way-233	Two frames stacked: two boxes	both hold	NTC 1831:2001 (ISO 1101) | ASME Y14.5-2009	5.4, p.6 | 3.4.4, p.45	inch and metric	W236
+way-234	One sign, two rows: [⌖ two rows]	upper row places the group, lower row holes to each other	ASME Y14.5-2009 | DOD-STD-00100D(AR):1987	3.4.4, p.45 | fig. C-1, p.C-2	inch and metric	W237
+way-235	Value / length or value / patch in a frame: 0,02/50 ; 0.03/30 X 30	the value holds in each stretch or patch of this size	NTC 1831:2001 (ISO 1101) | DOD-STD-00100D(AR):1987 | ASME Y14.5-2018	9.1, p.11 | fig. C-1, p.C-2 | 8.4.1.4 and 8.4.2.2, p.149	inch and metric	W238 A61
+way-236	Second value below for a short length: 0,08 over 0,03/100	a finer limit inside the first	NTC 1831:2001 (ISO 1101)	9.2, p.11	inch and metric	W239
+way-237	Old frame: datum before the value: [⌖ A Ⓜ .010 DIA]	same meaning, older order	DOD-STD-00100D(AR):1987	fig. C-1, p.C-2 (1966 and 1973 columns)	inch	W240
+way-238	Old frame: DIA, TOTAL, TIR or R after the value: .010 DIA ; .008 TOTAL	says how the zone is measured	DOD-STD-00100D(AR):1987	fig. C-1, p.C-2	inch	W241
+way-239	Ⓢ in a frame: [⌖ Ø.010 Ⓢ A]	regardless of size; needed for position before 1994	Krulikowski, Fundamentals of GD&T, 1997 | DOD-STD-00100D(AR):1987	p.54 | fig. C-1, p.C-2	inch	W242
+way-240	Datum letter with dashes: [-B-]	old datum sign, up to 1982	DOD-STD-00100D(AR):1987	fig. 100-7, p.100-9, fig. C-1, p.C-2	inch	W243
+way-241	Datum triangle, filled or open: [B]-▲	newer datum sign	ASME Y14.5-2009 | NTC 1831:2001 (ISO 1101) | NTC 2130:2000 (ISO 5459)	3.3.2, p.38 | 8.1, p.9 | 6.1, p.8	inch and metric	W244
+way-242	Datum sign on the dimension line: ▲ in line with Ø	the middle line or middle plane is the datum, not the face	ASME Y14.5-2009 | NTC 1831:2001 (ISO 1101)	3.3.2, p.38 | 8.2, p.9	inch and metric	W245
+way-243	Two letters with a dash in one box: A-B	two features make one axis	NTC 1831:2001 (ISO 1101) | NTC 2130:2000 (ISO 5459)	8.4, p.10 | 6.2.2, p.9	inch and metric	W246
+way-244	Datum target circle: Ø4 / A1	upper half size of the spot, lower half name	ASME Y14.5-2009 | NTC 2130:2000 (ISO 5459)	3.3.3, p.38 | 7.1, p.12	inch and metric	W247
+way-245	Datum target point, line, area: X	cross, two crosses, hatched patch: where the fixture touches	NTC 2130:2000 (ISO 5459) | Krulikowski, Fundamentals of GD&T, 1997	7.1.2, p.13 | p.371	inch and metric	W248
+way-246	Ⓟ with a height: Ⓟ 20	the zone stands above the part, this high. If the zone is drawn as a chain line with its own size, the frame has Ⓟ alone	NTC 1831:2001 (ISO 1101) | ASME Y14.5-2009 | NASA X-673-64-1F:1994 | ASME Y14.5-2018	11, p.12 | 3.3.6, p.41 | app. A(o), p.108 | 6.4.7, p.58	inch and metric	W249
+way-247	All around circle on a leader: o at the bend	the frame is for the full outline	ASME Y14.5-2009 | Krulikowski, Fundamentals of GD&T, 1997	3.3.19, p.43 | p.371	inch and metric	W250
+way-248	Double circle on a leader: two circles	all over: the whole part	ASME Y14.5-2009 | Krulikowski, GD&T Pocket Guide, 2nd ed.	3.3.25, p.44 | p.3	inch and metric	W251
+way-249	Between sign: K <-> L	from point K to point L only	Krulikowski, Fundamentals of GD&T, 1997 | Krulikowski, GD&T Pocket Guide, 2nd ed.	p.371 | p.3	inch and metric	W252
+way-250	CZ behind the value, or "common zone" in words over the frame: 0,1 CZ	one zone for several faces. In words: ISO 1983; as CZ in the box: from ISO 2004	NTC 1831:2001 (ISO 1101) | Krulikowski, GD&T Pocket Guide, 2nd ed. | DSTU ISO 1101:2009 (ISO 1101:2004)	7.5, p.8 | p.108 | 8.5, p.10	metric	W253 I44
+way-251	MAJOR DIA, MINOR DIA, LD, MD, PD: MINOR DIA	which thread Ø the frame is for; without words: pitch Ø	ASME Y14.5-2009 | Krulikowski, GD&T Pocket Guide, 2nd ed.	2.9, p.31 | p.18, p.108	inch and metric	W254
+way-252	FIM, TIR, TIM in words: .003 TIR	dial moves no more than this in one turn	Krulikowski, Fundamentals of GD&T, 1997 | MIL-STD-12D:1981	p.300 | p.32, p.73	inch	W255
+way-253	Letter at arrows and a count with the letter above the frame: 4 x B over the frame	all faces with this letter have the tolerance; the letter is no datum	IS 8000-1:1985 (ISO 1101:1983)	7.4 and fig. 26, p.8	metric	W256
+way-254	Words beside a frame: not convex	limit the kind of error inside the zone	IS 8000-1:1985 (ISO 1101:1983)	5.3, p.5	metric	W257
+way-255	Frame joined to a datum triangle by a line, no letter: [// 0,03] with a triangle	the triangle is the datum of this frame; ISO 1983 only, given up in 2004	IS 8000-1:1985 (ISO 1101:1983) | DSTU ISO 1101:2009 (ISO 1101:2004)	8.3, p.9 | annex A.5, p.45-46	metric	W258
+way-256	Two datum letters in one box without a dash: [⌖ 0,03 AB]	both are datums without an order; ISO 1983 only, given up in 2004	IS 8000-1:1985 (ISO 1101:1983) | DSTU ISO 1101:2009 (ISO 1101:2004)	8.4 and fig. 41, p.9 | annex A.4, p.45	metric	W259
+way-257	Two frames at one hole, arrows in two directions: 0,05 level and 0,15 upright	each value holds only along its own arrow	IS 8000-1:1985 (ISO 1101:1983)	14.7.1 and fig. 78, p.16	metric	W260
+way-258	Angle drawn at the arrow of a frame: 70° at the arrow	direction in which the error is measured	IS 8000-1:1985 (ISO 1101:1983)	7.3, p.7 and 14.13.4, p.24	metric	W261
+way-259	Triangle or frame arrow straight on a middle line: ▲ on the middle line	the common axis or middle plane of all features on that line; ISO 1983 only: given up in ISO 2004, forbidden by ASME	IS 8000-1:1985 (ISO 1101:1983) | DSTU ISO 1101:2009 (ISO 1101:2004) | ASME Y14.5-2018	cl.6, p.6 and 8.2, p.9 | annex A.2-A.3, p.45 | 6.3.2, p.54	metric	W262
+way-260	Thick chain line with a datum triangle: 25 long, ▲	only this stretch of the face is the datum	IS 8000-1:1985 (ISO 1101:1983)	9.4 and fig. 45, p.10	metric	W263
+way-261	Brackets round a size: (3.25)	only for help; no tolerance; do not use it to check	ASME Y14.5-2009 | NTC 1960:1996 (ISO 129:1985) | Krulikowski, Fundamentals of GD&T, 1997	1.7.6, p.13 | 3.1.1.3 | p.36	inch and metric	W264
+way-262	REF after or under a size: 3.25 REF	the same, older way; in notes the word is used	ASME Y14.5-2009 | MIL-STD-12D:1981	3.3.8, p.41 | p.61	inch and metric	W265
+way-263	Line under a size: 85 underlined	view is not true for this size; the number is right. The line is thick in ASME and ISO 1985, narrow in ISO 2018	ASME Y14.5-2009 | NTC 1960:1996 (ISO 129:1985) | NASA X-673-64-1F:1994 | ISO 129-1:2018	1.7.9, p.13 | 4.4.3 | 3.4d, p.33 | 7.11, p.39	inch and metric	W266
+way-264	Line under a boxed size: [85] with a line below	the line is below the box	ASME Y14.5-2009	1.7.9, p.13	inch and metric	W267
+way-265	NTS in words: NTS	not to scale	MIL-STD-12D:1981	p.50	inch and metric	W268
+way-266	SCALE NONE: SCALE: NONE	no view may be measured	NASA X-673-64-1F:1994	3.4, p.33	inch and metric	W269
+way-267	Not mandatory (MFG DATA): Ø8 stock (NONMANDATORY)	help for the shop, not a demand	ASME Y14.5-2009	1.4(f), p.8	inch and metric	W270
+way-268	TYP: R.05 TYP	all like places have it; the reader must find them	MIL-STD-12D:1981	p.75	inch	W271
+way-269	Both sides, each end, each face: R3 BOTH SIDES ; EF	same thing again on the other side	MIL-STD-12D:1981 | DOD-STD-00100D(AR):1987	p.13, p.25 | fig. 200-1, p.200-2	inch	W272
+way-270	Equal length on both sides of a middle line: 50 across the middle	halves are equal; only the whole is given	NTC 1960:1996 (ISO 129:1985) | ASME Y14.5-2009	6.5.2 | 2.7.4, p.28	inch and metric	W273
+way-271	Two short strokes across the ends of a middle line: = on the line	only half is drawn; mirror it	NTC 1777:2001 (ISO 128:1982) | ASME Y14.5-2009	5.5 | 1.8.9, p.16, fig. 1-35	inch and metric	W274
+way-272	Half view, dimension line stops past the middle: Ø60 on a half	whole size, one arrow	NTC 1960:1996 (ISO 129:1985)	6.5.2	inch and metric	W275
+way-273	Shown and opposite: -1 SHOWN, -2 OPPOSITE	one part as drawn, one mirrored	MIL-STD-100G:1997 | NASA X-673-64-1F:1994 | MIL-STD-12D:1981	406.12.2, p.44 | 2.3.2, p.14 | p.51 (OPP HND)	inch and metric	W276
+way-274	Note that the 3D model rules the missing sizes: SEE MODEL	the sheet is not complete on purpose; what is missing is exact and is in the model	NASA KSC-GP-435 Vol. I Rev. H:2020 | ASME Y14.41-2019 | ASME Y14.5-2018	2.10.5 | 1.3.8, p.2, 5.2.2(h), p.11 | 1.4.8, p.2	inch and metric	W277 A68
+way-275	Number in a flag, six-sided or three-sided frame at a size: 18 and a framed 4	go to the note with this number; no part of the size	NASA X-673-64-1F:1994 | NASA KSC-GP-435 Vol. I Rev. H:2020 | DOD-STD-00100D(AR):1987 | ISO 129-1:2018	2.4.3, p.16 | 2.6j | fig. 200-1, p.200-2 | 9.1, p.55-56	inch and metric	W278 I59
+way-276	Change letter or triangle at a size: R.12 (was R.20)	this size was changed	NASA X-673-64-1F:1994	7.4, fig. p.69	inch and metric	W279
+way-277	Boxed or cornered numbers next to a size: zone names: SH 2, C4	place on the sheet	NASA X-673-64-1F:1994 | DOD-STD-00100D(AR):1987	3.5.6, p.38 | fig. 100-3, p.100-4	inch and metric	W280
+way-278	Height mark on building sheets: +12,400 ; +1 200	height above zero. The unit must come from the sheet: three decimals look like metres, a whole number looks like mm	NTC 1960:1996 (ISO 129:1985) | IS 11669:1986 (ISO 129:1985) | ISO 129-1:2018	cl.7 | 7.1, p.12 | 7.10 and fig. 69, p.38	metric	W281
+way-279	Half-filled arrow at a level line: half-black arrow, 0,000	the zero from which heights are measured	IS 11669:1986 (ISO 129:1985)	7.2.1-7.2.2, p.12	metric	W282
+way-280	First-angle sheet: cone at the left, rings at the right	top view below the front view, view from the right at the left	NTC 1777:2001 (ISO 128:1982) | Krulikowski, GD&T Pocket Guide, 2nd ed. | SP 46:2003	2.2.1, 2.3 | p.113 | fig. 8B.4, p.60	metric	W283
+way-281	Third-angle sheet: rings at the left, cone at the right	top view above the front view, view from the right at the right	NTC 1777:2001 (ISO 128:1982) | NASA X-673-64-1F:1994 | NASA KSC-GP-435 Vol. I Rev. H:2020 | Krulikowski, GD&T Pocket Guide, 2nd ed. | SP 46:2003	2.2.2, 2.3 | 3.2.3.12, p.30 | 2.2q | p.113 | fig. 8B.7, p.61	inch and metric	W284
+way-282	Arrow and letter views: B with an arrow	view is put anywhere; the arrow says from where	NTC 1777:2001 (ISO 128:1982) | Krulikowski, GD&T Pocket Guide, 2nd ed.	2.2.3 | p.113	metric	W285
+way-283	Turned view: ROTATED 25° CCW	view is turned by the angle given	DOD-STD-00100D(AR):1987 | NASA X-673-64-1F:1994	fig. 100-2, p.100-4 | 3.5.2d, p.34	inch and metric	W286
+way-284	Detail with its own scale: DETAIL C, SCALE 5/1	sizes are true; picture is bigger	NTC 1777:2001 (ISO 128:1982) | NASA X-673-64-1F:1994 | NASA KSC-GP-435 Vol. I Rev. H:2020	5.8 | 3.4c, p.33 | 2.3k	inch and metric	W287
+way-285	Scale with a stroke or a colon: 1/4 ; 1:4	2/1 and 2:1 both mean bigger than life	NASA X-673-64-1F:1994 | NTC 1580:1988 (ISO 5455)	3.4a, p.32 | whole text	inch and metric	W288
+way-286	Half section: half hatched	one half cut, one half outside; one part	NTC 1777:2001 (ISO 128:1982)	4.7	inch and metric	W289
+way-287	Revolved section on the view: thin oval in an arm	cross shape turned in place, thin line	NTC 1777:2001 (ISO 128:1982)	4.6	inch and metric	W290
+way-288	Ribs, shafts, bolts not hatched in a cut: plain rib	they are solid though not hatched	NTC 1777:2001 (ISO 128:1982) | NASA X-673-64-1F:1994	4.4 | 3.5.2f, p.34	inch and metric	W291
+way-289	Thin parts all black: black line	sheet or gasket in a cut	NTC 1777:2001 (ISO 128:1982)	4.3	inch and metric	W292
+way-290	Hatch stopped round a number: 24 in hatch	the gap is only room for the text	NTC 1777:2001 (ISO 128:1982)	4.1	inch and metric	W293
+way-291	Thin two-dash line: next part or other position: double-dash outline	not this part	NTC 1777:2001 (ISO 128:1982) | NASA X-673-64-1F:1994 | NASA KSC-GP-435 Vol. I Rev. H:2020	5.1 | 3.2.3.5, p.29 | 2.3f	inch and metric	W294
+way-292	Repeated detail drawn once or twice: 2 teeth drawn of 40	the rest is there; count and pitch are given	NTC 1777:2001 (ISO 128:1982) | NASA X-673-64-1F:1994	5.7 | fig. 8, p.29	inch and metric	W295
+way-293	Thin line that stops before the outline: open thin line	soft edge between two rounded faces	NTC 1777:2001 (ISO 128:1982)	5.2.2	inch and metric	W296
+way-294	Sizes on a 3D view: 40 along the slope of the view	each line runs along an axis	NASA KSC-GP-435 Vol. I Rev. H:2020 | Krulikowski, GD&T Pocket Guide, 2nd ed.	2.7d | p.117	inch and metric	W297
+way-295	Small letter at the arrow, big letter at the view: b at the arrow, B over the view	the view marked with the big letter is what the arrow sees	SP 46:2003	8B.3.3, p.61 and fig. 8B.8, p.62	inch and metric	W298
+way-296	Cone over rings with a filled arrow: (E) under the front view	mirror view: the part is seen from above in a mirror below it; for building sheets	SP 46:2003	8B.3.4 and fig. 8B.10, p.62	metric	W299
+way-297	Cut along a stepped or bent line: A-A with two steps	the picture joins several planes into one	SP 46:2003	10.2.5.2-10.2.5.4 and fig. 10.13-10.14, p.100	inch and metric	W300
+way-298	Hole turned into the cut: flange with 4 holes	the hole is drawn in the cut though it stands at another angle; the round view has the true place	SP 46:2003	10.2.5.5 and fig. 10.15, p.100	inch and metric	W301
+way-299	Cut shape beside the view, tied by a thin middle line: cut of an arm	cross shape at that line	SP 46:2003	10.2.6.3, p.100 and fig. 10.17, p.101	inch and metric	W302
+way-300	Small cut inside a wavy or zigzag line: open patch	part of the view is cut open to show the inside	SP 46:2003	10.2.8 and fig. 10.19, p.101	inch and metric	W303
+way-301	Small view of one slot, tied by a middle line: slot over a shaft	shape of that slot only, placed the third-angle way	SP 46:2003	8B.3.10, p.63-64 and fig. 10.30, p.104	inch and metric	W304
+way-302	Half view without strokes, lines run a little over the middle: open lines past the middle	only half is drawn; mirror it	SP 46:2003	10.3.5.2, p.104 and fig. 10.37, p.105	inch and metric	W305
+way-303	Straight line where two round bodies meet: cross bore in a bar	a short way to draw the curve	SP 46:2003	10.3.2.3, p.103	inch and metric	W306
+way-304	Thin two-dash line in a cut view: outline over the cut	belongs to the part, but stands in front of the cut	SP 46:2003	10.3.4, p.104	inch and metric	W307
+way-305	Finished part in a thin two-dash line inside a raw part: outline in outline	the inner outline is the part after machining, the outer is the casting or forging	SP 46:2003	fig. 15.11, p.142 and Table 6.8, p.42	inch and metric	W308
+way-306	Thin line across a flat blank: thin line on sheet	here it is bent	SP 46:2003	Table 6.8, line 01.1.11, p.41	inch and metric	W309
+way-307	Slanted 3D view with short depth: 60 deep, drawn 30	lines to the back are drawn at half size; the numbers are true	SP 46:2003	8C.3.3.2, p.68	inch and metric	W310
+way-308	Item number in large digits, no circle: a tall 7	number of a part in the list, about twice as high as the sizes	SP 46:2003	2.3.2, p.5	inch and metric	W311
+way-309	Roughness sign with a value: 3,2 ; 63 ; √ 1,25	how smooth; one value is the upper limit, and a bare number is Ra	NTC 1957:1996 (ISO 1302:1992) | NASA X-673-64-1F:1994 | Vietnamese school book on technical drawing, 2020	whole text | 10.2.1c, p.87 | 6.3.2, p.72 (after TCVN 5707:1993)	inch and metric	W312 I43
+way-310	Roughness class N: N8	N8 stands for a value from a table	NTC 1957:1996 (ISO 1302:1992) | NASA X-673-64-1F:1994	whole text | 10.2.1c, p.87	metric	W313
+way-311	Two roughness values stacked: 6,3 over 1,6	upper and lower limit	NTC 1957:1996 (ISO 1302:1992)	whole text	inch and metric	W314
+way-312	Extra stock on the roughness sign: 2 at the left of the sign	metal to leave for machining	NTC 1957:1996 (ISO 1302:1992)	whole text	metric	W315
+way-313	Roughness set on a size: Ø14 H8 + sign	one mark for the face of this hole or chamfer	NTC 1957:1996 (ISO 1302:1992)	whole text	metric	W316
+way-314	FAO, F1S, F2S: FAO	which faces are machined	MIL-STD-12D:1981 | NASA X-673-64-1F:1994	p.29 | 2.4.4.8, p.22	inch	W317
+way-315	Hardness with limits: RH C 45 TO 50	not a length	DOD-STD-00100D(AR):1987 | MIL-STD-12D:1981	fig. 200-13, p.200-21 | p.63	inch and metric	W318
+way-316	Case depth: CASE .010 MIN	hard skin this deep	DOD-STD-00100D(AR):1987	fig. 200-13, p.200-21	inch	W319
+way-317	Coating thickness: .0004 +.0001 THK PLATE	added to the face	DOD-STD-00100D(AR):1987 | NASA X-673-64-1F:1994	fig. D-4 | 2.4.4.4, p.18	inch and metric	W320
+way-318	Roughness sign with a second sign in brackets: Ra 3.2 (√)	first value for all faces; the bracket says that some faces have another	SP 46:2003	15.5.2.1, p.145	inch and metric	W321
+way-319	Roughness sign = roughness sign with a value: √ = Ra 1.6	key: the short sign on the view means the long one	SP 46:2003	15.5.2.2, p.146	inch and metric	W322
+way-320	Rz, Rp and other letters: Rz 12	other ways to measure; not the same number as Ra	SP 46:2003	15.2.5, p.139 and fig. 15.12, p.144	inch and metric	W323
+way-321	Numbers and a stroke before the roughness letters: 0.008-2.5 / Ra 1.6	lengths used for measuring, in mm	SP 46:2003	Table 15.3, no. 3, p.147	inch and metric	W324
+way-322	U and L before roughness: U Ra 3.2, L Ra 0.8	upper and lower limit	SP 46:2003	Table 15.3, no. 5, p.147	inch and metric	W325
+way-323	Letter or sign at the right of the roughness sign: √ ⊥	direction of the tool marks: = ⊥ X M C R P	SP 46:2003	Table 15.1, p.143	inch and metric	W326
+way-324	Roughness sign on a helper line or on a frame: sign on a frame	holds for the face that the line or frame belongs to	SP 46:2003	15.5.1.3-15.5.1.4, p.144-145	inch and metric	W327
+way-325	Coating code at the roughness sign: Fe/Zn 8 c	metal, coat and its numbers; no size of the part	SP 46:2003	15.4.2 and fig. 15.9, p.142	inch and metric	W328
+way-326	AS CAST EXCEPT WHERE SPECIFIED: AS CAST EXCEPT WHERE SPECIFIED	faces without a sign stay raw	SP 46:2003	Annex A, example 1, p.183	inch and metric	W329
+way-327	Thick dashed, dash-dot or dotted line beside a face: thick line beside a shaft	dashed: treatment allowed; dash-dot: treatment wanted; dotted: heat treatment forbidden	SP 46:2003 | ISO 128-24:2014	Table 6.8, lines 02.2 and 04.2, p.42 | Table 1, line 07.2, p.3	inch and metric	W330 I58
+way-328	a or z before the weld triangle: a4 ; z6	a: height of the weld; z: its leg	SP 46:2003	18.5.2.3, p.163-164 and fig. 18.7, p.165	metric	W331
+way-329	Number behind the weld sign: a4 (triangle) 120	length of the weld; nothing there: the full length	SP 46:2003	18.5.1 and 18.5.2.1, p.163	metric	W332
+way-330	Broken weld: count x length (gap): 4 x 30 (50)	n pieces, each this long, with this gap between	SP 46:2003	Table 18.5, no. 4, p.166	metric	W333
+way-331	s before a butt weld: s5	how deep the weld must go; no number: right through	SP 46:2003	18.5.2.2, p.163 and Table 18.5, no. 1, p.166	metric	W334
+way-332	Weld sign on the dashed line: sign at the dashed line	weld is on the far side of the joint	SP 46:2003	18.4.5, p.163 and fig. 18.2, p.162	metric	W335
+way-333	Circle at the bend of a weld leader: o at the bend	weld goes all round the part	SP 46:2003	18.6.1, p.165	inch and metric	W336
+way-334	Flag at the bend of a weld leader: flag	welded on site	SP 46:2003	18.6.2 and fig. 18.10, p.168	inch and metric	W337
+way-335	Number in a fork at the end of a weld line: <141	code of the welding process	SP 46:2003	18.6.3, p.168	metric	W338
+way-336	Spot, plug and slot welds: 6 ○ 5 (40)	size, sign, count, then distance or gap in brackets	SP 46:2003	Table 18.5, no. 6-9, p.167	metric	W339
+way-337	Angle with an arrow at one end and a small circle at the other: o-> 40° ±1°	the angle is counted from the side with the circle; that side is the zero	ASME Y14.5-2018	4.4.1.3, p.14 and 6.3.17, p.56	inch and metric	A2
+way-338	Inch thread size written as a decimal: .164-32 UNC-2A ; .4375-14 UNC-2B	the name of the thread in decimals: four places for fraction sizes (a last zero is dropped), three for number sizes; it is a name, not a size to cut	ASME Y14.6-2001	3.2.1.3, p.9	inch	A4
+way-339	Thread in decimal inches on a metric sheet: 0.375-24 UNF-2A, PD 8.7-8.8	the thread stays an inch thread; only the extra limits beside it are in mm	ASME B1.1-1989	App. C3, p.143	metric	A5
+way-340	UNM thread: 0.70 UNM	miniature thread, the number in front is in mm also on inch sheets	ASME Y14.6-2001	3.2.1, p.12	inch and metric	A6
+way-341	AVG after a diameter: Ø640 ±1 AVG	mean of at least four measurements; one single measurement may be outside the limits	ASME Y14.5-2018 | ASME Y14.5-2009	8.5, p.150 | 5.5.3, p.98	inch and metric	A8
+way-342	Countersink by gauge diameter: ⌵ 82°, Ø.40 at .06 deep	the Ø is not at the face but at a given depth or at a gauge ball or ring	ASME Y14.5-2018	4.5.12, p.17	inch and metric	A10
+way-343	Counterbore sign with a radius and no depth, depth in the side view: ⌴ Ø15 R0.5, and 4 beside the cut	the note gives Ø and corner round only; the depths are normal sizes in the cut view	ASME Y14.5-2018	4.5.11, p.16 and fig. 4-36, p.27	inch and metric	A11
+way-344	Counterdrill as a second row without a sign: Ø5 ↧ 22 / Ø9 ↧ 7	a second Ø with a depth and no counterbore sign is a counterdrill: it has a cone at the floor	ASME Y14.5-2018	4.5.12, p.17 and fig. 4-37, p.27	inch and metric	A12
+way-345	Spotface sign of the counterbore without a depth: ⌴ Ø.80	on sheets up to ASME 1994 this is a spotface: only clean the face. On a later sheet the depth is missing: look in the side view, else mark it	ASME Y14.5M-1994	1.8.13, p.14 and 3.3.12, p.44	inch and metric	A13
+way-346	Note with DO NOT BREAK THRU: DO NOT BREAK THRU	the drill must not come out at the far side	ASME Y14.6-2001	3.3.11, p.16	inch and metric	A14
+way-347	THRU BOTH SIDES: 2X Ø7 THRU BOTH SIDES	the hole goes through both walls that face each other	ASME Y14.5-2009 | ASME Y14.5-2018	fig. 7-5, p.112 | fig. 10-5, p.192	inch and metric	A15
+way-348	One frame under a note with hole and counterbore: Ø6 THRU, ⌴ Ø11 ↧ 4, one frame below	the frame holds for hole and counterbore, both on the same middle	ASME Y14.5-2018	10.4.2(a), p.182	inch and metric	A16
+way-349	nX INDIVIDUALLY beside a datum sign and beside a frame: 4X INDIVIDUALLY	each of the n holes is its own datum, and the small pattern round it belongs to that one	ASME Y14.5-2018 | ASME Y14.5M-1994	10.4.8, p.184 | 5.7(c), p.135	inch and metric	A17
+way-350	Metric thread with more starts, American form: M20xL5P2.5(2 STARTS)-6g	L is the lead, P the pitch, then the number of starts in brackets	ASME Y14.6-2001	p.12	metric	A18
+way-351	Inch thread with more starts: .500-.05P-.1L(2 STARTS)UNF-2A	pitch and lead are written in inches with P and L	ASME Y14.6-2001	p.10	inch	A19
+way-352	EXT or INT after a metric class: M8X1.25-6H INT	for sheets with big letters only: says bolt or nut thread, since g and G look alike	ASME Y14.6-2001	p.7	metric	A20
+way-353	Two class signs in a metric thread: M10x1.5-5g6g	first the pitch diameter, then the outside (bolt) or inside (nut) diameter	ASME Y14.6-2001	p.7-8	metric	A21
+way-354	(21), (22) or (23) after a thread: 3/8-16 UNC-2A (21)	number of the way of gauging	ASME Y14.6-2001	p.7-8	inch and metric	A22
+way-355	MOD, SE, SPL, LE in a thread note: .625-11 UNC-2A MOD	MOD: outside or root changed, the limits stand below; SE: special length of engagement; SPL: special; LE: length of engagement	ASME Y14.6-2001 | ASME B1.1-1989	p.10-12 | 6.6-6.7, p.15-16	inch	A23
+way-356	Thread size a little off a normal size, with SE: 0.4350-14 UNS-SE2A	moved on purpose for a long engagement: smaller for bolts, bigger for nuts; not a slip of the pen	ASME B1.1-1989	5.3.1 and 6.6.1, p.15	inch	A24
+way-357	NGO thread: .900-14 NGO-RH	gas outlet thread: the only series that must always name its hand	ASME Y14.6-2001	Table 1 note, p.3	inch	A26
+way-358	Rows PD, MAJOR DIA, MINOR DIA, ROOT RAD under a thread: M6x1-6H / MINOR DIA 4.93-5.15	limits of the parts of the thread, not further holes	ASME Y14.6-2001	p.9-12	inch and metric	A27
+way-359	Drill size before the thread is cut: Ø .312-.319 BEFORE THD	the Ø stands with BEFORE THD	ASME Y14.6-2001	3.2.1.7, p.9	inch and metric	A28
+way-360	BEFORE COATING / AFTER COATING behind a thread: 1/2-13 UNC-2A, SPL PD .4400-.4460 BEFORE COATING	says for which state the limits hold	ASME B1.1-1989 | ASME Y14.6-2001	6.2, p.12-14 | p.10-12	inch	A29
+way-361	INCOMPLETE THD with MAX: 4 MAX INCOMPLETE THD	longest allowed run of not full thread	ASME Y14.6-2001	3.3.5-3.3.8, figs. 9-12, p.6 and 16	inch and metric	A30
+way-362	NO THD with a length: .40 NO THD	this stretch has no thread	ASME Y14.6-2001	3.3.5-3.3.8, figs. 9-12, p.6 and 16	inch and metric	A31
+way-363	Acme thread with class: 1.25-5 ACME-2G-LH	G general, C centring; LH follows	ASME Y14.6-2001	p.13	inch	A32
+way-364	Stub Acme without a class: .75-6 STUB ACME	means class 2G	ASME Y14.6-2001	p.13	inch	A33
+way-365	Buttress thread: 3.000-6 BUTT-2A	BUTT: pull; PUSH-BUTT: push; the slope of the tooth is on the other side	ASME Y14.6-2001	p.2 and p.13	inch	A34
+way-366	ANPT, NPSF, NPSI, NPSL, NPSM, NPTR, PTF: 3/4-14 NPSM	pipe threads, straight (S) or cone (T); the number is a pipe name	ASME Y14.6-2001	Table 1, p.3	inch	A35
+way-367	STI after a thread: 1/4-20 UNC-2B STI	hole for a wire insert: it is bigger than the thread of the bolt	ASME Y14.6-2001	Table 1, p.3	inch and metric	A36
+way-368	Thread as staggered lines: staggered strokes	long thin and short thick strokes across the bolt: also a thread	ASME Y14.6-2001	3.1, p.2-6	inch and metric	A37
+way-369	B.A. thread: 3 B.A.	British instrument thread, 0 to 16; a higher number is a smaller thread; pitch in mm	BS 93:2008	Table 1, p.7	inch and metric	A38
+way-370	+x and -y both on the plus side: 18 +0.4/+0.1	both limits lie on one side of the number; the model is not between them	ASME Y14.41-2019	9.2.3(a)(3), p.33	inch and metric	A39
+way-371	One size with two tolerances, one with <ST>: 20 ±0.2 <ST> / 20 ±0.08	the wide one only with process control; else the narrow one	ASME Y14.5-2018 | ASME Y14.5M-1994	5.18(b), p.39 | 2.16, p.38-39	inch and metric	A40
+way-372	PERFECT FORM AT MMC NOT REQD: Ø9 and the note	note of 1994 with the meaning of the later sign Ⓘ	ASME Y14.5M-1994	2.7.2, p.27	inch and metric	A41
+way-373	PERFECT COAXIALITY (or ORIENTATION, LOCATION) AT MMC REQUIRED: note beside a stepped shaft	rounds at their biggest-material size must share one middle exactly	ASME Y14.5-2018 | ASME Y14.5M-1994	5.8.3(c), p.36 | 2.7.3(c), p.28	inch and metric	A42
+way-374	Profile frame in the title block or a note: UOS [⌓ 0.4 A B C]	general tolerance: every face without its own tolerance lies in this zone, sizes are exact targets	ASME Y14.5-2018	11.2.3, p.240 and 11.3.1.5(c), p.241	inch and metric	A43
+way-375	Datum sign on the outline of a round, away from the size: ▲ on the edge of a hole	on ASME sheets the middle line of the round is the datum, also when the sign is beside the size	ASME Y14.5-2018 | ASME Y14.5-2009 | ASME Y14.5M-1994	6.3.2.1(e), p.54, fig. 6-4(e), p.60 | 3.3.2(c), p.38 | 3.3.2(c), p.41	inch and metric	A44
+way-376	Datum sign hung under a frame: [⌖ Ø0.2 A] with [B] below	the feature or the whole hole pattern of this frame is the datum	ASME Y14.5-2018 | ASME Y14.5M-1994	6.4.6, p.58 | 3.3.2(f), p.41	inch and metric	A45
+way-377	Datum sign with 2X on faces in one plane: 2X [⌓ 0.05] with [A]	the faces together make one datum	ASME Y14.5-2018	6.3.2.1(i), p.54 and 7.12.1, p.77	inch and metric	A46
+way-378	Ⓤ and a second number in a profile frame: [⌓ 0.6 Ⓤ 0.2 A]	first number: whole zone; second: the part of it that lies outside the material	ASME Y14.5-2018 | ASME Y14.5-2009	11.3.1.2, p.240-241 | 8.3.1.2, p.159	inch and metric	A47
+way-379	Thin two-dash line beside a profile with a frame: line 0.3 outside the outline	the zone lies on that side only; drawn way up to 2009	ASME Y14.5M-1994 | ASME Y14.5-2009	6.5.1(b), p.163 | 8.3.1.3, p.159	inch and metric	A48
+way-380	NON-UNIFORM or NONUNIFORM in place of the value: [⌓ NON-UNIFORM A]	the zone changes its width; its edges are in the model or drawn as thin lines	ASME Y14.5-2009 | ASME Y14.5-2018	8.3.2, p.161-164 | 11.3.2, p.241	inch and metric	A49
+way-381	Two values with an arrow in a profile frame, or K → L below it: 0.2 → 0.5, K → L	the zone grows evenly from the first value at K to the second at L	ASME Y14.5-2018	6.3.32, p.57 and 11.3.2, p.241	inch and metric	A50
+way-382	Small open triangle Δ after a profile value: [⌓ 0.3 Δ]	form only: the zone may grow or shrink with the part	ASME Y14.5-2018	6.3.31, p.57 and 11.10, p.244	inch and metric	A51
+way-383	Sideways triangle ▷ after a datum letter: [⌖ Ø0.3 A B▷]	the datum holder may slide	ASME Y14.5-2018 | ASME Y14.5-2009	6.3.26, p.57 | 3.3.26, p.44	inch and metric	A52
+way-384	Letters in square brackets after a datum letter: A[z,u,v]	the directions that this datum stops: x y z slide, u v w turn	ASME Y14.5-2018	7.22(b), p.82	inch and metric	A53
+way-385	Number or BSC in square brackets after a datum letter: B[Ø12.3] ; C[BSC]	fixed size of the holder, or holder by the exact sizes	ASME Y14.5-2018 | ASME Y14.5-2009	7.11.10, p.76-77 | App. A.6.9, p.187	inch and metric	A54
+way-386	Datum target circle with a side triangle: triangle beside C1	the touching point can move	ASME Y14.5-2018 | ASME Y14.5-2009	6.3.27, p.57 and 7.24.2, p.83 | 3.3.27, p.44	inch and metric	A55
+way-387	Dashed leader at a datum target: dashed line to A2	the target is on the far face	ASME Y14.5-2018	6.3.3.1, p.55	inch and metric	A56
+way-388	X, Y, Z axes with [A,B,C]: X[A,B,C]	the zero and the axes of the datum letters; always right-handed	ASME Y14.5-2018	4.1(r), p.13 and 7.21, p.82	inch and metric	A57
+way-389	SEP REQT / SIM REQT beside a frame: SEP REQT	SEP: this pattern alone; SIM: together with the others	ASME Y14.5-2018 | ASME Y14.5M-1994	7.19, p.80-81 | 5.3.6.2, p.93	inch and metric	A58
+way-390	BOUNDARY under a position frame: 2X BOUNDARY	the whole outline of the slot stays outside a shape, not only its middle	ASME Y14.5M-1994 | ASME Y14.5-2018	5.10.1(c), p.141 | 10.4.5.1(c), p.183	inch and metric	A59
+way-391	EACH ELEMENT under a frame: EACH ELEMENT	every single line of the face alone, not the face as a whole	ASME Y14.5-2009 | ASME Y14.5-2018	6.4.3, p.99 | 9.3.3, p.163	inch and metric	A60
+way-392	Ⓟ in its own box under the frame: .500 Ⓟ	the 1982 way: height of the zone above the part, then the sign	ASME Y14.5M-1994	App. A5, p.199	inch and metric	A62
+way-393	Ⓕ after a tolerance or a size: Ø90 ±0.5 Ⓕ	holds for the part when it is not clamped	ASME Y14.5-2018	6.3.20, p.56 and 7.20.4, p.81	inch and metric	A63
+way-394	Clamping note: torque, force, number of screws: 8 SCREWS TORQUED TO 5 N·m	the sizes hold when the part is clamped like this; no part of the shape	ASME Y14.5-2018 | ASME Y14.5-2009	7.20, p.81 | 5.5.2, p.97-98	inch and metric	A64
+way-395	Ⓣ after a tolerance: [∥ 0.05 Ⓣ A]	the plane that touches the high points counts, not the face itself	ASME Y14.5-2018 | ASME Y14.5M-1994	5.17, p.39 and 9.4, p.164 | 3.3.20	inch and metric	A65
+way-396	Note that relates all sizes to datum letters: DIMENSIONS ARE RELATED TO DATUM A (PRIMARY) ...	plain sizes are measured from A, then B, then C	ASME Y14.5M-1994	4.4 note, p.52-53	inch and metric	A66
+way-397	Several leaders or "2X INDICATED K" at one profile frame: 2X INDICATED K	faces on one level under one frame share one zone	ASME Y14.41-2019	12.3.4(c), p.62	inch and metric	A67
+way-398	Number in a circle or other small frame beside each size: 14 in a circle	number of the size for the measuring report	ASME Y14.45-2021	4.4, p.11	inch and metric	A70
+way-399	W before a number at the surface sign: W 0.02	height of the waves, not of the scratches	ASME Y14.36M-1996	foreword p.iii, 4 and fig. 5, p.6	inch and metric	A71
+way-400	Process words at the surface sign: TURN/GRIND	way of making, several with a stroke	ASME Y14.36M-1996	5.2, p.4	inch and metric	A72
+way-401	Two depths in one ISO hole note: Ø6↧14 over ⌴Ø11↧4: the small hole ends 14 below the top	both depths start at the top face; do not add them	ISO 129-1:2018/Amd 1:2020	7.1 and fig. 39 c-d, p.1	metric	I2
+way-402	LH between the thread size and the depths: M8 – LH × 20/26	left-hand thread; then full thread depth and hole depth	ISO 129-1:2018	fig. 106, p.57	metric	I7
+way-403	Counterbore on a round face, floor sized from the far side: 31 to the floor of a bore in a shaft	the number is what is left under the floor, measured from the opposite side	IRAM-ISO 129-1:2019	annex D.4, fig. D.12, p.74	metric	I8
+way-404	Count with a blank on both sides of the cross (ISO 2004, some prints of ISO 1985): 4 × Ø9 ; 7 × 12 (=84)	still a count. On an ASME or ISO 2018 sheet a cross with blanks on both sides means "by"	ISO 129-1:2004 | NTC 1960:1996 (ISO 129:1985)	fig. 47, p.20, fig. 52, p.22 | 6.2-6.3, p.20-22	metric	I10
+way-405	Two counts with a stroke before the step: 2× / 5× 120 (=600)	so many groups, each with so many steps	ISO 129-1:2018	7.8.1 and fig. 66, p.37	metric	I13
+way-406	One size, no count, on several equal features: one Ø9 beside four equal holes	allowed by ISO 2004 if the picture is clear: the size holds for all of them. Later sheets should carry a count	ISO 129-1:2004	7.7 and fig. 50-51, p.21-22	metric	I14
+way-407	Count on a half view: 2× Ø7 with one hole on the view	the number is for the whole part, with the twin in the half that is not drawn	ISO 129-1:2018	7.9 and fig. 65, p.36-37	metric	I16
+way-408	2× before a distance that starts at the middle line: 2× 1 420	the distance is there on both sides of the middle	ISO 129-1:2018	7.9 and fig. 67, p.38	metric	I17
+way-409	Count in brackets after a letter in a size table: r1 (2×)	how often this size is there	ISO 129-1:2004	fig. 27, p.14	metric	I18
+way-410	Several Ø in one row at one leader with several arrows: Ø40, Ø70, Ø95	circles in the order in which the leader meets them	ISO 129-1:2018	8.4 and fig. 93, p.51	metric	I19
+way-411	Running sizes and single sizes on neighbouring lines: 150, 350, 700 over 80, 210	row with the zero circle: distance from zero; row below: length of one piece	ISO 129-1:2018 | ISO 129-1:2004	fig. 99, p.54 | fig. 71, p.30	metric	I20
+way-412	Second zero point inside a coordinate table: 1.4 (X 60 Y 25) ; 2.1 (X 8 Y 5)	points 2.1, 2.2 count from the second zero; add the place of that zero	ISO 129-1:2018 | ISO 129-1:2004	8.5.1 and fig. 97, p.52-53 | 8.5 and fig. 70, p.29	metric	I21
+way-413	Ø line with one arrow through the middle: Ø52 with one arrow	one arrow, but still the whole Ø	ISO 129-1:2018	7.2 and fig. 43, p.26	metric	I22
+way-414	One leader with two arrows to two corners: R4 with two arrows	the radius holds for both; no count is written	ISO 129-1:2018	7.3.4 and fig. 49-50, p.28-29	metric	I23
+way-415	Arc length between two marked points: ⌒128 A↔B	the length along the curve from A to B only	ISO 129-1:2018	7.6 and fig. 54, p.31	metric	I25
+way-416	Size with a between sign: Ø24 ±0,1 A↔B	size and tolerance hold only on this stretch	ISO 129-1:2018	7.17 and fig. 81, p.44	metric	I26
+way-417	Developed length sign: small circle with an arrow: sign, then 212	length of the flat blank before it is bent	ISO 129-1:2018	7.15 and fig. 77, p.42, Table 1, p.8	metric	I27
+way-418	Short stroke beside a thin sheet drawn as one thick line: sheet 2: 304 outside, 302 middle, 300 inside	the stroke is the face that is NOT meant: stroke inside = outside size, stroke outside = inside size, strokes on both sides = middle of the sheet	ISO 129-1:2018	7.16.2 and fig. 79-80, p.43	metric	I28
+way-419	t= at a leader with a dot: t=4	thickness of the flat part; no side view is needed	ISO 129-1:2018 | ISO 129-1:2004	7.16.1, p.42 | fig. 36, p.17	metric	I29
+way-420	Chamfer with a word and a count in words: 2x45° / 2 mép vát	Vát = chamfer, mép vát = chamfered edges	Vietnamese school book on technical drawing, 2020	fig. 6-8, p.67	metric	I31
+way-421	Tapered hub keyway: which depth is given: 3,4 and 1:100	the smallest depth is given; the taper sign tells the rest	IRAM-ISO 129-1:2019	annex D.2.4 and fig. D.7, p.72	metric	I32
+way-422	Ring groove sized to the working side: 80 to the side, width 1,6	the place of the groove is the side on which the ring presses; then the width	IRAM-ISO 129-1:2019	annex D.2.6 and fig. D.10-D.11, p.73	metric	I34
+way-423	Note 'Tolerancing ISO 8015' at the title block: Tolerancing ISO 8015	sizes are checked point by point; form is not in the size unless Ⓔ is written	ISO GPS Handbook (Nielsen, 2012)	2.9 and fig. 2-14, p.48	metric	I37
+way-424	ISO 10579-NR at the title block: ISO 10579-NR	soft part: sizes hold while it is clamped as the note says; Ⓕ marks those that hold free	ISO GPS Handbook (Nielsen, 2012)	7.4, p.229-230	metric	I39
+way-425	ISO/TR 16570 at the title block: ISO/TR 16570	radius is checked like with a gauge; without this note the radius is loosely defined	ISO GPS Handbook (Nielsen, 2012)	10.2, p.285-286	metric	I41
+way-426	max glued to a roughness letter: Rzmax 8	no reading may be above; without it some readings may be (16 % rule)	ISO GPS Handbook (Nielsen, 2012)	9.4-9.5, p.255-263	metric	I42
+way-427	SZ in the box of the value: Ø0,3 SZ	each feature by itself	ISO 5458:2018	Table 1, p.3 and 5.3, p.4	metric	I45
+way-428	CZR in the box of the value: 0,2 CZR	zones keep their direction to each other, not their distance	ISO 5458:2018	Table 1, p.3 and 5.4.3, p.7	metric	I46
+way-429	SIM with or without a number beside frames: SIM1	all frames with the same SIM number are checked in one go	ISO 5458:2018	5.4.4, p.8-9	metric	I47
+way-430	Two of CZ, SZ, CZR in one box: Ø0,2 SZ CZ	first for the groups, last for the holes in a group	ISO 5458:2018	5.4.5, p.12-14 and Table 4, p.16-17	metric	I48
+way-431	Two counts with a stroke over a frame: 3x / 4x	groups / features in each group	ISO 5458:2018	5.4.5.1, p.13	metric	I49
+way-432	Position frame for a group with no CZ and no SZ: 4x, Ø0,2, no letter	1998 rule: the group is locked together; from 2018 one of the two must stand there	ISO 5458:2018	5.3 note, p.5, annex A, p.18-19, annex B, p.20-21	metric	I50
+way-433	NC beside a frame: 0,05 NC	the face must not bulge outward	DSTU ISO 1101:2009 (ISO 1101:2004)	Table 2, p.5	metric	I51
+way-434	UZ with a number: 0,4 UZ+0,1	zone is not in the middle: + is out of the metal, - is into it	ISO 1101:2012	10.2, p.24	metric	I52
+way-435	LE or ACS beside a frame: ACS	LE: each line by itself; ACS: each cross cut by itself	DSTU ISO 1101:2009 (ISO 1101:2004)	Table 2, p.5	metric	I53
+way-436	Boxes with a sign and a letter behind the frame: // B behind the frame	they give the plane or direction of the check, no more datums for the zone place	ISO 1101:2012	6.5, p.7, Table 2, p.6, annex C, p.99	metric	I54
+way-437	Datum letter twice with a dash; x and a count at the datum sign: D-D and D x4	one datum made of a group of equal holes	ISO GPS Handbook (Nielsen, 2012)	5.7 and fig. 5-25, p.180-181	metric	I55
+way-438	[PL], [SL] or [PT] after a datum letter: A[PL]	only the plane, the line or the point of this datum counts	ISO GPS Handbook (Nielsen, 2012)	5.7, p.181-182	metric	I56
+way-439	Dot at the end of the frame leader: full or open: open dot	full: the face that you see; open dot with a dashed leader: the hidden face behind	ISO 1101:2012	clause 7, p.8	metric	I57
+way-440	Underlined level: +6,250 underlined	PN page: the old ground; plain number = new; brackets = no longer valid	PN-ISO 129:1996 (ISO 129:1985)	p.17	metric	I60
+way-441	FIX before a level: FIX +0,000	mark from which heights are set out on site	PN-ISO 129:1996 (ISO 129:1985)	p.17	metric	I61
+way-442	Roman number at a circled part of a view: I and TL 2:1	name of a detail; the scale stands under it at the detail	Vietnamese school book on technical drawing, 2020	5.4, p.61-62	metric	I62
+way-443	Bolt size over the line, hole Ø under it: 4× M16 over Ø18	bolts of this size in holes of this Ø	ISO 129-5:2018	Table 4, p.13	metric	I63
+way-444	Letter C before a profile: C L 60 × 40 × 3 – 900	cold formed	ISO 129-5:2018	6.1-6.2, p.2-3	metric	I65
+way-445	Diamonds at bolt places: full diamond	open: permanent bolt; full: high-strength bolt; mark inside: bolt for mounting	ISO 129-5:2018	Table 4, p.13	metric	I66

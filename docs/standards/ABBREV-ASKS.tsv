@@ -1,0 +1,31 @@
+short form	kind of sheet	what it can mean	what may decide; else ask	source
+BC	American	bolt circle; between centers	behind a Ø with a hole count: bolt circle	MIL-STD-12D:1981, p.12
+BDIA	American	base diameter; bottle inside diameter	in a gear table: base diameter	ASME Y14.38-2007 p.70
+CL	American	center line; clearance; class; close	at a chain line: center line	MIL-STD-12D:1981, p.15, p.16
+CR	American	controlled radius; cold rolled	before a number: radius; in the material box: cold rolled	MIL-STD-12D:1981, p.17; ASME Y14.5-2009 2.15.2, p.36
+CRS	American	cold rolled steel; coarse	in the material box: steel; on Indian sheets see the list ABBREV	MIL-STD-12D:1981, p.17
+CTR	American	center; contour	at a hole or a middle line: center	MIL-STD-12D:1981, p.15
+DP	American	deep, depth; diametral pitch	behind a hole size: depth; in a gear table: pitch	MIL-STD-12D:1981, p.22
+DR	American	drill; drill rod	at a hole: drill; in the material box: rod	MIL-STD-12D:1981, p.25
+EXT	American	external; exterior; extension	behind a thread class: outer thread	MIL-STD-12D:1981, p.28
+FIL	American	fillet; fillister	at a radius: fillet; at a screw: fillister	MIL-STD-12D:1981, p.29
+FS	American	far side; full size	behind a hole: far side, and the wrong guess cuts the wrong face, so ask	MIL-STD-12D:1981, p.29
+INT	American	integral; internal	behind a thread class: inner thread; elsewhere INTL is internal	ASME Y14.38-2007 p.93
+LE	American	leading edge; length of engagement	in a thread note: engagement	ASME Y14.38-2007 p.95; ASME B1.1-1989 6.6, p.15; ASME Y14.6-2001 p.10-12
+LG	American	length; long	both give the same size	MIL-STD-12D:1981, p.42
+MIN	American	minimum; minute	behind a size: minimum; behind a time or an angle: minute	MIL-STD-12D:1981, p.47
+NC	American	national coarse thread; no change	behind size and threads per inch: thread	MIL-STD-12D:1981, p.49
+NF	American	national fine thread; near face	behind size and threads per inch: thread; behind a hole: near face	MIL-STD-12D:1981, p.49
+NO	American	number; normally open	before a number: number	MIL-STD-12D:1981, p.50; ASME Y14.38-2007 p.102
+NS	American	near side; national special thread	behind size and threads per inch: thread; behind a hole: near side, ask	MIL-STD-12D:1981, p.49
+OC	American	on center; outside circumference	behind a distance between holes: on center	MIL-STD-12D:1981, p.51
+PC	American	pitch circle; piece	behind a Ø: circle; in a list of parts: piece	MIL-STD-12D:1981, p.54
+PL	American	place; plate; plain; parting line; parts list	behind a count: place; before a thickness: plate; at a line of a casting: parting line	MIL-STD-12D:1981, p.54; ASME Y14.38-2007 p.106
+PT	American	part; point	before a name such as A1: point	MIL-STD-12D:1981, p.53
+RD	American	root diameter; round	at a thread or gear: root diameter; at a bar: round	MIL-STD-12D:1981, p.63
+RH	American	right hand; Rockwell hardness	at a thread: hand; with a scale letter and a number: hardness	MIL-STD-12D:1981, p.62
+S	metric	ball (before Ø or R); short engagement (behind a thread class); buttress thread (Vietnamese)	by its place, else ask	IS 11670:1993 Table 1, p.2; IS 10715-1:1999 4.1, p.5; Vietnamese school book on technical drawing, 2020, 7.1.2, p.79
+SE	American	special engagement; special equipment	in a thread note: engagement	ASME Y14.38-2007 p.114; ASME B1.1-1989 6.6, p.15
+SF	American	spotface; slip fit	before a Ø or in the counterbore sign: spotface	MIL-STD-12D:1981, p.68
+SS	American	straight shank; same size	at a tool: shank	ASME Y14.38-2007 p.117
+TPI	American	threads per inch; teeth per inch	at a thread: threads	MIL-STD-12D:1981, p.72

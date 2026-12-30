@@ -28,12 +28,18 @@ pub enum Side {
 /// Where the line on which coordinate `1 - k` is `at` crosses these sides, by coordinate `k`, in order.
 fn crossings(sides: &[Side], k: usize, at: f64) -> Vec<f64> {
     let mut out = Vec::new();
+    each_crossing(sides, k, at, |place| out.push(place));
+    out.sort_by(f64::total_cmp);
+    out
+}
+
+fn each_crossing(sides: &[Side], k: usize, at: f64, mut found: impl FnMut(f64)) {
     for side in sides {
         match *side {
             Side::Line(p, q) => {
                 let (a, b) = (p[1 - k], q[1 - k]);
                 if (a > at) != (b > at) {
-                    out.push(p[k] + (q[k] - p[k]) * (at - a) / (b - a));
+                    found(p[k] + (q[k] - p[k]) * (at - a) / (b - a));
                 }
             }
             Side::Arc {
@@ -54,14 +60,12 @@ fn crossings(sides: &[Side], k: usize, at: f64) -> Vec<f64> {
                         along.atan2(off)
                     };
                     if (turn - from).rem_euclid(TAU) < sweep {
-                        out.push(centre[k] + along);
+                        found(centre[k] + along);
                     }
                 }
             }
         }
     }
-    out.sort_by(f64::total_cmp);
-    out
 }
 
 /// One feature, or what is cut away for a section.
@@ -104,8 +108,9 @@ fn pairs(all: &[f64]) -> Vec<Span> {
 impl Shape {
     fn has(&self, p: P3) -> bool {
         let beyond = |sides: &[Side], [u, v]: [f64; 2]| {
-            let after = crossings(sides, 0, v).into_iter().filter(|x| *x > u);
-            after.count() % 2 == 1
+            let mut inside = false;
+            each_crossing(sides, 0, v, |x| inside ^= x > u);
+            inside
         };
         match self {
             Shape::Long { axis, sides, reach } => {
@@ -243,7 +248,7 @@ pub struct Solid {
 }
 
 /// The least and the greatest place of some sides.
-fn ends(sides: &[Side]) -> [[f64; 2]; 2] {
+pub fn ends(sides: &[Side]) -> [[f64; 2]; 2] {
     let mut out = [[f64::INFINITY; 2], [f64::NEG_INFINITY; 2]];
     let mut add = |p: [f64; 2]| {
         for k in 0..2 {
@@ -305,6 +310,11 @@ impl Solid {
         let mut out: Vec<Span> = Vec::new();
         for (shape, how) in &self.shapes {
             let its = shape.along(p, way);
+            if *how == How::Cut && its.is_empty() {
+                // Most cuts are beside the line. The same as `both` makes of it, without a new list (#288).
+                out.retain(|s| s[1] > s[0]);
+                continue;
+            }
             out = match how {
                 How::New => its,
                 How::Keep => both(&out, &its, false),
@@ -320,25 +330,5 @@ impl Solid {
         let mut out = self.clone();
         out.shapes.push((Shape::Half { axis, sign, at }, How::Cut));
         out
-    }
-
-    /// About its volume in mm³, from many lines through it: a thousandth off, and no more.
-    pub fn volume(&self) -> f64 {
-        const N: usize = 700;
-        let [low, high] = self.ends;
-        let step = [1, 2].map(|k| (high[k] - low[k]) / N as f64);
-        let mut sum = 0.0;
-        for i in 0..N {
-            for k in 0..N {
-                let y = low[1] + (i as f64 + 0.5) * step[0];
-                let z = low[2] + (k as f64 + 0.5) * step[1];
-                sum += self
-                    .along([0.0, y, z], 0)
-                    .iter()
-                    .map(|s| s[1] - s[0])
-                    .sum::<f64>();
-            }
-        }
-        sum * step[0] * step[1]
     }
 }

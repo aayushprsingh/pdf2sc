@@ -1,0 +1,24 @@
+{
+"symbol": {
+ "says": "symbolLike (symbols.js) asks, or takes one characteristic for another one.",
+ "tests": {
+  "flatness": {"picture by hand 3, alone": "unsure: ?"},
+  "circularity": {"picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture as clean lines, apart from 0": "unsure: ?", "picture as clean lines, apart from O": "unsure: ?", "picture as clean lines, apart from indicator-collection": "unsure: ?"},
+  "cylindricity": {"picture by hand 1, alone": "unsure: ?", "picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture as a letter of the font signs, alone": "unsure: ?"},
+  "line-profile": {"picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?"},
+  "surface-profile": {"picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?"},
+  "angularity": {"picture by hand 3, alone": "unsure: ?", "picture as a letter of the font signs-2, alone": "unsure: ?"},
+  "perpendicularity": {"picture by hand 1, alone": "unsure: ?", "picture by hand 2, alone": "unsure: ?", "picture by hand 4, apart from lay-across": "unsure: ?"},
+  "parallelism": {"picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture as a letter of the font signs-2, alone": "unsure: ?"},
+  "position": {"picture by hand 1, alone": "unsure: ?", "picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture by hand 4, apart from weld-stud": "unsure: ?"},
+  "concentricity": {"picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture as clean lines, apart from all-over": "unsure: ?", "picture by hand 4, apart from all-over": "unsure: ?", "picture as clean lines, apart from O": "unsure: ?", "picture by hand 4, apart from O": "unsure: ?", "picture as clean lines, apart from 0": "unsure: ?", "picture by hand 4, apart from 0": "unsure: ?", "picture as clean lines, apart from circled-C": "unsure: ?", "picture by hand 4, apart from circled-C": "unsure: ?"},
+  "symmetry": {"picture by hand 3, alone": "unsure: ?"},
+  "circular-runout": {"picture as clean lines, alone": "unsure: ?", "picture by hand 1, alone": "unsure: ?", "picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture as a letter of the font signs, alone": "unsure: ?", "picture as clean lines, apart from slanted-fraction-bar": "unsure: ?"},
+  "total-runout": {"picture by hand 2, alone": "unsure: ?", "picture as a letter of the font signs, alone": "unsure: ?"},
+  "old-symmetry": {"picture by hand 2, alone": "unsure: ?"},
+  "old-position": {"picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture by hand 4, apart from diameter": "unsure: ?"},
+  "old-concentricity": {"picture as clean lines, alone": "wrong: ○", "picture by hand 1, alone": "unsure: ?", "picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture as a letter of a font made here, alone": "wrong: ○", "picture as clean lines, apart from 0": "unsure: ?", "picture by hand 4, apart from 0": "wrong: ○"},
+  "old-parallelism": {"picture as clean lines, alone": "unsure: ?", "picture by hand 1, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture as a letter of a font made here, alone": "unsure: ?"},
+  "old-flatness": {"picture as clean lines, alone": "unsure: ?", "picture by hand 1, alone": "unsure: ?", "picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture as a letter of a font made here, alone": "unsure: ?"},
+  "old-straight-or-flat": {"picture as clean lines, alone": "wrong: ⌒", "picture by hand 1, alone": "wrong: ⌒", "picture by hand 2, alone": "unsure: ?", "picture by hand 3, alone": "unsure: ?", "picture as a letter of a font made here, alone": "wrong: ⌒"}}}
+}

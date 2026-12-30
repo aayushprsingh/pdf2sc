@@ -1,0 +1,16 @@
+{
+"surface-near": {
+ "says": "marks.rs finds the shape of a surface sign beside the 40 and marks it (Where).",
+ "tests": {
+  "surface-any": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "surface-cut": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "surface-as-is": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "old-triangle": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "weld-flat": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "weld-convex": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "weld-concave": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "weld-backing-strip": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "weld-backing-removable": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "revision-triangle": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"},
+  "word-MD": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Where OddSign)"}}}
+}

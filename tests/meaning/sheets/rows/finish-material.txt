@@ -1,0 +1,29 @@
+# Finish, material, hardness, coating, weight, torque, the fields of a title block: they only have to do no harm
+# (https://github.com/mkinney/pdf2sc/issues/311#issuecomment-8201259932). `sizes 40`: this size and no other, without a mark.
+
+40 ¦ 63 RMS | sizes 40 | sure | RULES 104: a number of a surface is the limit of its roughness, and no size
+40 ¦ Ra 3.2 | sizes 40 | sure | RULES 104
+25 ¦ Rz 25 | sizes 25 | sure | RULES 104: the same number as the size beside it, and still no second size
+12.5 ¦ N7 | sizes 12.5 | sure | shop use: N with a number is a grade of roughness
+40 ¦ FINISH 125 | sizes 40 | sure | RULES 104
+40 ¦ FINISH ALL OVER 63 | sizes 40 | sure | RULES 104: one finish for all faces
+40 ¦ FINISH: ANODIZE BLACK | sizes 40 | sure | shop use: a coat by name
+40 ¦ ANODIZE PER MIL-A-8625 TYPE II CLASS 2 | sizes 40 | sure | shop use: the numbers name a specification
+40 ¦ ZINC PLATE .0002 MIN | sizes 40 | sure | STANDARDS std-coating: the thickness of a coat is no size of the part
+40 ¦ PAINT RAL 7035 | sizes 40 | sure | shop use: the number of a colour
+40 ¦ MATERIAL: 6061-T6 ALUMINUM | sizes 40 | sure | shop use: the name of an alloy
+40 ¦ MATL: 304 SS | sizes 40 | sure | shop use: the name of a steel
+25 ¦ MATERIAL: AISI 1018 | sizes 25 | sure | shop use
+60 ¦ WERKSTOFF: 1.4301 | sizes 60 | sure | shop use on German sheets: the number of a steel, written like a size
+40 ¦ S235JR | sizes 40 | sure | shop use: the name of a steel
+40 ¦ HRC 58-62 | sizes 40 | sure | shop use: a hardness and its range
+40 ¦ HARDEN TO 45 HRC | sizes 40 | sure | shop use
+40 ¦ HEAT TREAT TO T6 | sizes 40 | sure | shop use
+40 ¦ WEIGHT: 1.25 KG | sizes 40 | sure | RULES 50: it carries its own unit and is no length (I1985 3.2.4)
+40 ¦ TORQUE TO 12 N·m | sizes 40 | sure | RULES 50
+40 ¦ DEBURR ALL EDGES | sizes 40 | sure | shop use: no number at all
+40 ¦ REV B ¦ DWG NO 1002-17 | sizes 40 | sure | shop use: the fields of a title block
+40 ¦ DATE 2026-03-05 | sizes 40 | sure | shop use: a date
+40 ¦ 12.5 ¦ Ra 1.6 ¦ MATERIAL: C45 ¦ HRC 50 | sizes 40 12.5 | sure | all of them together on one sheet
+MATERIAL: ALUMINUM 6061-T6 | sizes - | sure | shop use: a sheet with only this text has no size
+63 RMS | sizes - | sure | RULES 104

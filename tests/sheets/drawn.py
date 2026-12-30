@@ -5,6 +5,8 @@ sees on the published sheets in tests/public. Original code, no packages.
 
 import math
 
+import wording
+from byhand import Handwork
 from paper import CAP, CBORE, DEEP, DIA
 from parts import Long
 from solid import VIEWS, dot, meets, view
@@ -22,7 +24,7 @@ def half_round(body):
     return hasattr(body, "outline")
 
 
-class View:
+class View(Handwork):
     """`name`: front, above, right or left. `x`, `y`: where its lower left corner is on the page; `k`: points for one unit."""
 
     def __init__(self, s, part, name, asked, k, cut=None):
@@ -156,7 +158,16 @@ class View:
         return round(abs(dot(one.a, along) - dot(one.b, along)), 6)
 
     def words(self, one):
+        if self.look["by_hand"]:
+            return wording.long(self.value(one), one.round, self.part.unit, self.look, self.luck(one, "words"))
         return (DIA if one.round else "") + (one.letter or number(self.value(one) if one.said is None else one.said, self.part.unit, self.look))
+
+    def along(self, one):
+        """Where a size begins and ends along its line, and how much of that is to spare: less than nothing, and the arrows come from outside."""
+        look, level = self.look, one.side in ("below", "above")
+        a, b = sorted(self.flat(p)[0 if level else 1] for p in (one.a, one.b))
+        takes = self.takes(one, self.words(one)) if level or not (look["words"] == "gap" and look["upright"]) else self.size_of(one)
+        return a, b, b - a - (2 * look["arrow"] if look["arrows"] != "slash" else 0) - (takes + 5)
 
     def long(self, one):
         """A dimension beside the view: two extension lines, a line with arrows, and the number."""
@@ -167,23 +178,22 @@ class View:
         box = self.box()
         edge = {"below": box[1], "above": box[3], "left": box[0], "right": box[2]}[one.side]
         # Level numbers at lines that stand need more room between the lines.
-        most = 0 if level or not (look["words"] == "gap" and look["upright"]) else max(s.wide(self.words(o)) for o in self.asked if isinstance(o, Long) and o.side == one.side)
+        most = 0 if level or not (look["words"] == "gap" and look["upright"]) else max(self.takes(o, self.words(o)) for o in self.asked if isinstance(o, Long) and o.side == one.side)
         at = edge + way * (max(look["first"], most / 2 + 8 + look["clear"]) + one.row * max(look["step"], most + 5))
         p, q = sorted((self.flat(one.a), self.flat(one.b)), key=lambda p: p[0 if level else 1])
-        a, b = (p[0], q[0]) if level else (p[1], q[1])
+        a, b, spare = self.along(one)
         value, words = self.value(one), self.words(one)
         for r in (p, q):
             u, v = self.start(r, one.side, way, level)
             s.line(*turned(u, v), *turned(u, at + way * look["over"]), look["thin"])
-        size, long, thin = look["size"], s.wide(words), look["thin"]
+        size, long, thin = self.size_of(one), self.takes(one, words), look["thin"]
         gap = look["words"] == "gap"
         lying = gap and (level or look["upright"])  # the words are level, else they run along the line
         takes = long if level or not lying else size
-        room = b - a - (2 * look["arrow"] if look["arrows"] != "slash" else 0)
         ahead = 0 if level else 90
-        if room >= takes + 5:
+        if spare >= 0:
             ends = (a, ahead + 180), (b, ahead)
-            m = (a + b) / 2
+            m = (a + b) / 2 + self.slide(one, spare)
             if gap:
                 s.line(*turned(a, at), *turned(m - takes / 2 - 3, at), thin)
                 s.line(*turned(m + takes / 2 + 3, at), *turned(b, at), thin)
@@ -195,39 +205,31 @@ class View:
             out = -1 if (a + b) / 2 < middle - 1 else 1
             tail = 2.2 * look["arrow"]
             here, there = (b, a) if out > 0 else (a, b)
-            s.line(*turned(there, at), *turned(there - out * tail, at), thin)
+            if self.has_arrow(one, there, -out):
+                ends = [e for e in ((a, ahead), (b, ahead + 180)) if e[0] == here]
+            else:
+                s.line(*turned(there, at), *turned(there - out * tail, at), thin)
             s.line(*turned(here, at), *turned(here + out * tail, at), thin)
             if not gap or look["arrows"] == "slash":
                 s.line(*turned(a, at), *turned(b, at), thin)
             m = here + out * (tail + 3 + takes / 2)
         for u, angle in ends:
             s.tip(*turned(u, at), angle)
-        off = 0 if gap or room < takes + 5 else CAP / 2 * size + 2.5  # from the line to the middle of the words
+        off = 0 if gap or spare < 0 else CAP / 2 * size + 2.5 + self.lift(one, words)  # from the line to the middle of the words
         if lying or level:
             x, y = turned(m, at)
             x, y, turn = x - long / 2, y + off - CAP / 2 * size, 0
         else:
             x, y, turn = at - off + CAP / 2 * size, m - long / 2, 90
-        put = s.put(x, y, words, turn=turn)
-        s.is_size(words, value, "diameter" if one.round else "length", put, {"points": [s.shown(*p), s.shown(*q)]}, [turned(a, at), turned(b, at)], turn=turn, broken=self.is_broken(one), said=one.said, letter=one.letter)
+        put, turn, crossed = self.write(one, x, y, words, turn)
+        s.is_size(words, value, "diameter" if one.round else "length", put, {"points": [s.shown(*p), s.shown(*q)]}, [turned(a, at), turned(b, at)], turn=turn, broken=self.is_broken(one), said=one.said, letter=one.letter, crossed=crossed)
 
-    def round(self, one, rows, nth):
-        """A leader from the round to a place above the view, and its words there. `rows`: dimension lines above the view."""
-        s, look, rod, unit = self.s, self.look, one.rod, self.part.unit
-        box, size = self.box(), look["size"]
-        shown = one.wide or rod
-        (x, y), r = self.flat(rod.point(rod.a)), shown.d / 2 * self.k
-        sign = 1 if one.way == "right" else -1
-        half = half_round(rod)  # it has a radius
-        value = rod.d / 2 if half else rod.d
-        words = ("R" if half else DIA) + (one.letter or number(value, unit, look)) + (f" {look['through']}" if one.through else "") + (f" {one.note}" if one.note else "")
-        if one.count > 1:
-            words = f"{one.count}X {words}" if look["count"] == "4X" else f"{words} {look['count'].replace('4', str(one.count))}"
-        lines = [[words, *([f"{DEEP} {number(rod.b - rod.a, unit, look)}"] if one.deep else [])]]
-        if one.wide:
-            lines.append([f"{CBORE} {DIA}{number(one.wide.d, unit, look)}", f"{DEEP} {number(one.wide.b - one.wide.a, unit, look)}"])
+    def leader(self, one, rows, nth, half, lines):
+        """The line from the round to where so many lines of words begin; gives its end."""
+        s, look, box = self.s, self.look, self.box()
+        (x, y), r, sign = self.flat(one.rod.point(one.rod.a)), (one.wide or one.rod).d / 2 * self.k, 1 if one.way == "right" else -1
         # The bend lies above the view, a little to the side of the round. A later one on the same side stands lower beside the view.
-        up = box[3] + (look["first"] + (rows - 1) * look["step"] if rows else 0) + look["lift"] + (len(lines) - 1) * 1.5 * size
+        up = box[3] + (look["first"] + (rows - 1) * look["step"] if rows else 0) + look["lift"] + (lines - 1) * 1.5 * look["size"]
         bend = (x + sign * (0.55 * (up - y) if half else max(0.55 * (up - y), r * 0.8)), up)
         if nth:
             bend = ((box[2] if sign > 0 else box[0]) + sign * look["first"] / 2, box[3] - r * 0.4)
@@ -239,6 +241,24 @@ class View:
         s.line(*tip, *bend, look["thin"])
         s.line(*bend, *end, look["thin"])
         s.tip(*tip, math.degrees(math.atan2(-way[1], -way[0])))
+        return end
+
+    def round(self, one, rows, nth):
+        """A leader from the round to a place above the view, and its words there. `rows`: dimension lines above the view."""
+        s, look, rod, unit = self.s, self.look, one.rod, self.part.unit
+        size, (x, y) = look["size"], self.flat(rod.point(rod.a))
+        sign = 1 if one.way == "right" else -1
+        half = half_round(rod)  # it has a radius
+        value = rod.d / 2 if half else rod.d
+        if look["by_hand"]:
+            return self.hole(one, rows, nth, half)
+        words = ("R" if half else DIA) + (one.letter or number(value, unit, look)) + (f" {look['through']}" if one.through else "") + (f" {one.note}" if one.note else "")
+        if one.count > 1:
+            words = f"{one.count}X {words}" if look["count"] == "4X" else f"{words} {look['count'].replace('4', str(one.count))}"
+        lines = [[words, *([f"{DEEP} {number(rod.b - rod.a, unit, look)}"] if one.deep else [])]]
+        if one.wide:
+            lines.append([f"{CBORE} {DIA}{number(one.wide.d, unit, look)}", f"{DEEP} {number(one.wide.b - one.wide.a, unit, look)}"])
+        end = self.leader(one, rows, nth, half, len(lines))
         space = 0.5 * size
         long = max(sum(s.wide(w) for w in line) + space * (len(line) - 1) for line in lines)
         left = end[0] + 3 if sign > 0 else end[0] - 3 - long

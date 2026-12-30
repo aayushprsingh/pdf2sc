@@ -6,9 +6,9 @@
 use super::geometry::Area;
 use super::ground::Ground;
 use super::level::is_signed;
-use super::levels::{DIGITS, Level, chained, levels_at};
+use super::levels::{DIGITS, Level, chained, levels_at, sorted};
 use super::near::Near;
-use super::pattern::patterns;
+use super::pattern::{Found, patterns};
 use super::run::{Run, over};
 use super::value::plain;
 use std::collections::HashMap;
@@ -17,19 +17,57 @@ use std::collections::HashMap;
 pub const WIDEST: f64 = 2.2;
 
 patterns! {
-    PLAIN = new(r"^(?:Ø ?)?(?:\d+[.,]\d+|[.,]\d+|\d+)$");
-    DIGITS_ONLY = new(r"^[\d.,]+$");
+    /// A number alone, or with its sign and its count: 4X R.377.
+    PLAIN = new(r"^(?:(?:\d{{1,3}} ?[X×] ?)?(?<sign>S?[ØR]) ?)?(?<number>\d+[.,]\d+|[.,]\d+|\d+)$");
+    LOWER = new(r"^(?<sign>S?[ØR])? ?(?<number>[\d.,]+)$");
     /// A number that can have a dimension line of its own, with its count, its sign and what stands behind it.
     SIZED = any_case(r"^[(\[]?(?:\d+ ?[X×] ?)?(?:Ø|SØ|SR|R|□)? ?[\d.,]*\d");
 }
 
-/// Only a number, perhaps with its Ø.
+/// Only a number, perhaps with its sign.
 pub fn is_plain(text: &str) -> bool {
     PLAIN.is(text)
 }
 
+/// The number of such a text, without its sign and its count.
+pub fn number_of(text: &str) -> String {
+    let number = PLAIN.find(text).and_then(|f| f.named("number"));
+    number.unwrap_or_else(|| text.into())
+}
+
 fn value(r: &Run) -> f64 {
-    plain(r.text.trim_start_matches(['Ø', ' '])).unwrap_or(f64::NAN)
+    plain(&number_of(&r.text)).unwrap_or(f64::NAN)
+}
+
+/// One sign holds for both limits, or each of them has it: R.377 over R.373 (#301).
+fn is_one_sign(up: &str, down: &str) -> bool {
+    let sign = |f: Found| f.named("sign");
+    LOWER.find(down).is_some_and(|f| {
+        let own = sign(f);
+        own.is_none() || own == PLAIN.find(up).and_then(sign)
+    })
+}
+
+/// Is there the end of a leader for this row alone: a level line that ends beside it, or one right under it?
+fn has_leader(ground: &Ground, r: &Run) -> bool {
+    let em = r.size;
+    let area = r.area(r.x0 - em, r.x1 + em, r.y - 0.4 * em, r.y + 0.6 * em);
+    r.lines(ground, area).into_iter().any(|(_, line)| {
+        let [a, b] = sorted(line);
+        let level = (a[1] - b[1]).abs() < 0.1;
+        let beside = a[1] > r.y + 0.1 * em && (b[0] < r.x0 + 0.1 * em || a[0] > r.x1 - 0.1 * em);
+        let under = a[1] < r.y && b[0].min(r.x1) - a[0].max(r.x0) > 0.5 * (r.x1 - r.x0);
+        level && (beside || under)
+    })
+}
+
+/// Two rows with a sign and a leader each are two sizes.
+fn are_two(ground: &Ground, up: &Run, down: &Run) -> bool {
+    !is_digits(&down.text) && has_leader(ground, up) && has_leader(ground, down)
+}
+
+fn is_digits(text: &str) -> bool {
+    text.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '.' | ','))
 }
 
 /// Could these two be the upper and the lower limit of one size, by their texts and places alone?
@@ -43,7 +81,7 @@ fn alike(up: &Run, down: &Run) -> bool {
         && (em - down.size).abs() <= 0.2 * em
         && cos > 1.0 - 1e-6
         && is_plain(&up.text)
-        && DIGITS_ONLY.is(&down.text)
+        && is_one_sign(&up.text, &down.text)
         && [up, down].iter().all(|r| r.text.contains(['.', ',']))
         && (value(up) - value(down)).abs() < 0.1 * value(up)
 }
@@ -214,7 +252,10 @@ pub fn limits_of(runs: &[Run], ground: &Ground) -> Limits {
     for i in &numbers {
         let r = &runs[*i];
         let near = places.within(at(r, (WIDEST + 0.1) * r.size)).into_iter();
-        both.extend(near.filter(|k| alike(r, &runs[*k])).map(|k| (*i, k)));
+        both.extend(
+            near.filter(|k| alike(r, &runs[*k]) && !are_two(ground, r, &runs[*k]))
+                .map(|k| (*i, k)),
+        );
     }
     // Only a page with such numbers needs to know their lines.
     if !both.is_empty() {

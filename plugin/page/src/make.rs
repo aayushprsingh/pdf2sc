@@ -13,6 +13,7 @@ use pdf2sc_plugin::build::given::Turn;
 use pdf2sc_plugin::build::look_odd::Yes;
 use pdf2sc_plugin::build::num::{named, sizes_in};
 use pdf2sc_plugin::build::places::NO_SIZE;
+use pdf2sc_plugin::build::sane::why as probably;
 use pdf2sc_plugin::build::scale::on_part;
 use pdf2sc_plugin::build::true_scale::no_scale_in_two;
 use pdf2sc_plugin::build::views::NO_PROJECTION;
@@ -226,7 +227,16 @@ fn stopped(asked: &Asked, file: &mut File, why: &Stop) -> Value {
         }
         _ => {}
     }
-    let about = named(&why.about, |i| called(file, i));
+    let mut about = named(&why.about, |i| called(file, i));
+    // Which size is probably the wrong one: it stands first, and it is lit first.
+    let probably = probably(file);
+    if !probably.is_empty() {
+        let said = named(&probably, |i| called(file, i));
+        about = format!("{about} {said}.").trim_start().into();
+        let wrong = sizes_in(&probably).filter(|i| !sizes.contains(i));
+        let wrong: Vec<usize> = wrong.collect();
+        sizes.splice(0..0, wrong);
+    }
     cannot(&why.rule, about, here(&why.rule), &sizes)
 }
 

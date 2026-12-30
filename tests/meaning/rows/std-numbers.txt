@@ -1,0 +1,178 @@
+# Ways that the drawing standards allow (#311): numbers, units, places, rounds. All numbers are made up.
+# In brackets behind each way: its case in tests/charts/STANDARDS.md. A look-alike means something else.
+# text | unit | what | means | answer | why
+
+# --- space between thousands [std-thousands-space]
+3 450 | mm | size | len 3450 | asked | a blank for thousands, or two numbers
+12 500 | mm | size | len 12500 | asked | a blank for thousands, or two numbers
+Ø1 050 | mm | size | dia 1050 | asked | a blank for thousands, or a sign with two numbers
+2 5/8 | inch | size | len 2.625 | taken | look-alike: the blank of a mixed number
+
+# --- a unit behind one odd size [std-odd-unit-inch, std-odd-unit-mm, std-odd-unit-mm-hole]
+1.625 IN | mm | size | ? | asked | this size alone is in inches
+Ø.875" | mm | size | ? | asked | this diameter alone is in inches
+9 mm | inch | size | ? | asked | this size alone is in mm
+Ø7,5 MM | inch | size | ? | asked | this diameter alone is in mm
+1.625 // behind IN | mm | size | ? | asked | its unit is a text of its own
+9 MIN | inch | size | len 9 | marked | look-alike: the least size, no unit
+
+# --- a word for the unit system [std-unit-word-metric, std-unit-word-hybrid]
+METRIC | ? | unit | unit mm | taken | the word says the unit of the sheet
+UNITS: METRIC | ? | unit | unit mm | taken | the word with its field
+THIS DRAWING IS METRIC | ? | unit | unit mm | taken | the same as a sentence
+HYBRID | ? | unit | ? | asked | both units are on the sheet
+ISO METRIC THREAD M9 | inch | thread | thread M9 | taken | look-alike: the kind of thread, not the unit of the sheet
+
+# --- a note with the unit of the whole sheet [std-unit-note-mm, std-unit-note-inch]
+ALL DIMENSIONS ARE IN MILLIMETRES UNLESS OTHERWISE NOTED | ? | unit | unit mm | taken | says the unit
+Dimensions are in millimeters. | ? | unit | unit mm | taken | lower case, with a point
+DIMENSIONS ARE IN INCHES UNLESS NOTED | ? | unit | unit inch | taken | says the unit
+1. ALL DIMENSIONS IN INCHES | ? | unit | unit inch | taken | as a numbered note
+SURFACE ROUGHNESS IN MICROMETERS | inch | none | - | ignored | look-alike: the unit of the roughness only
+
+# --- an angle below one degree with decimals [std-angle-below-one-decimals, std-angle-below-one-inch]
+0.7° | mm | angle | ang 0.7 | taken | with its zero
+0.25° | inch | angle | ang 0.25 | taken | the zero is written on inch sheets too
+0,8° | mm | angle | ang 0.8 | taken | with a comma
+0.75° ±0.25° | inch | angle | ang 0.75 tol 0.25 -0.25 | taken | with its tolerance
+0.7 | inch | size | len 0.7 | taken | look-alike: a length, the sign is not there
+
+# --- a small angle with 0° in front [std-angle-leading-zero-minutes, std-angle-leading-zero-seconds]
+0°24' | mm | angle | ang 0.4 | taken | minutes only
+0° 12' | inch | angle | ang 0.2 | taken | with a blank
+0°0'45" | mm | angle | ang 0.0125 | taken | seconds only
+0°15' ±0°6' | mm | angle | ang 0.25 tol 0.1 -0.1 | taken | with its tolerance
+0-24 | mm | none | ? | asked | look-alike: a range or a number, no angle
+
+# --- the second unit rounded inward [std-converted-inward]
+.760 [19.30] | inch | size | len 0.76 | taken | 19.304 is rounded down
+.760 // below [19.30] | inch | size | len 0.76 | taken | in two rows
+.760/.756 [19.30/19.21] | inch | tolerance | ? | asked | two limits, each in two units
+.760 [19.80] | inch | size | len 0.76 | asked | look-alike: the two do not agree
+
+# --- the decimal point at half height [std-raised-point-length, std-raised-point-diameter]
+36·4 | mm | size | len 36.4 | taken | the raised point is the decimal point
+Ø14·5 | mm | size | dia 14.5 | taken | at a diameter
+R3·2 | mm | size | rad 3.2 | taken | at a radius
+3·Ø14 | mm | count | dia 14 x3 | asked | look-alike: the point stands for a times sign
+
+# --- an angle in radians [std-radians]
+0.6 rad | mm | angle | ? | asked | an angle in radians, or a radius
+1.2 rad ±0.05 rad | mm | angle | ? | asked | the same with a tolerance
+∠ 0.6 rad | mm | angle | ? | asked | the sign says that it is an angle, and nobody works in radians
+RAD 0.6 | mm | size | rad 0.6 | taken | look-alike: the word first is a radius
+
+# --- a fraction as a trade size [std-trade-fraction]
+3/4 PIPE | inch | stock | ? | asked | the name of a pipe, not its diameter
+1 1/2 SCH 40 PIPE | inch | stock | ? | asked | with the class of its wall
+NPS 3/4 | inch | stock | ? | asked | the name of a pipe
+2 X 6 LUMBER | inch | stock | ? | asked | the name of a board, not its size
+3/4 DIA | inch | size | dia 0.75 | taken | look-alike: the true diameter
+
+# --- a leader with a dot inside a face [std-leader-dot]
+8 THK | mm | size | len 8 | taken | the thickness of the whole face
+.19 THK | inch | size | len 0.19 | taken | the thickness of the whole face
+8 THK // below BLACK OXIDE | mm | size | len 8 | taken | a coating without a number below it
+8 THREADS | mm | thread | ? | asked | look-alike: a count of threads, no thickness
+
+# --- places by letters in a table or beside a point [std-hole-table-x-y, std-hole-table-z, std-x-and-y-at-points]
+C1: X 1.35 Y .8 Z .45 | inch | size | ? | asked | the place of a hole and its depth
+A3 X 22 Y 14 THRU | mm | size | ? | asked | the place of a hole through the part
+X=26 Y=11 | mm | size | ? | asked | the place of a point
+X26 Y11 | mm | size | ? | asked | the same without a sign
+X = 26 | mm | size | ? | asked | one way of the place
+2X 26 | mm | count | len 26 x2 | taken | look-alike: two times
+
+# --- a table of stations, and a grid [std-curve-stations, std-curve-grid]
+STA 4: 7.6 | mm | size | ? | asked | a point of a curve
+STATION 4 = 7.6 | mm | size | ? | asked | the same in full
+GRID 12 mm | mm | size | ? | asked | the width of a square over a curve
+STATION 4 | mm | none | - | ignored | look-alike: a name only
+
+# --- letters for sizes [std-variants]
+A = 3.4 | inch | size | ? | asked | a name with its value
+B=42 | mm | size | ? | asked | a name with its value
+A = 3.4 FOR -3 | inch | size | ? | asked | the value for one variant
+-3: A = 3.4, B = 1.2 | inch | size | ? | asked | two values for one variant
+R = 3.4 | inch | size | rad 3.4 | taken | look-alike: R is a radius
+
+# --- equal steps with their sum [std-step-in-brackets]
+5X 16 (=80) | mm | count | len 16 x5 | taken | five steps and what they make together
+4 x 18 = 72 | mm | count | len 18 x4 | taken | without brackets
+4X .75 (=3.00) | inch | count | len 0.75 x4 | taken | four steps and what they make together
+5X 16 (=90) | mm | count | len 16 x5 | asked | look-alike: the sum is wrong
+(12) | mm | reference | len 12 ref | asked | one step in brackets: a size for reference, or a count
+
+# --- equal angles with their sum [std-equal-angles]
+6X 20° (=120°) | mm | angle | ang 20 x6 | taken | six turns and what they make together
+3X 40° = 120° | inch | angle | ang 40 x3 | taken | without brackets
+6 x 20° | mm | angle | ? | asked | six angles, or a chamfer
+1.2 X 45° | mm | size | chamfer 1.2 45 | taken | look-alike: a chamfer
+
+# --- length along a curve [std-arc-steps, std-arc-with-its-radius]
+⌒55 | mm | size | len 55 | marked | a length along the curve, not straight
+⌒ 85 (R120) | mm | size | ? | asked | with the radius of the curve that it is measured on
+⌒ 610 (R 950) | mm | size | ? | asked | the same with a blank
+4 x ⌒55 | mm | size | len 55 x4 | marked | four steps along the curve
+⌒ 0.05 A | mm | frame | - | ignored | look-alike: how true a line is
+
+# --- a place by radius and angle [std-polar-place]
+R42, 40° | mm | size | ? | asked | the place of a hole
+R1.7 X 25° | inch | size | ? | asked | the place of a hole
+R42 | mm | size | rad 42 | taken | look-alike: a radius alone
+
+# --- count and size in a chain [std-count-in-chain]
+7 x Ø9 | mm | count | dia 9 x7 | taken | seven holes
+6x Ø4,5 | mm | count | dia 4.5 x6 | taken | with a comma
+7×Ø9 | mm | count | dia 9 x7 | taken | without blanks
+79 | mm | size | len 79 | taken | look-alike: one number
+
+# --- controlled radius [std-controlled-radius]
+CR6 | mm | size | rad 6 | asked | a smooth radius, or a name
+CR.12 | inch | size | rad 0.12 | asked | a smooth radius
+2X CR 8 | mm | size | rad 8 x2 | asked | two of them
+C6 | mm | size | chamfer 6 45 | asked | look-alike: a chamfer, or a name
+1/4 X 1 CRS | inch | stock | ? | asked | look-alike: cold rolled steel
+
+# --- true radius [std-true-radius]
+TRUE R2.2 | inch | size | rad 2.2 | taken | the radius as it is, the view shows it askew
+R18 TRUE | mm | size | rad 18 | taken | the word last
+TRUE RADIUS 18 | mm | size | rad 18 | taken | in full
+TRUE POSITION .014 | inch | frame | - | ignored | look-alike: how exact a place is
+
+# --- full radius in words [std-full-radius-words, std-one-or-two-radii]
+FULL RAD | inch | size | ? | asked | half the width of the slot
+2X FULL RADIUS | inch | size | ? | asked | at both ends
+FULL R OR TWO R OF .12 MIN | inch | size | ? | asked | the shop may choose
+FULL R OR 2 X R3 MIN | mm | size | ? | asked | the shop may choose
+R.12 | inch | size | rad 0.12 | taken | look-alike: a radius with its size
+
+# --- one note for all small rounds [std-all-fillets]
+ALL FILLETS R.09 | inch | size | ? | asked | for each round without a size
+ALL ROUNDS R4 | mm | size | ? | asked | for each round without a size
+FILLETS AND ROUNDS .09 R | inch | size | ? | asked | the letter last
+UNSPECIFIED RADII R2 | mm | size | ? | asked | other words for the same
+2 FILLETS R4 | mm | size | rad 4 x2 | taken | look-alike: two rounds, not all
+
+# --- radius with MAX or MIN [std-radius-max, std-radius-min]
+R.04 MAX | inch | size | rad 0.04 | marked | from sharp up to this
+R0,6 max. | mm | size | rad 0.6 | marked | lower case, with a comma
+MAX R0.6 | mm | size | rad 0.6 | marked | the word first
+R MAX .04 | inch | size | rad 0.04 | marked | the word between
+R.11 MIN | inch | size | rad 0.11 | marked | this or more
+Rmax 4 | mm | finish | - | ignored | look-alike: how rough a face is
+
+# --- a turned view [std-turned-view]
+ROTATED 30° CW | mm | view | - | ignored | the view is turned, not the part
+VIEW B-B ROTATED 40° CCW | inch | view | - | ignored | with the name of the view
+VIEW B // below ROTATED 40° CCW | inch | view | - | ignored | in two rows
+40° CCW | inch | angle | ang 40 | marked | look-alike: an angle with its sense
+
+# --- heights and levels [std-pipe-height, std-level-mark, std-level-zero]
++3 150 | mm | none | ? | asked | the height of a pipe
++1 850 | mm | none | ? | asked | the height of a pipe
++8,250 | mm | none | ? | asked | a height above zero, in metres
+±0,000 | mm | none | - | ignored | the level zero
+0,000 | mm | none | ? | asked | the level zero without its sign: no size is 0
+EL. +8.250 | mm | none | ? | asked | a height with its word
++0,25 | mm | tolerance | - | ignored | look-alike: a limit of a size beside it

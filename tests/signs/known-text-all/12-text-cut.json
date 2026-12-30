@@ -1,0 +1,15 @@
+{
+"text-cut": {
+ "slice": 3,
+ "says": "One text was cut in two.",
+ "tests": {
+  "318": ["2X .06 X 45° in stencil-round, 5.0 mm, upright, its line close below", "letters", "318[strokes thinned 0.85, table line 0.45]", "2x .06 X 45° ¦ A => other 2x .06 X 45° [marked]", "2x .06 X 45° ¦ A => other 2x .06 X 45° [marked]"],
+  "506": ["7.5° in stencil-round, 1.8 mm, level, its line close below", "letters", "506[turned 0.65, strokes broken 0.15]", "7.5° ¦ f => angle 7.5 (f, ?) [marked]", "7.5° ¦ f => angle 7.5 (f, ?) [marked]"],
+  "914": ["SCALE NONE in plain, 2.5 mm, level, its line touches a letter", "letters", "914[stain 0.55]", "S ¦ ALE NON => nothing", "S ¦ ALE NON => nothing"],
+  "1650": ["SCALE NONE in hand-3, 3.2 mm, upright, in a gap of its line", "letters", "1650[strokes thinned 0.6]", "S ¦ LE NONg => nothing", "S ¦ LE NONg => nothing"],
+  "1839": ["BLACK OXIDE in mono-dot, 2.5 mm, upright, in a gap of its line", "letters", "1839[table line 0.25, book spine 0.6]", "BLACK ¦ XIDE => nothing", "BLACK ¦ XIDE => nothing"],
+  "1991": ["25.4 (1.000) in stencil-narrow, 1.8 mm, level, in a gap of its line", "letters", "1991[streaks 0.6]", "25.4 ¦ 1.000) => length 25.4 [marked]", "25.4 ¦ 1.000) => length 25.4 [marked]"],
+  "2803": ["Ø160 in stencil-round, 3.5 mm, level, its line close below", "letters", "2803[fax 0.55]", "f= ¦ Ø160 => diameter 160 (f=, ?) [marked]", "f= ¦ Ø160 => diameter 160 (f=, ?) [marked]"],
+  "3311": ["BLACK OXIDE in serif, 3.5 mm, level, in a gap of its line", "letters", "3311[table line 0.8, specks 0.65]", "BLACK OXI ¦ E => nothing", "BLACK OXI ¦ E => nothing"],
+  "3863": ["BLACK OXIDE in slanted, 5.0 mm, level, in a gap of its line", "letters", "3863[fax 0.95, table line 0.6]", "BLACK ¦ XIDE => nothing", "BLACK ¦ XIDE => nothing"]}}
+}

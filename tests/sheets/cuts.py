@@ -5,10 +5,12 @@ Drawn as anybody sees it on published sheets and in schoolbooks. Original code, 
 
 import math
 
+import ruler
 from drawn import View
 from paper import CAP, apart
 from parts import Long
 from solid import VIEWS, dot, hatching, span, view
+from styles import Luck
 
 LETTERS = "ABCDEFGH"
 
@@ -37,10 +39,26 @@ class Cut(View):
         s, look, box = self.s, self.look, self.box()
         s.ink(look["ink"])
         slope = look["hatch_turn"]
-        for a, b in hatching(self.part, self.name, self.at, look["hatch"] / self.k, slope):
+        for a, b in self.uneven(slope) if look["ruled"] else hatching(self.part, self.name, self.at, look["hatch"] / self.k, slope):
+            if look["ruled"]:
+                s.ribbon(ruler.line(self.on(a), self.on(b), look["thin"], 0.7 * look["ruled"], s.luck, free=True))
+                continue
             s.line(*self.on(a), *self.on(b), look["thin"])
         s.ink((0, 0, 0))
         caption(s, (box[0] + box[2]) / 2, s.reach[1] - 8, [f"SECTION {self.letter}-{self.letter}"])
+
+
+    def uneven(self, slope):
+        """Hatching by eye: one line for each step of six, or five, or eight, of a finer one."""
+        step, turn = self.look["hatch"] * 1.1 / self.k / 6, math.radians(slope)
+        rows = {}
+        for a, b in hatching(self.part, self.name, self.at, step, slope):
+            rows.setdefault(round((a[1] * math.cos(turn) - a[0] * math.sin(turn)) / step), []).append((a, b))
+        luck, last = Luck(f"{self.look['sheet']}/hatching"), -math.inf
+        for i in sorted(rows):
+            if i >= last:
+                yield from rows[i]
+                last = i + int(luck.between(4, 8.99))
 
 
 def caption(s, x, top, lines):

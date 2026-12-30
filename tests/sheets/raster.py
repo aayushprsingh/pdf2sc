@@ -22,7 +22,7 @@ def commands(out):
         for word in now:
             if word == "w":
                 width, numbers = numbers[-1], []
-            elif word in ("[]", "d"):
+            elif word in ("[]", "d", "J", "j"):  # each line has round ends here anyway
                 numbers = []
             elif word == "m":
                 runs.append([tuple(numbers)])
@@ -145,8 +145,10 @@ def png(wide, high, rows):
     return b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", wide, high, 8, 0, 0, 0, 0)) + part(b"IDAT", stream) + part(b"IEND", b"")
 
 
-def pdf(width, height, wide, high, rows, two):
-    """A page with nothing on it but this picture, as a scanner writes it."""
+def pdf(width, height, wide, high, rows, two, colours=None):
+    """A page with nothing on it but this picture, as a scanner writes it. `colours`: what the numbers mean, six hexadecimal digits for each of
+    256; else they are grey."""
+    space = f"[/Indexed /DeviceRGB 255 <{colours}>]" if colours else "/DeviceGray"
     bits = b"".join(int("1" + bytes(row).translate(bytes([48] + [49] * 255)).decode().ljust(-(-wide // 8) * 8, "1"), 2).to_bytes(-(-wide // 8) + 1, "big")[1:] for row in rows) if two else b"".join(rows)
     shown = f"q {width} 0 0 {height} 0 0 cm /Im0 Do Q".encode()
     objects = [
@@ -154,7 +156,7 @@ def pdf(width, height, wide, high, rows, two):
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
         f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {width} {height}] /Contents 4 0 R /Resources << /XObject << /Im0 5 0 R >> >> >>".encode(),
         f"<< /Length {len(shown)} >>\nstream\n".encode() + shown + b"\nendstream",
-        f"<< /Type /XObject /Subtype /Image /Width {wide} /Height {high} /ColorSpace /DeviceGray /BitsPerComponent {1 if two else 8} /Length {len(bits)} >>\nstream\n".encode() + bits + b"\nendstream",
+        f"<< /Type /XObject /Subtype /Image /Width {wide} /Height {high} /ColorSpace {space} /BitsPerComponent {1 if two else 8} /Length {len(bits)} >>\nstream\n".encode() + bits + b"\nendstream",
     ]
     data, places = b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n", []
     for i, o in enumerate(objects, 1):

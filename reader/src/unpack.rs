@@ -10,6 +10,10 @@ use std::borrow::Cow;
 pub const MOST_UNPACKED: usize = 256 << 20;
 const WINDOW: usize = 32 << 10;
 
+/// All groups of objects of a file together. hayro keeps them unpacked as long as the file is open, and SolidCraft gives the plugin
+/// 128 MiB: beside the picture of a large sheet with many lines 12 were measured to fit, and 16 not.
+pub const MOST_GROUPED: usize = 12 << 20;
+
 /// All parts of a file together, and what their filters read and give on the way: eight parts as long as the longest.
 pub const MOST_WORK: usize = 8 * MOST_UNPACKED;
 

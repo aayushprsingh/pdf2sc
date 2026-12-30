@@ -72,7 +72,8 @@ pub fn from_edge_to_edge(views: &[View], at: usize, sizes: &[&Given]) -> Vec<Giv
     let side = &views[at];
     let [x, y] = [(side.x0 + side.x1) / 2.0, (side.y0 + side.y1) / 2.0];
     let across = |s: &&Given| {
-        let (c, r) = circle(&s.points).filter(|_| s.kind == Kind::Diameter)?;
+        let is_edge = s.kind == Kind::Diameter && s.bolt.is_none();
+        let (c, r) = circle(&s.points).filter(|_| is_edge)?;
         let its = near(c[1], y, 1.0) || beside_an_end(views, at, c, r);
         (its && !is_at_a_hole(views, s)).then(|| Given {
             kind: Kind::Length,

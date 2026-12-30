@@ -22,8 +22,8 @@ fn drawings() -> Vec<(String, Vec<u8>, Value)> {
 fn painted(bytes: Vec<u8>, dpi: f32) -> Vec<u8> {
     let drawing = Drawing::open(bytes).unwrap();
     let (_, turn) = drawing.read_upright(0).unwrap();
-    let picture = drawing.paint_at(0, turn, dpi / 72.0).unwrap().unwrap();
-    picture.png
+    let painted = drawing.paint_at(0, turn, dpi / 72.0).unwrap().unwrap();
+    painted.packed().unwrap().png
 }
 
 fn read(png: &[u8]) -> Page {
@@ -69,11 +69,17 @@ fn judged(all: &[(String, Vec<u8>, Value)]) -> Sums {
         };
         let inches = truth["scale"][1] == "inch";
         let unit = if inches { Unit::Inch } else { Unit::Mm };
-        let sizes = page.sizes_in(Some(unit)).map(|s| s.sizes);
-        let mut sizes = sizes.unwrap_or_default();
+        let (sizes, notes) = page
+            .sizes_in(Some(unit))
+            .map(|s| (s.sizes, s.notes))
+            .unwrap_or_default();
+        let mut sizes = sizes;
         // Of two that are read alike, the one without a doubt is the right one: else it would count as silent.
         sizes.sort_by_key(|s| s.doubts.len());
         let mut said = String::new();
+        for note in &notes {
+            assert!(note.doubts.contains(&Doubt::Picture), "{name}: {note:?}");
+        }
         for size in &sizes {
             assert!(size.doubts.contains(&Doubt::Picture), "{name}: {size:?}");
             if let Some(at) = left.iter().position(|t| is_it(size, t)) {

@@ -2,13 +2,14 @@
 //! design, or without a part the sizes alone. There is no sheet: the file has only its lines.
 //! Provenance: original code; the rules are those of the plugin that worked in the open design (plugin/src).
 
+use crate::as_drawn::{as_drawn, out_of_line};
 use crate::ask::Question;
 use crate::compare::Host;
 use crate::design::{More, design};
 use crate::guesses::Guesses;
 use crate::kept::Kept;
 use crate::report::{Report, Said};
-use crate::sizes::{Read, out_of_line};
+use crate::sizes::Read;
 use crate::tried::{Answers, tried};
 use crate::without::Without;
 use crate::{Opened, built};
@@ -30,8 +31,9 @@ pub fn read(bytes: &[u8], options: &Value) -> Result<(Read, Option<String>), Str
     let text = options.get("views").and_then(Value::as_str);
     file.picked = views::typed(text.unwrap_or_default())?;
     let drawn = numbered(&file);
+    let rows = as_drawn(&mut file);
     let moved = set_in_line(&mut file);
-    let drawn = drawn.filter(|_| !moved.is_empty());
+    let drawn = drawn.filter(|_| !moved.is_empty() || !rows.is_empty());
     let doubtful = file
         .dimensions
         .iter()
@@ -47,9 +49,9 @@ pub fn read(bytes: &[u8], options: &Value) -> Result<(Read, Option<String>), Str
         doubts,
         unused: Vec::new(),
         unit: None,
-        about: (!moved.is_empty())
-            .then(|| out_of_line(&moved))
+        about: rows
             .into_iter()
+            .chain((!moved.is_empty()).then(|| out_of_line(&moved)))
             .collect(),
         guesses: Guesses {
             of_the_sheet: !moved.is_empty(),

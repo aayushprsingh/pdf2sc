@@ -1,0 +1,4 @@
+# name | alone | on the sheet | why
+std-weld-length | asked | asked | made up: length 120
+std-weld-process | asked | asked | made up: length 141
+std-weld-spots | asked | asked | made up: length 6

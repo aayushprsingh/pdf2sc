@@ -8,8 +8,11 @@ import math
 import pathlib
 
 import letters
+import ruler
+import script
 from font import code, objects
 from letters import CBORE, DEEP, DEG, DIA, PM
+from styles import BY_MACHINE, Luck
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("pen", HERE.parent / "drawings/pen.py")
@@ -36,13 +39,20 @@ def apart(a, b, room=0.0):
     return a[2] + room <= b[0] or b[2] + room <= a[0] or a[3] + room <= b[1] or b[3] + room <= a[1]
 
 
+def marks(dash):
+    return [float(n) for n in dash.split()]
+
+
 class Paper(pen.Sheet):
     def __init__(self, width, height, look):
         super().__init__(width, height, unit=1.0, signs=look["signs"], size=look["size"], digits=look["digits"])
-        self.look, self.colour = look, BLACK
+        self.look, self.colour = look if "by_hand" in look else {**BY_MACHINE, **look}, BLACK
         self.letters = look["letters"]  # one of the forms in styles.py
         self.reach = None  # the box around what was drawn since `measure`
         self.labels = {"views": [], "sizes": [], "others": []}
+        self.hand, self.luck = look["hand"], Luck(f"{look.get('sheet')}/ink")  # who writes now, and how the pen runs
+        if self.look["by_hand"]:
+            self.out.append("1 J 1 j")  # a pen is round
 
     def measure(self):
         self.reach = None
@@ -65,10 +75,15 @@ class Paper(pen.Sheet):
         return [*self.shown(x1, y2), *self.shown(x2, y1)]
 
     # Lines
+    def ribbon(self, strokes):
+        """Strokes of a pen as (x, y, width): each short piece has its own width."""
+        for stroke in strokes:
+            self.out += [f"{w:.2f} w [] 0 d {a:.3f} {b:.3f} m {x:.3f} {y:.3f} l S" for (a, b, w), (x, y, _) in zip(stroke, stroke[1:])]
+
     def strokes(self, points, width, dash):
         """A dashed line as some programs write it: each dash is a line of its own, and nothing says that they belong together."""
-        marks = [float(n) for n in dash.split()]
-        i, left = 0, marks[0]
+        way = marks(dash)
+        i, left = 0, way[0]
         for (x1, y1), (x2, y2) in zip(points, points[1:]):
             long, at = math.hypot(x2 - x1, y2 - y1), 0.0
             while long - at > 1e-6:
@@ -77,24 +92,38 @@ class Paper(pen.Sheet):
                     super().line(*(n for t in (at, end) for n in (x1 + (x2 - x1) * t / long, y1 + (y2 - y1) * t / long)), round(width, 2))
                 left -= end - at
                 if left < 1e-6:
-                    i, left = i + 1, marks[(i + 1) % len(marks)]
+                    i, left = i + 1, way[(i + 1) % len(way)]
                 at = end
 
     def line(self, x1, y1, x2, y2, width=0.35, dash=""):
-        if dash and self.look["strokes"]:
-            self.strokes([(x1, y1), (x2, y2)], width, dash)
+        if (much := self.look["ruled"]) or dash and self.look["strokes"]:
+            if much:
+                self.ribbon(ruler.dashes([(x1, y1), (x2, y2)], marks(dash), width, much, self.luck) if dash else ruler.line((x1, y1), (x2, y2), width, much, self.luck))
+            else:
+                self.strokes([(x1, y1), (x2, y2)], width, dash)
             self.reaches((x1, y1), (x2, y2))
             return
         super().line(x1, y1, x2, y2, round(width, 2), dash)
         self.reaches((x1, y1), (x2, y2))
 
     def path(self, points, width, close=False, fill=False, dash=""):
+        if self.look["ruled"] and not fill:
+            around_it = [*points, points[0]] if close else points
+            if len(around_it) > 8:  # a line that waves
+                self.ribbon([ruler.flowing(around_it, width, self.luck)])
+            else:
+                for p, q in zip(around_it, around_it[1:]):
+                    self.ribbon(ruler.line(p, q, width, 0.7 * self.look["ruled"], self.luck))
+            self.reaches(*points)
+            return
         way = " ".join(f"{x:.3f} {y:.3f} {'l' if i else 'm'}" for i, (x, y) in enumerate(points)) + (" h" if close else "")
         self.out.append(f"{way} f" if fill else f"{width:.2f} w [{dash}] 0 d {way} S")
         self.reaches(*points)
 
     def ring(self, x, y, r, width, dash="", start=0, end=360):
-        if dash and self.look["strokes"]:
+        if self.look["ruled"]:
+            self.ribbon(ruler.ring(x, y, r, width, self.look["ruled"], self.luck, start, end, marks(dash) if dash else None))
+        elif dash and self.look["strokes"]:
             self.strokes([(x + r * math.cos(math.radians(n)), y + r * math.sin(math.radians(n))) for n in range(start, end + 1, 3)], width, dash)
         else:
             super().arc(x, y, r, start, end, width=round(width, 2), dash=dash)
@@ -103,6 +132,12 @@ class Paper(pen.Sheet):
     def tip(self, x, y, angle, form=None):
         """An arrow whose tip is at (x, y) and points along `angle`."""
         a, long, form = math.radians(angle), self.look["arrow"], form or self.look["arrows"]
+        if self.look["by_hand"]:
+            strokes, shape = ruler.arrow(x, y, angle, long, self.look["spread"], form == "fill", self.luck)
+            self.ribbon([[(u, v, w * self.look["thin"] * 1.15) for u, v, w in stroke] for stroke in strokes])
+            if shape:
+                self.path(shape, 0, close=True, fill=True)
+            return
         if form == "slash":
             b, half = a + math.radians(45), long / 2
             self.path([(x - half * math.cos(b), y - half * math.sin(b)), (x + half * math.cos(b), y + half * math.sin(b))], 1.0)
@@ -115,8 +150,10 @@ class Paper(pen.Sheet):
 
     # Letters
     def wide(self, words, size=None):
+        if self.letters == "written":
+            return script.wide(words, self.hand) * (size or self.size)
         if self.letters != "helvetica":
-            return letters.wide(words, self.look["hand"]) * (size or self.size)
+            return letters.wide(words, None if self.letters == "printed" else self.look["hand"]) * (size or self.size)
         drawn = lambda c: c in pen.DRAWN and (self.signs != "text" or c in (DEEP, CBORE))
         return sum(pen.DRAWN[c] if drawn(c) else LETTERS[c] / 1000 for c in words) * (size or self.size)
 
@@ -126,6 +163,10 @@ class Paper(pen.Sheet):
             super().text(x, y, words, size, turn)
             return
         look, size, co, si = self.look, size or self.size, math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        if self.letters == "written":
+            self.ribbon([(x + (u * co - v * si) * size, y + (u * si + v * co) * size, w * size) for u, v, w in stroke] for stroke in script.write(words, self.hand, look["pen"], self.luck))
+            return
+        hand = None if self.letters == "printed" else look["hand"]
         if self.letters == "font":
             self.fonts["F2"] = lambda first: objects(first, look["hand"], look["pen"], look["named"], look["own_table"])
             shown = "".join(f"{code(c):04X}" for c in words)
@@ -135,12 +176,12 @@ class Paper(pen.Sheet):
         for c in words:
             on = lambda p: (x + (u + p[0]) * size * co - p[1] * size * si, y + (u + p[0]) * size * si + p[1] * size * co)
             if self.letters == "lines":
-                for stroke in letters.strokes(c, look["hand"])[1]:
+                for stroke in letters.strokes(c, hand)[1]:
                     self.path([on(p) for p in stroke], look["pen"] * size)
             elif c != " ":  # each letter is one filled shape
-                ways = [" ".join(f"{a:.3f} {b:.3f} {'l' if i else 'm'}" for i, (a, b) in enumerate(map(on, shape))) + " h" for shape in letters.shapes(c, look["hand"], look["pen"])]
+                ways = [" ".join(f"{a:.3f} {b:.3f} {'l' if i else 'm'}" for i, (a, b) in enumerate(map(on, shape))) + " h" for shape in letters.shapes(c, hand, look["pen"])]
                 self.out.append(" ".join(ways) + " f")
-            u += letters.strokes(c, look["hand"])[0]
+            u += letters.strokes(c, hand)[0]
 
     def put(self, x, y, words, size=None, turn=0):
         """Words from (x, y) on; gives the box around them, on the page."""
@@ -148,16 +189,19 @@ class Paper(pen.Sheet):
         self.text(x, y, words, round(size, 2), turn)
         co, si, long = math.cos(math.radians(turn)), math.sin(math.radians(turn)), self.wide(words, size)
         low, high = (-0.13 if self.letters == "helvetica" else -0.17) * size, (0.8 if self.letters == "helvetica" else 0.92) * size  # signs reach a little under the line and above the capitals
+        if self.letters == "written":  # no two signs of a hand stand as high
+            low, high = (n * size for n in script.reach(words, self.hand))
         corners = [(x + u * co - v * si, y + u * si + v * co) for u in (0, long) for v in (low, high)]
         self.reaches(*corners)
         xs, ys = zip(*corners)
         return min(xs), min(ys), max(xs), max(ys)
 
     # Labels
-    def is_size(self, words, value, kind, box, measures, line=None, count=1, turn=0, broken=False, said=None, letter=""):
+    def is_size(self, words, value, kind, box, measures, line=None, count=1, turn=0, broken=False, said=None, letter="", crossed=None):
         """`measures`: the points or the round of the view that this size belongs to; `line`: the ends of its dimension line; `broken`: a piece
-        of what it measures is not on the paper; `said`: another number stands there; `letter`: no number does."""
-        more = {name: n for name, n in (("broken", broken), ("letter", letter), ("drawn", said is not None and value)) if n}
+        of what it measures is not on the paper; `said`: another number stands there; `letter`: no number does; `crossed`: the old number beside
+        it, which is crossed out."""
+        more = {name: n for name, n in (("broken", broken), ("letter", letter), ("drawn", said is not None and value), ("crossed", crossed)) if n}
         value = None if letter else value if said is None else said
         self.labels["sizes"].append({
             "text": words, "value": value, "kind": kind, "count": count, "view": len(self.labels["views"]) - 1, "box": self.box_down(box),

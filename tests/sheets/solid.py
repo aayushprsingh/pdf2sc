@@ -3,6 +3,7 @@ the pictures of a sheet both come from here, so they can not tell of two differe
 a body in pieces, and what is cut away takes pieces out. Original code, no packages.
 """
 
+import functools
 import math
 
 from parts import Rod
@@ -160,6 +161,7 @@ def cut_edge(part, p, along, eye, near, cut):
     return low <= cut and seen(part, p, along, eye, near, cut)
 
 
+@functools.lru_cache(maxsize=32)
 def hatching(part, name, cut, step, turn):
     """Lines over the part where it is cut, `step` apart, turned by `turn` degrees: ((x, y), (x, y)) of the view."""
     eye, right, up = VIEWS[name]

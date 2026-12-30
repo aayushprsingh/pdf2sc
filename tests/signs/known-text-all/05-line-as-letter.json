@@ -1,0 +1,8 @@
+{
+"line-as-letter": {
+ "slice": 2,
+ "says": "The dimension line, or another line, was read as 1, I or -.",
+ "tests": {
+  "2749": ["3 THK in stencil-cut, 5.0 mm, level, in a gap of its line", "letters", "2749[stamp 0.35]", "3 TIHIK => length 3 (TIHIK) [marked]", "3 TIHIK => length 3 (TIHIK) [marked]"],
+  "3730": ["R.25 in stencil-cut, 1.8 mm, level, its line close below", "letters", "3730[bad threshold 0.9, stretched 0.45]", "IR.25 => asks", "IR.25 => asks"]}}
+}

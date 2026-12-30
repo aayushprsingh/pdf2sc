@@ -108,7 +108,9 @@ await test("said with keys only", {}, async (h) => {
   await h.tabTo(`e.id === "keep-lines"`);
   await h.key(" ");
   await h.until(`${h.id("for-part")}.textContent.includes("no lines of the drawing in the file. Tick ")`);
+  assert.match(await h.text("lines-note"), /^The file does not hold the lines of your drawing/);
   await h.key(" ");
+  assert.match(await h.text("lines-note"), /^The file holds the lines of your drawing/);
   await h.until(`${h.id("for-part")}.textContent.includes("neither THRU nor has a depth")`);
   await h.run(`${h.id("title-3")}.focus()`);
   await h.tabTo(`e.id === "to-size"`);

@@ -1,0 +1,25 @@
+# Two texts of one sheet that say different things. Nobody can choose between them from the texts: it stays a question.
+# Where one of the two can do no harm to the shape, the row says what still holds.
+
+DIMENSIONS ARE IN INCHES ¦ ALL DIMENSIONS IN MM ¦ 40 | unit ? | asked | RULES 46: two notes decide, and not the same
+METRIC ¦ DIMENSIONS ARE IN INCHES ¦ 2.5 | unit ? | asked | RULES 46 against STANDARDS std-unit-word-metric
+UNITS: MM ¦ UNITS: INCH ¦ 12 | unit ? | asked | RULES 46: the same field twice with two values
+ALL DIMENSIONS IN MM ¦ 1.000 [25.40] ¦ 2.500 [63.50] | unit ? | asked | RULES 46 against RULES 78: the note says mm, and each size has its inches first
+DIMENSIONS ARE IN INCHES ¦ TOLERANCES ±0.1 MM | unit inch + tol ? | asked | RULES 46: the note holds; the general tolerance names the other unit, so it is not taken as it stands
+SCALE 1:2 ¦ SCALE 1:1 ¦ 40 | scale ? | asked | RULES 51: two scales, and no view is named at either
+SCALE 2:1 ¦ SCALE 1:2 ¦ 40 | scale ? | asked | RULES 51: one of them may be written the wrong way round
+SCALE 1:2 ¦ NOT TO SCALE ¦ 40 | scale ? | asked | RULES 51 against STANDARDS std-scale-none
+SCALE 1:1 ¦ HALF SCALE ¦ 40 | scale ? | asked | RULES 51
+FIRST ANGLE PROJECTION ¦ THIRD ANGLE PROJECTION | projection ? | asked | RULES 107: both are named
+1ST ANGLE ¦ 3RD ANGLE | projection ? | asked | shop use: a title block that prints both, to tick one
+THIRD ANGLE PROJECTION ¦ PROJEKTIONSMETHODE 1 | projection ? | asked | RULES 107: both are named, in two languages
+3 THK ¦ 5 THK | thick ? | asked | shop use: two thicknesses, and nothing says which place has which
+1/4 THK ¦ MATL 3/16 IN ALUM | thick ? | asked | shop use: the note and the stock do not agree
+.XX ±.01 ¦ .XX ±.02 | tol ? | asked | RULES 15: two values for the same number of places
+TOLERANCES ±0.1 ¦ TOLERANCES ±0.2 | tol ? | asked | shop use: two values for all sizes
+ISO 2768-m ¦ ISO 2768-f | tol ? | asked | RULES 86: two classes of one standard
+.XXX ±.005 ¦ ISO 2768-m | tol ? | asked | RULES 15 against RULES 87: a table by places and a class by size both claim the same sizes
+4X Ø.250 // behind 6 PLACES | count ? .250 | asked | RULES 62: two counts at one size
+SHEET 1 OF 2 ¦ SHEET 1 OF 3 | sheets ? | asked | shop use: two counts of the sheets
+MATERIAL: STEEL ¦ MATERIAL: ALUMINUM ¦ 40 | sizes 40 | sure | shop use: the material is a question for the person who orders it, and does no harm to the size
+40 ¦ Ra 3.2 ¦ Ra 1.6 | sizes 40 | sure | RULES 104: two finishes do no harm to the size

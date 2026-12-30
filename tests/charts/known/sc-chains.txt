@@ -1,0 +1,15 @@
+# name | alone | on the sheet | why
+std-running-two-ways | asked | asked | 0: its number has no value; 22: Not joined to a line of the drawing.; 15: Not joined to a line of the drawing.
+std-hole-table-x-y | missed | missed | Ø5: left out: in a table; Ø5: left out: in a table; 8: left out: in a table
+std-hole-table-z | missed | missed | Ø5: not found; Ø5: not found; 8: left out: in a table
+std-hole-table-sides | missed | missed | Ø4: left out: in a table; Ø4: left out: in a table; 8: left out: in a table
+std-curve-stations | asked | asked | made up: length 5; made up: length 5; made up: length 4
+std-curve-offsets | missed | missed | 12.4: left out: a note; 13: Near it stands 10.8 12.4. It is not known whether that belongs to it.; 12.5: Near it stands 10.8 12.4. It is not known whether that belongs to it.
+std-step-in-brackets | marked | marked | 3 X 14 (=42): Other words stand beside it: (=42).; It is read as 3 times 14, but it can also be 3 by 14, as of a slot.; (14): Near it stands 3 X 14 (=42). It is not known whether that belongs to it.
+std-circle-without-angles | right | marked | 8 X Ø4: The drawing says 8 of this size, but 18 circles of it are drawn.
+std-angle-chain | marked, not at its place | marked, not at its place | 50°: Another number stands at this line too, and has no line now.; Not joined to a line of the drawing.; 50°: Another number stands at this line too, and has no line now.; Not joined to a line of the drawing.; 130°: Not joined to a line of the drawing.
+std-arc-steps | missed | missed | 3 x ⌒15: left out: a note
+std-length-on-bar | marked, not at its place | marked, not at its place | 54: Not joined to a line of the drawing.
+std-polar-place | marked, not at its place | marked, not at its place | R30: Not joined to a line of the drawing.
+std-equal-angles | missed | missed | 3 X 20° (=60°): a note: 3 X 20° (=60°)
+std-count-in-chain | right, not at its place | right, not at its place | 5 x Ø7: at other points

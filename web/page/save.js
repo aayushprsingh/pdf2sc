@@ -70,6 +70,13 @@ export function stem() {
   return out.trim() || "drawing";
 }
 
+// Whether the file holds the lines, as the box above it stands now (#54). `known`: the page has some that it can write.
+function showLines(known) {
+  $("lines-note").textContent = !known ? "This drawing has no lines that the page can write into the file (it is a picture, or holds too many, or some that are too far away or too wide), so the plugin for SolidCraft cannot build the part from it. It can still take over the sizes."
+    : app.work.drawing.lines ? "The file holds the lines of your drawing: whoever gets it can see the part. The plugin for SolidCraft needs them to build it. Without them the file holds only the sizes and their places."
+    : "The file does not hold the lines of your drawing, only the sizes and their places. So the plugin for SolidCraft cannot build the part from it. Tick this if it should: whoever gets the file can then see the part.";
+}
+
 export function showSave() {
   const { drawing, dimensions } = app.work;
   for (const old of ["said", "good"]) delete $("summary").dataset[old];
@@ -100,8 +107,7 @@ export function showSave() {
   const known = app.reading?.result.lines ?? drawing.lines;
   $("keep-lines").checked = drawing.lines !== null;
   $("keep-lines").disabled = !known;
-  $("lines-note").textContent = known ? "The file holds the lines of your drawing: whoever gets it can see the part. The plugin for SolidCraft needs them to build it. Without them the file holds only the sizes and their places."
-    : "This drawing has no lines that the page can write into the file (it is a picture, or holds too many, or some that are too far away or too wide), so the plugin for SolidCraft cannot build the part from it. It can still take over the sizes.";
+  showLines(known);
   const held = drawing.kind !== "pdf"; // a picture goes into the file, a PDF stays beside it
   for (const id of ["together", "sizes"]) $(id).hidden = !held;
   $("alone").hidden = held;
@@ -162,6 +168,7 @@ export function startSave(open) {
     if (drawing.lines) taken = { work: app.work, lines: drawing.lines };
     // A second press puts back what the drawing says, or else what the file held.
     drawing.lines = $("keep-lines").checked ? (app.reading?.result.lines ?? (taken?.work === app.work ? taken.lines : null)) : null;
+    showLines(true); // the box can only be pressed when there are some
   };
   $("save-work").onclick = () => (app.work.drawing.kind === "pdf" ? saveSizes() : saveWithPicture());
   $("save-sizes").onclick = saveSizes;

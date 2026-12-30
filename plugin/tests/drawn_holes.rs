@@ -96,6 +96,72 @@ fn other_circles_in_that_line_are_only_named() {
     built(&file, OTHER);
 }
 
+/// A file can draw its texts in lines: the sign for a diameter is a circle with one line through it.
+#[test]
+fn the_sign_for_a_diameter_is_no_hole() {
+    let mut d = plate();
+    d.arcs.extend(HOLES.map(|at| circle(at, 20.0)));
+    let sign = |lines: &[[f64; 4]]| {
+        let mut file = thick(&d);
+        draw(
+            &mut file,
+            1.0,
+            "none",
+            lines,
+            &[circle([300.0, 220.0], 4.0)],
+        );
+        file
+    };
+    let bar = [295.5, 224.5, 304.5, 215.5];
+    built(&sign(&[bar]), "hole 1 (4 times)");
+    // With its two middle lines, or with a line beside its middle, it is a hole without a size. So it is with one middle line,
+    // and with a line through it that is longer than a bar.
+    let cross = [[294.0, 220.0, 306.0, 220.0], [300.0, 214.0, 300.0, 226.0]];
+    for lines in [
+        &cross[..],
+        &[[295.5, 222.0, 304.5, 222.0]],
+        &[],
+        &cross[..1],
+        &cross[1..],
+        &[bar, [220.0, 220.0, 380.0, 220.0]],
+    ] {
+        asked(&sign(lines), "a circle without a size");
+    }
+}
+
+/// Middle lines in the width of the holes are no signs for a diameter: a long one through a row of holes and a short one across
+/// each, or a round through all of them with a short line aslant at each.
+#[test]
+fn holes_in_a_row_or_on_a_round_are_no_signs() {
+    let holes = HOLES.map(|at| circle(at, 20.0));
+    let rows = [160.0, 280.0].map(|y| [120.0, y, 480.0, y]);
+    let across = HOLES.map(|[x, y]| [x, y - 30.0, x, y + 30.0]);
+    let row = [&rows[..], &across[..]].concat();
+    let aslant = HOLES.map(|[x, y]| {
+        let (u, v) = ((x - 300.0) / 5.0, (y - 220.0) / 5.0);
+        [x - u, y - v, x + u, y + v]
+    });
+    let on_a_round = [&holes[..], &[circle([300.0, 220.0], 140.0_f64.hypot(60.0))]].concat();
+    for (lines, circles) in [
+        (&row[..], &holes[..]),
+        (&aslant[..], &on_a_round[..]),
+        // A size at one of the equal holes says that they are some, whatever is drawn in them.
+        (&aslant[..], &holes[..]),
+    ] {
+        let sheet = |d: &Drawing| {
+            let mut file = thick(d);
+            draw(&mut file, 1.0, "none", lines, circles);
+            file
+        };
+        let mut d = plate();
+        built(&sheet(&d), "hole 1 (4 times)");
+        d.sizes.pop();
+        if circles.len() > 4 || lines.len() > 4 {
+            asked(&sheet(&d), "a circle without a size");
+        }
+    }
+}
+
 /// The same plate with round corners as large as its holes. `sizes`: how many times the radius is said.
 fn rounded(corners: u32) -> Drawing {
     let mut d = plate();

@@ -88,7 +88,7 @@ def test_list(_):
 
 
 def test_workflows(_):
-    """Each job but `rules` asks whether only text is changed, or waits for the job `pack`, which asks."""
+    """Each job but `rules` asks whether only text is changed, or waits for the job `pack` or `reader`, which ask."""
     for file in ("ci.yml", "pages.yml"):
         text = (ROOT / ".github/workflows" / file).read_text(encoding="utf-8").split("\njobs:\n")[1]
         parts = re.split(r"^  (\w+):\n", text, flags=re.M)
@@ -96,7 +96,7 @@ def test_workflows(_):
         assert "    uses: ./.github/workflows/changes.yml\n" in jobs.pop("changes")
         assert "needs:" not in jobs.pop("rules", ""), "rules always runs"
         for name, job in jobs.items():
-            assert "needs.changes.outputs.text_only" in job or "    needs: pack\n" in job, f"{file}: {name} does not ask"
+            assert "needs.changes.outputs.text_only" in job or "    needs: pack\n" in job or "    needs: reader\n" in job, f"{file}: {name} does not ask"
 
 
 if __name__ == "__main__":

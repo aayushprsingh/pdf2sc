@@ -1,0 +1,54 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Depth sign after two limits in one row = std-limits-then-depth
+std-limits-then-depth | Ø8.1 - 8.4 ↧ 17 | mm | plate 8.4 dx=-56 say=Ø8.1 - 8.4 ~ ↧ 17 | diameter 8.4, 0/-0.3, or 8.1 +0.3/0 ; depth 17
+#: Counterbore with corner radius = std-cbore-with-radius
+std-cbore-with-radius | R1 behind the depth of a counterbore | mm | plate 16 inner=8 dx=-56 say=Ø8 THRU // ⌴ Ø16 ~ ↧ 6 ~ R1 | diameter 8 ; diameter 16 ; depth 6 ; radius 1
+#: Counterbore by what is left = std-cbore-by-what-is-left
+std-cbore-by-what-is-left | the size line gives the 6 under the counterbore | mm | cut_hole 10 18 6 say=⌴ Ø18 // 6 | diameter 18 ; length 6
+#: Countersink by depth and angle = std-csk-by-depth
+std-csk-by-depth | 5 deep and 90°, no Ø | mm | cut_hole 10 0 5 form=sink say=5 // 90° | length 5 ; angle 90
+#: Countersink on a curved face = std-csk-on-bar
+std-csk-on-bar | ⌵ in the side of a round bar | mm | on_a_bar 6 11 say=Ø6 THRU // ⌵ Ø11 ~ X 90° | diameter 6 ; diameter 11 ; angle 90
+#: Counterdrill = std-counterdrill
+std-counterdrill | CDRILL Ø.50 ↧ .30 | inch | plate 0.5 inner=0.25 dx=-56 say=Ø.25 THRU // CDRILL Ø.50 ~ ↧ .30 | diameter 0.25 ; diameter 0.5 ; depth 0.3
+#: Count in words of another language = std-count-spanish
+std-count-spanish | 4 agujeros Ø6 | mm | many 4 6 dx=-46 say=4 agujeros Ø6 | diameter 6, 4 times
+#: Other side: CBOREO, CSKO, SFO = std-other-side
+std-other-side | CSKO Ø.50 X 82°: on the far face | inch | plate 0.25 dash=0.5 dx=-56 say=Ø.25 THRU // CSKO Ø.50 ~ X 82° | diameter 0.25 ; diameter 0.5 ; angle 82
+#: Near side, far side = std-far-side
+std-far-side | FS behind a counterbore | inch | plate 0.25 dash=0.5 dx=-60 say=Ø.25 THRU // CBORE Ø.50 ~ ↧ .20 ~ !FS | diameter 0.25 ; diameter 0.5 ; depth 0.2
+#: Centre hole mark = std-centre-hole
+std-centre-hole | ISO 6411 - A 3,15/6,7 at the end of a shaft | mm | centre_mark say=ISO 6411 - A 3,15/6,7 | none
+#: Distance between middles by CRS = std-crs
+std-crs | 45 CRS between two holes | mm | centres 45 say=45 CRS | length 45
+#: Count alone at a leader, the size stands beside = std-count-alone
+std-count-alone | Ø7 at one of the holes, 5x at a leader to another | mm | one_of_all 5 7 step=10 say=Ø7 // !5x | diameter 7, 5 times
+#: Bare cross in steelwork = std-steel-cross
+std-steel-cross | a thick cross with Ø15 at a leader | mm | cross_hole d=15 say=Ø15 | diameter 15
+#: V strokes on the hole cross = std-steel-cross-v-*
+std-steel-cross-v-near | V up: countersunk on this side | mm | cross_hole d=9 v=up say=Ø9 | diameter 9
+std-steel-cross-v-far | V down: on the far side | mm | cross_hole d=9 v=down say=Ø9 | diameter 9
+std-steel-cross-v-both | on both sides | mm | cross_hole d=9 v=both say=Ø9 | diameter 9
+#: Small flag at a hole cross, or a flag beside a bolt = std-steel-cross-flag
+std-steel-cross-flag | a flag on the cross: drilled on site | mm | cross_hole d=9 flag=yes say=Ø9 | diameter 9
+#: Bolt or rivet with its length = std-bolt-with-length, std-rivet-with-length
+std-bolt-with-length | M10 x 35 at a cross | mm | cross_hole d=10 say=M10 x 35 | thread M10
+std-rivet-with-length | Ø10 x 35 at a cross | mm | cross_hole d=10 say=Ø10 x 35 | diameter 10
+#: Hole with no depth and no view of it = std-hole-without-depth
+std-hole-without-depth | Ø.28 alone | inch | plate 0.28 say=Ø.28 | diameter 0.28
+#: Two or more counterbores in one note = std-two-cbores
+std-two-cbores | Ø16 ↧ 8 and Ø22 ↧ 3 in one note | mm | nested 8 16 22 say=Ø8 THRU // ⌴ Ø16 ~ ↧ 8 // ⌴ Ø22 ~ ↧ 3 | diameter 8 ; diameter 16 ; depth 8 ; diameter 22 ; depth 3
+#: Spotface sign with SF inside = std-spotface-sign
+std-spotface-sign | SF in a box, then Ø22 | mm | plate 22 34 28 inner=10 say=Ø10 THRU // {box SF} Ø22 | diameter 10 ; diameter 22
+#: Spotface only in a note, not drawn = std-spotface-not-drawn
+std-spotface-not-drawn | SF Ø.90, and no second round | inch | plate 0.4 say=Ø.40 THRU // SF Ø.90 | diameter 0.4 ; diameter 0.9
+#: Hole letters on the view, one note for all = std-hole-letters-one-note
+std-hole-letters-one-note | 3X Ø6 INDICATED A | mm | tagged form=note say=3X Ø6 INDICATED A | diameter 6, 3 times
+#: Hole letters with a key = std-hole-letters-key
+std-hole-letters-key | A = 3 x Ø6 | mm | tagged form=note say=A = 3 x Ø6 | diameter 6, 3 times
+#: Local note without a count = std-note-without-count
+std-note-without-count | Ø5 at one of four holes | mm | many 4 5 say=Ø5 | diameter 5
+#: Drill number or letter in place of a size = std-drill-number
+std-drill-number | #7 DRILL is a name, no size | inch | plate 0.2 say=!#7 DRILL | none
+#: Hole circle by PCD = std-pcd
+std-pcd | 6 x Ø5 PCD 36 | mm | hole_circle 36 d=5 say=6 x Ø5 ~ PCD 36 | diameter 5, 6 times ; diameter 36

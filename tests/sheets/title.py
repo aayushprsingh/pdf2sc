@@ -2,6 +2,7 @@
 numbers are made up. Original code, no packages.
 """
 
+import wording
 from paper import PM
 
 UNITS = {"mm": ["DIMENSIONS IN MILLIMETERS", "ALL DIMENSIONS IN MM", "UNITS: MM"], "inch": ["DIMENSIONS IN INCHES", "ALL DIMENSIONS IN INCHES", "UNITS: INCHES"]}
@@ -12,6 +13,8 @@ MARGIN = 24
 
 def fields(part, look, scale, luck):
     """What the title block says: (label, words), the name of the part first."""
+    if look["by_hand"]:
+        return wording.fields(part, look, scale, luck)
     out = [("TITLE", part.title), ("DWG NO", f"{luck.pick('ABCDEFGH')}{int(luck.between(1000, 9999))}"), ("REV", luck.pick("ABCD")), ("SCALE", scale),
            ("MATERIAL", part.material)]
     unit, tolerance = luck.pick(UNITS[part.unit]), luck.pick(TOLERANCES[part.unit])
@@ -58,7 +61,10 @@ class Title:
         self.high = self.body + (30 if self.symbol else 0)
 
     def draw(self, s, right, low):
-        same, s.letters = s.letters, s.look["block_letters"] or s.letters
+        same = s.letters
+        hand = s.look["by_hand"]  # then only the labels are printed
+        s.letters = word_letters = s.look["block_letters"] or s.letters
+        label_letters = "printed" if hand else s.letters
         x, top, line = right - self.wide, low + self.body, 0.7
         self.box = x, low, right, low + self.high
         s.path([(x, low), (right, low), (right, low + self.high), (x, low + self.high)], line, close=True)
@@ -71,13 +77,16 @@ class Title:
             s.line(x + 85, low, x + 85, top, line)
         for i, (label, words) in enumerate(self.said):
             u, v = x + i % self.columns * column + 4, top - (i // self.columns + 1) * self.row
+            s.letters = label_letters
             if self.form == "rows":
                 s.put(u, v + 4.5, label, self.letters)
-                s.put(x + 89, v + 4.5, words, self.letters)
+                s.letters = word_letters
+                s.put(x + 89, v + 4.5 - hand, words, min(10, 10 * (self.wide - 95) / s.wide(words, 10)) if hand else self.letters)
             else:
                 s.put(u, v + self.row - 7, label, 5)
+                s.letters, size = word_letters, 10.5 if hand else 9
                 # Long words get smaller letters, as programs do it.
-                s.put(u, v + 5, words, min(9, 9 * (column - 8) / s.wide(words, 9)))
+                s.put(u, v + 5 - 1.5 * hand, words, min(size, size * (column - 8) / s.wide(words, size)))
         s.is_other("title block", self.box, [list(f) for f in self.said])
         if self.symbol:
             put = symbol(s, right - 66, top + 7, 16, self.symbol)
@@ -99,8 +108,17 @@ def frame(s, look):
                 s.is_other("zone", s.put(x, y, words, 8), words)
 
 
-def notes(s, some, x, low):
+def note_lines(look, some, changes=()):
+    """The lines of the notes, and how high all of them are; by hand they are larger. `changes`: the rows that say what was changed."""
+    lines = [*(["NOTES:"] if some else []), *(f"{i}. {words}" for i, words in enumerate(some, 1)), *changes]
+    return lines, (15 if look["by_hand"] else 12) * len(lines) + 6 if lines else 0
+
+
+def notes(s, some, x, low, changes=()):
     """Lines of notes from the lower left corner of the frame up."""
-    lines = ["NOTES:", *(f"{i}. {words}" for i, words in enumerate(some, 1))]
-    boxes = [s.put(x, low + 12 * (len(lines) - 1 - i), words, 8) for i, words in enumerate(lines)]
+    lines, _ = note_lines(s.look, some, changes)
+    hand, luck = s.look["by_hand"], s.luck
+    row, size = (15, 10) if hand else (12, 8)
+    off = lambda much: luck.between(-much, much) if hand else 0
+    boxes = [s.put(x + 2 + off(2) if hand else x, low + row * (len(lines) - 1 - i) + off(1), words, size) for i, words in enumerate(lines)]
     s.is_other("notes", (min(b[0] for b in boxes), boxes[-1][1], max(b[2] for b in boxes), boxes[0][3]), lines)

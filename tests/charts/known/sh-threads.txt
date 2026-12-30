@@ -1,0 +1,12 @@
+# name | alone | on the sheet | why
+std-thread-rounded-root-mj | asked | asked | MJ6 x 1: its number has no value
+std-thread-many-starts | asked | asked | M16 X L4 - P2: its number has no value
+std-thread-class-letter | asked | asked | M9 x 1 - 6H - S: its number has no value
+std-thread-fit | asked | asked | M10 - 6H/6g: its number has no value
+std-thread-and-drill | asked | asked | M8 x 14/Ø6,8 x 19: its number has no value
+std-thread-end-view | right | missed | M10: left out: in a table
+std-gear-disc | asked | marked | made up: length 20; made up: length 2; made up: angle 20°
+std-gear-table | right | marked | Ø.500: Near it stands OVER PINS. It is not known whether that belongs to it.; The drawing says 1 of this size, but 3 circles of it are drawn.
+std-thread-and-depth | asked | asked | M8 x 14/19: its number has no value
+std-thread-least-length | missed | missed | M10 x 1.5,: left out: a note
+std-gear-slanted-lines | right | asked | made up: length 20; made up: length 2; made up: angle 27°

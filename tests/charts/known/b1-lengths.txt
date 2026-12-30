@@ -1,0 +1,5 @@
+# name | alone | on the sheet | why
+length-text-shoulder | marked, not at its place | marked, not at its place | .20: Not joined to a line of the drawing.
+length-half-dimension-arrow | marked, not at its place | marked, not at its place | 2.00: Not joined to a line of the drawing.
+length-not-scale-underlined | marked | marked | 2.00: It is underlined: the sheet calls this size not to scale. It was taken as it is written.
+length-not-scale-words | marked | marked | 2.00 NTS: Other words stand beside it: NTS.

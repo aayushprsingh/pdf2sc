@@ -48,12 +48,13 @@ fn is_likely(before: &str, limit: &str) -> bool {
             && amount(limit) < 0.5 * amount(before))
 }
 
-fn wide(text: &[char]) -> f64 {
+pub fn wide(text: &[char]) -> f64 {
     let one = |c: &char| match c {
         ' ' | '.' | ',' | '/' => 0.278,
         '-' | '(' | ')' => 0.333,
         '+' => 0.584,
         '°' => 0.4,
+        '\'' => 0.191,
         'Ø' => 0.778,
         c if c.is_ascii_digit() => 0.556,
         _ => 0.667,

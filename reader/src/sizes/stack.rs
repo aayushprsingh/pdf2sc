@@ -5,7 +5,7 @@ use super::geometry::{Area, around, box_of, grown};
 use super::ground::Ground;
 use super::level::is_signed;
 use super::levels::{crosses, sorted};
-use super::limits::{WIDEST, is_plain, limits_of};
+use super::limits::{WIDEST, is_plain, limits_of, number_of};
 use super::near::Near;
 use super::pattern::{Pattern, patterns};
 use super::run::{Run, over};
@@ -186,8 +186,7 @@ impl Runs {
             (What::Signed, None) => r.text = format!("{} {}", a.text, b.text),
             (What::Pair, before) => {
                 r.text = before.unwrap_or_default() + &a.text;
-                let number = a.text.trim_start_matches(['Ø', ' ']);
-                r.pair = Some([number.into(), b.text]);
+                r.pair = Some([&a.text, &b.text].map(|t| number_of(t)));
                 r.vague = a.vague;
             }
         }

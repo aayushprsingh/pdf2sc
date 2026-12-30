@@ -1,0 +1,76 @@
+# name | alone | on the sheet | why
+text-decimal-1-234-5 | asked | asked | 1,234.5: its number has no value
+text-fraction-1-1-by-2-2@Cousine | asked | asked | made up: length 1; 1 1/2: value 0.5
+text-fraction-1-1-by-2-2@Courier Prime | asked | asked | made up: length 1; 1 1/2: value 0.5
+text-angle-36-deg-52-min-12-sec@Cousine | asked | asked | made up: angle 36°; 36° 52' 12": a length of 12.0
+text-angle-36-deg-52-min-12-sec@Courier Prime | asked | asked | made up: length 12"; 36° 52' 12": value 36.0
+text-angle-30-deg-plus-minus-1-deg@Cousine | marked | marked | 30° ±1°: ±1° stands a little away from the number, and is taken as its tolerance.
+text-angle-30-deg-plus-minus-1-deg@Courier Prime | marked | marked | 30° ±1°: ±1° stands a little away from the number, and is taken as its tolerance.
+text-sign-point-500-dia@Cousine | asked | asked | .500 DIA: a length of 0.5
+text-sign-point-500-dia@Courier Prime | asked | asked | .500 DIA: a length of 0.5
+text-sign-point-25-r@Cousine | asked | asked | .25 R: a length of 0.25
+text-sign-point-25-r@Courier Prime | asked | asked | .25 R: a length of 0.25
+text-sign-sr-point-50 | marked | marked | SR.50: Of a ball (S).
+text-sign-s-dia-point-75 | marked | marked | SØ.75: Of a ball (S).
+text-sign-2x-point-75 | marked | marked | 2X .75: It is read as 2 times .75, but it can also be 2 by .75, as of a slot.
+text-sign-2-times-point-75 | marked | marked | 2× .75: It is read as 2 times .75, but it can also be 2 by .75, as of a slot.
+text-sign-square-point-625 | marked | marked | □.625: A square: this size counts both ways.
+text-sign-point-06-x-45-deg@Cousine | asked | asked | made up: angle 45°; .06 X 45°: Near it stands X. It is not known whether that belongs to it.; Near it stands 45°. It is not known whether that belongs to it.
+text-sign-point-06-x-45-deg@Courier Prime | asked | asked | made up: angle 45°; .06 X 45°: Near it stands X. It is not known whether that belongs to it.; Near it stands 45°. It is not known whether that belongs to it.
+text-sign-point-06-times-45-deg@Cousine | asked | asked | made up: angle 45°; .06 × 45°: × stands beside it, and as near to another size: nobody can tell to which one it belongs.; Near it stands 45°. It is not known whether that belongs to it.
+text-sign-point-06-times-45-deg@Courier Prime | asked | asked | made up: angle 45°; .06 × 45°: × stands beside it, and as near to another size: nobody can tell to which one it belongs.; Near it stands 45°. It is not known whether that belongs to it.
+text-sign-arc-1-25 | missed | missed | ⌒1.25: left out: a note
+text-thread-1-by-4-20-unc-2b@Cousine | asked | asked | 1/4-20 UNC-2B: read as thread 1/4-20
+text-thread-1-by-4-20-unc-2b@Courier Prime | asked | asked | 1/4-20 UNC-2B: read as thread 1/4-20
+text-thread-1-by-2-13-unc-2a@Cousine | asked | asked | 1/2-13 UNC 2A: read as thread 1/2-13
+text-thread-1-by-2-13-unc-2a@Courier Prime | asked | asked | 1/2-13 UNC 2A: read as thread 1/2-13
+text-thread-no-10-24-unc@Cousine | asked | asked | #10-24 UNC: read as thread #10-24
+text-thread-no-10-24-unc@Courier Prime | asked | asked | #10-24 UNC: read as thread #10-24
+text-thread-m6-times-1@Cousine | asked | asked | made up: length 1; M6 × 1: read as thread M6
+text-thread-m6-times-1@Courier Prime | asked | asked | made up: length 1; M6 × 1: read as thread M6
+text-thread-1-by-8-npt@Cousine | asked | asked | 1/8 NPT: read as length 1/8
+text-thread-1-by-8-npt@Courier Prime | asked | asked | 1/8 NPT: read as length 1/8
+text-tolerance-point-500-plus-minus-point-005@Cousine | marked | marked | .500 ±.005: ±.005 stands a little away from the number, and is taken as its tolerance.
+text-tolerance-point-500-plus-minus-point-005@Courier Prime | marked | marked | .500 ±.005: ±.005 stands a little away from the number, and is taken as its tolerance.
+text-tolerance-stacked-point-500-plus-point-002-by-minus-point-001 | asked | asked | .500+.002/−.001: tolerance None
+text-tolerance-point-500-plus-point-002-point-000@Cousine | marked | marked | .500 +.002 -.000: +.002 stands a little away from the number, and is taken as its tolerance.; Only one limit is written: .500+.002. 0 is taken for the other one.; -.000 stands beside it, and as near to another size: nobody can tell to which one it belongs.
+text-tolerance-point-500-plus-point-002-point-000@Courier Prime | marked | marked | .500 +.002 -.000: +.002 stands a little away from the number, and is taken as its tolerance.; Only one limit is written: .500+.002. 0 is taken for the other one.; -.000 stands beside it, and as near to another size: nobody can tell to which one it belongs.
+text-tolerance-point-500-plus-point-002-by-point-001@Cousine | marked | marked | .500 +.002/-.001: +.002/-.001 stands a little away from the number, and is taken as its tolerance.
+text-tolerance-point-500-plus-point-002-by-point-001@Courier Prime | marked | marked | .500 +.002/-.001: +.002/-.001 stands a little away from the number, and is taken as its tolerance.
+text-tolerance-stacked-point-502-by-point-498 | marked | marked | .502/.498: Two limits stand here, .502 and .498. The size is .502, and the other one is its tolerance.
+text-tolerance-point-498-point-502 | missed | missed | .498-.502: left out: a note
+text-tolerance-25-h7 | marked | marked | 25 H7: A fit stands beside it: H7. Its limits are not read.
+text-tolerance-25-g6 | marked | marked | 25 g6: A fit stands beside it: g6. Its limits are not read.
+text-tolerance-25-h7-by-g6 | missed | missed | 25 H7/g6: left out: a note
+text-tolerance-25-h7-by-g6@Cousine | marked | marked | 25 H7/g6: Near it stands H7/g6. It is not known whether that belongs to it.
+text-tolerance-25-h7-by-g6@Courier Prime | marked | marked | 25 H7/g6: Near it stands H7/g6. It is not known whether that belongs to it.
+text-tolerance-1-50-max | marked | marked | 1.50 MAX: Only a limit (MAX): at most this size.
+text-tolerance-point-38-min | marked | marked | .38 MIN: Only a limit (MIN): at least this size.
+text-tolerance-1-500-ref@Cousine | marked | marked | 1.500 REF: Near it stands REF. It is not known whether that belongs to it.
+text-tolerance-1-500-ref@Courier Prime | marked | marked | 1.500 REF: Near it stands REF. It is not known whether that belongs to it.
+text-count-2x-dia-point-250@Cousine | marked | marked | 2X Ø.250: 2X stands a little away from the number, and is taken as its number of times.
+text-count-2x-dia-point-250@Courier Prime | marked | marked | 2X Ø.250: 2X stands a little away from the number, and is taken as its number of times.
+text-count-dia-point-250-4-plcs@Cousine | asked | asked | Ø.250 4 PLCS: a length of 4.0; made up: diameter Ø.250
+text-count-dia-point-250-4-plcs@Courier Prime | asked | asked | Ø.250 4 PLCS: a length of 4.0; made up: diameter Ø.250
+text-count-r-point-12-typ | marked | marked | R.12 TYP: Typical (TYP): it counts for more places than this one. How many is not said.
+text-count-dia-point-250-3-holes@Cousine | asked | asked | Ø.250 3 HOLES: a length of 3.0; made up: diameter Ø.250
+text-count-dia-point-250-3-holes@Courier Prime | asked | asked | Ø.250 3 HOLES: a length of 3.0; made up: diameter Ø.250
+text-count-6x-dia-point-250-eq-sp | marked | marked | 6X Ø.250 EQ SP: Equally spaced: where the others stand is not read.
+text-count-4x-dia-point-250-thru@Cousine | marked | marked | 4X Ø.250 THRU: 4X stands a little away from the number, and is taken as its number of times.; Near it stands THRU. It is not known whether that belongs to it.
+text-count-4x-dia-point-250-thru@Courier Prime | marked | marked | 4X Ø.250 THRU: 4X stands a little away from the number, and is taken as its number of times.; Near it stands THRU. It is not known whether that belongs to it.
+text-title-sheet-1-of-3@Cousine | asked | asked | made up: length 3; made up: length 1
+text-title-sheet-1-of-3@Courier Prime | asked | asked | made up: length 3; made up: length 1
+text-title-date-2026-03-14@Cousine | asked | asked | made up: length 2026
+text-title-date-2026-03-14@Courier Prime | asked | asked | made up: length 2026
+text-title-weight-1-25-lb@Cousine | asked | asked | made up: length 1.25
+text-title-weight-1-25-lb@Courier Prime | asked | asked | made up: length 1.25
+text-note-1-break-all-sharp-edges-point-010-max@Cousine | asked | right | made up: length 1.; made up: length .010
+text-note-1-break-all-sharp-edges-point-010-max@Courier Prime | asked | right | made up: length 1.; made up: length .010
+text-note-2-heat-treat-to-58-62-hrc-at-1550-f-for-45@Cousine | asked | right | made up: length 45; made up: length 2.; made up: length 1550
+text-note-2-heat-treat-to-58-62-hrc-at-1550-f-for-45@Courier Prime | asked | right | made up: length 45; made up: length 2.; made up: length 1550
+text-note-3-paint-with-2-coats-24-hours-apart@Cousine | asked | right | made up: length 3.; made up: length 24; made up: length 2
+text-note-3-paint-with-2-coats-24-hours-apart@Courier Prime | asked | right | made up: length 3.; made up: length 24; made up: length 2
+text-note-4-mark-each-part-with-d4471-03-in-1-by-8-high@Cousine | asked | right | made up: length 4.; made up: length 1/8
+text-note-4-mark-each-part-with-d4471-03-in-1-by-8-high@Courier Prime | asked | right | made up: length 4.; made up: length 1/8
+text-note-5-pack-25-parts-in-a-box-4-boxes-on-a-pall@Cousine | asked | right | made up: length 5.; made up: length 4; made up: length 25
+text-note-5-pack-25-parts-in-a-box-4-boxes-on-a-pall@Courier Prime | asked | right | made up: length 5.; made up: length 4; made up: length 25

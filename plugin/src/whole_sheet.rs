@@ -34,7 +34,7 @@ impl Topic {
     }
 }
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Assumed {
     pub about: Topic,

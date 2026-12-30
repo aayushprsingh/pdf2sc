@@ -2,7 +2,8 @@
 //! sheet. It is no part, and its name says so. Whether the scale is sure is said at each view, never guessed in silence.
 //! Provenance: original code; the fields of a sketch are those of SolidCraft's design format (crates/doc, v0.75.0).
 
-use crate::build::given::{Turn, groups};
+use crate::build::by_kind::groups;
+use crate::build::given::Turn;
 use crate::build::heaps::{Heap, heaps, line_up, numbered};
 use crate::build::page::{Arc, Group, Line, P, bounds, circle, dist, outlines};
 use crate::build::pictures::{pictures, specks};

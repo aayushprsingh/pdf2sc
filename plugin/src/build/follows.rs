@@ -154,7 +154,7 @@ fn centered(solver: &mut Solver, told: &mut Vec<String>) -> Res<()> {
             // The word is not needed; but it must not say something else.
             let off = a.add(&b).sub(&low).sub(&high).times(0.5);
             if off.value.abs() > SLIP {
-                return Err(super::places::apart(&off));
+                return Err(super::apart::apart(&off));
             }
             continue;
         }
@@ -214,7 +214,7 @@ fn in_the_middle(
         if let Ok(is) = place(at) {
             let off = is.sub(&low).sub(&half);
             if off.value.abs() > SLIP {
-                return Err(super::places::apart(&off));
+                return Err(super::apart::apart(&off));
             }
             continue;
         }
@@ -264,7 +264,7 @@ fn counted(solver: &mut Solver, loops: &[Loop], told: &mut Vec<String>) -> Res<V
                     // It has its size already, which must not be another one.
                     let off = b.sub(&a).times(runs(v.role)[k].1).sub(&s.num());
                     if off.value.abs() > SLIP {
-                        return Err(super::places::apart(&off));
+                        return Err(super::apart::apart(&off));
                     }
                 }
                 [Err(_), Err(_)] => {}

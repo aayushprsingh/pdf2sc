@@ -6,6 +6,7 @@ use super::bent::{inside, unsized_round};
 use super::lack::Open;
 use super::page::{Arc, P, View, dist, near};
 use super::places::{Round, Solver};
+use super::slots::slots;
 use super::unplaced::{EQUAL, own};
 use super::{Given, Res, Stop, measured, stop};
 use crate::file::Kind;
@@ -45,6 +46,7 @@ impl Solver<'_> {
                 && a.other == b.other
                 && deep(a) == deep(b)
         };
+        let ends = slots(v);
         let mut open: Vec<Arc> = Vec::new();
         let mut out: Vec<Round> = Vec::new();
         // (size, the middles of its rounds, how many arcs)
@@ -87,6 +89,17 @@ impl Solver<'_> {
                 return Err(stop("two sizes for one round", &both));
             }
             let s = &self.sizes[size];
+            // So do the two ends of one slot.
+            if arc != a.id && s.count < 2 && ends.iter().any(|e| e.joins(arc, a.id)) {
+                let by = if s.kind == Kind::Diameter { 0.5 } else { 1.0 };
+                let (arc, radius) = (*a, s.num().times(by));
+                out.push(Round {
+                    arc,
+                    radius,
+                    given: size,
+                });
+                continue;
+            }
             // Two arcs of one circle share its size.
             if arc != a.id && s.count < 2 && dist(v.arcs[arc].centre, a.centre) > 0.3 {
                 let mut all: Vec<P> = Vec::new();
@@ -129,9 +142,12 @@ impl Solver<'_> {
                 radius: s.num().times(by),
                 given: size,
             };
-            self.radii.push((view, round.clone()));
             out.push(round);
         }
+        if !hidden {
+            out.extend(self.round_ends(view, v, &mut open));
+        }
+        self.radii.extend(out.iter().map(|r| (view, r.clone())));
         let alone = open.iter().find(|a| inside(a, &out).is_none());
         if let Some(alone) = alone.filter(|_| !hidden) {
             return Err(unsized_round(view, v, alone));

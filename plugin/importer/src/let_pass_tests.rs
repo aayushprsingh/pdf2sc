@@ -3,7 +3,8 @@
 //! Original code.
 
 use crate::answers_tests::common::sheet::{Drawing, across, box_of, down, round};
-use crate::part::{Built, part};
+use crate::not_to_scale::part;
+use crate::part::Built;
 use crate::sizes::Read;
 use pdf2sc_plugin::file;
 use serde_json::{Value, json};

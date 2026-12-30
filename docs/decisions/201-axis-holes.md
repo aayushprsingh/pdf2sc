@@ -17,6 +17,6 @@ The hole then goes through the whole length, because `THRU` says so.
 
 **What can go wrong.** A hole that is meant to be a little above the axis, by less than 0.2 points of the paper, is put at its height. The finished part is compared with all lines of the drawing as before, so a larger difference is found.
 
-**Dropped.** To measure the place of the hole: most sheets have no size that proves the scale of the end view. It stays a question. Holes on a circle about the axis, with a count: another rule.
+**Dropped.** To measure the place of the hole: most sheets have no size that proves the scale of the end view. It stays a question. Holes on a circle about the axis, with a count: [another rule](301-bolt-circle.md).
 
 **Cost to change.** Small: one file, no file format.

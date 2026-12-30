@@ -76,6 +76,7 @@ class Long:
     round: bool = False  # a diameter that is seen from the side
     said: float | None = None  # another number than it measures: a fault of the sheet
     letter: str = ""  # it stands there and no number; a table has the numbers
+    old: tuple = ()  # (another number that stood there and is crossed out, the letter of the change)
 
 
 @dataclass(frozen=True)
@@ -90,6 +91,7 @@ class Round:
     deep: bool = False  # it says how deep it goes
     note: str = ""  # a word behind it
     letter: str = ""  # as above
+    old: tuple = ()  # as above
 
 
 @dataclass(frozen=True)

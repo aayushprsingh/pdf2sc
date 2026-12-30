@@ -1,0 +1,23 @@
+{
+"point-lost": {
+ "slice": 2,
+ "says": "A decimal point or comma is lost: the size is 10, 100 or 1000 times too large.",
+ "tests": {
+  "553": [".500 in serif, 1.8 mm, slanted by -45 degrees, its line close below", "letters", "553[stretched 0.2, black border 0.4]", "h ¦ 0 ¦ 0 => asks", "h ¦ 0 ¦ 0 => asks"],
+  "630": [".500 C'BORE in cad-narrow, 1.8 mm, upright, its line close below", "letters", "630[stretched 0.4, stamp 0.7, fold 1]", "‘BORE => nothing", "‘BORE => nothing"],
+  "965": [".500 DIA in stencil-round, 3.5 mm, upright, its line close below", "letters", "965[faded 0.2, halftone 0.6, strokes grown 0.65]", "DIA => nothing", "DIA => nothing"],
+  "1030": [".500 MAX in stencil-narrow, 3.5 mm, slanted by -15 degrees, in a gap of its line", "letters", "1030[book spine 1, streaks 0.2]", "-500mm => asks", "-500mm => asks"],
+  "1047": ["M8 X 1.25 in cad-slanted, 2.5 mm, level, its line close below", "letters", "1047[lines lost 0.7, fewer dots 0.5]", "M8X[25 => nothing", "M8X[25 => nothing"],
+  "1089": [".500 TYP in cad-slanted, 3.2 mm, slanted by 15 degrees, in a gap of its line", "letters", "1089[fax 0.15, gray paper 0.15]", "500 T\" => nothing", "500 T\" => nothing"],
+  "1197": [".500 +.005 / -.000 in stencil-narrow, 5.0 mm, level, its line close below", "letters", "1197[stretched 0.7]", ".500\" ¦ 005 ¦ .000 => length 5 [marked]; length 0.5 [marked]", ".500\" ¦ 005 ¦ .000 => length 5 [marked]; length 0.5 [marked]"],
+  "1381": [".500 +.005 / -.000 in cad-slanted, 5.0 mm, level, its line close below", "letters", "1381[turned 0.85, bad threshold 0.45]", ".500± ¦ 005 ¦ .000 => length 5 [marked]; length 0.5 (±) [marked]", ".500± ¦ 005 ¦ .000 => length 5 [marked]; length 0.5 (±) [marked]"],
+  "1395": ["20.02 / 19.98 in narrow-2, 3.5 mm, upright, in a gap of its line", "letters", "1395[stamp 0.15, table line 0.15]", "c00¢ ¦ 19.98 => length 19.98 [marked]", "c00¢ ¦ 19.98 => length 19.98 [marked]"],
+  "1490": ["2. in mono, 3.5 mm, slanted by 60 degrees, in a gap of its line", "letters", "1490[holes filled 0.65, book spine 0.45]", "I => nothing", "I => nothing"],
+  "1647": ["ALL FILLETS R.09 in typewriter-2, 3.5 mm, upright, its line touches a letter", "letters", "1647[strokes grown 0.4, book spine 0.6, halftone 0.45]", "LFILLETSR:O => nothing", "LFILLETSR:O => nothing"],
+  "1937": ["Ø.625 +.000 / -.003 in plain, 3.2 mm, level, in a gap of its line", "letters", "1937[specks 0.45, fold 0.4]", "Ø.625\" ¦ 000 ¦ .003 => length 0.003 [marked]; diameter 0.625 (?) [marked]", "Ø.625\" ¦ 000 ¦ .003 => length 0.003 [marked]; diameter 0.625 (?) [marked]"],
+  "2119": ["1.250 +.002 / -.001 in narrow, 3.2 mm, level, in a gap of its line", "letters", "2119[back side 0.05]", "1.250\" ¦ 002 ¦ -.001 => length 2 (-.001?) [marked]; length 1.25 (-.001?, ?) [marked]", "1.250\" ¦ 002 ¦ -.001 => length 2 (-.001?) [marked]; length 1.25 (-.001?, ?) [marked]"],
+  "2213": [".06 in hand-3, 3.2 mm, upright, its line touches a letter", "letters", "2213[jpeg 0.75]", "0 => asks", "0 => asks"],
+  "2554": ["1.500 REF in stencil-slanted, 5.0 mm, slanted by -60 degrees, its line close below", "letters", "2554[faded 0.45, gray paper 1, jpeg 0.6]", "00% ¦ REF => asks", "00% ¦ REF => asks"],
+  "3052": [".505/.500 in cad-slanted, 3.2 mm, level, its line close below", "letters", "3052[halftone 0.3]", ".505/500 => nothing", ".505/500 => nothing"],
+  "3221": [".500 +.005 / -.000 in stencil-round, 3.5 mm, level, its line close below", "letters", "3221[jpeg 0.95, black border 0.7]", ".500\" ¦ 005 ¦ .000 => length 5 [marked]; length 0.5 [marked]", ".500\" ¦ 005 ¦ .000 => length 5 [marked]; length 0.5 [marked]"]}}
+}

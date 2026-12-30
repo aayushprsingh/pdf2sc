@@ -131,8 +131,110 @@ fn what_speaks_against_measuring_is_heard() {
     let mut d = plate(1, 14.0, "M16 THRU");
     d.sizes[1].value = 65.0;
     says(&d, "are not drawn in one scale");
-    // Two holes and a note for one, and a hole that is no hole of this thread.
-    for d in [plate(2, 14.0, "M16 THRU"), plate(1, 9.0, "M16 THRU")] {
+    // Three holes and a note for two, and a hole that is no hole of this thread.
+    for d in [plate(3, 14.0, "2X M16 THRU"), plate(1, 9.0, "M16 THRU")] {
         assert!(!question(&d).about.contains("taken from the lines"));
+    }
+}
+
+/// What the part of these equal holes says and each question that was answered by itself, after a yes to all that is missing; or
+/// the last question.
+fn all_of(d: &Drawing) -> Result<(String, String), String> {
+    let mut file = seen(d);
+    let said = |why: Stop| format!("{} ({})", why.rule, why.about);
+    let mut taken = assume(&mut file, true);
+    if taken.is_err() {
+        measure(&mut file, true).map_err(said)?;
+        taken = assume(&mut file, true);
+    }
+    let asks: Vec<String> = taken.map_err(said)?.into_iter().map(|t| t.ask).collect();
+    let plan = plan_with(&file, Which::None).map_err(said)?;
+    Ok((plan.will.join("; "), asks.join("; ")))
+}
+
+#[test]
+fn a_note_without_a_count_at_equal_holes_is_for_all_of_them_and_says_so() {
+    // With a drill in our table, and without one.
+    for (wide, note, name) in [(5.0, "M6 THRU", "M6x1"), (14.0, "M16 THRU", "M16")] {
+        let (will, asks) = all_of(&plate(4, wide, note)).unwrap();
+        let says = format!("(4 times) for the thread {name}");
+        assert!(will.contains(&says), "{will}");
+        assert!(asks.contains("is it for all 4 equal rounds?"), "{asks}");
+        // At one hole nothing is assumed about how many.
+        let (_, asks) = all_of(&plate(1, wide, note)).unwrap();
+        assert!(!asks.contains("equal rounds"), "{asks}");
+        // A wider hole is none of them.
+        let mut d = plate(3, wide, note);
+        d.arcs.push([440.0, 280.0, 3.0 * wide, 0.0, TAU]);
+        let (will, asks) = all_of(&d).unwrap();
+        let says = format!("(3 times) for the thread {name}");
+        assert!(will.contains(&says), "{will}");
+        assert!(asks.contains("is it for all 3 equal rounds?"), "{asks}");
+    }
+}
+
+#[test]
+fn a_count_that_the_note_says_is_kept() {
+    for (wide, note) in [(5.0, "1X M6 THRU"), (14.0, "1X M16 THRU")] {
+        let why = all_of(&plate(4, wide, note)).unwrap_err();
+        assert!(why.contains("stands how often it is there"), "{why}");
+    }
+    for (wide, note) in [(5.0, "2X M6 THRU"), (14.0, "2X M16 THRU")] {
+        assert!(all_of(&plate(4, wide, note)).is_err(), "{note}");
+    }
+}
+
+/// So many equal holes and two notes about a thread, in this order in the file.
+fn two_notes(n: usize, wide: f64, notes: [&'static str; 2]) -> Drawing {
+    let mut d = plate(n, wide, notes[0]);
+    d.notes.push((notes[1], "thread", [360.0, 140.0]));
+    d
+}
+
+#[test]
+fn two_notes_that_can_be_for_the_same_equal_holes_are_a_question() {
+    // Nobody can say which hole goes through. The last note has a word that the builder does not know.
+    let mut taken = Vec::new();
+    for (wide, one, other) in [
+        (14.0, "M16 THRU", "M16 x 5 DEEP"),
+        (5.0, "M6 THRU", "M6 x 5 DEEP"),
+        (14.0, "M16 THRU", "M14 x 5 DEEP"),
+        (14.0, "M16 THRU", "2X M16 x 5 DEEP"),
+        (5.0, "M6 THRU", "M6 HELICOIL"),
+        (14.0, "M16 THRU", "M16 HELICOIL"),
+    ] {
+        for notes in [[one, other], [other, one]] {
+            if let Ok(got) = all_of(&two_notes(2, wide, notes)) {
+                taken.push((notes, got));
+            }
+        }
+    }
+    assert!(taken.is_empty(), "{taken:#?}");
+}
+
+#[test]
+fn a_note_with_a_hole_of_its_own_leaves_the_equal_ones_to_the_other() {
+    // A hole of 5 mm can be the drill of M6 and the outside of M5. The one of 4.2 mm is only for M5.
+    for notes in [["M6 THRU", "M5 THRU"], ["M5 THRU", "M6 THRU"]] {
+        let mut d = two_notes(3, 5.0, notes);
+        d.arcs.push([440.0, 280.0, 2.0 * 4.2, 0.0, TAU]);
+        let (will, asks) = all_of(&d).unwrap();
+        for says in ["(3 times) for the thread M6x1", "for the thread M5x0.8"] {
+            assert!(will.contains(says), "{will}");
+        }
+        assert!(asks.contains("is it for all 3 equal rounds?"), "{asks}");
+    }
+}
+
+#[test]
+fn two_notes_for_one_hole_leave_no_equal_ones_to_a_third() {
+    // The two of 14.5 mm can be for M18 and for M16, the one of 12.5 mm only for M16: one note of M16 is for the others.
+    let (one, two, three) = ("M18 THRU", "M16 THRU", "M16 x 5 DEEP");
+    for notes in [[one, two, three], [two, three, one], [two, one, three]] {
+        let mut d = two_notes(2, 14.5, [notes[0], notes[1]]);
+        d.notes.push((notes[2], "thread", [300.0, 420.0]));
+        d.arcs.push([440.0, 280.0, 2.0 * 12.5, 0.0, TAU]);
+        let got = all_of(&d);
+        assert!(got.is_err(), "{notes:?}: {got:?}");
     }
 }

@@ -77,6 +77,8 @@ At the end the page goes through all texts of the drawing once more: each one is
 
 A PDF can write its texts without saying which letter a shape is. The page then knows Ø, ⌴, ⌵ and ↧ by the shape that the font paints, and other letters by the font's own table; what neither says stays a `�`. A size or a note with a sign that only its shape tells asks for a look, unless the scale or a round of the drawing confirms it ([when](decisions/188-letters-of-the-font.md)).
 
+What is drawn directly before or behind a number and is no known sign makes the size ask in the Rust library: "Something is drawn beside this number that cannot be read". Ø, ⌴, ⌵, ↧, R and □ before a number are known as filled shapes too, and ask when nothing on the sheet confirms them ([why](decisions/301-beside-a-number.md)).
+
 ## Hidden texts
 
 A PDF can hold texts that nobody sees: on a layer that is off, as for the other unit or another language, or invisible ones. They are not read, and neither is a text outside of its clip path. For a clip path the page takes the box around it, so a text in a corner that a round path cuts away is still read. A text of which only a part is inside is doubtful. When a text is drawn in pieces, each piece is measured against its own clip path, so a text whose letters each have one is read. A text in a font without widths is never left out for its clip path. A visible text at the same place stays: the page finds each letter again in the order in which the file draws it, not by its place.
@@ -96,6 +98,14 @@ A size can stand on the row of one of its two limits. That row is then one text 
 Two limits stay together also when the rows of other dimensions are close by: a line at which another number stands never splits them. Two limits stand equally far above and below their line, and on one drawing the numbers stand equally far over their lines: that tells limits from two sizes, and when the two signs do not agree, the page asks. When a number could be a limit of two sizes, the page takes the more likely one, and asks for a look at both.
 
 A file can write a limit in pieces, and in any order: the digits before the signs, or the size and the sign of its limit in one text. The page goes by where they stand (`web/tests/pieces.mjs`). One form is not read yet and asks for a look: the minus in the text of the size, with `.000` over `.004` behind it.
+
+**Only the Rust library so far** ([#301](https://github.com/mkinney/pdf2sc/issues/301)); the page gets these rules when it uses the library ([#167](https://github.com/mkinney/pdf2sc/issues/167)):
+
+- One leader at rings on one middle, as of a counterbore, stands for each size of its note. When no length on the sheet tells the scale, each size goes to the ring that is as large as it says, by the scale that the sheet names, or by how large the rings are to each other. When they do not tell, or in more than one way, the size asks which circle it is.
+- `R.377` over `R.373` is one radius with two limits, and so is `Ø.750` over `Ø.748`, or `4X R.377` over `R.373`. It asks for a look, as other limits above each other do. Two rows with a leader each are two sizes.
+- An angle can have limits in degrees and minutes: `30° ±.5 DEG`, `35° +1° -2°`, `30°15' ±5'`, also when ° and ± are drawn as lines. What stands behind an angle and is not understood asks for a look.
+- A second unit in brackets can have its own tolerance, `45 ±0.1 [1.772 ±.004]`. When the two do not say the same, the size asks.
+- Two sizes side by side, each in the gap of its own dimension line, are two. When nothing shows that, the first one asks, and the second one is listed under what was left out.
 
 **Arrows that make no place** (`web/page/read-none.js`). Two sizes in two views often stand on one line, and then the last arrow of the one points at the first arrow of the other. When both sizes are shorter than the space between them, that space is no size: they had room for their arrows inside, so it would have it too. The arrows at the middles of the sheet's frame, its centring marks, are none either. Such a space takes only a number that fits its length, and it makes no other number doubtful. When the space is not longer than both sizes, the page goes on asking.
 
@@ -158,7 +168,7 @@ The percentage is no measured chance. It begins high and gets lower for each dou
 
 A size needs **a look of its own**, however sure it is, when something beside it can change what it means: a fit, a limit, `TYP`, a bolt circle, a tolerance that stood apart, any text near it that was not taken in full. So it does when the page finds another number of circles of its size than its count says; circles of one size are counted over the whole sheet, those drawn dashed apart. Only `THRU`, counterbore and countersink do not ask for it. The words stay with the size, as far as they have room there and it is clear whose they are: in its row, and in the saved file.
 
-When a saved work is opened again and an open proposal in it says something else than the drawing, the page shows both and asks for a look.
+When a saved work is opened again and an open proposal in it says something else than the drawing, the page shows both and asks for a look. A size that a reader of the page read then, that nobody has confirmed and that it does not find on the drawing now, says so in the list and in the form, also when something else is open about it. How sure the page was then is not shown any more.
 
 ## The title block
 

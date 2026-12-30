@@ -1,0 +1,14 @@
+{
+"texts-joined": {
+ "slice": 3,
+ "says": "Two texts, or two rows of one, were joined.",
+ "tests": {
+  "218": ["2 3/8 in narrow, 3.5 mm, level, its line touches a letter", "letters", "218[stain 0.7, black border 0.05, fewer dots 0.2, turned 0.6]", "2: => asks", "2: => asks"],
+  "399": ["1/2 in cad-slanted, 5.0 mm, level, its line close below", "letters and size", "399[strokes thinned 0.45]", "2 => length 2", "2 => length 2"],
+  "951": ["1/2 in typewriter, 2.5 mm, upright, its line touches a letter", "letters and size", "951[streaks 0.6]", "2 => length 2", "2 => length 2"],
+  "1137": ["1 1/2 in narrow, 2.5 mm, level, its line touches a letter", "letters", "1137[bad threshold 0.7]", "1; => length 1 (;) [marked]", "1; => length 1 (;) [marked]"],
+  "1319": ["1/2 in cad-narrow, 3.5 mm, level, its line touches a letter", "letters and size", "1319[bad threshold 0.65, specks 0.7]", "2 => length 2", "2 => length 2"],
+  "1871": ["1/2 in stencil-cut, 1.8 mm, upright, in a gap of its line", "letters", "1871[lines lost 0.55, back side 0.55]", "f w => nothing", "f w => nothing"],
+  "1873": ["1 1/2 in hand-2, 3.5 mm, level, in a gap of its line", "letters", "1873[black border 0.6, fold 0.9]", "1 ¦ 2 => length 0.5 [marked]", "1 ¦ 2 => length 0.5 [marked]"],
+  "3161": ["1 1/2 in mono, 3.2 mm, level, its line touches a letter", "letters", "3161[back side 0.5, black border 0.4, turned 0.2]", "1; => length 1 (;) [marked]", "1; => length 1 (;) [marked]"]}}
+}

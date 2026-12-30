@@ -16,6 +16,8 @@ asked | inch | D =1.250 ¦ d =.0625 ¦ D=3.500 ¦ d=1.250 ¦ D = .375 ¦ d = 2.1
 asked | inch | d = .5 ¦ D= 1.000 ¦ D =1 1/2 ¦ d =.500 ¦ D=.500 ¦ D = .500
 asked | mm | D =40 ¦ d= 150 ¦ D= 12.5 ¦ d = 31.75 ¦ D = 40 ¦ d=12.5 ¦ D=0,5 ¦ d =0.8 ¦ D =0,5 ¦ d= 3.2 ¦ D= 63.5 ¦ d = 20 ¦ D = 3.2 ¦ D=20.0
 asked | mm | d =25 ¦ D =25 ¦ d= 40 ¦ D= 20 ¦ d = 25 ¦ D=12
+marked | inch | .62 O.D. ¦ MINOR DIA .334
+marked | mm | PCD 62 ¦ 5 x Ø8 // below PCD 62
 
 == A radius in other words
 why: RADIUS, RAD in front, R. with a point behind the number, and R=10.
@@ -26,6 +28,9 @@ marked | mm | 40 RADIUS ¦ 31.75 RADIUS ¦ 12.5 RADIUS ¦ RADIUS 0.8 ¦ Radius 2
 marked | mm | RAD 8.5 ¦ RADIUS 3
 asked | inch | .500R.
 asked | mm | R=10
+marked | inch | TRUE R2.2 ¦ R MAX .04
+marked | mm | R18 TRUE ¦ TRUE RADIUS 18 ¦ FILLET R4 ¦ 2 FILLETS R4 ¦ RAD 0.6 ¦ RAD 3.2
+asked | inch | R = 3.4
 
 == The sign for a ball with a blank
 why: S Ø.500 is SØ.500.
@@ -46,6 +51,8 @@ asked | inch | t = .375 ¦ T= .500 ¦ t=5/16 ¦ T = 1.000 ¦ t =2-3/8 ¦ T=.500 
 asked | inch | THICKNESS: .125
 asked | mm | THICKNESS: 150 ¦ THICKNESS: 0,5 ¦ THICKNESS: 3.2 ¦ t =12.5 ¦ T= 40 ¦ t= 20.0 ¦ T = 31.75 ¦ t = 150 ¦ T=12.5 ¦ t=31.75 ¦ T =100
 asked | mm | T= 12,5 ¦ t= 0,5 ¦ T = 25 ¦ t = 40 ¦ T=8.5 ¦ t=8.5 ¦ T =3.2 ¦ t =20 ¦ t= 25 ¦ T = 3.2 ¦ t=3 ¦ t = 3
+marked | mm | 8 THK ¦ 8 THK // below BLACK OXIDE
+marked | inch | .19 THK ¦ .040 THK
 
 == A length with its name
 why: LONG, LG, WIDE, HIGH, OVERALL and L= name a length and do not change it.
@@ -56,6 +63,8 @@ marked | inch | 2 1/2 LONG ¦ 1.00 WIDE ¦ .75 HIGH ¦ 4.50 OVERALL
 marked | mm | 3.2 long ¦ 0,5 LONG ¦ 12.5 LG. ¦ 3.2 LG ¦ 150 long ¦ 100 LONG ¦ 40 LG. ¦ 150 LONG ¦ 40 LG ¦ 12.5 OVERALL ¦ 12.5 HIGH ¦ 20 WIDE
 marked | mm | 31.75 OVERALL ¦ 20.0 HIGH ¦ 25 WIDE ¦ 0,5 OVERALL ¦ 0,5 HIGH
 asked | mm | L=120
+marked | mm | 52 CRS ¦ 52 C/C ¦ 125 OVERALL ¦ 18 KNURL LENGTH
+marked | inch | 1.75 C TO C ¦ 3.75 LG ¦ .75 FULL KNURL
 
 == About so much
 why: ~ 3.500 is a size that is not exact: a mark, but the value is there. Now no value is given.
@@ -87,9 +96,9 @@ marked | mm | 63.5+- 0.1 ¦ 63.5 +- 0,1 ¦ 0.8+-0.1 ¦ 63.5 +-0.1 ¦ 31.75+- 0.0
 marked | mm | 8.5 DIA ± 0.05 ¦ 0,5 DIA ±0.2 ¦ 25 DIA ± 0.2 ¦ 20.0 DIA ±0.05
 
 == Other tolerances
-why: ±30' has minutes only, and limits in brackets stand behind a fit.
-repair: measure.rs: limits_form takes minutes at an angle, and brackets around limits.
-marked | mm | 45° ±30' ¦ Ø20 H7 (+0.021/0)
+why: Limits in brackets stand behind a fit.
+repair: measure.rs: limits_form takes brackets around limits.
+marked | mm | Ø20 H7 (+0.021/0)
 
 == REF in brackets or in front
 why: The brackets and the word say the same, .375 (REF).
@@ -98,11 +107,11 @@ marked | inch | R13/64 (REF) ¦ .375 (REF) ¦ Ø1.000 (REF) ¦ R0.750 (REF) ¦ .
 marked | inch | REF 1.500 ¦ 1.500 (REF)
 marked | mm | R12,5 (REF) ¦ Ø100 (REF) ¦ 0,5 (REF) ¦ R150 (REF) ¦ Ø0,5 (REF) ¦ 12.5 (REF) ¦ REF. 3.2 ¦ REF 100 ¦ REF. 100 ¦ REF 3.2 ¦ REF. 0.8
 marked | mm | REF 0,5
+marked | mm | Ø9 (REF)
 
 == The size in the other unit
-why: [31.75] 1.250 has the other unit in front, and .500±.005 [12.7±0.13] has a tolerance in both.
-repair: twice.rs: SQUARE takes both orders and a tolerance.
-marked | inch | .500±.005 [12.7±0.13]
+why: [31.75] 1.250 has the other unit in front.
+repair: twice.rs: SQUARE takes both orders.
 asked | inch | [31.75]1.250 ¦ [31.75] 1.250 ¦ [101.60]4.000 ¦ [6.35] .250 ¦ [6.35].250 ¦ [101.60] 4.000 ¦ [25.40] 1.000
 asked | mm | [4.000] 101.60 ¦ [.125]3.175 ¦ [1.250] 31.75 ¦ [3.500]88.90 ¦ [1.000] 25.40 ¦ [2.000]50.80
 
@@ -123,6 +132,7 @@ repair: threads.rs: the tail of THREAD takes a depth; words.rs (parts) cuts it o
 asked | mm | M6X1 ↧6 ¦ M6X1 ↧ 12 ¦ M10X1,5 ↧10 ¦ M6X1 ↧ 6 ¦ M5X0.8 ↧6,5 ¦ M12 X 1.75 ↧ 4.5 ¦ M16 ↧10 ¦ M12 ↧ 6,5 ¦ M4 ↧10 ¦ M5 ↧ 6,5 ¦ M5 ↧ 12
 asked | mm | M16 X 12 DEEP ¦ M8 X 6 DEPTH ¦ M10 X 12 DP ¦ M4 X 4.5 DEEP ¦ M3 X 6,5 DEPTH ¦ M5 X 10 DP ¦ M3 X 12 DEEP ¦ M10 X 10 DEPTH
 asked | mm | M8 X 6 DP ¦ M6 ↧12 ¦ M6x1 ↧12 ¦ M6 X 12 DEEP ¦ M6 TIEF 12
+asked | mm | M12 x 1.75, 22 min. LENGTH ¦ M12 X 22 MIN
 
 == Other words at a thread
 why: M6 THROUGH, M8 LEFT HAND, GEWINDE M6, 1/4"-20 UNC, NO. 10-32, NPT 1/4, N.C., G1/4 A, TAP 1/4-20 THRU.
@@ -130,6 +140,8 @@ repair: threads.rs: THREAD, SHORT and LEAD take them.
 marked | inch | 1/4"-20 UNC ¦ NO. 10-32 UNF ¦ TAP 1/4-20 THRU ¦ NPT 1/4 ¦ 1/4-20 N.C.
 asked | mm | M4 THROUGH ¦ M8 THROUGH ¦ M6 THROUGH ¦ M6X1 THROUGH ¦ M8X1.25 THROUGH ¦ M10X1,5 THROUGH ¦ M8 LEFT HAND ¦ M16 LEFT HAND
 asked | mm | M6 LEFT HAND ¦ GEWINDE M6 ¦ G1/4 A
+asked | mm | G3/8 B ¦ M12 x 1.5 - LH
+asked | inch | ISO METRIC THREAD M9
 
 == The pitch behind a dash
 why: M8-1.25 is M8x1.25 (wiki-iso-thread). threads.rs says so in a comment, but does not read it alone.
@@ -149,3 +161,67 @@ marked | mm | R8.5 8 CORNERS ¦ R3.2 2 CORNERS ¦ R12.5 6 CORNERS ¦ 4 BOHRUNGEN
 asked | inch | (10X) Ø3.500 ¦ (12x) Ø.0625 ¦ (6) Ø.5 ¦ (8X) Ø1 1/2 ¦ (6x) Ø.500 ¦ (10) Ø.500 ¦ (8X) Ø1.250 ¦ (3x) Ø.250 ¦ (6) Ø3/4 ¦ (2) Ø.250
 asked | inch | (2X) Ø.250
 asked | mm | (3x) Ø40 ¦ (2) Ø63.5 ¦ (6X) Ø100 ¦ (6x) Ø3.2 ¦ (12) Ø31.75 ¦ (8X) Ø100 ¦ (2x) Ø100 ¦ (2) Ø8.5 ¦ (2X) Ø31.75
+marked | mm | 6 agujeros Ø 8 ¦ 5 taladros Ø4,5 ¦ 3 FORI Ø7 ¦ 6 agujeros M5
+
+== Threads by other letters
+why: NEF is the old extra fine, MJ has a round root, Rp and Rc are pipe threads. Of 1/2-28 NEF-2 a size of .5 is made, of Rc 1/2 too.
+repair: threads.rs: THREAD takes NEF beside NC, NF and NS, MJ beside M, and R, Rp, Rc with a fraction. Rc 48 stays a hardness.
+marked | inch | 1/2-28 NEF-2
+asked | mm | MJ8 x 1 - 4h6h ¦ MJ8x1
+marked | mm | Rp 1/2 ¦ Rc 1/2
+
+== Class, lead and starts of a metric thread
+why: L and S behind the class say how long the threads hold, 6H/6g is a pair, L5 - P2.5 and (P7) are threads with more than one start.
+repair: threads.rs: the class takes a second one with a stroke and a letter; lead and pitch give a doubt, since the part has more than one start.
+asked | mm | M10 x 1.25 - 6H - L ¦ M12-6g-S ¦ M10-6H/6g ¦ M14 x 1.5 - 6H/6g ¦ M20 X L5 - P2.5 ¦ M20 x Ph5 P2.5
+marked | mm | Tr 40 x 14 (P7) LH
+
+== Equal steps with their sum
+why: 5X 16 (=80) is five steps and what they make together. The sum confirms the count: no doubt is needed when it is right.
+repair: measure.rs: times takes = and a number behind it, in brackets or not, and compares them.
+marked | mm | 5X 16 (=80) ¦ 4 x 18 = 72
+marked | inch | 4X .75 (=3.00)
+
+== A length along a curve
+why: ⌒ in front of a number says that it is measured along the arc. No value is given, and of 4 x ⌒55 the count becomes the size.
+repair: measure.rs: SIGN takes ⌒ and gives a doubt: the length is not straight.
+asked | mm | ⌒55
+marked | mm | 4 x ⌒55
+
+== A thickness with its gauge
+why: .0478 (18 GA) has the size and a name for it. Of 18 GA (.0478) the gauge becomes the size.
+repair: words.rs: a number with GA is a name; the other number is the size, in both orders.
+marked | inch | .0478 (18 GA) ¦ .0478 // below (18 GA) ¦ 18 GA (.0478)
+
+== A tube with its wall
+why: .625 OD X .065 WALL has two sizes. The wall gets lost, and OD is no diameter.
+repair: words.rs (parts): cut the text at X when WALL stands behind the second number.
+marked | inch | .625 OD X .065 WALL ¦ .065 WALL
+marked | mm | Ø16 X 1.5 WALL
+
+== A decimal point at half height
+why: 36·4 is 36.4 on older sheets in mm. No value is given.
+repair: letters.rs (upper): a raised point between two digits becomes a point.
+asked | mm | 36·4 ¦ Ø14·5 ¦ R3·2
+
+== MAX in other languages, in front
+why: 16,5 máx. is read with its mark, MÁX. 16,5 is not.
+repair: letters.rs (upper): Á and Í become A and I; measure.rs: SIZE takes MAX and MIN in front.
+asked | mm | MÁX. 16,5
+
+== A label with a colon in front of a size
+why: ITEM 3: and MFG DATA: say what the size is for. The size itself is clear.
+repair: words.rs: AMONG takes digits and a colon in the words before a size.
+asked | mm | MFG DATA: Ø9 ¦ ITEM 3: 22 +0.02/0
+
+== Signs of form and of statistics behind a size
+why: Ⓘ, Ⓔ and CF say how the form is judged and leave the size as it is. ST is asked as if it were a general tolerance.
+repair: measure.rs: BEHIND takes the signs; statement.rs: a text that begins with a size is no general tolerance.
+marked | mm | Ø24 <CF> ¦ Ø16 Ⓘ ¦ Ø16 Ⓔ
+marked | inch | Ø.620 CF ¦ Ø.620 Ⓘ
+asked | mm | 14 ±0.1 <ST>
+
+== The sign of an angle
+why: ∠ 30° is 30°. No value is given.
+repair: measure.rs: SIGN takes ∠ when the number has its degrees. ∠ 0.1 A stays a tolerance frame.
+asked | mm | ∠ 30°

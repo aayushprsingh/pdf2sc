@@ -71,12 +71,16 @@ pub fn status_cells(status: &str) -> Vec<(String, String)> {
     ]
 }
 
-/// (path, text) of every cell. Under the status stands what is to know about the part and the whole drawing.
-pub fn cells(rows: &[Row], status: &str, kept: &Kept) -> Vec<(String, String)> {
+/// (path, text) of every cell. Under the status stands what is to know about the parts that the design has already
+/// (`older`, may be empty), about the new part and the whole drawing.
+pub fn cells(rows: &[Row], status: &str, kept: &Kept, older: &str) -> Vec<(String, String)> {
     let mut out = status_cells(status);
-    let part = part::lines(kept, rows);
-    let part = part.into_iter().enumerate();
-    let mut more: Vec<(String, String)> = part.map(|(i, t)| (format!("part {i}"), t)).collect();
+    let mut more: Vec<(String, String)> = Vec::new();
+    if !older.is_empty() {
+        more.push(("older".into(), older.into()));
+    }
+    let part = part::lines(kept, rows).into_iter().enumerate();
+    more.extend(part.map(|(i, t)| (format!("part {i}"), t)));
     if !kept.about.is_empty() {
         more.push(("about".into(), kept.about.clone()));
     }
@@ -99,13 +103,13 @@ pub fn cells(rows: &[Row], status: &str, kept: &Kept) -> Vec<(String, String)> {
 }
 
 /// The rows as an entry replies them, for scripts and tests.
-pub fn reply(rows: &[Row], status: &str, kept: &Kept) -> Value {
+pub fn reply(rows: &[Row], status: &str, kept: &Kept, older: &str) -> Value {
     let part = json!({"can_be_built": matches!(kept.part, Part::Can(_)), "text": part::lines(kept, rows).join(" ")});
     let rows: Vec<Value> = rows
         .iter()
         .map(|r| json!({"id": r.id, "take": take(r), "name": r.name, "size": r.size, "design": r.design, "remark": r.remark}))
         .collect();
-    json!({"done": true, "status": status, "about": kept.about, "part": part, "rows": rows})
+    json!({"done": true, "status": status, "older": older, "about": kept.about, "part": part, "rows": rows})
 }
 
 /// Every size of the file that is not ticked and that the design does not have as the file says it.

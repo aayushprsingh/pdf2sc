@@ -21,3 +21,9 @@ opt-level = 1
 opt-level = "s"
 lto = true
 strip = true
+
+# The tests look at more than two thousand made-up parts (plugin/importer/src/sane): without this they take minutes.
+[profile.test.package.pdf2sc-plugin]
+opt-level = 1
+[profile.test.package.pdf2sc-importer]
+opt-level = 1

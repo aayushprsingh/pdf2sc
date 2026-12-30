@@ -72,6 +72,13 @@ for (let i = 0; i < 40; i += 1) {
   const long = await look(ring(at[0], 150, 5, 4.4, 24));
   assert.ok(!long.arcs.some((a) => a.sweep > 2 * Math.PI - 0.02), `longer than wide, ${i}`);
 }
+// More than half of such a ring, as around a thread, is one arc, with the same rings as in reader/tests/rounds.rs.
+const open = (x, y, r, sweep, n) => `${Array.from({ length: n + 1 }, (_, i) => 0.4 + (sweep * i) / n).map((t, i) => `${grid(x + r * Math.cos(t))} ${grid(y + r * Math.sin(t))} ${i ? "l" : "m"}`).join(" ")} S\n`;
+for (let i = 0; i < 40; i += 1) for (const [r, share, n] of [[3.54, 0.75, 18], [4.26, 0.75, 18], [5.66, 0.75, 18], [3.54, 0.6, 30]]) {
+  const [got, what] = [await look(open(200 + 0.017 * i, 150 + 0.031 * i, r, share * 2 * Math.PI, n)), `${share} of a ring of ${r} on a grid, ${n} strokes, ${i}`];
+  assert.deepEqual([got.arcs.length, got.lines.length], [1, 0], what);
+  assert.ok(Math.abs(got.arcs[0].radius - r) < 0.08 && Math.abs(sweep(got) - share * 2 * Math.PI) < 0.1, what);
+}
 
 // The .125 from the flat to where the round would be, with its arrows from outside, one of them right at the flat.
 const FLATTED = CX + 0.875 * R;

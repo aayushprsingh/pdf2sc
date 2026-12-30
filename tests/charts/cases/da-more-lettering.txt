@@ -1,0 +1,23 @@
+# name | what it shows | unit | how it is drawn | the right answer
+#: A. Dots and scratches on the page = lettering-dirt-*
+lettering-dirt-forty-dots | forty dots and a scratch, one dot right before the number | mm | dirty 40 say=40 | length 40
+lettering-dirt-before-decimal | a dot before 42.5 that is dirt | mm | dirty 42.5 spots=25 seed=9 say=42.5 | length 42.5
+#: A. A round thin CAD letter = lettering-round-*
+lettering-round-one-and-zero | 41.01 in a round sans | mm | bar 41.01 font=Questrial say=41.01 | length 41.01
+#: A. How high the digits are = lettering-high-*
+lettering-high-3-5 | digits 3.5 mm high | mm | bar 46.75 letters=3.5 say=46.75 | length 46.75
+lettering-high-2-7 | digits 2.7 mm high | mm | bar 46.75 letters=2.7 say=46.75 | length 46.75
+lettering-high-2 | digits 2 mm high | mm | bar 46.75 letters=2 say=46.75 | length 46.75
+lettering-high-1-5 | digits 1.5 mm high | mm | bar 46.75 letters=1.5 say=46.75 | length 46.75
+#: A. Letters under 1.8 mm = lettering-tiny-*
+lettering-tiny-1-6 | digits 1.6 mm high at a hole | mm | many 4 8.5 across=2 step=13 letters=1.6 say=4X Ø8.5 THRU | diameter 8.5, 4 times
+lettering-tiny-1-3 | digits 1.3 mm high | mm | bar 46.75 letters=1.3 say=46.75 | length 46.75
+lettering-tiny-1-0 | digits 1 mm high | mm | bar 46.75 letters=1.0 say=46.75 | length 46.75
+#: A. Several typefaces on one sheet = lettering-three-*
+lettering-three-typefaces | the size, the note and the title each in its own | mm | three_letters 40 say=40 // PAINT BLACK // BRACKET | length 40
+#: A. Letters pushed together or pulled apart = lettering-pushed-*, lettering-pulled-*
+lettering-pushed-together | 15 % closer | mm | pushed 8 far=0.85 say=Ø8.0 THRU | diameter 8
+lettering-pulled-apart | 25 % farther | mm | pushed 8 far=1.25 say=Ø8.0 THRU | diameter 8
+#: A. Signs that look alike = lettering-alike-*, text-letters-*
+lettering-alike-dia-zero | Ø10.0: the sign beside a 0 | mm | plate 10 say=Ø10.0 | diameter 10
+lettering-alike-slanted-hand | 41.74 in fast writing by hand | mm | bar 41.74 font=Reenie_Beanie say=41.74 | length 41.74

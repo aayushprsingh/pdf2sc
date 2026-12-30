@@ -13,12 +13,15 @@ const MEET: f64 = 0.05;
 const OFF: f64 = 0.11;
 /// The same as a share of the radius, for very small rounds.
 const SHARE: f64 = 0.05;
+/// But a grid of 0.1 puts a place up to 0.07 beside its round, however small that is (#201).
+const GRID: f64 = 0.08;
 /// How far the middle of a stroke may be from the round that it stands for. More can be seen on paper: that is a side.
 const FLAT: f64 = 0.06;
 /// A longer stroke is a side in any case.
 const LONG: f64 = 8.0;
-/// Fewer pieces say nothing, and so does a smaller turn (in radians).
+/// Fewer pieces say nothing, and so does a smaller turn (in radians). An arc among strokes stands for strokes itself.
 const LEAST: usize = 5;
+const ARC: usize = 2;
 const TURN: f64 = 0.3;
 
 struct Piece {
@@ -91,7 +94,7 @@ pub(super) fn fit(points: &[P]) -> Option<(P, f64)> {
 /// The one arc that these places in their order and these strokes stand for.
 fn round(points: &[P], strokes: &[f64]) -> Option<Arc> {
     let (centre, radius) = fit(points)?;
-    let off = OFF.min(SHARE * radius);
+    let off = OFF.min(GRID.max(SHARE * radius));
     let near = |p: &P| (dist(*p, centre) - radius).abs() <= off;
     let flat = |long: &f64| long * long / (8.0 * radius) <= FLAT;
     if !points.iter().all(near) || !strokes.iter().all(flat) {
@@ -156,7 +159,7 @@ pub fn whole_rounds(group: &mut Group) {
     let short = |(a, b): &Line| dist(*a, *b) <= LONG;
     let (mine, sides): (Vec<Line>, Vec<Line>) = group.lines.iter().partition(|l| short(l));
     let (open, mut arcs): (Vec<Arc>, Vec<Arc>) = group.arcs.iter().partition(|c| !c.whole());
-    if mine.len() + open.len() < LEAST {
+    if mine.len() + ARC * open.len() < LEAST {
         return;
     }
     let strokes = mine.iter().map(|&(a, b)| Piece {
@@ -181,6 +184,7 @@ pub fn whole_rounds(group: &mut Group) {
     }
     // Where a side ends as well, a round ends.
     blocks.iter().for_each(|n| at[*n].push(usize::MAX));
+    let weight = |(k, _): &(usize, bool)| if pieces[*k].arc.is_some() { ARC } else { 1 };
     let mut used = vec![false; pieces.len()];
     let mut gone = vec![false; pieces.len()];
     for i in 0..pieces.len() {
@@ -200,7 +204,7 @@ pub fn whole_rounds(group: &mut Group) {
         let side = |k: usize| pieces[k].arc.is_none() && pieces[k].long() > most;
         for run in all
             .split(|(k, _)| side(*k))
-            .filter(|run| run.len() >= LEAST)
+            .filter(|run| run.iter().map(weight).sum::<usize>() >= LEAST)
         {
             let (first, back) = run[0];
             let mut points = vec![pieces[first].ends[usize::from(back)]];
@@ -286,6 +290,24 @@ mod tests {
         }
     }
 
+    /// A file can have a part of a small round as an arc and the rest as three strokes, whose places are on a grid of 0.1.
+    #[test]
+    fn few_strokes_and_an_arc_are_a_small_circle() {
+        for r in [0.9, 1.3] {
+            let arc = Arc {
+                centre: [300.0, 200.0],
+                radius: r,
+                from: 0.0,
+                sweep: 1.5 * PI,
+                id: 0,
+                other: None,
+            };
+            let got = put(strokes(r, 270.0, 360.0, 3, 0.1), vec![arc]);
+            assert!(got.lines.is_empty() && got.arcs.len() == 1, "{r}");
+            assert!(got.arcs[0].whole() && (got.arcs[0].radius - r).abs() < 0.08);
+        }
+    }
+
     #[test]
     fn a_round_between_two_sides_ends_at_them() {
         // Clockwise and the other way round, with steps as small as the grid.
@@ -333,6 +355,20 @@ mod tests {
             ([0.3, -3.0], [0.6, -3.0]),
         ];
         assert_eq!(put(lines, vec![a, b]).arcs.len(), 2);
+    }
+
+    #[test]
+    fn a_very_small_round_on_a_grid_is_one_arc() {
+        for r in (0..24).map(|i| 0.6 + 0.05 * f64::from(i)) {
+            for n in [5, 6, 7] {
+                let mut lines = strokes(r, 180.0, 270.0, n, 0.1);
+                let (a, b) = (lines[0].0, lines[lines.len() - 1].1);
+                lines.push((a, [a[0], a[1] + 40.0]));
+                lines.push((b, [b[0] + 40.0, b[1]]));
+                let got = put(lines, Vec::new());
+                assert_eq!((got.lines.len(), got.arcs.len()), (2, 1), "{r} {n}");
+            }
+        }
     }
 
     #[test]

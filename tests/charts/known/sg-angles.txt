@@ -1,0 +1,6 @@
+# name | alone | on the sheet | why
+std-cone-whole-angle | marked, not at its place | right | 12°: Not joined to a line of the drawing.
+std-chamfer-in-hole | missed | missed | X 90°: not found; Ø14: Other words stand beside it: X 90°.; Ø10: Near it stands Ø14 X 90°. It is not known whether that belongs to it.
+std-taper-percent | missed | missed | 25 %: left out: a note
+std-taper-stroke | marked | marked | 1/4: Not joined to a line of the drawing.; Something is drawn beside this number that cannot be read. Compare it with the drawing.
+std-taper-to-one | missed | missed | 0.25:1: left out: a note

@@ -9,6 +9,7 @@ use super::one_side::{ONE, one_side};
 use super::pattern::{Found, patterns};
 use super::reading::{Either, Reading, Sort};
 use super::run::Run;
+use super::turned::turned;
 use super::value::{self, Tolerance, plain};
 
 pub const NUMBER: &str =
@@ -150,7 +151,9 @@ pub fn size(r: &Run, whole: &str, unit: Option<Unit>) -> Option<Reading> {
     let bare = whole.strip_prefix('(').and_then(|t| t.strip_suffix(')'));
     let inner = bare.unwrap_or(whole);
     let up = upper(inner);
-    let m = SIZE.find(&up)?;
+    let Some(m) = SIZE.find(&up) else {
+        return turned(r, whole, unit);
+    };
     let part = |name: &str| m.named(name).unwrap_or_default();
     let (sign, behind, tail) = (part("sign"), part("behind"), part("tail"));
     let own = m.named("unit").unwrap_or_else(|| DEGREE.without(&tail));
@@ -262,6 +265,11 @@ fn read_tolerance(
     {
         return false;
     }
+    let tail = m.named("tail").unwrap_or_default();
+    // 30° ±.5 mm: no angle has such limits, so its words ask (#301).
+    if read.sort == Sort::Angle && !tail.is_empty() && !tail.contains('°') {
+        return false;
+    }
     let mut parsed = value::tolerance(&limits, None);
     if let Some(side) = side {
         parsed = side.tolerance;
@@ -276,7 +284,6 @@ fn read_tolerance(
             )));
         }
     }
-    let tail = m.named("tail").unwrap_or_default();
     let at_number = m.named("unit").unwrap_or_default();
     let other_unit = !at_number.is_empty() && !tail.is_empty() && read.sort != Sort::Angle;
     if other_unit && at_number.contains("MM") != tail.contains("MM") {

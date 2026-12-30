@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::drawn::sizes_of;
+use common::drawn::{length, one, sizes_of};
 use common::{text, with};
 use pdf2sc_reader::sizes::{Doubt, Sizes, Unit};
 
@@ -137,4 +137,25 @@ fn no_size_loses_its_number_to_the_other_unit() {
         "{all:#?}"
     );
     assert!(all.sizes.iter().all(|s| s.value.is_some()), "{all:#?}");
+}
+
+/// The second unit in brackets with its own tolerance, in one row. The row is long, and stood in the list of the notes (#301).
+#[test]
+fn a_tolerance_in_the_brackets_is_compared() {
+    let words = text("ALL DIMENSIONS IN MM", 60.0, 60.0);
+    let read = |said: &str| sizes_of(&with(&(length(said, 60.0, 200.0, 60.0) + &words)));
+    let all = read("45 \\2610.1 [1.772 \\261.004]");
+    let size = one(&all, "45");
+    assert!(size.doubts.is_empty(), "{size:?}");
+    assert!(size.tolerance.is_some_and(|t| t.upper == 0.1), "{size:?}");
+    assert!(
+        size.told.iter().any(|t| t.contains("1.772 ±.004")),
+        "{size:?}"
+    );
+    for other in ["[1.772 \\261.010]", "[1.872 \\261.004]"] {
+        let all = read(&format!("45 \\2610.1 {other}"));
+        let doubts = &one(&all, "45").doubts;
+        let differs = |d: &Doubt| matches!(d, Doubt::NotTheSame(_));
+        assert!(doubts.iter().any(differs), "{other}: {doubts:?}");
+    }
 }

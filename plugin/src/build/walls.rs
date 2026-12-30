@@ -4,7 +4,7 @@
 //! Provenance: original code; plane geometry.
 
 use super::outer::Loop;
-use super::page::{Arc, Line, dist, near};
+use super::page::{Arc, Line, View, dist, near};
 use super::places::{Round, Solver};
 use super::prism::Prism;
 use super::sides::{page_at, runs, toward};
@@ -124,13 +124,39 @@ pub fn both_walls(
     along(1.0) && along(-1.0)
 }
 
+/// Whether a line of this view goes from wall to wall of a hole and lies inside the part: two holes from both faces can end there, and
+/// draw the walls of one. `widest`: the radius of the largest hole about the same middle, whose own floor is none of these lines.
+fn can_end(w: &View, of: &Loop, (k, middle): (usize, f64), r: f64, widest: f64) -> bool {
+    let own = |l: &Line| [l.0, l.1].iter().all(|p| near(p[k], middle, widest + NEAR));
+    let others = w.lines.iter().chain(&w.dashed).filter(|l| !own(l));
+    let lines: Vec<Line> = others.copied().collect();
+    let faces = crossings(of, k, middle);
+    let inside = |at: f64| {
+        let within = |f: &[f64; 2]| f[0] + NEAR < at && at < f[1] - NEAR;
+        faces.as_chunks::<2>().0.iter().any(within)
+    };
+    let level = lines.iter().filter(|l| near(l.0[1 - k], l.1[1 - k], 0.05));
+    let mut floors = level.map(|l| l.0[1 - k]).filter(|at| inside(*at));
+    floors.any(|at| covered(&lines, 1 - k, at, middle - r, middle + r))
+}
+
+/// Whether the sheet would show a hole from behind: as a hidden circle in a view with hidden lines of its own, or in full lines in a
+/// view of the other face. What a sheet without any hidden line can lack is said once for all of it (look_hidden.rs).
+fn would_show_behind(views: &[View], view: usize) -> bool {
+    let (deep, sign) = toward(views[view].role);
+    let mut same_way = views.iter().filter(|v| toward(v.role).0 == deep);
+    !views.iter().any(View::shows_hidden)
+        || same_way.any(|v| v.shows_hidden() || toward(v.role).1 != sign)
+}
+
 /// The view that shows a hole going through, by walls that nothing else can have drawn. `hatched`: the view that is a section.
+/// `alone`: also no hole from behind that the view of its end can lack.
 fn goes_on(
     solver: &Solver,
     loops: &[Loop],
     hatched: Option<usize>,
-    view: usize,
-    round: &Round,
+    (view, round): (usize, &Round),
+    alone: bool,
 ) -> Option<&'static str> {
     let role = solver.views[view].role;
     let deep = toward(role).0;
@@ -160,7 +186,12 @@ fn goes_on(
             let along = solver.on(i, k, at).1;
             !others.iter().any(|o| o[0] < along && along < o[1])
         };
-        if both_walls(&lines, &loops[i], at, walls, &wider, &own) {
+        let widest = wider.iter().copied().fold(0.0, f64::max);
+        let in_doubt = || {
+            let can_lack_it = alone && !would_show_behind(solver.views, view);
+            can_lack_it && can_end(w, &loops[i], at, round.arc.radius, widest)
+        };
+        if both_walls(&lines, &loops[i], at, walls, &wider, &own) && !in_doubt() {
             return Some(w.called());
         }
     }
@@ -175,7 +206,8 @@ impl Prism<'_> {
         if given.tap.is_none() || deep > room - 1e-6 {
             return Ok(());
         }
-        let shown = goes_on(&self.solver, &self.loops, self.hatched, view, round);
+        let hole = (view, round);
+        let shown = goes_on(&self.solver, &self.loops, self.hatched, hole, false);
         shown.map_or(Ok(()), |by| {
             let about = format!(
                 "{}, and {by} shows its walls from face to face",
@@ -195,7 +227,7 @@ pub fn through(
     round: &Round,
 ) -> Res<String> {
     let name = solver.sizes[round.given].name();
-    match goes_on(solver, loops, hatched, view, round) {
+    match goes_on(solver, loops, hatched, (view, round), true) {
         Some(by) => Ok(format!(
             "the hole {name} goes through: the drawing does not say it, and {by} shows its walls from face to face"
         )),

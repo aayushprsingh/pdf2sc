@@ -6,7 +6,7 @@ import { request } from "node:http";
 import { afterEach, beforeEach, test } from "node:test";
 import { setTimeout } from "node:timers/promises";
 import { keysOf, network } from "../src/check.js";
-import { ALL_PER_DAY, BUCKET, BYTES, BYTES_IN_RESERVE, DAY_MS, KEEP_DAYS, MAX_FILE, MAX_REFUSED, RESERVE, SENDER_MISSES, SENDER_PER_DAY, UNFINISHED_MS } from "../src/limits.js";
+import { ALL_PER_DAY, BUCKET, BYTES, BYTES_IN_RESERVE, DAY_MS, KEEP_DAYS, MAX_FILE, MAX_REFUSED, REFUSED_MS, RESERVE, SENDER_MISSES, SENDER_PER_DAY, UNFINISHED_MS } from "../src/limits.js";
 import { HTML, JPG, local, PDF, PNG, STEP, TIFF } from "./local.mjs";
 
 const WHOLE = ["drawing", "record.json", "whole"]; // what a sending without a note and a STEP file has
@@ -54,8 +54,8 @@ test("too large", async () => {
 });
 
 // A PUT that says one size and sends pieces: what the Worker answers, as soon as it does.
-function upload(code, says) {
-  const sent = request(new URL("/api/file/drawing", t.url), {
+function upload(code, says, url = t.url) {
+  const sent = request(new URL("/api/file/drawing", url), {
     method: "PUT",
     headers: { host: "localhost", origin: "http://localhost", "x-code": code, "content-length": says },
   });
@@ -79,6 +79,21 @@ test("of a file that never ends, no more is read than the limit", async () => {
   await send(MAX_REFUSED);
   assert.equal(await answer, 413);
   close();
+});
+
+test("a refused file that comes too slowly gets its answer when the time is over", async () => {
+  const slow = await local({ limits: { REFUSED_MS: 500 } });
+  try {
+    const { answer, send, close } = upload("0".repeat(24), MAX_FILE, slow.url);
+    await send(1000);
+    assert.equal(await Promise.race([answer, setTimeout(200, "none yet")]), "none yet");
+    assert.equal(await Promise.race([answer, setTimeout(10_000, "none")]), 404);
+    close();
+    assert.equal((await slow.form()).status, 201, "the next one is served");
+  } finally {
+    await slow.close();
+  }
+  assert.ok(REFUSED_MS >= 30_000, "a usual connection has the time for a whole file");
 });
 
 test("a file of the full size is taken", async () => {

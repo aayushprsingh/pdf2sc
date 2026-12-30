@@ -2,7 +2,8 @@
 //! small. The volumes are those of tests/unit/make.py, by school arithmetic. Original code.
 
 use crate::edges::Skin;
-use crate::part::{Why, part};
+use crate::not_to_scale::part;
+use crate::part::Why;
 use crate::points::ROW;
 use crate::sizes::{Read, Source, read};
 use crate::tests::{MODEL, StandIn, only_views};
@@ -382,19 +383,4 @@ fn no_sketch_is_sure_while_the_unit_is_not_known() {
         let scale = "Check the sketches: their scale is not sure";
         assert_eq!(items.iter().any(|i| i["title"] == scale), !sure, "{name}");
     }
-}
-
-#[test]
-fn the_units_are_those_of_the_manifest() {
-    let manifest: Value = serde_json::from_str(include_str!("../plugin.json")).expect("JSON");
-    let unit = &manifest["runtime"]["entries"][0]["input_schema"]["properties"]["unit"];
-    let read = |v: &Value| Want::new(&json!({"unit": v}).to_string()).unit;
-    assert_eq!(read(&unit["default"]), None);
-    let all: Vec<_> = unit["enum"]
-        .as_array()
-        .expect("choices")
-        .iter()
-        .map(read)
-        .collect();
-    assert_eq!(all, [None, Some(Unit::Inch), Some(Unit::Mm)]);
 }

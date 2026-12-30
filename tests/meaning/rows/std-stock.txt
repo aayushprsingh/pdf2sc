@@ -1,0 +1,111 @@
+# Ways that the drawing standards allow (#311): bars, tubes, plates, pipes; with them the whole family of material and stock.
+# In brackets behind each way: its case in tests/charts/STANDARDS.md. A look-alike means something else. All numbers are made up.
+# text | unit | what | means | answer | why
+
+# --- tube by outside and wall [std-tube-od-wall, std-tube-round, std-tube-square, std-pipe-one-line]
+.625 OD X .065 WALL | inch | stock | dia 0.625 + len 0.065 | taken | outside and wall
+Ø16 X 1.5 WALL | mm | stock | dia 16 + len 1.5 | taken | outside and wall
+.065 WALL | inch | stock | len 0.065 | taken | the wall alone
+Ø 42 x 2.5 | mm | stock | dia 42 | asked | outside and wall, or a hole so deep
+□ 35 x 2 | mm | stock | len 35 | asked | a square tube
+□ 40 x 40 x 3 | mm | stock | ? | asked | a square tube by three numbers
+Ø42 X 25 DEEP | mm | size | dia 42 deep 25 | taken | look-alike: a hole
+
+# --- profiles by letter or name [std-profile-by-letter, std-profile-by-name]
+L 50 x 30 x 4 - 620 | mm | stock | ? | asked | an angle bar and its length
+U 80 x 45 - 1200 | mm | stock | ? | asked | a channel and its length
+IPE 140 - 750 | mm | stock | ? | asked | a beam by its name, and its length
+HEB 120 | mm | stock | ? | asked | a beam by its name
+W8 X 31 | inch | stock | ? | asked | a beam by its name
+L 50 | mm | size | len 50 | asked | look-alike: a length with its letter
+
+# --- pipes by their trade size [std-dn, std-dn-two]
+DN 65 | mm | stock | ? | asked | the name of a pipe, not its diameter
+DN65 | mm | stock | ? | asked | without a blank
+DN 100/DN 65 | mm | stock | ? | asked | from one pipe to another
+DN 50/25 | mm | stock | ? | asked | from one pipe to another, in short
+D 65 | mm | size | dia 65 | asked | look-alike: a diameter with its letter
+
+# --- a bar or a plate with its length [std-bar-by-sign, std-plate-three-numbers]
+□ 30 - 250 | mm | stock | ? | asked | a square bar and its length
+Ø 25 - 400 | mm | stock | ? | asked | a round bar and its length
+10 x 150 x 320 | mm | stock | ? | asked | a plate: thick, wide, long
+PL 10 x 150 x 320 | mm | stock | ? | asked | with its letters
+FLAT 40 x 8 | mm | stock | ? | asked | a flat bar
+Ø25 -0.4 | mm | tolerance | dia 25 tol 0 -0.4 | asked | look-alike: a limit
+
+# --- thickness with the gauge [std-gauge-in-brackets]
+.0478 (18 GA) | inch | stock | len 0.0478 | taken | the size counts, the gauge is for help
+.0478 // below (18 GA) | inch | stock | len 0.0478 | taken | in two rows
+18 GA (.0478) | inch | stock | len 0.0478 | taken | the other order
+18 GA. STEEL | inch | stock | ? | asked | the gauge alone
+.048 (1.22) | inch | size | len 0.048 | taken | look-alike: the same size in mm
+
+# --- what the shop may use, and no demand [std-not-mandatory]
+Ø.34 DRILL (NONMANDATORY) | inch | size | dia 0.34 | marked | help for the shop
+Ø9 STOCK (NOT MANDATORY) | mm | stock | dia 9 | marked | help for the shop
+MFG DATA: Ø9 | mm | size | dia 9 | marked | help for the shop
+Ø9 (REF) | mm | reference | dia 9 ref | taken | look-alike: for reference
+
+# --- a table of bends [std-bend-table]
+PT 3: 45, 90°, 30° | mm | stock | ? | asked | how long, turned and bent at a point of a tube
+BEND 2: 75 / 90° / R20 | mm | stock | ? | asked | how long, how far and how round
+POINT 3 | mm | none | - | ignored | look-alike: a name only
+
+# --- names of materials
+AISI 1045 | inch | stock | - | ignored | a steel
+AISI 4140 HT | inch | stock | - | ignored | a steel, hardened
+SAE 8620 | inch | stock | - | ignored | a steel
+4340 STEEL | inch | stock | - | ignored | a steel with its word
+12L14 | inch | stock | - | ignored | a steel with a letter in it
+12L14 STEEL | inch | stock | - | ignored | a steel with a letter in it
+O1 TOOL STEEL | inch | stock | - | ignored | a tool steel
+A2 TOOL STEEL | inch | stock | - | ignored | a tool steel
+440C SS | inch | stock | - | ignored | a stainless steel
+15-5 PH | inch | stock | ? | asked | a stainless steel, or a range
+MATL 15-5 PH SST | inch | stock | - | ignored | a stainless steel with its word
+7075-T6 | inch | stock | - | ignored | aluminium
+2024-T351 ALUM ALLY | inch | stock | - | ignored | aluminium
+5052-H32 | inch | stock | - | ignored | aluminium sheet
+Al 6082-T6 | mm | stock | - | ignored | aluminium
+EN AW-6082 T6 | mm | stock | - | ignored | aluminium by its European name
+C36000 BRASS | inch | stock | - | ignored | brass
+360 BRASS | inch | stock | - | ignored | brass
+TI-6AL-4V | inch | stock | - | ignored | titanium
+C45 | mm | stock | ? | asked | a steel, or a chamfer
+C45E | mm | stock | - | ignored | a steel
+42CrMo4 | mm | stock | - | ignored | a steel
+16MnCr5 | mm | stock | - | ignored | a steel
+X5CrNi18-10 | mm | stock | - | ignored | a stainless steel
+St 37-2 | mm | stock | - | ignored | an older name of a steel
+S355J2+N | mm | stock | - | ignored | a steel
+11SMn30 | mm | stock | - | ignored | a steel
+GG-25 | mm | stock | - | ignored | grey iron
+EN-GJL-250 | mm | stock | - | ignored | grey iron
+PA 6 | mm | stock | - | ignored | a plastic
+PA6-GF30 | mm | stock | - | ignored | a plastic with glass
+MATERIAL // below 6082-T6 | mm | stock | - | ignored | the name below its word
+MATERIAL: // behind 1.0503 | mm | stock | - | ignored | the number of a steel beside its word
+MATL: 1.0503 (C45) | mm | stock | - | ignored | the number and the name
+1045 | mm | size | len 1045 | taken | look-alike: a length
+
+# --- stock
+Ø2.0 STOCK | inch | stock | dia 2 | marked | as the bar comes, not machined
+Ø50 STOCK | mm | stock | dia 50 | marked | as the bar comes, not machined
+STOCK Ø50 | mm | stock | dia 50 | marked | the word first
+.375 STOCK | inch | stock | len 0.375 | marked | as the plate comes
+1.25 HEX STOCK | inch | stock | len 1.25 | marked | a six-sided bar
+STOCK: 2.5 X 3 X 6 | inch | stock | ? | asked | a block
+STOCK SIZE Ø52 x 80 | mm | stock | ? | asked | a bar and its length
+CUT FROM 1/2 PLATE | inch | stock | ? | asked | a plate that is bought
+1.5 STOCK ALLOWANCE | mm | stock | - | ignored | what is left on for later, no size of the part
+40 // below AISI 1045 | mm | stock | len 40 | taken | a steel beside a size
+Ø1.25 // below 12L14 STEEL | inch | stock | dia 1.25 | taken | a steel beside a diameter
+IN STOCK 50 | mm | none | - | ignored | look-alike: how many are there
+
+# --- raw and finished faces, the grain and the lot [std-as-cast]
+FACES WITHOUT A SIGN STAY AS CAST | mm | stock | - | ignored | faces without a sign stay raw
+AS CAST 3 PLACES | mm | stock | - | ignored | where it stays raw
+CAST NO. 45 | mm | stock | - | ignored | look-alike: the number of a casting
+GRAIN DIRECTION // below 40 | mm | stock | len 40 | taken | a word above a size
+HEAT NO. 5512 | inch | stock | - | ignored | the number of a melt

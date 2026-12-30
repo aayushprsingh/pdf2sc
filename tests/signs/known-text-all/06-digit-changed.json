@@ -1,0 +1,8 @@
+{
+"digit-changed": {
+ "slice": 2,
+ "says": "A digit was taken for another one.",
+ "tests": {
+  "1240": ["0,5x45° in mono, 3.2 mm, level, its line close below", "letters and size", "1240[table line 0.35]", "8,5x45° => other 8,5x45°", "8,5x45° => other 8,5x45°"],
+  "2681": [".501 / .499 in mono, 3.2 mm, level, its line close below", "letters", "2681[holes filled 0.15, gray paper 0.3]", ".581 ¦ .499 => length 0.581 [marked]; length 0.499 [marked]", ".581 ¦ .499 => length 0.581 [marked]; length 0.499 [marked]"]}}
+}

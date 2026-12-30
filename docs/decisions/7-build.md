@@ -23,7 +23,7 @@
 
 **Before and after.**
 - The panel says what will be built and what not, or why nothing can be, as soon as the file is open. The button builds only that.
-- After building: one new body, all others as they were; each view is drawn again by SolidCraft and compared with the lines of the file; each size is looked for at the place of its mark. If anything differs, the run fails. SolidCraft takes back a run that fails, so the design is as it was.
+- After building: one new body, and all bodies from before are still there. A ticked size that gets another value changes each of them that uses it: that is said before and after ([54](54-older-parts.md)). Each view is drawn again by SolidCraft and compared with the lines of the file; each size is looked for at the place of its mark. If anything differs, the run fails. SolidCraft takes back a run that fails, so the design is as it was.
 - One run is one step in the undo history: parameters, sketches and features go together.
 
 **Rights.** Twelve more commands (since #57 also `sketch.dimension` and `sketch.dimension_tolerance`), none of them in a command group: sketches, `solid.extrude`, `solid.revolve`, `solid.box`, `timeline.delete`, `inspect.measure`, `component.list` and `drawing.view.snapshot`. `timeline.delete` is used for one thing only: the cut that the plugin itself made for the look at a section.

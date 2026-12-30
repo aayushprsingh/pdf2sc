@@ -9,6 +9,7 @@ use common::sheet::{Drawing, across, box_of, clamp, down, round, tapped_plate};
 use pdf2sc_page::make::{look, save};
 use pdf2sc_plugin::build::bites::AS_THE_EDGE;
 use pdf2sc_plugin::build::thread_depth::{CAN_BE_DEEPER, UNCLEAR};
+use pdf2sc_plugin::build::unseen::ONLY_END;
 use serde_json::{Value, json};
 use std::f64::consts::TAU;
 
@@ -150,6 +151,38 @@ fn a_round_that_was_cut_as_deep_as_its_edge_is_marked_in_the_design() {
     let marked: Vec<&str> = saved.split("?? check this: ").skip(1).collect();
     assert_eq!(marked.len(), 1, "{marked:?}");
     assert!(marked[0].starts_with("Taken so: the round "));
+}
+
+/// Nothing on the sheet says that the window goes through (#201): the page marks one of its sizes, as the importer does.
+#[test]
+fn a_window_that_only_its_own_view_shows_is_marked_in_the_design() {
+    let mut d = Drawing::new();
+    d.solid.extend(box_of(100.0, 150.0, 340.0, 270.0));
+    d.solid.extend(box_of(220.0, 192.0, 280.0, 228.0));
+    d.solid.extend(box_of(440.0, 150.0, 470.0, 270.0));
+    d.solid.extend(box_of(100.0, 60.0, 340.0, 90.0));
+    d.sizes.extend([
+        across(80.0, 100.0, 340.0, 300.0),
+        down(40.0, 150.0, 270.0, 60.0),
+        across(10.0, 440.0, 470.0, 300.0),
+        across(40.0, 100.0, 220.0, 120.0),
+        across(20.0, 220.0, 280.0, 120.0),
+        down(14.0, 150.0, 192.0, 80.0),
+        down(12.0, 192.0, 228.0, 80.0),
+    ]);
+    let file = d.file();
+    let can = said(&file, json!({}));
+    assert_eq!(can["state"], "can", "{can}");
+    let check = can["check"].as_array().unwrap();
+    assert_eq!(check.len(), 1, "{can}");
+    assert_eq!(check[0]["size"], 6, "{can}");
+    assert!(check[0]["why"].as_str().unwrap().contains(ONLY_END));
+    let saved = save(json!({"file": file}).to_string().as_bytes(), &[]);
+    let saved = String::from_utf8_lossy(&saved);
+    let marked: Vec<&str> = saved.split("?? check this: ").skip(1).collect();
+    assert_eq!(marked.len(), 1, "{marked:?}");
+    let says = "Taken so: in the front view, the window at 12 goes through: ";
+    assert!(marked[0].starts_with(says), "{marked:?}");
 }
 
 /// One size for two arcs that the file draws with two radii (#188): the page marks it as the importer does.

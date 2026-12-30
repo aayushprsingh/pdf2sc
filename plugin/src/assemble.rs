@@ -3,7 +3,8 @@
 //! Provenance: original code against SolidCraft's commands (docs/commands, v0.68.0).
 
 use crate::build::flat;
-use crate::build::look::{self, Place};
+use crate::build::look;
+use crate::build::look_ask::{Place, questions};
 use crate::build::look_hidden::left_off;
 use crate::build::num::named;
 use crate::build::own::{asked, is_saved, unit_of};
@@ -12,11 +13,11 @@ use crate::build::rounded::{on_the_part, rounded};
 use crate::build::sheet::Sheet;
 use crate::build::steps::{Made, filled};
 use crate::build::tolerances::TOLERANCE;
-use crate::component::{apply, opened, read_design, run, say, show};
+use crate::component::{apply, bodies, measures, opened, read_design, run, say, show};
 use crate::file::Unit;
 use crate::panel;
 use crate::part::{self, Part};
-use crate::{short, table};
+use crate::{older, short, table};
 use craft::plugin::types::PluginError;
 use serde_json::{Value, json};
 
@@ -29,14 +30,6 @@ fn failed(why: &str) -> PluginError {
     PluginError::Unsupported(format!(
         "Nothing was built, and the design is as it was: {why}."
     ))
-}
-
-/// The names of all bodies of the design.
-fn bodies() -> Done<Vec<String>> {
-    let reply = run("inspect.measure", &json!({"names_only": true}))?;
-    let all = reply.get("bodies").and_then(Value::as_array);
-    let name = |b: &Value| b.get("name").and_then(Value::as_str).map(String::from);
-    Ok(all.into_iter().flatten().filter_map(name).collect())
 }
 
 /// The active component, or why the part cannot be built in it.
@@ -99,7 +92,7 @@ fn measured(body: &str) -> Done<Value> {
 /// eye is cut away, looked at, and the cut is deleted again.
 fn pictures(sheet: &Sheet, body: &str, whole: &Value, place: &Place) -> Done<Vec<Value>> {
     const LOOK: &str = "drawing.view.snapshot";
-    let asked = look::questions(sheet, place);
+    let asked = questions(sheet, place);
     let mut out = Vec::new();
     for (i, question) in asked.iter().enumerate() {
         let Some(section) = sheet.section.filter(|s| s.view == i) else {
@@ -217,12 +210,20 @@ pub fn build() -> Done<Value> {
         match table::calls(&mut kept, &design) {
             Ok(calls) => calls,
             Err(why) => {
-                show(&kept, &table::rows(&kept, &design), &why)?;
+                show(&kept, &table::rows(&kept, &design), &design, &why)?;
                 return Ok(json!({"done": false, "status": why}));
             }
         }
     };
+    // What to say about the parts from before: those that share a size, and those that a new value changes.
+    let sharing = if older::changes(&calls) {
+        String::new()
+    } else {
+        older::sharing(&kept, &rows, &design, &before)
+    };
+    let was = measures(&calls, &before)?;
     let broken = apply(&calls)?;
+    let changed = older::after(&calls, &design, &before, &was, &measures(&calls, &before)?);
     let design = read_design()?;
     let Part::Can(plan) = &kept.part else {
         return say("Open the file again.");
@@ -266,9 +267,6 @@ pub fn build() -> Done<Value> {
         .ok_or_else(|| failed("the part has no volume"))?;
     kept.built = Some(body);
     let rows = table::rows(&kept, &design);
-    show(
-        &kept,
-        &rows,
-        &(status + &let_pass + &panel::broken(&broken)),
-    )
+    let status = status + &let_pass + &changed + &sharing + &panel::broken(&broken);
+    show(&kept, &rows, &design, &status)
 }

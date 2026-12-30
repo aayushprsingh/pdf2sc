@@ -4,7 +4,7 @@ Rules for each contributor, human or agent. Adapted from [nc2sc](https://github.
 
 ## What must always hold
 
-- **No silent guess.** A dimension that was read with doubt, is missing or does not add up is shown to the person before a part is built, and again in the result.
+- **No silent guess.** A dimension that was read with doubt, is missing or does not add up is shown to the person before a part is built, and again in the result. A PDF that is dropped into SolidCraft is the exception ([decided](https://github.com/mkinney/pdf2sc/issues/188#issuecomment-8187397863)): the part is built on the first drop, and each guess is marked. The name of the part begins with `CHECK:`, each guessed size says "check this" in the parameters, and the first lines of the report list the guesses. "Stop and tell me" stays as a choice, and what cannot be built without a real choice is asked.
 - The person can correct every value. A corrected value wins.
 - The design that comes out names its sizes in plain words and says which drawing it was made from.
 
@@ -31,6 +31,19 @@ Rules for each contributor, human or agent. Adapted from [nc2sc](https://github.
 - What stays as it is: JavaScript for what only a browser does (buttons, painting, the camera), for the send service (`send/`) and for the tests of both; Python for the tools that make test drawings and judge the reader, for `send/fetch.py`, the CI and the scripts. A judge shares no code with what it judges. A new language or runtime needs a decision file.
 - A drawing is hostile input: sizes are capped, and a broken file ends with a clear message.
 - Few dependencies, each named and justified in its PR. Files stay under 400 lines, in each language, tests too; a longer one is split by what its parts do, not by squeezing lines.
+
+## The slices
+
+The way from a drawing to a part is divided into thirteen slices, each with its own issue. [The architecture page](docs/architecture.md) says what they are, where their code is, and what is only planned.
+
+**These rules begin when the two bundles of finished branches are in `main`** ([decision](docs/decisions/301-slices.md)). A branch of the bundles goes in whole, also when it touches several slices: do not refuse it or cut it up for that. What holds today already, as everywhere in this file: no wrong answer without a mark.
+
+- **One pull request changes one slice.** If it must touch two, its text says which and why, and the reviewer checks that reason. A change of a type at a seam (`sheet/`) is a pull request of its own.
+- **The tests and the score of the slice come first,** then the repair. The pull request shows the score before and after. Until the slice has a score of its own, it shows what there is: for slices 3 and 4 the table of [what a text means](tests/meaning/README.md), for the others the count of the [made-up sheets](tests/sheets/README.md), which judge the whole part.
+- **Never a wrong answer without a mark.** A doubt is handed on to the next slice, never dropped.
+- Take the rows of the slice in `HARM.md` first: the ways to write a size that give a wrong part in silence. That list is not in `main` yet ([#301](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8200235127)).
+- Counting on real drawings is a working rule of the maintainers and no duty of a contributor ([comment](https://github.com/mkinney/pdf2sc/pull/325#issuecomment-8203734598)): they count a change of what is read or built on private drawings before it goes in. Only the counts are named in public.
+- At most five pull requests are open at a time.
 
 ## What a person sees
 

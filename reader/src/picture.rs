@@ -10,12 +10,55 @@ use hayro::{PixmapSettings, RenderCache, RenderSettings, render};
 
 /// Two pixels for each point, 144 to the inch: the thinnest lines and the numbers of a sheet stay sharp.
 const SCALE: f32 = 2.0;
-/// A larger page gets fewer pixels for each point: the picture is held in memory, four bytes for each pixel.
+/// A larger page gets fewer pixels for each point: the picture is held in memory, four bytes for each pixel. This is its longer
+/// side.
 const MOST_PIXELS: f32 = 8000.0;
+/// And this is all of it, 64 MiB: an A1 sheet keeps its two pixels, and an A0 sheet gets 1.4. SolidCraft gives the plugin 128 MiB
+/// for everything, and 8000 lines with 1500 texts were measured to need 40 of them.
+const MOST_AREA: f32 = 16_777_216.0;
 
 pub struct Picture {
     pub png: Vec<u8>,
     pub pixels: [u32; 2],
+}
+
+/// A page that is painted and not packed yet. To pack a full sheet takes as long as to paint it, so it is done once, when all that
+/// comes into the picture is there (#288).
+pub struct Painted(Pixmap);
+
+impl Painted {
+    /// Of a picture in grey, row by row. `None` when it has more pixels on one side than can be counted, or none.
+    pub(crate) fn grey([wide, high]: [usize; 2], rows: impl Iterator<Item = u8>) -> Option<Self> {
+        let [w, h] = [u16::try_from(wide).ok()?, u16::try_from(high).ok()?];
+        if w == 0 || h == 0 {
+            return None;
+        }
+        let mut out = Pixmap::new(w, h);
+        for (pixel, v) in out.data_as_u8_slice_mut().chunks_mut(4).zip(rows) {
+            pixel.copy_from_slice(&[v, v, v, u8::MAX]);
+        }
+        Some(Self(out))
+    }
+
+    pub fn pixels(&self) -> [u32; 2] {
+        [self.0.width(), self.0.height()].map(u32::from)
+    }
+
+    /// Row by row, red, green and blue of each pixel. How opaque it is stands in none: the paper is white, so nothing shines through.
+    pub fn rows(&self) -> impl Iterator<Item = Vec<u8>> {
+        let rows = self
+            .0
+            .data_as_u8_slice()
+            .chunks(usize::from(self.0.width()) * 4);
+        rows.map(|row| row.chunks(4).flat_map(|p| [p[0], p[1], p[2]]).collect())
+    }
+
+    /// `None` when no PNG could be made of it.
+    pub fn packed(self) -> Option<Picture> {
+        let pixels = self.pixels();
+        let png = self.0.into_png().ok()?;
+        Some(Picture { png, pixels })
+    }
 }
 
 /// Each pixel is mixed from the four around its place before the turn. Outside of the sheet it is white.
@@ -48,8 +91,8 @@ fn turned(old: &Pixmap, turn: Turn) -> Pixmap {
 }
 
 impl Drawing {
-    /// Page `number` (from 0) as a picture; `None` when no PNG could be made of it.
-    pub fn paint(&self, number: usize) -> Result<Option<Picture>, Refusal> {
+    /// Page `number` (from 0) as a picture; `None` when it is too narrow for one.
+    pub fn paint(&self, number: usize) -> Result<Option<Painted>, Refusal> {
         self.paint_turned(number, None)
     }
 
@@ -58,7 +101,7 @@ impl Drawing {
         &self,
         number: usize,
         turn: Option<Turn>,
-    ) -> Result<Option<Picture>, Refusal> {
+    ) -> Result<Option<Painted>, Refusal> {
         self.paint_at(number, turn, SCALE)
     }
 
@@ -68,7 +111,7 @@ impl Drawing {
         number: usize,
         turn: Option<Turn>,
         scale: f32,
-    ) -> Result<Option<Picture>, Refusal> {
+    ) -> Result<Option<Painted>, Refusal> {
         let (page, _) = self.page(number)?;
         let (width, height) = page.render_dimensions();
         // Turned, it is there twice for a moment.
@@ -78,6 +121,8 @@ impl Drawing {
         if width.min(height) * scale < 1.0 {
             return Ok(None);
         }
+        let copies = if turn.is_some() { 2.0 } else { 1.0 };
+        let scale = scale.min((MOST_AREA / copies / (width * height)).sqrt());
         let settings = PixmapSettings {
             x_scale: scale,
             y_scale: scale,
@@ -94,8 +139,7 @@ impl Drawing {
             Some(turn) => turned(&picture, turn),
             None => picture,
         };
-        let pixels = [u32::from(picture.width()), u32::from(picture.height())];
-        Ok(picture.into_png().ok().map(|png| Picture { png, pixels }))
+        Ok(Some(Painted(picture)))
     }
 }
 

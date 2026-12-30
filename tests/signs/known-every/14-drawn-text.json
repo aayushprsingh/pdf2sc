@@ -1,0 +1,6 @@
+{
+"drawn-text": {
+ "says": "drawn_words.rs sees letters that are drawn as lines beside the number and says that they were not read (DrawnText). Not silent; the letters of this sign say nothing about the number.",
+ "tests": {
+  "indicator-orientation": {"pdf by hand 2, beside 40": "unsure: 40 (size, marked DrawnText)"}}}
+}

@@ -5,7 +5,7 @@
 | Missing | What is taken | Marked "check this:" with |
 |---|---|---|
 | The place of a hole | the middle of its view, when it is drawn there both ways | "is it in the middle?" |
-| The size of some of several equal rounds | the one size that stands at one of them | "is it for all 4 equal rounds?" |
+| The size of some of several equal rounds | the one size that stands at one of them, or [the note of a thread](62-tap-drill.md#a-note-at-one-of-several-equal-holes) (proposed) | "is it for all 4 equal rounds?" |
 | The angle of a length between two equal holes that lies aslant, such as the diagonal of a square pattern (*proposed*, [below](#a-diagonal-between-two-holes)) | 45 degrees, when it is drawn so | "is it at 45 degrees?" |
 | For how many edges a note about a chamfer is | all that are drawn exactly that large ([below](#one-note-about-a-chamfer)) | "is it for all 4 chamfers that are drawn this large?" |
 | Any other length | what the lines measure, when their scale is sure | "measured from the left edge of the front view", with the number, its error, and the number that was taken |
@@ -72,6 +72,18 @@ The finished part is compared with every line and size of its drawing. Three dif
 - **A length that is printed rounded.** Where a round meets an edge, the corner follows from the round, and the sheet can give the way to it as `12.7` where it is 12.679. The length may differ by half of its last decimal, and by 0.05 mm at most. The size says "check this:" and how long it is on the part. Not for a whole number, a fraction or a size with a tolerance of its own. The corner then lies exactly on the round, also when the number is off by less than 0.004 mm. Only when the round is by so little too small to reach its side, the given place stays.
 - **One view without its hidden lines,** when other views have theirs: a CAD program can leave them out of one view. Each hidden edge of the part in that view has to be a visible line in another one. A view with some hidden lines has to have them all, and a floor that is only asked about has to be drawn. The part is built, and the report names the view under "Assumed". That is a guess like any other, so the name of the design gets `CHECK: ` for it ([#263](https://github.com/mkinney/pdf2sc/pull/263)). A section is not named: it has no hidden lines as a rule.
 - **A long cross in the middle of a hole,** up to three radii and 7 points from its middle; on a fine picture the 7 are [as many more pixels](163-pictures.md) as for any middle line. It has to be even about the hole, or it could be the middle line of something else.
+
+### What a view without hidden lines proves
+
+*Proposed in the pull request that adds this part, not decided.* Since one view may lack its hidden lines, that a line is missing there says little. So a view proves that something is **not** there only when it shows hidden lines of its own, or when what is missing would have to be seen in full lines. On a sheet without any hidden line it stays as it was: "Assumed" says it once for all of it. Three rules asked less before:
+
+| The rule | What the view can lack | Then |
+|---|---|---|
+| [A line that only divides a face](90-what-follows.md) is left out ([divided.rs](../../plugin/src/build/divided.rs)) | a face behind the other half that leans back | the line stays a question, unless there are views from both sides |
+| A window goes through, when all its sides are also those of something else and one view more shows no floor ([windows.rs](../../plugin/src/build/windows.rs)) | the floor of a pocket | it is a question |
+| The walls of a hole go from face to face in a view from the side, and a line crosses them inside the part ([walls.rs](../../plugin/src/build/walls.rs)) | in the view of its end, a second hole from behind: both can end at that line | another view has to show the walls without such a line. Else [only the view of its end shows it](201-always-a-file.md#a-hole-that-only-the-view-of-its-end-shows) |
+
+The tests are in [silent_views.rs](../../plugin/tests/silent_views.rs).
 
 ## A diagonal between two holes
 

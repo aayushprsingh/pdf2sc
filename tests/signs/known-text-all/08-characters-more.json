@@ -1,0 +1,10 @@
+{
+"characters-more": {
+ "slice": 2,
+ "says": "Letters or digits came in that nobody wrote.",
+ "tests": {
+  "178": ["SCALE NONE in serif, 1.8 mm, level, its line touches a letter", "letters", "178[strokes broken 0.6]", "t—-SCALE NONE-— => nothing", "t—-SCALE NONE-— => nothing"],
+  "1158": [".25 RAD in narrow, 1.8 mm, upright, its line close below", "letters", "1158[back side 0.3, stretched 0.75]", ":.2:5 RAD => asks", ":.2:5 RAD => asks"],
+  "2943": ["BLACK OXIDE in stencil-cut-2, 2.5 mm, level, in a gap of its line", "letters", "2943[fewer dots 0.85, stain 0.25, strokes grown 0.2]", "BLAC:KO)XIDE => nothing", "BLAC:KO)XIDE => nothing"],
+  "3814": ["2X .06 X 45° in stencil-cut, 3.2 mm, level, its line close below", "letters", "3814[strokes grown 0.2, streaks 0.5, gray paper 0.7]", "2X .06 X: 45° => 2 times length 0.06 (X: 45°) [marked]", "2X .06 X: 45° => 2 times length 0.06 (X: 45°) [marked]"]}}
+}

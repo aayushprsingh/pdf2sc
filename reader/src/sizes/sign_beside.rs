@@ -2,10 +2,16 @@
 //! Provenance: port of `append` in `web/page/read-texts.js`, of this repository.
 
 use super::ground::Ground;
+use super::level::wide;
+use super::pattern::patterns;
 use super::run::{Run, posts};
 use super::sign::{AWAY, Sign, sign_in};
 use super::words::is_number;
 use crate::shapes::Point;
+
+patterns! {
+    MINUTES = new(r"\d (?=\d{{1,2}} ?')");
+}
 
 /// Is a Ø drawn before this number?
 pub fn has_round(ground: &Ground, r: &Run) -> bool {
@@ -29,6 +35,15 @@ impl Span {
             x0: r.x0,
             x1: r.x1,
         }
+    }
+
+    /// Does it end behind this place, and begin before this run, on its line?
+    pub fn is_between(&self, r: &Run, from: f64) -> bool {
+        self.along[0] * r.along[0] + self.along[1] * r.along[1] > 0.999
+            && (self.y - r.y).abs() < r.size
+            && self.x1 > from - 0.1 * r.size
+            && self.x0 < r.x0
+            && self.x1 < r.x1
     }
 }
 
@@ -97,5 +112,21 @@ pub fn degree(ground: &Ground, r: &mut Run) {
     {
         r.text.truncate(r.text.len() - 2);
         r.text.push_str("°)");
+    }
+}
+
+/// A ° that is drawn between the degrees and the minutes of one text: the file has only a blank there (#301).
+pub fn minutes(ground: &Ground, r: &mut Run) {
+    let Some(m) = MINUTES.find(&r.text) else {
+        return;
+    };
+    let mut letters: Vec<char> = r.text.chars().collect();
+    let at = m.end();
+    letters[at - 1] = '°';
+    let each = (r.x1 - r.x0) / wide(&letters);
+    let (from, to) = (wide(&letters[..at - 1]) * each, wide(&letters[..at]) * each);
+    let e = 0.2 * r.size;
+    if sign_in(ground, r, r.x0 + from - e, r.x0 + to + e) == Sign::Known('°') {
+        r.text = letters.into_iter().collect();
     }
 }

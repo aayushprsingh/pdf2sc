@@ -1,0 +1,13 @@
+# name | alone | on the sheet | why
+round-leaning-30-and-120 | right | marked | R6: Near it stands ROUND-LEANING-30-AND-120. It is not known whether that belongs to it.
+round-leaning-60-and-150 | right | marked | R6: Near it stands ROUND-LEANING-60-AND-150. It is not known whether that belongs to it.
+round-bare-number-at-circle | marked | marked | 18: The line leads to a circle, but no Ø or R stands before the number.
+round-bare-number-at-arc | asked | asked | 7: a diameter of 7.0
+round-word-fillet | missed | marked, not at its place | R4 FILLET: left out: a note
+round-word-fillet-count | missed | marked, not at its place | 2 x R4 FILLET: left out: a note
+round-word-round | asked | asked | 5 ROUND: a diameter of 5.0
+round-word-radius | asked | asked | 5 RADIUS: a diameter of 5.0
+round-pulled-from-small-step | marked, not at its place | marked, not at its place | Ø12: Not joined to a line of the drawing.
+round-curve-of-a-cam | marked, not at its place | marked, not at its place | R9: Not joined to a line of the drawing.
+round-typ-in-brackets-below | marked | marked | R5: Near it stands (TYP). It is not known whether that belongs to it.
+round-typ-four-places | asked | asked | R5: count 1

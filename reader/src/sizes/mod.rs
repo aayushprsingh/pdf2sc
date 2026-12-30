@@ -5,14 +5,17 @@
 mod agree;
 mod alone;
 mod angles;
+mod apart;
 mod areas;
 mod arrows;
 mod asides;
+mod assembly;
 mod assign;
 mod at_ends;
 mod balloons;
 mod bare;
 mod beside;
+mod bits;
 mod blocks;
 mod boxes;
 mod brackets;
@@ -24,6 +27,7 @@ mod doubt;
 mod drawn;
 mod drawn_words;
 mod ends;
+mod filled;
 mod finish;
 mod frame_signs;
 mod frames;
@@ -33,6 +37,7 @@ mod general;
 mod geometry;
 mod grids;
 mod ground;
+mod guard;
 mod half_heads;
 mod hole_cells;
 mod hole_rows;
@@ -47,6 +52,7 @@ mod levels;
 mod likelier;
 mod limited;
 mod limits;
+mod lost;
 mod marks;
 mod meaning;
 mod measure;
@@ -56,7 +62,9 @@ mod none;
 mod notation;
 mod notes;
 mod one_side;
+mod order;
 mod own;
+mod own_line;
 mod pairs;
 mod parts;
 mod pattern;
@@ -66,6 +74,7 @@ mod places;
 mod projection;
 mod read;
 mod reading;
+mod rings;
 mod rows;
 mod run;
 mod said;
@@ -75,6 +84,7 @@ mod sign;
 mod sign_beside;
 mod slanted;
 mod speaks;
+mod square;
 mod stack;
 mod statement;
 mod stepped;
@@ -86,8 +96,10 @@ mod threads;
 mod times;
 mod title;
 mod tried;
+mod turned;
 mod twice;
 mod twin;
+mod underline;
 mod unit;
 mod unit_scale;
 mod unit_signs;
@@ -100,6 +112,7 @@ pub use agree::Common;
 pub use areas::IN_TABLE;
 pub use areas::Why;
 pub use asides::{Aside, Topic};
+pub use assembly::{Sign, are_several};
 pub use doubt::{Doubt, Taken, Word};
 pub use frames::InFrame;
 pub use general::{General, Open, Question};
@@ -239,11 +252,15 @@ pub struct Sizes {
     pub scale: Scale,
     /// First those with a doubt.
     pub sizes: Vec<Size>,
+    /// Bare numbers on a picture that stand at no line. None is taken as a size, but each can be one whose line was not found.
+    pub loose: Vec<Size>,
     pub notes: Vec<Note>,
     pub left: Vec<Left>,
     /// The numbers 1 to this one stand in circles of one size, each once, and no note has such a number. They are taken as those of
     /// an inspection plan, and no size asks because of them.
     pub plan: Option<usize>,
+    /// What says that the sheet shows several parts: each kind of sign once. `are_several` says whether they are enough.
+    pub assembly: Vec<Sign>,
     /// What holds for the sizes without a tolerance of their own. It is written into none of them.
     pub general: General,
     pub title: Title,

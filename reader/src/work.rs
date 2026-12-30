@@ -8,7 +8,8 @@ use crate::unpack::Unmeasured::{self, TooLong};
 use hayro_interpret::hayro_syntax::content::TypedIter;
 use hayro_interpret::hayro_syntax::content::ops::TypedInstruction;
 use hayro_interpret::hayro_syntax::object::dict::keys::{
-    ANNOTS, AP, AS, BBOX, CONTENTS, F, FORM, G, N, RESOURCES, SMASK, SUBTYPE, X_STEP, Y_STEP,
+    ANNOTS, AP, AS, BBOX, CONTENTS, F, FORM, G, H, HEIGHT, IMAGE, MASK, N, RESOURCES, SMASK,
+    SUBTYPE, W, WIDTH, X_STEP, Y_STEP,
 };
 use hayro_interpret::hayro_syntax::object::{Array, Dict, Name, Object, Rect, Stream};
 use hayro_interpret::hayro_syntax::page::{Page, Resources};
@@ -16,8 +17,11 @@ use std::borrow::Cow;
 
 /// All that is drawn, unpacked, with each form as often as it is drawn.
 const MOST_BYTES: usize = 64 << 20;
-/// Forms, masks and patterns. Each takes as long as many lines, also when it is empty.
+/// Forms, masks, patterns and pictures. Each takes as long as many lines, also when it is empty.
 const MOST_CALLS: usize = 10_000;
+/// A picture is held with a byte or more for each pixel while it is painted. One in black and white of 84 million was measured
+/// to be the largest that the 128 MiB of a plugin hold: A3 with 600 dots to the inch has 70.
+const MOST_PIXELS: u64 = 80 << 20;
 /// hayro goes no deeper either, so a form that draws itself comes to an end.
 const DEEPEST: usize = 50;
 /// A comment with one of these flags is not painted: it is hidden, or only printed.
@@ -30,17 +34,25 @@ struct Left {
     calls: usize,
     /// What the filters read and give on the way, which can be much more than what is drawn.
     work: usize,
-    /// Something that is drawn is damaged or missing, and hayro leaves it out, or all that comes behind the damage.
-    damaged: bool,
+    found: Found,
 }
 
-/// Whether the page is damaged, so that a part of it is missing when hayro reads or paints it.
-pub fn check(page: &Page<'_>) -> Result<bool, Unmeasured> {
+/// What is wrong with a page that can be walked through.
+#[derive(Clone, Copy, Default)]
+pub struct Found {
+    /// Something that is drawn is damaged or missing, and hayro leaves it out, or all that comes behind the damage.
+    pub damaged: bool,
+    /// A picture on it has too many pixels to be painted.
+    pub large_picture: bool,
+}
+
+/// Nothing is painted here, and no picture is unpacked.
+pub fn check(page: &Page<'_>) -> Result<Found, Unmeasured> {
     let mut left = Left {
         bytes: MOST_BYTES,
         calls: MOST_CALLS,
         work: MOST_WORK,
-        damaged: false,
+        found: Found::default(),
     };
     // Before `page_stream`, which unpacks them all, and leaves out a piece that is not in the file.
     if let Some(one) = page.raw().get::<Stream<'_>>(CONTENTS) {
@@ -51,12 +63,12 @@ pub fn check(page: &Page<'_>) -> Result<bool, Unmeasured> {
             left.take(&one)?;
             found += 1;
         }
-        left.damaged |= found < several.raw_iter().count();
+        left.found.damaged |= found < several.raw_iter().count();
     }
     let resources = page.resources();
     left.walk(page.page_stream().unwrap_or_default(), resources, 0)?;
     // What lies on the page is painted too, but it is not a part of what is read.
-    let damaged = left.damaged;
+    let damaged = left.found.damaged;
     if let Some(all) = page.raw().get::<Array<'_>>(ANNOTS) {
         for one in all.filter_iter::<Dict<'_>>() {
             if one.get::<u32>(F).unwrap_or(0) & NOT_PAINTED == 0
@@ -66,7 +78,10 @@ pub fn check(page: &Page<'_>) -> Result<bool, Unmeasured> {
             }
         }
     }
-    Ok(damaged)
+    Ok(Found {
+        damaged,
+        ..left.found
+    })
 }
 
 /// How a comment looks, as hayro finds it: one form, or one for each of its states.
@@ -89,7 +104,7 @@ impl Left {
         self.bytes -= found.long;
         self.work = self.work.checked_sub(found.work).ok_or(TooLong)?;
         let content = stream.decoded_data().ok();
-        self.damaged |= !found.whole || content.is_none();
+        self.found.damaged |= !found.whole || content.is_none();
         Ok(content)
     }
 
@@ -106,13 +121,14 @@ impl Left {
             match op {
                 TypedInstruction::Fallback(name) => ended = **name == *END.trim_ascii(),
                 TypedInstruction::XObject(name) => match resources.get_x_object(name.0) {
-                    Some(form) => {
-                        if form.dict().get::<Name<'_>>(SUBTYPE).as_deref() == Some(FORM) {
-                            self.form(&form, resources, deep)?;
-                        }
-                    }
-                    None => self.damaged = true,
+                    Some(form) => match form.dict().get::<Name<'_>>(SUBTYPE).as_deref() {
+                        Some(FORM) => self.form(&form, resources, deep)?,
+                        Some(IMAGE) => self.picture(&form)?,
+                        _ => {}
+                    },
+                    None => self.found.damaged = true,
                 },
+                TypedInstruction::InlineImage(picture) => self.picture(picture.0)?,
                 TypedInstruction::SetGraphicsState(name) => {
                     let mask = resources
                         .get_ext_g_state(name.0)
@@ -131,7 +147,24 @@ impl Left {
                 _ => {}
             }
         }
-        self.damaged |= !ended;
+        self.found.damaged |= !ended;
+        Ok(())
+    }
+
+    /// Its mask is a picture too.
+    fn picture(&mut self, picture: &Stream<'_>) -> Result<(), Unmeasured> {
+        self.calls = self.calls.checked_sub(1).ok_or(TooLong)?;
+        let dict = picture.dict();
+        let masks = [SMASK, MASK].map(|key| dict.get::<Stream<'_>>(key));
+        let is_large = |dict: &Dict<'_>| {
+            let long = |short: &[u8], whole: &[u8]| {
+                let n = dict.get::<u32>(short).or_else(|| dict.get::<u32>(whole));
+                u64::from(n.unwrap_or(0))
+            };
+            long(W, WIDTH) * long(H, HEIGHT) > MOST_PIXELS
+        };
+        let mut masks = masks.iter().flatten();
+        self.found.large_picture |= is_large(dict) || masks.any(|mask| is_large(mask.dict()));
         Ok(())
     }
 

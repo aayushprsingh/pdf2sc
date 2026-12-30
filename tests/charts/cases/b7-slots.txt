@@ -1,0 +1,20 @@
+# name | what it shows | unit | how it is drawn | the right answer
+form-slot-length-width | slot, its length and width | inch | box slots, squares and sheet metal: slot, its length and width | length 1 ; length 0.4
+form-slot-middles-radius | slot, its middles and radius | inch | box slots, squares and sheet metal: slot, its middles and radius | length 0.6 ; radius 0.2, 2 times
+form-slot-note | slot, a note | inch | box slots, squares and sheet metal: slot, a note | length 0.4
+form-square-sign | square, with its sign | inch | box slots, squares and sheet metal: square, with its sign | length 0.8
+form-square-words | square, in words | inch | box slots, squares and sheet metal: square, in words | length 0.8
+form-hexagon-across-flats | hexagon, across its flats | inch | box slots, squares and sheet metal: hexagon, across its flats | length 1
+form-hexagon-note | hexagon, a note | inch | box slots, squares and sheet metal: hexagon, a note | length 1
+form-flat-shaft | a flat on a shaft | inch | box slots, squares and sheet metal: a flat on a shaft | length 0.8
+form-keyway-width-rest | a keyway, width and rest | inch | box slots, squares and sheet metal: a keyway, width and rest | length 0.4 ; length 0.8
+form-keyway-note | a keyway, a note | inch | box slots, squares and sheet metal: a keyway, a note | length 0.25
+form-knurl-words | a knurl in words | inch | box slots, squares and sheet metal: a knurl in words | none
+form-knurl-pitch | a knurl with its pitch | inch | box slots, squares and sheet metal: a knurl with its pitch | none
+form-thickness-thk | thickness, THK | inch | box slots, squares and sheet metal: thickness, THK | length 0.125
+form-thickness-t | thickness, t = | inch | box slots, squares and sheet metal: thickness, t = | length 0.125
+form-thickness-gauge-number | thickness, a gauge number | inch | box slots, squares and sheet metal: thickness, a gauge number | none
+form-thickness-side | thickness from the side | inch | box slots, squares and sheet metal: thickness from the side | length 0.12
+form-bend-legs-radius | a bend, legs and radius | inch | box slots, squares and sheet metal: a bend, legs and radius | length 1.3 ; radius 0.15
+form-bend-note | a bend, a note | inch | box slots, squares and sheet metal: a bend, a note | radius 0.12
+form-stock-size-written-part | stock size, written on the part | inch | box slots, squares and sheet metal: stock size, written on the part | none

@@ -39,6 +39,8 @@ pub struct Page {
     pub fills: Vec<Vec<Point>>,
     /// The boxes of small filled shapes with too many corners to be kept: a letter that is drawn is one.
     pub blots: Vec<[f64; 4]>,
+    /// The corners of each of them, or none when they are too many for a sign.
+    pub(crate) blot_shapes: Vec<Vec<Point>>,
     /// The boxes of what nobody looks into: pictures, and filled shapes with too many corners.
     pub opaque: Opaque,
     /// The boxes of the pictures alone.
@@ -204,7 +206,7 @@ impl Page {
         self.opaque
             .add(shapes::filled(run, &mut thin, &mut self.fills));
         if thin.is_empty() && self.fills.len() == before {
-            self.blots.extend(shapes::small(run));
+            self.blot(run);
         }
         for ([a, b], width) in thin {
             let pen = self.fine.then(|| Pen::of_box(width));

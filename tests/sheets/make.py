@@ -2,6 +2,7 @@
 
 python3 -I tests/sheets/make.py <part> <style> [--seed 0] [--out folder]    three files: .pdf or .png, .truth.json, .labels.json
 python3 -I tests/sheets/make.py --list                                      the parts and the styles
+python3 -I tests/sheets/make.py --full 14 [--left-out 3]                    one sheet as full as a real one of a large part (full.py)
 
 truth.json is the part: its unit, volume, box, middle and holes in mm. labels.json is the sheet: each view with its box and from
 where it is seen, each size with its words, its value and what it measures, and all that is no view. README.md beside this file
@@ -15,14 +16,18 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import aged  # noqa: E402
+import wording  # noqa: E402
 from asides import balloons, beside, free  # noqa: E402
+from byhand import crossed  # noqa: E402
 from cuts import LETTERS, Broken, Cut, Detail, broken, plane, small_size, trace  # noqa: E402
 from drawn import View  # noqa: E402
+from full import full  # noqa: E402
 from paper import Paper, apart, around, pen  # noqa: E402
 from more_parts import PARTS as SINGLE  # noqa: E402
 from raster import picture  # noqa: E402
 from styles import STYLES, Luck, looks, sheet_name  # noqa: E402
-from title import MARGIN, NOTES, Title, fields, frame, notes  # noqa: E402
+from title import MARGIN, NOTES, Title, fields, frame, note_lines, notes  # noqa: E402
 from unfit import ASSEMBLIES, CHANGES  # noqa: E402
 
 PARTS = {**SINGLE, **ASSEMBLIES}
@@ -58,7 +63,12 @@ NEEDS = {"section": lambda part: part.section, "detail": small_size, "broken": b
 
 def fits(part, style):
     """Can this part have this style? A solid pin has no section, and a washer is not long. An assembly has a style of its own."""
-    return bool(PARTS[part]().items) == STYLES[style].get("assembly", False) and all(need(PARTS[part]()) for name, need in NEEDS.items() if STYLES[style].get(name))
+    return bool(PARTS[part]().items) == STYLES[style].get("assembly", False) and all(need(PARTS[part]()) for name, need in NEEDS.items() if must(STYLES[style].get(name)))
+
+
+def must(said):
+    """Has each sheet of the style to have it? A choice with "no" in it asks for nothing."""
+    return bool(said) and not (isinstance(said, list) and not all(said))
 
 
 def small_set(is_question=lambda name: False):
@@ -117,8 +127,9 @@ def attempt(part, look, words, paper, scale, name):
     at = placed(names, reach, look["space"], look["angle"])
     whole = around(*(moved(reach[n], *at[n]) for n in names))
     title = Title(look, fields(part, look, scale, luck), s.width)
-    some = [luck.pick(NOTES[i::2]) for i in range(int(luck.between(0, 2.99)))]
-    lines = 12 * (len(some) + 1) + 6 if some else 0
+    some = [luck.pick((wording.NOTES if look["by_hand"] else NOTES)[i::2]) for i in range(int(luck.between(0, 2.99)))]
+    changes = wording.was(sorted(c for n in names for c in views[n].changes()), look, luck)
+    lines = note_lines(look, some, changes)[1]
     low = MARGIN + (title.high + lines if title.form == "strip" else max(title.high, lines)) + 10
     room = s.width - 2 * MARGIN - 16 - (whole[2] - whole[0]), s.height - MARGIN - 8 - low - (whole[3] - whole[1])
     if min(room) < 0:
@@ -126,15 +137,15 @@ def attempt(part, look, words, paper, scale, name):
     x, y = MARGIN + 8 + room[0] * luck.between(0.1, 0.6) - whole[0], low + room[1] * luck.between(0.3, 0.7) - whole[1]
     frame(s, look)
     title.draw(s, s.width - MARGIN, MARGIN)
-    if some:
-        notes(s, some, MARGIN + 10, MARGIN + 8 + (title.high if title.form == "strip" else 0))
+    if lines:
+        notes(s, some, MARGIN + 10, MARGIN + 8 + (title.high if title.form == "strip" else 0), changes)
     for n in names:
         views[n].s, views[n].x, views[n].y = s, at[n][0] + x, at[n][1] + y
         if not draw(n):
             return None
     taken = [moved(reach[n], at[n][0] + x, at[n][1] + y) for n in names]
     taken.append((MARGIN, MARGIN, s.width - MARGIN, low - 10) if title.form == "strip" else title.box)
-    if some:
+    if lines:
         taken.append((MARGIN, MARGIN, MARGIN + 180, MARGIN + 8 + lines))
     if small:
         zoom.draw()
@@ -150,23 +161,40 @@ def attempt(part, look, words, paper, scale, name):
     return s
 
 
+def clear(labels):
+    """Does each size stand alone, also the old one that is crossed out, and away from the views beside it?"""
+    sizes = [box for one in labels["sizes"] for box in (one["box"], *([one["crossed"]["box"]] if "crossed" in one else []))]
+    others = [one["box"] for one in labels["others"] if one["kind"] != "frame"]
+    views = [one["box"] for one in labels["views"]]
+    return all(apart(a, b) for i, a in enumerate(sizes) for b in sizes[i + 1:] + others) and all(apart(a, b) for a in views for b in others)
+
+
 def sheet(part, style, seed=0):
     """(the sheet, the truth of its part)"""
     words = sheet_name(part, style, seed)
     look, made = looks(style, Luck(words)), PARTS[part]()
+    look["sheet"] = words
     if not fits(part, style):
         raise ValueError(f"{part}: this part has nothing for the style {style}")
     truth, must_ask = made.truth(), "it shows several parts put together" if made.items else None
     if look["wrong"]:
         made, must_ask = CHANGES[look["wrong"]](made, Luck(f"{words}/wrong"))
+    if look["lost"]:
+        must_ask = "one size can not be read"
     if made.table:  # there is no one part
         truth = {name: truth[name] for name in ("title", "unit")}
-    for paper in PAPERS[made.unit]:
-        for scale in SCALES[made.unit]:
-            if scale[0] < 1 and paper == PAPERS[made.unit][0]:
-                continue  # larger paper before a smaller scale
-            if s := attempt(made, look, words, paper, scale, {"part": part, "style": style, "seed": seed}):
-                return s, {**truth, **({"must_ask": must_ask} if must_ask else {})}
+    for again in range(30 if look["by_hand"] else 1):  # by hand the words are not always as long: when two sizes meet, it is written anew
+        now = made
+        if look["by_hand"]:
+            look["sheet"] = f"{words}/{again}"
+        if look["crossed"]:
+            now, truth["changed"] = crossed(made, look, Luck(f"{look['sheet']}/crossed"))
+        for paper in PAPERS[made.unit]:
+            for scale in SCALES[made.unit]:
+                if scale[0] < 1 and paper == PAPERS[made.unit][0]:
+                    continue  # larger paper before a smaller scale
+                if (s := attempt(now, look, words, paper, scale, {"part": part, "style": style, "seed": seed})) and (not look["by_hand"] or clear(s.labels)):
+                    return s, {**truth, **({"must_ask": must_ask} if must_ask else {})}
     raise ValueError(f"{words}: no paper has room for it")
 
 
@@ -182,16 +210,18 @@ def in_lines(value, deep=2, pad=""):
 
 def write(out, part, style, seed=0):
     """The three files; gives the path of the sheet, a PDF or a PNG."""
-    s, truth = sheet(part, style, seed)
+    return save(out, f"{part}-{style}-{seed}", *sheet(part, style, seed), f"{part}/{style}/{seed}/picture")
+
+
+def save(out, name, s, truth, words=""):
+    """`words`: what the luck of a picture begins with."""
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"{part}-{style}-{seed}"
     if s.look["picture"]:
-        words = f"{part}/{style}/{seed}/picture"
-        data, end, s.labels["picture"] = picture(s, words, Luck(words))
+        data, end, s.labels["picture"] = (aged.old if s.look["picture"] == "old" else picture)(s, words, Luck(words))
     else:
         data, end = s.pdf(), ".pdf"
-    path = path.with_suffix(end)
+    path = out / f"{name}{end}"
     path.write_bytes(data)
     for what, said in (("truth", truth), ("labels", s.labels)):
         path.with_suffix(f".{what}.json").write_text(in_lines(said) + "\n", encoding="utf-8")
@@ -204,11 +234,15 @@ def main():
     ask.add_argument("style", nargs="?", choices=STYLES)
     ask.add_argument("--seed", type=int, default=0, help="another number, another look of the same style")
     ask.add_argument("--out", default="target/sheets", help="the folder, by default target/sheets")
+    ask.add_argument("--full", type=int, metavar="RIBS", help="in place of a part and a style: a full sheet, with so many ribs")
+    ask.add_argument("--left-out", type=int, default=0, help="with --full: so many holes whose place has no size")
     ask.add_argument("--list", action="store_true", help="the parts and the styles")
     said = ask.parse_args()
     if said.list:
         for title, some in (("Parts", {n: p().about for n, p in PARTS.items()}), ("Styles", {n: s["about"] for n, s in STYLES.items()})):
             print(f"{title}:", *(f"  {n:10} {about}" for n, about in some.items()), sep="\n")
+    elif said.full:
+        print(save(said.out, f"full-{said.full}-{said.left_out}-{said.seed}", *full(said.full, said.left_out, said.seed)))
     elif said.part and said.style:
         if not fits(said.part, said.style):
             ask.error(f"the part {said.part} has nothing for the style {said.style}")

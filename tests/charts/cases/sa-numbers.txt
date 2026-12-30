@@ -1,0 +1,29 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Space between thousands = std-thousands-space
+std-thousands-space | 2 350 is one number | mm | bar 40 text=over nts=yes say=2 350 | length 2350
+#: Unit written after one odd size: IN on a mm sheet = std-odd-unit-inch
+std-odd-unit-inch | 40, and 1.375 IN on the same sheet | mm | coloured 40 34.925 colour=black say=40 // 1.375 IN | length 40 ; length 34.925
+#: Unit written after one odd size: mm on an inch sheet = std-odd-unit-mm, std-odd-unit-mm-hole
+std-odd-unit-mm | 1.500, and 20 mm on the same sheet | inch | coloured 1.5 0.787402 colour=black say=1.500 // 20 mm | length 1.5 ; length 0.787402
+std-odd-unit-mm-hole | Ø8 mm at a hole of an inch sheet | inch | plate 0.314961 say=Ø8 mm | diameter 0.314961
+#: Title block word for the unit system (METRIC, HYBRID) = std-unit-word-*
+std-unit-word-metric | METRIC in the title block | mm | title 40 say=40 // METRIC ; SHEET 1 | length 40
+std-unit-word-hybrid | HYBRID in the title block, inches with mm in brackets | inch | title 1.5 say=1.500 [38.1] // HYBRID ; INCH [mm] | length 1.5
+#: Angle below one degree with decimals = std-angle-below-one-*
+std-angle-below-one-decimals | 0.4° at a leader | mm | bevel 0.4 say=0.4° | angle 0.4
+std-angle-below-one-inch | the same on an inch sheet, with its zero | inch | beside words say=1.500 // 0.4° | length 1.5 ; angle 0.4
+#: Conversion rounded inward = std-converted-inward
+std-converted-inward | .512/.508, and [13.00/12.91] under it | inch | plate 0.512 say=Ø.512/.508 // ![13.00/12.91] | diameter 0.512, 0/-0.004, or 0.508 +0.004/0
+#: Decimal point at half height = std-raised-point-*
+std-raised-point-length | 41·7 | mm | bar 41.7 say=41·7 | length 41.7
+std-raised-point-diameter | Ø8·5 at a hole | mm | plate 8.5 say=Ø8·5 | diameter 8.5
+#: Angle in radians = std-radians
+std-radians | 0.4 rad in the arc | mm | wedge 22.9183 r=66 long=40 text=outside out=30 say=0.4 rad | angle 22.9183
+#: Note that gives the unit of the whole sheet = std-unit-note-*
+std-unit-note-mm | ALL DIMENSIONS ARE IN MILLIMETERS | mm | listed 40 say=40 // ALL DIMENSIONS ARE IN MILLIMETERS | length 40
+std-unit-note-inch | ALL DIMENSIONS ARE IN INCHES | inch | title 1.5 say=1.500 // ALL DIMENSIONS ARE IN INCHES | length 1.5
+#: Fraction as a trade size = std-trade-fraction
+std-trade-fraction | 3/8 PIPE: the name of a pipe, no size | inch | beside words say=1.500 // !3/8 PIPE | length 1.5
+#: Small angle with a leading 0° or 0°0' = std-angle-leading-zero-*
+std-angle-leading-zero-minutes | 0°20' at a leader | mm | bevel 0.333333 say=0°20' | angle 0.333333
+std-angle-leading-zero-seconds | 0°0'50" at a leader | mm | bevel 0.0138889 say=0°0'50" | angle 0.0138889

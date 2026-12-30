@@ -1,0 +1,53 @@
+# Ways of STANDARDS.md. name | what it shows | unit | how it is drawn | the right answer
+#: Older series names NC, NF, NEF, NS = std-thread-old-*
+std-thread-old-nf | 1/4-28 NF-3 | inch | plate 0.25 say=1/4-28 NF-3 | thread 1/4-28 NF-3
+std-thread-old-nc | 1/2-13 NC-2 | inch | plate 0.5 say=1/2-13 NC-2 | thread 1/2-13 NC-2
+#: Controlled root threads UNJ, UNR, MJ = std-thread-rounded-root-*
+std-thread-rounded-root-unjf | .190-32 UNJF-3A at a bolt | inch | bolt 0.19 1.2 at=leader say=.190-32 UNJF-3A | thread .190-32 UNJF-3A
+std-thread-rounded-root-mj | MJ6 x 1 | mm | plate 6 say=MJ6 x 1 | thread MJ6 x 1
+#: Metric thread, many starts = std-thread-many-starts
+std-thread-many-starts | M16 X L4 - P2: lead and pitch | mm | plate 16 say=M16 X L4 - P2 | thread M16 X L4 - P2
+#: Letter after the thread class = std-thread-class-letter
+std-thread-class-letter | M9 x 1 - 6H - S | mm | plate 9 say=M9 x 1 - 6H - S | thread M9 x 1
+#: Fit of two threads with a stroke = std-thread-fit
+std-thread-fit | M10 - 6H/6g | mm | plate 10 say=M10 - 6H/6g | thread M10
+#: LH = std-thread-lh-*
+std-thread-lh-metric | M10 LH | mm | plate 10 say=M10 LH | thread M10 LH
+std-thread-lh-inch | 1/2-13 UNC-2B LH | inch | plate 0.5 say=1/2-13 UNC-2B LH | thread 1/2-13 UNC-2B LH
+#: RH written = std-thread-rh
+std-thread-rh | M10 RH | mm | plate 10 say=M10 RH | thread M10
+#: Thread length X, then drill Ø X depth = std-thread-and-drill
+std-thread-and-drill | M8 x 14/Ø6,8 x 19 | mm | plate 8 say=M8 x 14/Ø6,8 x 19 | thread M8 x 14/Ø6,8 x 19
+#: Thread length but no drill depth = std-thread-length-only
+std-thread-length-only | M8 x 16 | mm | plate 8 say=M8 x 16 | thread M8 x 16
+#: Thread one end, both ends = std-thread-toe, std-thread-tbe
+std-thread-toe | 1/2-13 UNC-2A TOE: one end | inch | bolt 0.5 1.1 at=leader head=no letters=2.2 say=1/2-13 UNC-2A TOE | thread 1/2-13 UNC-2A TOE
+std-thread-tbe | 1/2-13 UNC-2A TBE: both ends | inch | bolt 0.5 1.1 at=leader head=no letters=2.2 say=1/2-13 UNC-2A TBE | thread 1/2-13 UNC-2A TBE
+#: 3/4 thin circle round a circle = std-thread-end-view
+std-thread-end-view | a thin circle of which a quarter is missing | mm | thread_end 10 say=M10 | thread M10
+#: Gear drawn as a plain disc with a chain line = std-gear-disc
+std-gear-disc | Ø44 with a dash-dot circle, and a table | mm | gear 44 40 12 say=Ø44 // Ø12 // TEETH ; 20 // MODULE ; 2 // ANGLE ; 20° | diameter 44 ; diameter 12
+#: Gear or spline table = std-gear-table
+std-gear-table | TEETH 32, D.P. 24 on an inch sheet | inch | gear 1.4167 1.3333 0.5 say=Ø1.4167 // Ø.500 // TEETH ; 32 // D.P. ; 24 // ANGLE ; 20° // OVER PINS ; 1.4305 | diameter 1.4167 ; diameter 0.5
+#: Spring drawn as one line, with a table = std-spring-line
+std-spring-line | one line, its length, and a list | mm | spring_line 14 40 say=40 // WIRE 1.2 // COILS 6 | length 40
+#: Thread length / hole depth, no drill Ø = std-thread-and-depth
+std-thread-and-depth | M8 x 14/19 | mm | plate 8 say=M8 x 14/19 | thread M8 x 14/19
+#: Threaded hole as a crossing of middle lines only = std-thread-bare-cross
+std-thread-bare-cross | M4 x 9 at a thin cross | mm | cross_hole d=4 thick=no say=M4 x 9 | thread M4 x 9
+#: Two pairs of dashed lines, or two dashed circles = std-thread-hidden-*
+std-thread-hidden-side | two pairs of dashed lines | mm | thread_side 10 long=16 say=M10 x 16 | thread M10 x 16
+std-thread-hidden-end | two dashed circles | mm | thread_end 10 dashed=yes say=M10 | thread M10
+#: Thin slanted lines at the end of a thread = std-thread-run-out
+std-thread-run-out | 18, and 3 for the slanted lines | mm | thread_side 14 form=runout long=18 say=18 // 3 | length 18 ; length 3
+#: Bolt and nut drawn together = std-stud-in-hole
+std-stud-in-hole | a stud in its hole, cut | mm | thread_side 12 form=stud say=M12 | thread M12
+#: Least thread length in words = std-thread-least-length
+std-thread-least-length | M10 x 1.5, 18 min. LENGTH | mm | bolt 10 30 at=leader say=M10 x 1.5, // !18 min. LENGTH | thread M10 x 1.5
+#: LH at a spring = std-spring-lh
+std-spring-lh | LH in the list of a spring | mm | spring 14 40 say=40 // Ø14 // WIRE 1.2 // COILS 9 LH | length 40 ; diameter 14
+#: Three short thin lines on a gear = std-gear-slanted-lines
+std-gear-slanted-lines | the direction of the teeth | mm | gear 44 40 0 slants=yes say=Ø44 // 12 // TEETH ; 20 // MODULE ; 2 // HELIX ; 27° | diameter 44 ; length 12
+#: Trapezoid, pipe and other letters = std-thread-tr, std-thread-g
+std-thread-tr | Tr 20 x 4 at a bolt | mm | bolt 20 30 at=leader head=no say=Tr 20 x 4 | thread Tr 20 x 4
+std-thread-g | G 1/2 | mm | plate 20 34 28 say=G 1/2 | thread G 1/2

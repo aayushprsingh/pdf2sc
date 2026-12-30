@@ -1,0 +1,18 @@
+{
+"asks": {
+ "says": "The reader asks about this way of writing, on purpose: a ball, a square, a fit, one limit, a letter that it knows only by its shape, a number with a line under it (not to scale).",
+ "tests": {
+  "0": {"pdf as a letter of the font plain, beside 40": "unsure: 0 (size, marked NoValue Near); 40 (size, marked Near NotJoined)", "pdf as text, beside 40": "unsure: 0 (size, marked NoValue Near); 40 (size, marked Near NotJoined)"},
+  "H": {"pdf as a letter of the font plain, in Ø.50 *7": "unsure: Ø.50 (size, marked Fit NotJoined)"},
+  "M": {"pdf as clean lines, in *6X1": "unsure: 6X1 (size, marked TimesOrBy NotJoined OddSign)", "pdf by hand 1, in *6X1": "unsure: 6X1 (size, marked TimesOrBy NotJoined OddSign)"},
+  "S": {"pdf as a letter of the font plain, in *R.50": "unsure: R.50 (size, marked Word(Ball) NotJoined)"},
+  "plus": {"pdf as a letter of the font plain, in 1.50 *.01": "unsure: 1.50 (size, marked OneLimit NotJoined)", "pdf as text, in 1.50 *.01": "unsure: 1.50 (size, marked OneLimit NotJoined)"},
+  "minus": {"pdf as a letter of the font plain, in 1.50 *.01": "unsure: 1.50 (size, marked OneLimit NotJoined)", "pdf as text, in 1.50 *.01": "unsure: 1.50 (size, marked OneLimit NotJoined)"},
+  "spherical-diameter": {"pdf as text, beside 40": "unsure: Ø40 (size, marked Word(Ball))", "pdf as text, in *.50": "unsure: Ø.50 (size, marked Word(Ball) NotJoined)"},
+  "spherical-radius": {"pdf as text, beside 40": "unsure: R40 (size, marked Word(Ball) NotJoined)", "pdf as text, in *.50": "unsure: R.50 (size, marked Word(Ball) NotJoined)"},
+  "counterbore": {"pdf as a letter of the font signs, in * Ø.50 ↧ .25": "unsure: ⌴Ø.50 (size, marked NotJoined); ↧.25 (size, marked ByShape)"},
+  "not-to-scale": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Underlined)"},
+  "weld-spacer": {"pdf as clean lines, beside 40": "unsure: □40 (size, marked Word(Square) Beside)"},
+  "thread-outside": {"pdf as a letter of a font made here, beside 40": "unsure: ⌴40 (size, marked ByShape)"},
+  "counterdrill": {"pdf as a letter of a font made here, beside 40": "unsure: ⌴40 (size, marked ByShape)", "pdf as a letter of a font made here, in * Ø.50 ↧ .25": "unsure: ⌴Ø.50 (size, marked NotJoined); ↧.25 (size, marked ByShape)"}}}
+}

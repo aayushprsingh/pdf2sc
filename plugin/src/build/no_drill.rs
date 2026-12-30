@@ -17,6 +17,12 @@ fn is_drilled(tap: &Tap, wide: f64) -> bool {
     (1.0 - OFF) * tap.core <= wide && wide < (1.0 - OFF) * tap.major
 }
 
+/// Whether this is a hole without a thread that was measured, and can be the drilled one of this thread.
+pub fn is_its_drill(tap: &Tap, s: &Given) -> bool {
+    let free = s.measured && s.kind == Kind::Diameter && s.tap.is_none();
+    free && is_drilled(tap, s.value)
+}
+
 /// Gives the measured size at the holes of this note its thread, and says so. None when nothing was measured there.
 pub fn measured_drill(
     views: &[View],
@@ -25,9 +31,8 @@ pub fn measured_drill(
     sizes: &mut [Given],
 ) -> Res<Option<Vec<String>>> {
     let its = |s: &&mut Given| {
-        let free = s.measured && s.kind == Kind::Diameter && s.tap.is_none();
         let at = views.iter().find_map(|v| Some((v, own(v, s)?)));
-        free && is_drilled(tap, s.value)
+        is_its_drill(tap, s)
             && at.is_some_and(|(v, arc)| {
                 tap.typical || equal(v, arc, |_| true).len() == note.count as usize
             })

@@ -1,0 +1,26 @@
+# The general tolerance: what holds for each size without a tolerance of its own. `tol <for which sizes> <upper> <lower>`.
+
+.XX ±.01 ¦ .XXX ±.005 | tol places2 .01 -.01 + tol places3 .005 -.005 | sure | RULES 15: on inch sheets the number of decimals chooses the tolerance (DOD87 fig. 200-1, p.200-2; A2009 1.6.2, p.9)
+UNLESS OTHERWISE SPECIFIED // below TOLERANCES: // below .X ±.1 // below .XX ±.03 // below .XXX ±.010 | tol places1 .1 -.1 + tol places2 .03 -.03 + tol places3 .01 -.01 | sure | RULES 15: the block of a title block
+X.X ±0.2 ¦ X.XX ±0.05 | tol places1 .2 -.2 + tol places2 .05 -.05 | sure | RULES 15: the same table on a mm sheet
+1 PLACE ±.1 ¦ 2 PLACE ±.01 ¦ 3 PLACE ±.005 | tol places1 .1 -.1 + tol places2 .01 -.01 + tol places3 .005 -.005 | sure | shop use: the places in words, as RULES 15
+.XX ±.01 ¦ .XXX ±.005 ¦ ANGLES ±1° | tol places2 .01 -.01 + tol places3 .005 -.005 + tol angles 1 -1 | sure | RULES 15, with the angles
+TOLERANCES: ±0.1 | tol all .1 -.1 | sure | shop use: one value for every length
+GENERAL TOLERANCE ±0.2 | tol all .2 -.2 | sure | shop use
+ALL DIMENSIONS ±.010 | tol all .01 -.01 | sure | shop use
+UNLESS OTHERWISE SPECIFIED TOLERANCES ARE ±0.5 | tol all .5 -.5 | sure | shop use
+LINEAR ±0.5 ¦ ANGULAR ±1° | tol all .5 -.5 + tol angles 1 -1 | sure | shop use
+ANGLES ±1° | tol angles 1 -1 | sure | shop use
+ANGULAR: ±0.5° | tol angles .5 -.5 | sure | shop use
+ANGULAR ±0°30' | tol angles .5 -.5 | sure | shop use: thirty minutes are half a degree
+FRACTIONS ±1/64 | tol fractions .015625 -.015625 | sure | shop use: for sizes written as fractions
+FRACTIONAL ±1/32 | tol fractions .03125 -.03125 | sure | shop use
+DECIMALS ±.005 | tol decimals .005 -.005 | sure | shop use: for sizes written with a point, however many places
+FRACTIONS ±1/64 ¦ DECIMALS ±.005 ¦ ANGLES ±1/2° | tol fractions .015625 -.015625 + tol decimals .005 -.005 + tol angles .5 -.5 | sure | shop use: the three rows of an old title block
+ISO 2768-m | standard ISO2768-m | sure | RULES 86 and 87: in ISO a general tolerance exists only when the sheet names it (I2018 7.12-7.13, p.39)
+ISO 2768-mK | standard ISO2768-mK | sure | RULES 86: the second letter is the class for form
+GENERAL TOLERANCES ISO 2768-f | standard ISO2768-f | sure | RULES 87
+TOLERANCES PER ISO 2768-c | standard ISO2768-c | sure | RULES 87
+ALLGEMEINTOLERANZEN ISO 2768-m | standard ISO2768-m | sure | RULES 87, on a German sheet
+±0.1 ¦ 40 | tol ? | asked | shop use: a ± alone, far from each size: nothing says which sizes it is for
+UNLESS OTHERWISE SPECIFIED ¦ 40 | tol ? | asked | shop use: the sentence that begins a general tolerance, and no value: the rest of it is missing

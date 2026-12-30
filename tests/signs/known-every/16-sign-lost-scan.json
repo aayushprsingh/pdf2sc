@@ -1,0 +1,22 @@
+{
+"sign-lost-scan": {
+ "says": "The sign makes another thing of the number. The letter reader of scans says nothing about it, or another sign, and the number stays without a mark.",
+ "tests": {
+  "prime": {"picture by hand 3, beside 40": "wrong: 4Q'"},
+  "fraction-bar": {"picture as clean lines, alone": "wrong: 2"},
+  "radius": {"picture by hand 2, beside 40": "wrong: R4O"},
+  "spherical-diameter": {"picture by hand 2, beside 40": "wrong: SO4Q"},
+  "spherical-radius": {"picture by hand 2, in *.50": "wrong: RR.50", "picture by hand 3, in *.50": "wrong: 5R.50"},
+  "controlled-radius": {"picture by hand 2, beside 40": "wrong: CR%O", "picture by hand 3, beside 40": "wrong: CR4Q"},
+  "arc-length": {"picture as clean lines, beside 40": "wrong: 40", "picture by hand 1, beside 40": "wrong: 40", "picture by hand 2, beside 40": "wrong: 40", "picture by hand 3, beside 40": "wrong: 40", "picture as a letter of a font made here, beside 40": "wrong: 40"},
+  "slope": {"picture as clean lines, beside 40": "wrong: =~40", "picture by hand 1, beside 40": "wrong: ~.40", "picture as a letter of the font signs, beside 40": "wrong: ~40", "picture as clean lines, in * 1:20": "wrong: NO·0", "picture by hand 1, in * 1:20": "wrong: ~·1:20", "picture as a letter of the font signs, in * 1:20": "wrong: ~·1:20"},
+  "conical-taper": {"picture by hand 1, beside 40": "wrong: 40", "picture by hand 1, in * 1:10": "wrong: [:10"},
+  "spotface": {"picture as clean lines, beside 40": "wrong: 40", "picture by hand 1, beside 40": "wrong: 40", "picture by hand 3, alone": "wrong: F", "picture as a letter of a font made here, beside 40": "wrong: 40", "picture as clean lines, in * Ø.50": "wrong: Ø.50", "picture by hand 1, in * Ø.50": "wrong: Ø.50", "picture as a letter of a font made here, in * Ø.50": "wrong: Ø.50"},
+  "countersink": {"picture as a letter of the font signs, beside 40": "wrong: ~40"},
+  "depth": {"picture by hand 2, in Ø.25 * .50": "wrong: Ø.25·¥.50"},
+  "times": {"picture by hand 2, in 3* Ø.25": "wrong: 3X·@.25", "picture by hand 3, in 3* Ø.25": "wrong: 3X·Ø"},
+  "plus-minus": {"picture by hand 1, beside 40": "wrong: -40"},
+  "plus-over-minus": {"picture as clean lines, alone": "wrong: -2", "picture by hand 1, alone": "wrong: -2", "picture as clean lines, apart from plus-minus": "wrong: -2"},
+  "counterdrill": {"picture by hand 3, beside 40": "wrong: ZY)"},
+  "thickness": {"picture by hand 2, beside 40": "wrong: #=40"}}}
+}

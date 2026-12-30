@@ -9,6 +9,7 @@ use super::sides::{runs, toward};
 use super::{Res, stop};
 use std::collections::BTreeMap;
 
+pub const NOT_THROUGH: &str = "a window that is not shown to go through";
 const POCKET: &str = "a window that could be a pocket: its lines are also those of something else";
 
 pub struct Window {
@@ -148,17 +149,17 @@ pub fn crossings(of: &Loop, k: usize, value: f64) -> Vec<f64> {
 }
 
 /// What another view shows of how deep a window is.
-struct Deep {
-    view: usize,
+pub struct Deep {
+    pub view: usize,
     /// The paper's way of the depth there.
-    k: usize,
+    pub k: usize,
     /// Where the part begins and ends there.
-    at: Vec<f64>,
+    pub at: Vec<f64>,
     /// The places of the window's two sides.
-    spots: [f64; 2],
+    pub spots: [f64; 2],
 }
 
-fn depths(solver: &Solver, loops: &[Loop], view: usize, window: &Window) -> Vec<Deep> {
+pub fn depths(solver: &Solver, loops: &[Loop], view: usize, window: &Window) -> Vec<Deep> {
     let [left, right, up, down] = window.sides();
     let role = solver.views[view].role;
     let deep = toward(role).0;
@@ -193,20 +194,18 @@ fn depths(solver: &Solver, loops: &[Loop], view: usize, window: &Window) -> Vec<
 /// A window counts as open on both sides only when each of its sides that another view can show is a line
 /// from end to end there. Such a line can belong to something else at the same place, and then a pocket
 /// looks like a window. So one view more has to show that there is no floor, or one side has to be at a
-/// place where nothing else is.
+/// place where nothing else is. A view without hidden lines of its own can lack the floor, when the sheet has some elsewhere.
+/// `hatched`: the view that is a section.
 pub fn goes_through(
     solver: &Solver,
     loops: &[Loop],
+    hatched: Option<usize>,
     view: usize,
     window: usize,
     windows: &[Window],
 ) -> Res<()> {
-    let closed = || {
-        stop(
-            "a window that is not shown to go through",
-            solver.views[view].called(),
-        )
-    };
+    let has_hidden = solver.views.iter().any(View::shows_hidden);
+    let closed = || stop(NOT_THROUGH, solver.views[view].called());
     let mut doubt = Vec::new();
     for Deep {
         view: i,
@@ -228,8 +227,9 @@ pub fn goes_through(
                 && a[k] < to - 0.5
                 && covered(&lines, k, a[k], low, high)
         };
+        let can_lack_it = has_hidden && !w.shows_hidden() && hatched != Some(i);
         doubt.push(
-            lines.iter().any(floor) && {
+            (can_lack_it || lines.iter().any(floor)) && {
                 let axis = runs(w.role)[1 - k].0;
                 let others = places_along(solver, loops, axis, view, window, windows);
                 let mine = spots.map(|s| solver.on(i, 1 - k, s).1);

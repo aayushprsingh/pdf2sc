@@ -1,0 +1,178 @@
+# Ways that the drawing standards allow (#311): tolerances, datums, tolerance frames as text, and marks at a size.
+# In brackets behind each way: its case in tests/charts/STANDARDS.md. A look-alike means something else. All numbers are made up.
+# text | unit | what | means | answer | why
+
+# --- one limit only [std-only-plus, std-only-minus]
+.406 +.004 | inch | tolerance | len 0.406 tol 0.004 0 | taken | may only be larger
+Ø.406 +.004 | inch | tolerance | dia 0.406 tol 0.004 0 | taken | a hole that may only be larger
+.710-.006 | inch | tolerance | len 0.71 tol 0 -0.006 | taken | may only be smaller
+Ø.710 -.006 | inch | tolerance | dia 0.71 tol 0 -0.006 | taken | a shaft that may only be smaller
+.710-.606 | inch | tolerance | ? | asked | look-alike: from one size to another
+
+# --- the least and the most in other languages [std-max-spanish, std-min-spanish]
+16,5 máx. | mm | tolerance | len 16.5 | marked | Spanish: at most
+Ø12 mín. | mm | tolerance | dia 12 | marked | Spanish: at least
+3 maxi | mm | tolerance | len 3 | marked | French: at most
+MÁX. 16,5 | mm | tolerance | len 16.5 | marked | the word first
+5 min | mm | tolerance | len 5 | marked | at least, in small letters
+CURE 5 MIN | mm | heat | - | ignored | look-alike: minutes
+
+# --- limits and a fit [std-limits-then-fit, std-fit-with-dash]
+24.98/24.96 (25 f7) | mm | tolerance | ? | asked | two limits, the fit for reference
+Ø25 f7 (24.98/24.96) | mm | tolerance | dia 25 | marked | the fit, its limits for reference
+25 H8-f7 | mm | tolerance | len 25 | asked | a hole and a shaft in one text
+Ø25 H8-f7 | mm | tolerance | dia 25 | asked | a hole and a shaft in one text
+25 H8 | mm | tolerance | len 25 | marked | look-alike: one part only
+
+# --- the fit of two items [std-fit-of-two-items]
+ITEM 3: 22 +0.02/0 | mm | tolerance | len 22 tol 0.02 0 | marked | the size of one part of two
+BORE 22 +0.02/0 | mm | tolerance | dia 22 tol 0.02 0 | taken | the word says the hole
+ITEM 22 | mm | none | - | ignored | look-alike: a line in the list of parts
+
+# --- sizes without a tolerance are basic [std-untoleranced-basic]
+SIZES WITHOUT A TOLERANCE ARE BASIC | inch | general | ? | asked | no plain tolerance is for them
+ALL DIMENSIONS BASIC UNLESS TOLERANCED | mm | general | ? | asked | the same in other words
+BASIC DIMENSIONS PER CAD MODEL | mm | general | ? | asked | the model has them
+22 BASIC | mm | basic | len 22 basic | marked | look-alike: one size only
+
+# --- before or after plating [std-after-plating]
+ALL SIZES ARE AFTER PLATING | inch | heat | - | ignored | when it is measured
+ALL SIZES ARE BEFORE PLATING | mm | heat | - | ignored | when it is measured
+Ø.750 AFTER PLATING | inch | size | dia 0.75 | marked | one size with its coat
+Ø19 BEFORE COATING | mm | size | dia 19 | marked | one size without its coat
+.750 PLATE | inch | stock | ? | asked | look-alike: a plate that is bought
+
+# --- marks behind a size [std-st-sign, std-cf-sign, std-letter-i, std-letter-e]
+14 ±0.1 <ST> | mm | tolerance | len 14 tol 0.1 -0.1 | marked | a tolerance found by statistics
+14 ±0.1 ST | mm | tolerance | len 14 tol 0.1 -0.1 | marked | the letters alone
+Ø24 <CF> | mm | size | dia 24 | taken | a broken face counts as one
+Ø.620 CF | inch | size | dia 0.62 | taken | the letters alone
+Ø16 Ⓘ | mm | size | dia 16 | taken | the form need not be perfect
+Ø.620 Ⓘ | inch | size | dia 0.62 | taken | the form need not be perfect
+Ø16 Ⓔ | mm | size | dia 16 | taken | the form must be perfect
+Ø16 h6 Ⓔ | mm | tolerance | dia 16 | marked | a fit and its form
+Ø160 | mm | size | dia 160 | taken | look-alike: a digit, no sign
+
+# --- general tolerances of two kinds, and by a word [std-cast-and-machined, std-general-class-word]
+CAST ±1.5, MACHINED ±0.2 | mm | general | ? | asked | one for each kind of face
+CASTINGS ±.03 MACHINED ±.005 | inch | general | ? | asked | one for each kind of face
+MEDIUM IS 2102 | mm | general | ? | asked | the class as a word
+ISO 2768 MEDIUM | mm | general | standard ISO2768-m | taken | the class as a word
+MEDIUM 1045 | inch | stock | - | ignored | look-alike: a steel
+
+# --- general tolerances in the title block
+GENERAL TOLERANCES ISO 2768-mK | mm | general | standard ISO2768-mK | taken | decision 56
+General tolerances: ISO 2768 - fH | mm | general | standard ISO2768-fH | taken | small letters, blanks
+TOLERANCES // below ISO 2768-cL | mm | general | standard ISO2768-cL | taken | in two rows
+TOL. ISO 2768 - v | mm | general | standard ISO2768-v | taken | in short
+ISO 13920-AE | mm | general | standard ISO13920-AE | taken | for welded parts
+ISO 22081 | mm | general | ? | asked | a newer standard: its numbers stand elsewhere
+ISO 8062-3 DCTG 9 | mm | general | ? | asked | for castings
+DIN 7168-m | mm | general | ? | asked | an old standard
+ISO 1302 | mm | none | - | ignored | look-alike: a standard for something else
+.XX ±.015 // behind .XXX ±.006 | inch | general | places2 0.015 -0.015 + places3 0.006 -0.006 | taken | two cells of a title block
+DECIMALS // below .XX ±.015 // below .XXX ±.006 | inch | general | places2 0.015 -0.015 + places3 0.006 -0.006 | taken | a cell in three rows
+FRACTIONAL ±1/32 // below ANGULAR ±1/2° | inch | general | fractions 0.03125 -0.03125 + angles 0.5 -0.5 | taken | two rows of a title block
+TOLERANCES: X.X ±0.2 X.XX ±0.08 | mm | general | places1 0.2 -0.2 + places2 0.08 -0.08 | taken | by decimals, in mm
+ANGULAR TOLERANCE ±0.5° | mm | general | angles 0.5 -0.5 | taken | for angles
+ANGLES ±0°30' | mm | general | angles 0.5 -0.5 | asked | one row of a title block
+
+# --- a tolerance frame as one text
+⌖ Ø.014 Ⓜ A B C | inch | frame | - | ignored | the place of a hole
+⌖ .014 A | inch | frame | - | ignored | a place without the sign for a diameter
+⌖ Ø0,25 A-B | mm | frame | - | ignored | two datums make one
+⏥ .003 | inch | frame | - | ignored | how flat
+⏥ 0.04 | mm | frame | - | ignored | how flat
+⏤ 0.02 | mm | frame | - | ignored | how straight
+○ 0.008 | mm | frame | - | ignored | how round
+⌭ .0006 | inch | frame | - | ignored | how true a cylinder is
+⊥ .004 A | inch | frame | - | ignored | how square
+⊥ 0.06 B | mm | frame | - | ignored | how square
+∥ 0.03 A | mm | frame | - | ignored | how parallel
+// 0,03 A | mm | frame | - | ignored | how parallel, with two strokes
+∠ 0.1 A | mm | frame | - | ignored | how true an angle is
+⌓ .012 A B | inch | frame | - | ignored | how true a face is
+◎ Ø0.04 A | mm | frame | - | ignored | how well two middles agree
+⌯ 0.08 C | mm | frame | - | ignored | how even both sides are
+↗ .0015 A | inch | frame | - | ignored | how true it turns
+⌰ 0.03 A-B | mm | frame | - | ignored | how true all of it turns
+∠ 30° | mm | angle | ang 30 | taken | look-alike: an angle with its sign
+FLATNESS .003 | inch | frame | ? | asked | in words
+PERPENDICULAR TO A WITHIN .004 | inch | frame | ? | asked | in words
+Ø.620 ±.003 // below ⌖ Ø.014 Ⓜ A B C | inch | frame | dia 0.62 tol 0.003 -0.003 | taken | the frame leaves its hole alone
+4X Ø5.5 // below ⌖ Ø0.25 A B | mm | frame | dia 5.5 x4 | taken | the frame leaves its holes alone
+40 // below ⏥ 0.04 | mm | frame | len 40 | taken | the frame leaves the length alone
+40 // behind ∥ 0.03 A | mm | frame | len 40 | taken | the frame leaves the length alone
+
+# --- more in a frame [std-frame-count-above, std-frame-two-stacked, std-frame-one-sign-two-rows, std-frame-per-length, std-frame-two-lengths]
+6X // below ⌖ Ø0.25 A B | mm | frame | - | ignored | the frame holds for six
+3 PLACES // below ⊥ .004 A | inch | frame | - | ignored | the frame holds for three
+⌖ Ø0.25 A B // below ⊥ 0.06 A | mm | frame | - | ignored | both frames hold
+⏥ 0.04 // below ∥ 0.06 A | mm | frame | - | ignored | both frames hold
+⌖ Ø.030 A B C // below Ø.010 A | inch | frame | - | ignored | one sign, two rows
+⌖ Ø0.4 A B C // below Ø0.15 | mm | frame | ? | asked | one sign, two rows, and the lower one can be a small hole
+⏤ 0,02/80 | mm | frame | - | ignored | for each piece of this length
+⏥ .003/1.00 | inch | frame | - | ignored | for each piece of this length
+0,09 // below 0,02/80 | mm | frame | ? | asked | the sign got lost: how straight in all, and for a short piece
+⏤ 0.05 // below 0.02/60 | mm | frame | - | ignored | how straight in all, and for a short piece
+6X Ø0.25 | mm | count | dia 0.25 x6 | taken | look-alike: six small holes
+
+# --- letters in a frame [std-tol-letter, std-frame-old-order, std-frame-old-total, std-frame-letter-s, std-frame-projected, std-frame-cz, std-frame-zona-comun, std-frame-two-letters]
+⌖ Ø TOL H A B | mm | frame | - | ignored | the value stands in a table
+⌖ TOL K A | inch | frame | - | ignored | the value stands in a table
+⌖ A Ⓜ .012 DIA | inch | frame | - | ignored | the old order
+⌖ B Ⓢ .008 DIA | inch | frame | - | ignored | the old order
+↗ A .006 TOTAL | inch | frame | - | ignored | how the zone is measured, an old form
+↗ A .006 TIR | inch | frame | - | ignored | how the zone is measured, an old form
+⌖ Ø.012 Ⓢ A | inch | frame | - | ignored | for each size of the hole
+⊥ .003 Ⓢ A | inch | frame | - | ignored | for each size of the face
+⌖ Ø0.25 Ⓜ Ⓟ 24 A | mm | frame | - | ignored | how high its zone stands above the part
+⊥ 0.08 Ⓟ 16 A | mm | frame | - | ignored | how high its zone stands above the part
+Ⓟ 24 | mm | frame | ? | asked | the height of the zone alone
+0,15 CZ | mm | frame | - | ignored | one zone for several faces
+0,15 zona común | mm | frame | - | ignored | one zone for several faces, in Spanish
+⏥ 0.08 CZ | mm | frame | - | ignored | one zone for several faces
+⏥ 0.08 zona común | mm | frame | - | ignored | one zone for several faces, in Spanish
+⌖ 0,06 AB | mm | frame | - | ignored | two datums without an order
+∥ 0.04 CD | mm | frame | - | ignored | two datums without an order
+.012 DIA | inch | size | dia 0.012 | taken | look-alike: a very small hole
+
+# --- words at a frame [std-frame-minor-dia, std-tir-in-words, std-frame-letter-above, std-frame-words-beside, std-frame-between]
+⌖ Ø.012 A // below MINOR DIA | inch | frame | - | ignored | which diameter of the thread the frame is for
+⌖ Ø0.2 A // below PD | mm | frame | - | ignored | the frame is for the pitch diameter
+MINOR DIA .334 | inch | size | dia 0.334 | marked | look-alike: the diameter itself
+.004 TIR | inch | frame | ? | asked | how true it turns, no size
+.004 F.I.M. | inch | frame | ? | asked | how true it turns, no size
+RUNOUT .004 TIR MAX | inch | frame | ? | asked | how true it turns, no size
+Ø.620 // below .004 TIR | inch | frame | dia 0.62 | marked | how true it turns goes to no size
+5 x C // below ⏥ 0.04 | mm | frame | - | ignored | all faces with this letter
+3 x D // below ⊥ 0.06 A | mm | frame | - | ignored | all faces with this letter
+⏥ 0.04 // behind NOT CONVEX | mm | frame | - | ignored | the kind of error
+⏥ 0.04 // below NOT CONCAVE | mm | frame | - | ignored | the kind of error
+K ↔ L | mm | frame | - | ignored | from here to there
+K 12 ↔ L 12 | mm | frame | - | ignored | from here to there, with zones
+
+# --- datums [std-datum-dashes, std-target-circle]
+-C- | inch | frame | - | ignored | the old sign of a datum
+DATUM C | inch | frame | - | ignored | a datum with its word
+A1 | mm | frame | - | ignored | the name of a datum target
+Ø6/A1 | mm | frame | ? | asked | a target spot in one text
+Ø5/B2 | mm | frame | ? | asked | a target spot in one text
+Ø.620 // behind [-C-] | inch | frame | dia 0.62 | taken | the datum leaves the size alone
+-.012 | inch | tolerance | - | ignored | look-alike: a lower limit
+
+# --- again on the other side, each end [std-both-sides-radius, std-both-sides-cbore, std-each-end]
+R4 BOTH SIDES | mm | size | rad 4 | marked | on both sides
+⌴ Ø.70 ↧.20 BOTH SIDES | inch | size | cbore dia 0.7 deep 0.2 | marked | on both sides
+.05 X 45° EACH END | inch | size | chamfer 0.05 45 | marked | at both ends
+.05 X 45° BOTH ENDS | inch | size | chamfer 0.05 45 | marked | at both ends
+Ø.19 EF | inch | size | dia 0.19 | marked | on each face
+BOTH SIDES | inch | none | - | ignored | look-alike: no size in it
+
+# --- what holds for the whole sheet [std-scale-none, std-shown-and-opposite, std-see-model]
+SCALE NONE | inch | none | - | ignored | no view may be measured
+SCALE: NONE | mm | none | - | ignored | with a colon
+-3 SHOWN, -4 OPPOSITE | inch | none | ? | asked | two parts, one is the mirror image
+-101 AS SHOWN // below -102 OPPOSITE | inch | none | ? | asked | two parts, in two rows
+SEE MODEL FOR DIMENSIONS NOT SHOWN | mm | none | ? | asked | sizes are missing here
+SEE CAD MODEL 4512 | mm | none | - | ignored | look-alike: the number of a model

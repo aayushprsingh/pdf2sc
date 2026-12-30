@@ -1,0 +1,68 @@
+# A question about something that the sheet says.
+# A line: how it fails | the file of the row | its texts. ../../README.md says more.
+
+== ALL DIMENSIONS with a tolerance
+why: ALL DIMENSIONS ±.010 says which sizes it is for, and the reader asks which.
+repair: statement.rs: ALL DIMENSIONS as a label for each length.
+asked | general.txt | ALL DIMENSIONS ±.010
+
+== Short forms and German words for the projection
+why: 3RD ANGLE, 1ST ANGLE and PROJEKTIONSMETHODE 1 are not known.
+repair: projection.rs (named).
+asked | projection.txt | 3RD ANGLE PROJECTION
+asked | projection.txt | 1ST ANGLE PROJECTION
+asked | projection.txt | PROJEKTIONSMETHODE 1
+asked | projection.txt | PROJEKTIONSMETHODE 3
+
+== The scale of a view beside that of the sheet
+why: SCALE 4:1 below DETAIL A is weighed as a second scale of the sheet, and none is taken.
+repair: areas.rs (sheet_of): a scale below the name of a view goes to `views`.
+asked | scale.txt | SCALE 1:1 ¦ DETAIL A // below SCALE 4:1 ¦ 40
+asked | scale.txt | SCALE 1:2 ¦ SECTION B-B // below SCALE 1:1 ¦ 40
+
+== A thickness with a sign or a label gives no value
+why: THICKNESS: 6, T=8, a material with its stock size, or a thickness beside another length: the reader has no value, or cannot say which length it is.
+repair: no function in the reader today (docs/sheet-facts.md); T= and a label with a colon are not read by measure.rs.
+asked | thickness.txt | THICKNESS: 6
+asked | thickness.txt | T=8
+asked | thickness.txt | t=2
+asked | thickness.txt | 1/4 THK ¦ .250 THK
+asked | thickness.txt | 6 THK ¦ ALL DIMENSIONS IN MM ¦ 80
+asked | thickness.txt | MATERIAL: 6 MM STEEL PLATE
+asked | thickness.txt | MATL: 1018 CRS .125
+asked | thickness.txt | STOCK: 1/2 X 2 X 6
+
+== METRIC is no word for the unit
+why: The word of the title block for the unit system is not read.
+repair: unit.rs (units_of): METRIC.
+asked | unit-mixed.txt | METRIC ¦ 1/4-20 UNC ¦ 40
+asked | unit.txt | METRIC ¦ 80 ¦ 12
+
+== A thread of the other unit counts as a sign
+why: M6 on a sheet with .500, or M5 beside fractions, makes the signs disagree.
+repair: unit_signs.rs (unit_signs): a thread is a weak sign when numbers speak for the other unit (RULES 48).
+asked | unit-mixed.txt | 3/4 ¦ 1-1/4 ¦ M5
+asked | unit-signs.txt | M6 ¦ 1.250 ¦ .500
+
+== One odd size among sizes that name their unit
+why: Three sizes with " and one with mm: the sheet is asked, though one size in four is the odd one.
+repair: unit.rs (named): the share at which the sizes name the unit.
+asked | unit-mixed.txt | 1.50" ¦ 2.25" ¦ 3.00" ¦ 40 mm
+asked | unit-mixed.txt | 25 mm ¦ 40 mm ¦ 60 mm ¦ 1.5"
+
+== The way of writing numbers alone is too few signs
+why: Three sizes written the inch or the mm way, also with a tolerance or a thread that says the same, give no unit: not even a guess with a mark.
+repair: unit_signs.rs (numbers, says): on a small sheet the shares are never reached, and one kind of sign is too few; RULES 47 wants the unit, marked.
+asked | unit-signs.txt | 1.250 ±.005 ¦ .500 ±.005 ¦ 2.000
+asked | unit-signs.txt | 40 ±0.1 ¦ 12.5 ±0.1 ¦ 0.5
+asked | unit-signs.txt | 0.5 ¦ 0.8 ¦ 12
+asked | unit-signs.txt | 4.00 ¦ 2.50 ¦ 1.75
+asked | unit-signs.txt | Ø.250 THRU ¦ 1.50 ¦ 2.25
+asked | unit-signs.txt | TOLERANCES ±.005 ¦ 2 ¦ 3
+asked | unit-signs.txt | TOLERANCES ±0.1 ¦ 40 ¦ 25
+asked | unit-signs.txt | .XX ±.01 ¦ .XXX ±.005 ¦ 2.50
+asked | unit-signs.txt | X.X ±0.1 ¦ X.XX ±0.05 ¦ 40
+asked | unit-signs.txt | ISO 2768-m ¦ 40 ¦ 25
+asked | unit-signs.txt | 1/4-20 UNC ¦ 2.50 ¦ 1.75
+asked | unit-signs.txt | 1/4-20 UNC ¦ 40 ¦ 12,5
+asked | unit-signs.txt | 0.4° ¦ 1.250 ¦ .750

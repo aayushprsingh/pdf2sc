@@ -1,0 +1,95 @@
+# name | alone | on the sheet | why
+equal-plus-minus-half-high | marked | marked | 1.5, 1.495 to 1.505; it asks: Large and small letters stand in 1.500 ±.005. They can be two texts that do not belong together.
+equal-plus-minus-second-line | marked | marked | 1.75, 1.745 to 1.755; it asks: ±.005 stands a little away from the number, and is taken as its tolerance.
+equal-plus-minus-fraction | marked | marked | 1.5, 1.48438 to 1.51562; it asks: In its text also stands 64, and that is not read.
+equal-mm-plus-minus-half-high | marked | marked | 45, 44.95 to 45.05; it asks: Large and small letters stand in 45 ±0.05. They can be two texts that do not belong together.
+equal-mm-plus-minus-second-line | marked | marked | 40, 39.9 to 40.1; it asks: ±0.1 stands a little away from the number, and is taken as its tolerance.
+unequal-stacked-nothing-below | marked | marked | 1.75, 1.75 to 1.755; it asks: +.005 stands a little away from the number, and is taken as its tolerance.
+unequal-stacked-nothing-above | marked | marked | 1.75, 1.745 to 1.75; it asks: -.005 stands a little away from the number, and is taken as its tolerance.
+unequal-mm-stacked-nothing-below | marked | marked | 45, 45 to 45.2; it asks: +0.2 stands a little away from the number, and is taken as its tolerance.
+unequal-mm-only-plus-space | marked | marked | 50, 50 to 50.5; it asks: Only one limit is written: 50+0.5. 0 is taken for the other one. Look whether that is meant.
+unequal-mm-only-minus-space | marked | marked | 50, 49.5 to 50; it asks: Only one limit is written: 50-0.5. 0 is taken for the other one. Look whether that is meant.
+limits-stacked-larger-over | marked | marked | 1.505, 1.495 to 1.505; it asks: Two limits stand here, 1.505 and 1.495. The size is 1.505, and the other one is its tolerance.
+limits-stacked-larger-under | marked | marked | 1.745, 1.745 to 1.755; it asks: Two limits stand here, 1.745 and 1.755. The size is 1.745, and the other one is its tolerance.
+limits-line-spaces-larger-first | asked | asked | 1.755, no tolerance; no tolerance; it asks: Other words stand beside it: - 1.745.
+limits-line-smaller-first | asked | asked | 1.745, no tolerance; no tolerance; it asks: Other words stand beside it: -1.755.
+limits-line-larger-first | asked | asked | 1.755, no tolerance; no tolerance; it asks: Other words stand beside it: /1.745.
+limits-line-spaces-smaller-first | asked | asked | 1.745, no tolerance; no tolerance; it asks: Other words stand beside it: / 1.755.
+limits-stacked-behind-dia | marked | marked | 1.002, 1 to 1.002; it asks: Two limits stand here, 1.002 and 1.000. The size is 1.002, and the other one is its tolerance.
+limits-diameter-line | asked | asked | 0.875, no tolerance; no tolerance; it asks: Other words stand beside it: /.873.
+limits-diameter-line-2 | asked | asked | 0.873, no tolerance; no tolerance; it asks: Other words stand beside it: -.875.
+limits-stacked-each-dia | marked | marked | 0.75, 0.748 to 0.75; it asks: Two limits stand here, .750 and .748. The size is .750, and the other one is its tolerance.
+limits-stacked-standing-line | marked | marked | 1.005, 1 to 1.005; it asks: Two limits stand here, 1.005 and 1.000. The size is 1.005, and the other one is its tolerance.
+limits-stacked-outside-short-line | marked | marked | 0.38, 0.37 to 0.38; it asks: Two limits stand here, .380 and .370. The size is .380, and the other one is its tolerance.
+limits-mm-stacked-larger-over | marked | marked | 40.1, 39.9 to 40.1; it asks: Two limits stand here, 40.1 and 39.9. The size is 40.1, and the other one is its tolerance.
+limits-mm-stacked-larger-under | marked | marked | 44.8, 44.8 to 45.2; it asks: Two limits stand here, 44.8 and 45.2. The size is 44.8, and the other one is its tolerance.
+limits-mm-line-spaces-larger-first | asked | asked | 45.2, no tolerance; no tolerance; it asks: Other words stand beside it: - 44.8.
+limits-mm-line-smaller-first | asked | asked | 44.8, no tolerance; no tolerance; it asks: Other words stand beside it: -45.2.
+limits-mm-line-larger-first | asked | asked | 45.2, no tolerance; no tolerance; it asks: Other words stand beside it: /44.8.
+limits-mm-stacked-comma | marked | marked | 45.2, 44.8 to 45.2; it asks: Two limits stand here, 45,2 and 44,8. The size is 45,2, and the other one is its tolerance.
+limits-mm-stacked-behind-dia | marked | marked | 22.05, 22 to 22.05; it asks: Two limits stand here, 22.05 and 22.00. The size is 22.05, and the other one is its tolerance.
+limits-mm-diameter-line | asked | asked | 22.05, no tolerance; no tolerance; it asks: Other words stand beside it: /22.00.
+limits-mm-stacked-standing-line-behind-dia | marked | marked | 20, 19.9 to 20; it asks: Two limits stand here, 20.0 and 19.9. The size is 20.0, and the other one is its tolerance.
+fit-mm-hole | marked | marked | 20 with the fit H7; it asks: A fit stands beside it: H7. Its limits are not read.
+fit-mm-hole-without-space | marked | marked | 22 with the fit H8; it asks: A fit stands beside it: H8. Its limits are not read.
+fit-mm-shaft | marked | marked | 20, no tolerance; it asks: A fit stands beside it: g6. Its limits are not read.
+fit-mm-shaft-without-space | marked | marked | 18, no tolerance; it asks: A fit stands beside it: h6. Its limits are not read.
+fit-mm-hole-shaft-line | marked | marked | 20, no tolerance; it asks: Other words stand beside it: H7/g6.
+fit-mm-length | marked | marked | 40, no tolerance; it asks: A fit stands beside it: H9. Its limits are not read.
+fit-mm-limits-stacked-brackets | marked | marked | 20, 20 to 20.021; it asks: Other words stand beside it: H7 ( ).
+fit-mm-limits-line-brackets | asked | asked | 20 with the fit H7; no tolerance; it asks: Other words stand beside it: H7 (+0.021/0).
+fit-mm-two-sizes-brackets | asked | asked | 20 with the fit H7; no tolerance; it asks: Other words stand beside it: H7 (20.021/20.000).
+fit-mm-limits-stacked-without-brackets | marked | marked | 20, 20 to 20.021; it asks: A fit stands beside it: H7. Its limits are not read.
+fit-mm-four-holes | marked | marked | 6 with the fit H7; it asks: A fit stands beside it: H7. Its limits are not read.
+fit-mm-hole-over-shaft-stacked | asked | asked | 20 with the fit H7; the fit is not named; it asks: Near it stands H7. It is not known whether that belongs to it.
+note-fractions-its-own-tolerance-wins | marked | marked | 1.5, 1.46875 to 1.53125; it asks: In its text also stands 32, and that is not read.
+note-din-7168-a-length-over-30 | asked | asked | 45, no tolerance; nothing says that DIN 7168 holds; the general note is asked; it asks: GENERAL TOLERANCES: no value was found for it
+note-din-7168-a-length-of-just-30 | asked | asked | 30, no tolerance; nothing says that DIN 7168 holds; the general note is asked; it asks: GENERAL TOLERANCES: no value was found for it
+note-din-7168-a-length-over-6 | asked | asked | 22, no tolerance; nothing says that DIN 7168 holds; the general note is asked; it asks: GENERAL TOLERANCES: no value was found for it
+note-din-7168-a-diameter-over-6 | asked | asked | 20, no tolerance; nothing says that DIN 7168 holds; the general note is asked; it asks: GENERAL TOLERANCES: no value was found for it
+note-din-7168-a-length-up-to-6 | asked | asked | 5, no tolerance; nothing says that DIN 7168 holds; the general note is asked; it asks: GENERAL TOLERANCES: no value was found for it
+note-din-7168-four-holes-up-to-6 | asked | asked | 4, no tolerance; nothing says that DIN 7168 holds; the general note is asked; it asks: GENERAL TOLERANCES: no value was found for it
+note-din-7168-a-length-over-30-with-a-decimal | asked | asked | 36.5, no tolerance; nothing says that DIN 7168 holds; the general note is asked; it asks: GENERAL TOLERANCES: no value was found for it
+note-table-of-ranges-a-length-over-30 | asked | asked | 45, no tolerance; no tolerance; the general note is asked; it asks: ±0.1: it is not clear which sizes it is for
+note-table-of-ranges-a-length-of-just-30 | asked | asked | 30, no tolerance; no tolerance; the general note is asked; it asks: ±0.1: it is not clear which sizes it is for
+note-table-of-ranges-a-length-over-6 | asked | asked | 22, no tolerance; no tolerance; the general note is asked; it asks: ±0.1: it is not clear which sizes it is for
+note-table-of-ranges-a-diameter-over-6 | asked | asked | 20, no tolerance; no tolerance; the general note is asked; it asks: ±0.1: it is not clear which sizes it is for
+note-table-of-ranges-a-length-up-to-6 | asked | asked | 5, no tolerance; no tolerance; the general note is asked; it asks: ±0.1: it is not clear which sizes it is for
+note-table-of-ranges-four-holes-up-to-6 | asked | asked | 4, no tolerance; no tolerance; the general note is asked; it asks: ±0.1: it is not clear which sizes it is for
+note-table-of-ranges-a-length-over-30-with-a-decimal | asked | asked | 36.5, no tolerance; no tolerance; the general note is asked; it asks: ±0.1: it is not clear which sizes it is for
+note-holes-and-rest-a-length-to-the-for-the-rest | asked | asked | 1.75, no tolerance; no tolerance; the general note is asked; it asks: 1. TOLERANCE ON HOLES +.003 -.001: it has words that are not understood
+note-holes-and-rest-a-disc-is-no-hole-to-the-for-the-rest | asked | asked | 0.875, no tolerance; no tolerance; the general note is asked; it asks: 1. TOLERANCE ON HOLES +.003 -.001: it has words that are not understood
+note-holes-and-rest-a-length-to-the-for-the-rest-2 | asked | asked | 1.625, no tolerance; no tolerance; the general note is asked; it asks: 1. TOLERANCE ON HOLES +.003 -.001: it has words that are not understood
+note-holes-and-rest-four-holes-to-the-for-holes | asked | asked | 0.156, no tolerance; no tolerance; the general note is asked; it asks: 1. TOLERANCE ON HOLES +.003 -.001: it has words that are not understood
+note-holes-and-rest-a-length-to-the-for-the-rest-3 | asked | asked | 1.125, no tolerance; no tolerance; the general note is asked; it asks: 1. TOLERANCE ON HOLES +.003 -.001: it has words that are not understood
+note-holes-and-rest-a-hole-to-the-for-holes | asked | asked | 0.375, no tolerance; no tolerance; the general note is asked; it asks: 1. TOLERANCE ON HOLES +.003 -.001: it has words that are not understood
+angle-tolerance-unequal-stacked | asked | asked | "0°" without a value; no value; and also 30, no tolerance; it asks: The value must be more than 0.
+angle-tolerance-limits-stacked | asked | asked | 30.5, no tolerance; no tolerance; and also 29.5, no tolerance; it asks: Not joined to a line of the drawing.
+angle-tolerance-plus-minus-1-deg-second-line | marked | marked | 40, 39 to 41; it asks: ±1° stands a little away from the number, and is taken as its tolerance.
+word-max | marked | marked | 1.75, no tolerance; it asks: Only a limit (MAX): at most this size.
+word-min | marked | marked | 1.75, no tolerance; it asks: Only a limit (MIN): at least this size.
+word-max-point | marked | marked | 1.625, no tolerance; it asks: Only a limit (MAX): at most this size.
+word-plus-005-max | marked | marked | 1.5, 1.5 to 1.505; it asks: Only a limit (MAX): at most this size.
+word-bsc | marked | marked | 1.625, no tolerance; it asks: Basic size: the exact one, its tolerance stands elsewhere.
+word-basic | marked | marked | 1.625, no tolerance; it asks: Basic size: the exact one, its tolerance stands elsewhere.
+word-max-radius | marked | marked | 0.38, no tolerance; it asks: Only a limit (MAX): at most this size.
+word-mm-max | marked | marked | 45, no tolerance; it asks: Only a limit (MAX): at most this size.
+word-mm-min | marked | marked | 45, no tolerance; it asks: Only a limit (MIN): at least this size.
+word-mm-max-front | marked | marked | 42, no tolerance; it asks: Other words stand beside it: MAX.
+thread-class-2b-four-times | marked | marked | thread "4X 10-32 UNF-2B"; it asks: It is read as a thread, but it can also be a range from 10 to 32.
+two-units-limits-mm-below | asked | asked | 1.755, no tolerance; no tolerance; it asks: Other words stand beside it: /1.745.
+two-units-mm-limits-inches-below | asked | asked | 45.2, no tolerance; no tolerance; it asks: Other words stand beside it: /44.8.
+tolerance-four-holes-4-holes-below | marked | marked | 0.156, 0.153 to 0.159; it asks: 4 HOLES stands a little away from the number, and is taken as its number of times.
+tolerance-hole-depth-line | asked | asked | 0.375, 0.373 to 0.377; its depth is not read; it asks: Other words stand beside it: ↧.500 ±.010.
+tolerance-depth-only-below | asked | asked | 0.375, no tolerance; its depth is not read; it asks: Near it stands ↧.500 ±.010. It is not known whether that belongs to it.
+tolerance-chamfer | marked | marked | 0.125, 0.115 to 0.135; it asks: A chamfer (X 45°): this is its size, and its angle is not read.
+limits-radius-stacked | marked | marked | 0.377, 0.373 to 0.377; it asks: Two limits stand here, .377 and .373. The size is .377, and the other one is its tolerance.
+tolerance-mm-hole-depth-line | asked | asked | 10, 9.9 to 10.1; its depth is not read; it asks: Other words stand beside it: ↧12 ±0.2.
+tolerance-mm-chamfer | marked | marked | 3, 2.8 to 3.2; it asks: A chamfer (X 45°): this is its size, and its angle is not read.
+tolerance-chain-limits-1 | marked | marked | 1.505, 1.495 to 1.505; it asks: Two limits stand here, 1.505 and 1.495. The size is 1.505, and the other one is its tolerance.
+tolerance-chain-limits-3 | marked | marked | 2.002, 1.998 to 2.002; it asks: Two limits stand here, 2.002 and 1.998. The size is 2.002, and the other one is its tolerance.
+tolerance-mm-chain-limits-1 | marked | marked | 40.1, 39.9 to 40.1; it asks: Two limits stand here, 40.1 and 39.9. The size is 40.1, and the other one is its tolerance.
+tolerance-mm-chain-limits-3 | marked | marked | 45, 44.8 to 45; it asks: Two limits stand here, 45.0 and 44.8. The size is 45.0, and the other one is its tolerance.
+beside-dash-number-right-over-size | marked | marked | 1.75, no tolerance; it asks: Near it stands LOT 12-05. It is not known whether that belongs to it.
+beside-part-number-right-over-size | marked | marked | 1.75, no tolerance; it asks: Near it stands P/N 1204/2. It is not known whether that belongs to it.
+beside-mm-date-dashes | asked | asked | 45, no tolerance; and also 2026, 2014 to 2021; it asks: Not joined to a line of the drawing.

@@ -1,0 +1,6 @@
+# A wrong answer WITHOUT a mark that is new gets into no list of known faults by --write alone (red.py). A person writes one line here first:
+#   set | case | the cause, and the file of the reader that would repair it
+# The sets: small, large (run.py), finish, every, fuzz, text, text-all. The case is the name that the red line prints; `*` stands for any letters.
+# For the large set, which is held by counts: `large | beside/depth = 12 | cause` lets the row have up to 12 WRONG answers.
+# No tool writes this file. A line stays when its fault is repaired: it is the record of why the fault was let in.
+# What was WRONG without a mark when this rule began (2026-12-29) stands in the lists with the causes that they had.
