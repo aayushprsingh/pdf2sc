@@ -3,7 +3,8 @@
 //! Provenance: original code; plane geometry.
 
 use super::closed::closed_shapes;
-use super::frame::{Left, SMALL, encloses_nothing, from_line, is_frame, place};
+use super::frame::{Left, SMALL, encloses_nothing, from_line, hangs_on_frame, is_frame, place};
+use super::meets::{NOTHING, wider};
 use super::page::{Arc, Bounds, Group, Line, P, TOUCH, View, bounds, near};
 use super::views::SMALL_SHAPE;
 use super::{Given, Res, stop};
@@ -12,6 +13,8 @@ use super::{Given, Res, stop};
 const SIDES: usize = 5;
 /// A share of the page: as wide as the frame of the sheet.
 const WIDE: f64 = 0.9;
+/// Points: the head of an arrow that is drawn as a closed shape is not longer, as ARROW (over.rs) with the width of its lines.
+const HEAD: f64 = 12.0;
 
 /// Lines and arcs whose boxes touch each other.
 pub struct Heap {
@@ -150,11 +153,51 @@ pub fn views_among(all: Vec<Heap>, page: Bounds, left: &mut Left) -> Res<Vec<Hea
     Ok(views)
 }
 
+/// The head of an arrow that is drawn closed, as a triangle: not longer than an arrow, and a line that closes nothing by
+/// itself ends in it and goes on beyond it for more than its length: a dimension line or a leader. It can be no view of the part.
+fn is_head(b: &Bounds, lines: &[Line]) -> bool {
+    let size = (b[2] - b[0]).max(b[3] - b[1]);
+    let within = |p: &P| (0..2).all(|k| b[k] - TOUCH < p[k] && p[k] < b[k + 2] + TOUCH);
+    let leaves = |p: &P| (0..2).any(|k| p[k] < b[k] - size || b[k + 2] + size < p[k]);
+    let ends_here = |(from, to): &Line| within(from) && leaves(to) || within(to) && leaves(from);
+    size <= HEAD && lines.iter().any(ends_here)
+}
+
+/// Which of these can be a view with a gap in it: together, all that stands on one side of a view and goes no further along it lines
+/// up with that view. Lines in one direction, such as the marks of a frame, do not.
+fn open_views(all: &[Heap], views: &[View]) -> Vec<bool> {
+    let mut out = vec![false; all.len()];
+    for v in views {
+        let own = [v.x0, v.y0, v.x1, v.y1];
+        for (k, before) in [(0, true), (0, false), (1, true), (1, false)] {
+            let beside = |b: &Bounds| {
+                let within = own[k] - 1.0 < b[k] && b[k + 2] < own[k + 2] + 1.0;
+                let across = if before {
+                    b[3 - k] < own[1 - k]
+                } else {
+                    own[3 - k] < b[1 - k]
+                };
+                within && across
+            };
+            let mine = || all.iter().filter(|h| beside(&h.bounds));
+            let together = mine().map(|h| h.bounds).fold(NOTHING, wider);
+            let lines: Vec<Line> = mine().flat_map(|h| h.lines.iter().copied()).collect();
+            let arcs: Vec<Arc> = mine().flat_map(|h| h.arcs.iter().copied()).collect();
+            if line_up(&own, &together) && !encloses_nothing(&lines, &arcs) {
+                for (open, h) in out.iter_mut().zip(all) {
+                    *open |= beside(&h.bounds);
+                }
+            }
+        }
+    }
+    out
+}
+
 /// A view that is drawn in another kind of line than the others, or that hangs on the frame of the sheet, is none for the
-/// builder: that is a question. A closed shape in line with no view is counted in `left`. `gone`: the lines that were taken
-/// for the frame.
+/// builder: that is a question. A closed shape in line with no view is counted in `left`, when it can be a view: the
+/// closed head of an arrow is none. `gone`: the lines that were taken for the frame. `aside`: the sizes that the builder does not go by.
 pub fn no_other_view(
-    (groups, sizes): (&[Group], &[Given]),
+    (groups, [sizes, aside]): (&[Group], [&[Given]; 2]),
     outline: &Group,
     gone: &Group,
     views: &[View],
@@ -201,16 +244,36 @@ pub fn no_other_view(
         }
         Ok(found)
     };
-    for groups in others {
+    let mut hangs = Group::default();
+    for (n, groups) in others.into_iter().enumerate() {
         let mut found = find(&groups, "a view in another kind of line")?;
-        for b in found.whole.into_iter().filter(|b| !inside(b)) {
+        let lines = [&found.loose.lines[..], &found.others.lines[..]].concat();
+        let may_be_a_view = |b: &Bounds| !inside(b) && !is_head(b, &lines);
+        for b in found.whole.into_iter().filter(may_be_a_view) {
             left.count_shape(b, around(&b));
             left.has_frame |= is_frame(&b, (all_groups, sizes, views), page);
+        }
+        // Full lines only: a middle line that ends at the frame carries nothing.
+        if n == 0 {
+            (found.loose, hangs) = hangs_on_frame(&found.loose, all_groups, [sizes, aside], page);
         }
         left.loose.lines.append(&mut found.loose.lines);
         left.loose.arcs.append(&mut found.loose.arcs);
     }
-    find(&[gone], "a view that touches the frame of the sheet")?;
+    find(
+        &[gone, &hangs],
+        "a view that touches the frame of the sheet",
+    )?;
+    let hangs = heaps(&hangs);
+    let open = open_views(&hangs, views);
+    for (mut h, open) in hangs.into_iter().zip(open) {
+        if open {
+            left.loose.lines.append(&mut h.lines);
+            left.loose.arcs.append(&mut h.arcs);
+        } else {
+            left.frame += h.many();
+        }
+    }
     Ok(())
 }
 
@@ -238,5 +301,22 @@ mod tests {
             [4.0, 9.0, 0.0, 0.0],
         ];
         assert!(heap(&roof).closed());
+    }
+
+    /// A closed triangle at the end of a dimension line is its head, and a small closed shape that no line ends in may be a view.
+    #[test]
+    fn the_closed_head_of_an_arrow_is_no_shape_that_may_be_a_view() {
+        let head = [230.0, 380.6, 238.0, 383.4];
+        let line = ([230.0, 382.0], [374.0, 382.0]);
+        assert!(is_head(&head, &[line]));
+        let slanted = ([236.0, 382.0], [300.0, 300.0]);
+        assert!(is_head(&head, &[slanted]));
+        assert!(!is_head(&head, &[]), "no line ends in it");
+        let past = ([100.0, 390.0], [374.0, 390.0]);
+        assert!(!is_head(&head, &[past]), "a line that passes by");
+        let short = ([234.0, 382.0], [240.0, 382.0]);
+        assert!(!is_head(&head, &[short]), "a stroke of a letter");
+        let large = [230.0, 370.0, 260.0, 395.0];
+        assert!(!is_head(&large, &[line]), "larger than an arrow");
     }
 }

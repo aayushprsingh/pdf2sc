@@ -1,79 +1,34 @@
 # The reader has the right value, but it marks or asks where a machinist does not. Some of these marks can be wanted: then the answer in the table has to change, and a person decides that.
 
-== DRILL, REAM and BORE as the sign of a diameter
-why: The words can mean nothing else, but each such hole gets the mark that a word says it is a diameter.
-repair: words.rs (cut): no doubt when the number is a decimal or a fraction. For a whole number it stays.
-marked | inch | 13/64 REAMED ¦ .406 REAM ¦ .266 DRILLED ¦ .201 DRILL ¦ 1/4 drill ¦ 9/32 BORE ¦ .250 DRILLED ¦ 0.332 DRILL ¦ .266 drill ¦ .266 BORE
-marked | inch | .266 REAMED ¦ .406 DRILLED ¦ .266 DRILL ¦ .406 drill ¦ .250 BORE ¦ drill .406 ¦ DRILL 13/64 ¦ REAM .201 ¦ BORE 13/64 ¦ drill 13/64
-marked | inch | DRILL .201 ¦ BORE 0.332 ¦ drill .201 ¦ DRILL 9/32 ¦ REAM .406 ¦ BORE .201 ¦ 9/32 REAM THRU ¦ .406 DRILL THRU ¦ 1/4 REAM THRU
-marked | inch | 9/32 DRILL THRU ¦ .266 REAM THRU ¦ REAM .201 THRU ¦ DRILL .250 THRU ¦ REAM .250 THRU ¦ DRILL .406 THRU ¦ REAM 13/64 THRU
-marked | inch | DRILL 1/4 THRU ¦ .266 DRILL, 0.375 DEEP ¦ .266 DRILL X 0.375 DEEP ¦ .266 DRILL .50 DP ¦ 0.332 DRILL, 1.00 DP
-marked | inch | .250 DRILL X 0.375 DP ¦ 9/32 DRILL 1/2 DEEP ¦ .250 DRILL X 1/2 DEEP ¦ .201 DRILL .50 DP ¦ 0.332 DRILL, 3/8 DP
-marked | inch | 13/64 DRILL X 0.375 DP ¦ .201 DRILL 1.00 DEEP ¦ .250 DRILL, 0.375 DEEP ¦ 9/32 DRILL 1/2 DP ¦ 13/64 DRILL, .50 DP
-marked | inch | 9/32 DRILL X 1.00 DP ¦ .266 DRILL .50 DEEP ¦ .201 DRILL, 3 PLCS ¦ 0.332 REAM 8 HOLES ¦ 0.332 DRILL 6 HOLES ¦ 13/64 REAM, 3 HOLES
-marked | inch | .406 DRILL, 3 HOLES ¦ 1/4 REAM 6 PLACES ¦ .406 DRILL 4 PLACES ¦ 0.332 REAM, 12 PLACES ¦ .266 DRILL, 12 PLACES ¦ 13/64 REAM 10 PLCS
-marked | inch | .250 DRILL 6 PLCS ¦ 1/4 REAM, 3 PLCS ¦ 0.332 DRILL, 4 PLCS ¦ 3 HOLES DRILL .201 ¦ 10 HOLES REAM 13/64 ¦ 8 HOLES DRILL 13/64
-marked | inch | 6 HOLES REAM 9/32 ¦ 10 HOLES DRILL .266 ¦ 4 HOLES REAM 0.332 ¦ Ø1/4 DRILL & REAM ¦ .250 DRILL AND REAM ¦ Ø.406 DRILL AND REAM
-marked | inch | 0.332 DRILL & REAM ¦ Ø9/32 DRILL & REAM ¦ 13/64 DRILL AND REAM ¦ Ø.266 DRILL AND REAM ¦ .406 DRILL & REAM ¦ Ø0.332 DRILL & REAM
-marked | inch | .201 DRILL AND REAM ¦ Ø.250 DRILL AND REAM ¦ 9/32 DRILL & REAM ¦ .250 DRILL ¦ DRILL .250 ¦ 1/4 DRILL ¦ DRILL 1/4 ¦ 1/4 DRILL THRU
-marked | inch | 13/64 DRILL ¦ 1/4 DRILL 2 HOLES ¦ 1/4 DRILL 3/4 DEEP ¦ DRILL 1/4 X 3/4 DEEP ¦ .250 REAM ¦ REAM .250 ¦ 1.000 BORE ¦ Ø.250 DRILL
-marked | inch | Ø.2500 REAM THRU ¦ DRILL AND REAM .250
-marked | mm | 6.0 REAMED ¦ 5.5 BORE ¦ 4,2 drill ¦ 4.5 DRILL ¦ 5.5 DRILLED ¦ 6.6 REAM ¦ 8.4 REAMED ¦ 3.3 BORE ¦ 5.5 drill ¦ 3.3 DRILL
-marked | mm | 3.3 DRILLED ¦ 6.6 REAMED ¦ 4.5 drill ¦ 8.4 DRILLED ¦ 6.0 REAM ¦ BORE 3.3 ¦ drill 3.3 ¦ DRILL 8.4 ¦ REAM 4.5 ¦ BORE 6.6 ¦ drill 6.6
-marked | mm | DRILL 4.5 ¦ REAM 5.5 ¦ BORE 4.5 ¦ drill 6.0 ¦ DRILL 4,2 ¦ REAM 3.3 ¦ 4.5 REAM THRU ¦ 4,2 DRILL THRU ¦ 8.4 REAM THRU
-marked | mm | 8.4 DRILL THRU ¦ 3.3 REAM THRU ¦ 6.0 DRILL THRU ¦ DRILL 3.3 THRU ¦ REAM 4.5 THRU ¦ DRILL 6.6 THRU ¦ REAM 6.0 THRU
-marked | mm | 8.4 DRILL, 6 DP ¦ 8.4 DRILL X 12 DP ¦ 3.3 DRILL 12 DEEP ¦ 6.6 DRILL, 12 DEEP ¦ 8.4 DRILL X 10 DEEP ¦ 4,2 DRILL 6 DP
-marked | mm | 4.5 DRILL, 4.5 DP ¦ 5.5 DRILL X 15 DP ¦ 6.0 DRILL 6 DEEP ¦ 3.3 DRILL, 12 DEEP ¦ 4,2 DRILL X 15 DEEP ¦ 8.4 DRILL 15 DP
-marked | mm | 6.6 DRILL X 12 DP ¦ 8.4 DRILL 6,5 DEEP ¦ 5.5 DRILL, 15 DEEP ¦ 6.6 DRILL X 12 DEEP ¦ 6.6 DRILL 12 DP ¦ 4,2 DRILL 6 PLACES
-marked | mm | 3.3 REAM 12 HOLES ¦ 8.4 DRILL, 6 PLCS ¦ 6.6 REAM, 4 PLACES ¦ 3.3 DRILL 6 HOLES ¦ 6.0 REAM 2 PLCS ¦ 8.4 DRILL, 10 PLACES
-marked | mm | 8.4 REAM, 2 HOLES ¦ 3.3 DRILL 4 PLCS ¦ 5.5 REAM 10 PLACES ¦ 6.0 DRILL, 3 HOLES ¦ 6.6 REAM, 3 PLCS ¦ 5.5 DRILL 6 PLACES
-marked | mm | 4,2 REAM 8 HOLES ¦ 8 HOLES REAM 4,2 ¦ 3 HOLES DRILL 4,2 ¦ 2 HOLES REAM 5.5 ¦ 12 HOLES DRILL 6.6 ¦ 8 HOLES REAM 8.4
-marked | mm | 12 HOLES DRILL 5.5 ¦ Ø6.0 DRILL & REAM ¦ 5.5 DRILL AND REAM ¦ Ø6.0 DRILL AND REAM ¦ 4.5 DRILL & REAM ¦ Ø5.5 DRILL & REAM
-marked | mm | 6.0 DRILL AND REAM ¦ Ø6.6 DRILL AND REAM ¦ 3.3 DRILL & REAM ¦ Ø4,2 DRILL & REAM ¦ 6.0 DRILL & REAM ¦ BORE 25 ¦ 7 DRILL
-marked | mm | BORE 22 +0.02/0
-
-== Typical with its count
-why: R.5 TYP 6 PLCS says at how many places, and the mark says that this is not said.
-repair: measure.rs (meaning): no Typical when a count is there.
-marked | inch | R.5 TYP 6 PLCS ¦ Ø2.1875 TYP 4 PLCS ¦ R0.750 TYP 12 PLACES ¦ Ø1/4 TYP 3 PLACES ¦ R5/16 TYP 3 PLCS ¦ Ø1/2 TYP 8 PLCS
-marked | inch | R.500 TYP 4 PLACES ¦ Ø1/2 TYP 2 PLACES ¦ R1.250 TYP 3 PLCS ¦ Ø3/4 TYP 3 PLCS ¦ R.500 TYP 6 PLACES ¦ Ø1/2 TYP 8 PLACES
-marked | inch | Ø.250 TYP 4 PLCS
-marked | mm | Ø12,5 TYP 8 PLACES ¦ R20 TYP 10 PLACES ¦ Ø20 TYP 4 PLCS ¦ R63.5 TYP 8 PLCS ¦ Ø20.0 TYP 2 PLACES ¦ R63.5 TYP 12 PLACES
-marked | mm | Ø12.5 TYP 6 PLCS ¦ R20.0 TYP 8 PLCS ¦ Ø40 TYP 10 PLACES ¦ R20 TYP 4 PLACES ¦ Ø25 TYP 2 PLCS ¦ R20.0 TYP 6 PLCS
-
 == Ten times or ten by
 why: 3X .500 without a second size. The mark comes at each such row because nothing is drawn here: only a drawing can show that it is a count and no slot of 3 by .500.
 repair: none in the reader. The check against the drawing in finish.rs (times) and times.rs stays: without it 2X 10 at a slot of 2 by 10 is a count without a mark (reader/tests/counts.rs). A person decides whether the table should want the mark.
 marked | inch | 3× 1/2 ¦ 12x 1.250 ¦ 6X .375 ¦ 10× .250 ¦ 8x 1/2 ¦ 4X 1.000 ¦ 8× .500 ¦ 4x .5 ¦ 8X 1/4 ¦ 2X .500 ¦ 2X.500
-marked | mm | 12× 0.8 ¦ 3X 20 ¦ 6x 12.5 ¦ 4× 25 ¦ 10X 31.75 ¦ 8x 63.5 ¦ 2× 3.2 ¦ 8X 12.5 ¦ 8x 40
-marked | mm | 2X 26 ¦ 5 x 40
+marked | mm | 12× 0.8 ¦ 3X 20 ¦ 6x 12.5 ¦ 4× 25 ¦ 10X 31.75 ¦ 8x 63.5 ¦ 2× 3.2 ¦ 8X 12.5 ¦ 8x 40 ¦ 2X 26 ¦ 5 x 40
 
-== A count with a blank before its X only, or a fraction with a tolerance
-why: 3 XØ.500 has all its letters read, and the mark says that some are left over.
+== A count without a blank, or a fraction with a tolerance
+why: 3XØ.500 has all its letters read, and the mark says that some are left over.
 repair: letters.rs or finish.rs: where the words of a text are compared with what was read (Left).
-marked | inch | 6 XØ1.000 ¦ 4 xØ.5 ¦ 10 XR1/4 ¦ 6 xR1.250 ¦ 2 XØ.500 ¦ 1 1/2 ±1/64
-marked | mm | 8 XR63.5 ¦ 3 xØ100 ¦ 8 XØ0.8 ¦ 6 xR150 ¦ 8 XR0,5
+marked | inch | 1 1/2 ±1/64
 
 == A tolerance, a count or REF as a text of its own
 why: With nothing else near it, there is one way to join them.
 repair: beside.rs: no doubt when only one size is near, in the same row.
-marked | inch | 2-3/8 // behind ±.010 ¦ 13/64 // behind ±0.005 ¦ .375 // behind ±.002 ¦ 1/4 // behind ±.002 ¦ 1/2 // behind ±.005
-marked | inch | .0625 // behind 4X ¦ 3/4 // behind 6X ¦ .0625 // behind 8X ¦ 0.750 // behind 6X ¦ 3.500 // behind 4X ¦ .500 // behind 8X
-marked | inch | .500 // behind 2X ¦ .500 // behind ±.005 ¦ 1.500 // behind REF
-marked | mm | 3.2 // behind ±0.02 ¦ 8.5 // behind ±0.05 ¦ 12.5 // behind ±0.2 ¦ 31.75 // behind ±0.05 ¦ 40 // behind ±0.02
-marked | mm | 12,5 // behind ±0.02 ¦ 63.5 // behind 10X ¦ 0,5 // behind 4X ¦ 20 // behind 8X ¦ 25 // behind 8X ¦ 3.2 // behind 2X
-marked | mm | 20 // behind 3X
+marked | inch | 2-3/8 // behind ±.010 ¦ 13/64 // behind ±0.005 ¦ .375 // behind ±.002 ¦ 1/4 // behind ±.002 ¦ 1/2 // behind ±.005 ¦ .0625 // behind 4X
+marked | inch | 3/4 // behind 6X ¦ .0625 // behind 8X ¦ 0.750 // behind 6X ¦ 3.500 // behind 4X ¦ .500 // behind 8X ¦ .500 // behind 2X
+marked | inch | .500 // behind ±.005 ¦ 1.500 // behind REF
+marked | mm | 3.2 // behind ±0.02 ¦ 8.5 // behind ±0.05 ¦ 12.5 // behind ±0.2 ¦ 31.75 // behind ±0.05 ¦ 40 // behind ±0.02 ¦ 12,5 // behind ±0.02
+marked | mm | 63.5 // behind 10X ¦ 0,5 // behind 4X ¦ 20 // behind 8X ¦ 25 // behind 8X ¦ 3.2 // behind 2X ¦ 20 // behind 3X
 
 == A hole with the rest of its callout below
 why: Two rows of one callout ask whether they belong together.
 repair: callouts.rs for rows that begin with the sign of a bore or a thread.
 marked | inch | Ø0.332 THRU // below ⌴ Ø.438 ↧.25 ¦ Ø1/4 THRU // below ⌴Ø7/16 ↧.25 ¦ Ø9/32 THRU // below ⌴ Ø.438 ↧.750
 marked | inch | Ø1/4 THRU // below ⌴Ø0.750 ↧.25 ¦ Ø.201 THRU // below ⌴ Ø7/16 ↧.50 ¦ Ø.266 THRU // below ⌴Ø1.125 ↧1.00
-marked | inch | Ø.266 THRU // below ⌴Ø.438 ↧.25
+marked | inch | Ø.266 THRU // below ⌴Ø.438 ↧.25 ¦ ⌴ Ø.72 ↧ .30 // below R.04
+marked | inch | Ø.28 THRU // below ⌴ Ø.44 ↧.30 // below ⌴ Ø.70 ↧.10
 marked | mm | Ø4.5 THRU // below ⌴Ø18.0 ↧15 ¦ Ø8.4 THRU // below ⌴ Ø9.5 ↧15 ¦ Ø6.6 THRU // below ⌴Ø11 ↧6,5 ¦ Ø6.6 THRU // below ⌴ Ø20 ↧6
-marked | mm | Ø5.5 THRU // below ⌴Ø14,5 ↧15 ¦ Ø3.3 THRU // below ⌴ Ø11 ↧6,5 ¦ Ø5 ↧15 // below M6 ↧12
-marked | inch | ⌴ Ø.72 ↧ .30 // below R.04 ¦ Ø.28 THRU // below ⌴ Ø.44 ↧.30 // below ⌴ Ø.70 ↧.10
-marked | mm | ⌴ Ø15 ↧ 7 // below ⌴ Ø20 ↧ 2.5
+marked | mm | Ø5.5 THRU // below ⌴Ø14,5 ↧15 ¦ Ø3.3 THRU // below ⌴ Ø11 ↧6,5 ¦ Ø5 ↧15 // below M6 ↧12 ¦ ⌴ Ø15 ↧ 7 // below ⌴ Ø20 ↧ 2.5
 
 == A bolt circle is no length
 why: 3.000 B.C. is the diameter of a circle. The mark says so, but the kind is a length.
@@ -95,27 +50,17 @@ marked | inch | DWG. NO. // below 1/2-13
 == A date asks for a number
 why: 29.12.2026 and 12/2026 are dates and nothing else. The reader says that it cannot read this number.
 repair: asides.rs (OF_SHEET) before the sizes; two digits for the year only with three parts.
-asked | inch | 29.12.2026 ¦ 12.29.26 ¦ 12/2026
-asked | mm | 12.29.26 ¦ 29.12.2026 ¦ 29.12.26
+asked | inch | 12/2026
 
 == A general tolerance in French
 why: TOLÉRANCE GÉNÉRALE is asked, the same words in English and German are read.
 repair: statement.rs: SPEAKS and FILLER.
 asked | mm | TOLÉRANCE GÉNÉRALE ±0,1 ¦ TOLÉRANCES GÉNÉRALES ISO 2768-mK
 
-== A finish or a hardness beside a size is a size of its own
-why: Ra 3.2 beside 40 leaves the value 40, but marks it, and 3.2 becomes a second size with a mark; 52±2 HRC becomes a 52 with a tolerance.
-repair: words.rs (among): the words of a finish (Ra, Rz, RMS, √) and of a hardness (HRC, RC, HB, HV) make a note of their own kind; beside.rs joins such a note to no size.
-marked | mm | 40 // behind Ra 3.2 ¦ 40 // below Ra 3.2 ¦ 40 // above Ra 3.2 ¦ 40 ±0.1 // behind Ra 1.6 ¦ 1.2 X 45° // behind Ra 3.2
-marked | mm | M9 // below Ra 1.6 ¦ R6 // behind Ra 3.2 ¦ Ø12 // below HRC 60 ¦ 40 // behind 52±2 HRC ¦ 40 // behind 60 HRC
-marked | inch | Ø1.250 // behind √32 ¦ Ø1.250 // below 32 RMS ¦ .75 // below RC 48-52
-
-== A coat, a hard skin, a torque or a weight beside a size is a size of its own
-why: CASE DEPTH 0.8, ZINC 8 µm, 12 Nm and 1.8 KG name their own unit or work. Each marks its neighbour, and its number becomes a second size.
-repair: words.rs (among): these words and units make a note; beside.rs joins it to no size. CASE HARDEN 0.8 DEEP is no depth of the hole above it.
-marked | mm | Ø12 // below CASE DEPTH 0.8 ¦ Ø12 // below CASE HARDEN 0.8 DEEP ¦ 40 // below ZINC 8 µm ¦ 40 // behind 12 Nm
-marked | mm | M9 // below 24 Nm ¦ 40 // below 1.8 KG
-marked | inch | Ø.750 // below CHROME PLATE .0002
+== The mm were there first, and the sheet is in inches
+why: .63 in is 16.0 mm, not 15.9. The check of each pair (decision 201) asks, because .63 was rounded from 15.9.
+repair: none. Without the mark a slip in the last digit would go through.
+marked | inch | .63in [15.9mm]
 
 == A material, a weld, a knurl or an edge note beside a size
 why: AISI 1045 becomes a size of 1045, a5 ⊿ 140 and ∟ -0.3 ask for a number, and the size beside them is marked.
@@ -160,3 +105,18 @@ asked | inch | DECIMALS // below .XX ±.015 // below .XXX ±.006
 why: 40 and R3.2 in one row are two sizes. Each has its value, and each is marked because the other one is near.
 repair: beside.rs: no doubt between two texts that are whole sizes by themselves; their lines say which is which (slice 7).
 marked | mm | 40 // behind R3.2
+
+== A small radius with the word rad in small letters
+why: 0.6 rad on a sheet in mm can be an angle in radians, and that row asks (#310). 0,5 rad looks the same and is a radius: below 6.3, a full circle in radians, nothing in the text tells the two apart. A radius of 6.3 and more, RAD in large letters and a sheet in inches have no mark.
+repair: Only the line of the size can say it: an arc for a radius, two lines that meet for an angle. finish.rs can take the doubt away at an arc.
+marked | mm | 0,5 rad
+
+== The surface sign as a letter with a bare number
+why: √32 behind a size is a finish, but √ 40 alone can be a size beside a sign that nobody has read (tests/signs/finish.py), and nothing in the text tells the two apart. So the number is not set aside, and the size beside it asks.
+repair: works.rs (ROUGH_SIGN): the place decides, a sign at a surface or a number at a dimension line.
+marked | inch | Ø1.250 // behind √32
+
+== A pitch larger than the coarse one
+why: M12 X 3 is a quarter of the size, and no usual M12 has more than its coarse pitch 1.75 (docs/decisions/311-statements.md): it can be a depth or a length, so it asks. The row holds it for a pitch that can be.
+repair: none in the text alone: a depth or a hole at its place says it.
+marked | mm | M12 X 3

@@ -78,6 +78,7 @@ word-mm-min | marked | marked | 45, no tolerance; it asks: Only a limit (MIN): a
 word-mm-max-front | marked | marked | 42, no tolerance; it asks: Other words stand beside it: MAX.
 thread-class-2b-four-times | marked | marked | thread "4X 10-32 UNF-2B"; it asks: It is read as a thread, but it can also be a range from 10 to 32.
 two-units-limits-mm-below | asked | asked | 1.755, no tolerance; no tolerance; it asks: Other words stand beside it: /1.745.
+two-units-mm-inches-round-brackets-below | asked | asked | 40, 39.9 to 40.1; and also 1.575, for reference; it asks: Near it stands (1.575 ±.004). It is not known whether that belongs to it.
 two-units-mm-limits-inches-below | asked | asked | 45.2, no tolerance; no tolerance; it asks: Other words stand beside it: /44.8.
 tolerance-four-holes-4-holes-below | marked | marked | 0.156, 0.153 to 0.159; it asks: 4 HOLES stands a little away from the number, and is taken as its number of times.
 tolerance-hole-depth-line | asked | asked | 0.375, 0.373 to 0.377; its depth is not read; it asks: Other words stand beside it: ↧.500 ±.010.
@@ -92,4 +93,3 @@ tolerance-mm-chain-limits-1 | marked | marked | 40.1, 39.9 to 40.1; it asks: Two
 tolerance-mm-chain-limits-3 | marked | marked | 45, 44.8 to 45; it asks: Two limits stand here, 45.0 and 44.8. The size is 45.0, and the other one is its tolerance.
 beside-dash-number-right-over-size | marked | marked | 1.75, no tolerance; it asks: Near it stands LOT 12-05. It is not known whether that belongs to it.
 beside-part-number-right-over-size | marked | marked | 1.75, no tolerance; it asks: Near it stands P/N 1204/2. It is not known whether that belongs to it.
-beside-mm-date-dashes | asked | asked | 45, no tolerance; and also 2026, 2014 to 2021; it asks: Not joined to a line of the drawing.

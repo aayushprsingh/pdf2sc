@@ -280,8 +280,12 @@ pub fn outlines<'a>(groups: &'a [Group], sizes: &[Given]) -> Res<&'a Group> {
 }
 
 /// The views as the outlines form them, each with the dashed lines inside of it, and how much belongs to none.
-/// `page`: its left, upper, right and lower end.
-pub fn views_of(groups: &[Group], sizes: &[Given], page: [f64; 4]) -> Res<(Vec<View>, Left)> {
+/// `aside`: the sizes that the builder does not go by. `page`: its left, upper, right and lower end.
+pub fn views_of(
+    groups: &[Group],
+    [sizes, aside]: [&[Given]; 2],
+    page: [f64; 4],
+) -> Res<(Vec<View>, Left)> {
     let outline = outlines(groups, sizes)?;
     if outline.lines.len() > MOST || outline.arcs.len() > MOST / 4 {
         return Err(stop(TOO_MANY, ""));
@@ -296,7 +300,14 @@ pub fn views_of(groups: &[Group], sizes: &[Given], page: [f64; 4]) -> Res<(Vec<V
         .into_iter()
         .map(|h| View::new(h.lines, &h.arcs))
         .collect();
-    no_other_view((groups, sizes), &outline, &gone, &views, page, &mut left)?;
+    no_other_view(
+        (groups, [sizes, aside]),
+        &outline,
+        &gone,
+        &views,
+        page,
+        &mut left,
+    )?;
     for view in &mut views {
         view.axes = axes(groups, view);
         for group in groups.iter().filter(|g| g.dash && g.width < outline.width) {

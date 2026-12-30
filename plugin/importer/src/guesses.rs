@@ -7,6 +7,7 @@ use crate::points::{LEFT, LOOK, Points};
 use crate::rows::assumed;
 use crate::thoughts::large;
 use crate::words::plain;
+use pdf2sc_plugin::short;
 use pdf2sc_plugin::sketches::check_title;
 
 /// The reason of the builder that is about lines in one view, which it names.
@@ -41,6 +42,8 @@ pub struct Guesses {
     /// Something about the whole sheet was assumed, and has its row: by which symbol the views stand, which of two units counts, or
     /// that a view a little out of line belongs to the others.
     pub of_the_sheet: bool,
+    /// Words of the sheet name its unit, also when a few sizes have the other one (mixed.rs).
+    pub unit_is_said: bool,
     /// A text of the sheet asks for a hole or another shape that is not in the part (texts.rs).
     pub lacks: bool,
 }
@@ -200,19 +203,33 @@ impl Guesses {
         out
     }
 
-    /// The name of the design: "CHECK: " and that of the drawing as soon as one thing of the part is not said by the drawing or not
-    /// sure, or a text asks for a shape that the part lacks. Empty when all is sure: SolidCraft calls it after the file then.
-    pub fn title(&self, built: &Built, name: Option<&str>) -> String {
+    /// Whether everything of the part is said by the drawing and sure.
+    pub fn is_sure(&self, built: &Built) -> bool {
         let is_assumed = |t: &String| assumed(t, &built.params).is_some();
-        let is_sure = self.all(built.odd.as_deref()).is_empty()
+        self.all(built.odd.as_deref()).is_empty()
             && !self.of_the_sheet
             && !self.lacks
             && built.params.asked.is_empty()
-            && !built.assumed.iter().any(is_assumed);
-        if is_sure {
+            && !built.assumed.iter().any(is_assumed)
+    }
+
+    /// The name of the design: "CHECK: " and that of the drawing as soon as one thing of the part is not said by the drawing or not
+    /// sure, or a text asks for a shape that the part lacks. Empty when all is sure: SolidCraft calls it after the file then.
+    pub fn title(&self, built: &Built, name: Option<&str>) -> String {
+        if self.is_sure(built) {
             String::new()
         } else {
             check_title(name)
+        }
+    }
+
+    /// The name of the body: begins with "CHECK: " whenever `title` does, because saving in SolidCraft renames the design after its
+    /// file while the body keeps its name.
+    pub fn body(&self, built: &Built) -> String {
+        if self.is_sure(built) {
+            built.body.clone()
+        } else {
+            short(&format!("CHECK: {}", built.body), 80)
         }
     }
 }

@@ -152,8 +152,14 @@ def test_workflows(_):
     ci = (WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     before, tested = ci.split("\n  tested:\n")
     assert all(f"system: {name}-latest" in before for name in ("windows", "macos")) and "name: plugin-release\n" not in before
-    assert "    needs: [changes, rules, pack, plugin, rust, reader, signs, compare, open, systems]\n" in tested and "name: plugin-release\n" in tested
-    assert tested.count("success") == 10  # one for each of them
+    assert "    needs: [changes, rules, pack, plugin, roundtrip, rust, reader, signs, compare, open, systems]\n" in tested and "name: plugin-release\n" in tested
+    assert tested.count("success") == 11  # one for each of them
+    named = re.search(r"^    needs: \[(.*)\]$", tested, flags=re.M)[1].split(", ")
+    every = re.findall(r"^  ([\w-]+):$", before.split("\njobs:\n")[1], flags=re.M)
+    assert sorted([*named, "send"]) == sorted(every), "a job that nobody waits for"  # `send` has no part in the plugin
+    # A newer push stops the older run of the same pull request, and no other run (#328).
+    assert "'ci-pull-{0}', github.event.pull_request.number) || format('ci-run-{0}', github.run_id) }}\n" in before
+    assert before.count("cancel-in-progress:") == 1 and "\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n" in before
     assert "--draft" in jobs["draft"] and "--verify-tag" in jobs["draft"]
     assert not re.search(r"secrets\.|gh release (edit|delete|upload)|git (tag|push)", text)
     for file in ("plugin-release.yml", "ci.yml", "changes.yml", "page-tests.yml", "reader.yml", "signs.yml"):

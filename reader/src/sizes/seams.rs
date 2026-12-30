@@ -12,10 +12,11 @@ use super::doubt::Doubt;
 use super::ground::Ground;
 use super::guard::Unknown;
 use super::join::{Drawn, Item, Place};
-use super::read_steps::Named;
+use super::named::Named;
 use super::reading::{About, Reading, Sort};
 use super::run::Run;
 use super::scale::Lines;
+use super::works::Work;
 use super::{Unit, angles::FanId};
 use crate::Page;
 use crate::shapes::Point;
@@ -33,10 +34,24 @@ pub(super) struct Seen<'a> {
     pub unknown: Unknown,
 }
 
+/// The unit that was taken, and what the last steps have to know about it.
+#[derive(Clone, Copy)]
+pub(super) struct Taken {
+    /// None: nothing says it.
+    pub unit: Option<Unit>,
+    /// The same, but not when a person chose against the sheet: that person has the last word, and the numbers stay as they are.
+    pub own: Option<Unit>,
+    pub is_chosen: bool,
+    /// Most sizes stand there in both units.
+    pub is_both: bool,
+}
+
 /// After step 1 (slice 3): which pieces are one text, and which texts belong to the sheet and not to the part.
 pub struct Texts<'a> {
     pub(super) seen: Seen<'a>,
     pub(super) arrows: Arrows,
+    /// The texts of tables that only convert mm and inches.
+    pub(super) tables: HashSet<usize>,
 }
 
 /// After step 2 (slice 4): what each text says by itself. Today the unit is taken here already, by the words and the signs.
@@ -44,7 +59,7 @@ pub struct Statements<'a> {
     pub(super) seen: Seen<'a>,
     pub(super) arrows: Arrows,
     pub(super) named: Named,
-    pub(super) unit: Option<Unit>,
+    pub(super) taken: Taken,
     pub(super) crowded: HashSet<usize>,
     pub(super) is_of_sheet: Vec<bool>,
     pub(super) is_text: Vec<bool>,
@@ -56,7 +71,7 @@ pub struct Statements<'a> {
 pub struct Places<'a> {
     pub(super) seen: Seen<'a>,
     pub(super) named: Named,
-    pub(super) unit: Option<Unit>,
+    pub(super) taken: Taken,
     pub(super) crowded: HashSet<usize>,
     pub(super) is_of_sheet: Vec<bool>,
     pub(super) is_text: Vec<bool>,
@@ -68,7 +83,7 @@ pub struct Places<'a> {
 pub struct Ties<'a> {
     pub(super) seen: Seen<'a>,
     pub(super) named: Named,
-    pub(super) unit: Option<Unit>,
+    pub(super) taken: Taken,
     pub(super) items: Vec<Item>,
     pub(super) got: Vec<Option<Got>>,
     /// Of each item how often its note says that the hole is there, when the lines say no scale (rings.rs).
@@ -106,8 +121,9 @@ fn kind_of(why: Option<Why>) -> Kind {
         Some(Why::Scale) => Kind::Scale,
         Some(Why::Letter) => Kind::Letter,
         Some(Why::Flag) => Kind::Flag,
-        Some(Why::Finish) => Kind::Finish,
-        Some(Why::Note) => Kind::Note,
+        Some(Why::Finish | Why::Work(Work::Finish)) => Kind::Finish,
+        // The seam has no kind of its own for a hardness, a torque or a weight.
+        Some(Why::Note | Why::Work(_)) => Kind::Note,
         Some(Why::Strange) => Kind::Strange,
     }
 }
@@ -231,7 +247,7 @@ impl Statements<'_> {
 
     /// The unit that the words and the signs of the sheet name, or that the person chose. Slice 8 will choose it later.
     pub fn unit(&self) -> Option<Unit> {
-        self.unit
+        self.taken.unit
     }
 }
 

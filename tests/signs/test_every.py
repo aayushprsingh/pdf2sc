@@ -66,6 +66,8 @@ class Judge(unittest.TestCase):
         self.assertEqual(self.grade(c, pdf(size("40"), left=frame)), "right")
         self.assertEqual(self.grade(c, pdf(size("40"), size("Ø.010"), left=frame)), "wrong")
         self.assertEqual(self.grade(c, pdf(size("40", "Frame"), left=frame)), "unsure")
+        self.assertEqual(self.grade(c, pdf(size("40"), size("Ø.010", "NotJoined"), left=frame)), "unsure")
+        self.assertEqual(self.grade(c, pdf(size("40", "NotJoined"), size("Ø.010"), left=frame)), "wrong", "the mark of another size does not count")
 
     def test_a_usual_text(self):
         c = case("counterbore", "usual", text="@ Ø.50 ↧ .25", sizes=("⌴Ø.50", "↧.25"))

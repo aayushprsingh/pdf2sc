@@ -58,6 +58,9 @@ fn on_arc(ground: &Ground, tip: Point, c: &Circle) -> bool {
         })
 }
 
+/// The sine of the angle by which a leader may miss the middle of the circle that its tip touches: 30 degrees.
+const ASKEW: f64 = 0.5;
+
 /// The circle that an arrow points at, straight to or from its middle.
 pub fn circle_at(ground: &Ground, arrow: &Arrow, circles: &[Circle]) -> Option<usize> {
     let mut best: Option<(f64, usize)> = None;
@@ -73,6 +76,20 @@ pub fn circle_at(ground: &Ground, arrow: &Arrow, circles: &[Circle]) -> Option<u
         }
     }
     best.map(|b| b.1)
+        .or_else(|| touched(ground, arrow, circles))
+}
+
+/// A leader that a person drew by hand does not aim at the middle: its tip on the edge of one circle only, and not along that
+/// edge, says which one it means (#301).
+fn touched(ground: &Ground, arrow: &Arrow, circles: &[Circle]) -> Option<usize> {
+    let touches = |c: &&Circle| {
+        let off = (distance(arrow.tip, c.centre) - c.radius).abs();
+        let slip = cross(arrow.way, unit(minus(arrow.tip, c.centre))).abs();
+        c.radius >= 0.8 && off < 0.3 && slip < ASKEW && on_arc(ground, arrow.tip, c)
+    };
+    let mut all = circles.iter().enumerate().filter(|(_, c)| touches(c));
+    let (first, _) = all.next()?;
+    all.next().is_none().then_some(first)
 }
 
 /// The lines from an arrow to its words: the one behind it, and the one that goes on over its tip, as from the middle of a

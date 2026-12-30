@@ -4,8 +4,9 @@
 
 mod common;
 
-use common::sheet::{Drawing, across, angle, down, round, step_in_lines};
+use common::sheet::{Drawing, across, angle, down, round, step_in_lines, tapped_plate};
 use pdf2sc_plugin::build::Stop;
+use pdf2sc_plugin::build::explain::UNEXPLAINED;
 use pdf2sc_plugin::build::plan::{Plan, Which, plan_with};
 use pdf2sc_plugin::file::read;
 use serde_json::{Value, json};
@@ -76,6 +77,50 @@ fn full_lines_that_fit_both_or_none_leave_it_a_question() {
         // A step that no other view shows.
         step_in_lines(),
     ] {
+        assert_eq!(planned(&d, Value::Null).err().unwrap().rule, OPEN);
+    }
+}
+
+/// A plate of 10 mm with a tapped hole 6 mm deep. The hidden floor of the hole stands 6 mm from the front in the two other views,
+/// which are drawn as the one projection has them. `first`: each of the two views the other way round, as first angle has them.
+fn with_a_floor(first: bool) -> Drawing {
+    let mut d = tapped_plate(6.0, "M3 x 6 DEEP");
+    if first {
+        for l in &mut d.dashed {
+            // The view at the right goes from 440 to 470, and the one above from 60 to 90.
+            if l[0] >= 440.0 {
+                (l[0], l[2]) = (910.0 - l[0], 910.0 - l[2]);
+            } else {
+                (l[1], l[3]) = (150.0 - l[1], 150.0 - l[3]);
+            }
+        }
+    }
+    d
+}
+
+/// As the importer has it: a sheet that was opened, and no file that was saved.
+fn opened(d: &Drawing) -> Result<Plan, Stop> {
+    let mut json = d.file();
+    json["drawing"]["projection"] = Value::Null;
+    let mut file = read(json.to_string().as_bytes()).ok().unwrap();
+    file.unread = Some(Vec::new());
+    plan_with(&file, Which::None)
+}
+
+#[test]
+fn dashed_lines_that_fit_one_projection_only_say_which_one_it_is() {
+    for (is_first, right, wrong) in [(false, "third", "first"), (true, "first", "third")] {
+        let d = with_a_floor(is_first);
+        let stop = planned(&d, json!(wrong)).err();
+        let rule = stop.map(|s| s.rule);
+        assert_eq!(rule.as_deref(), Some(UNEXPLAINED), "{wrong}");
+        let plan = opened(&d).unwrap_or_else(|s| panic!("{right}: {} {}", s.rule, s.about));
+        assert_eq!(steps(&plan), named(&d, right));
+        let told = format!(
+            "the views are in {right}-angle projection, which the sheet does not say: in the other one dashed lines would show nothing"
+        );
+        assert!(plan.assumed.contains(&told), "{:?}", plan.assumed);
+        // A file that was saved is asked about as before.
         assert_eq!(planned(&d, Value::Null).err().unwrap().rule, OPEN);
     }
 }

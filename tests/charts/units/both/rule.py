@@ -1,4 +1,4 @@
-"""A proposal, no part of the reader: which unit is the main one on a sheet with inch and mm at its sizes (#301, skill 3).
+"""The rule of decision 201 as it was proposed, and no part of the reader: which unit is the main one on a sheet with inch and mm at its sizes (#301, skill 3).
 
 It gets only what a person sees, the words at the sizes, the notes and the title block, and it shares no code with the sheets. score.py
 compares it with the reader of today, and chance.py counts how often its first two steps are fooled. Original code; the arithmetic is that

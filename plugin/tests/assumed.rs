@@ -245,12 +245,23 @@ fn a_dimension_line_across_an_equal_round_whose_number_was_not_read_is_a_questio
 #[test]
 fn words_at_the_hole_that_nobody_knows_are_a_question() {
     let mut d = one();
-    d.sizes[3].words = Some("REAM");
+    d.sizes[3].words = Some("SPOTFACE");
     let mut file = seen(&d.file());
     let (all, _) = pdf2sc_plugin::assume::take_all(&mut file, true);
     assert!(all.len() < 2, "the same is taken {} times", all.len());
     let about = question(seen(&d.file())).about;
-    assert!(about.contains("\"REAM\" beside"), "{about}");
+    assert!(about.contains("\"SPOTFACE\" beside"), "{about}");
+}
+
+/// How a round hole is made, or that it is one, says nothing about its shape (#301).
+#[test]
+fn a_hole_that_is_drilled_or_reamed_is_a_hole() {
+    for words in ["DRILL", "REAM", "HOLE", "DRILL, THRU", "BORED"] {
+        let mut d = one();
+        d.sizes[3].words = Some(words);
+        let (_, all) = taken(&d);
+        assert_eq!(all.len(), 1, "{words}");
+    }
 }
 
 /// A text of the drawing, whatever it is, is never taken for what the program has assumed.

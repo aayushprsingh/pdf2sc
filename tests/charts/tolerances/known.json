@@ -26,7 +26,8 @@
   "depth-tolerance": "The depth of a hole with its own tolerance is not read as a depth. It asks.",
   "chamfer": "X 45° behind a size: the size and its tolerance are right, the angle is not read. It asks.",
   "words-near": "A lot number or part number right over the size: the size is right, and it asks whether the words belong to it.",
-  "date-as-size": "A date (2026-12-05) comes out as a size of 2026 with a tolerance. It asks."
+  "date-as-size": "A date (2026-12-05) comes out as a size of 2026 with a tolerance. It asks.",
+  "round-brackets-across": "The other unit stands in round brackets on the other side of the dimension line. Round brackets can hold a size for reference, and a line between two numbers makes them two sizes: the second one asks, because it is for reference and has a tolerance (#301). Before, the two were one size without a question."
  },
  "boxes": {
   "a1/G": ["marked", "small-letters"],
@@ -119,10 +120,10 @@
   "g2/C": ["marked", "only-a-limit"],
   "h1/F": ["marked", "thread-or-range"],
   "i1/E": ["asked", "two-units-limits"],
+  "i2/C": ["asked", "round-brackets-across"],
   "i2/D": ["asked", "two-units-limits"],
   "k1/K": ["marked", "words-near"],
-  "k1/L": ["marked", "words-near"],
-  "k2/C": ["asked", "date-as-size"]
+  "k1/L": ["marked", "words-near"]
  },
  "looks": {
   "1": {
@@ -133,7 +134,8 @@
    "a1/K": ["marked", "drawn-sign-in-gap"],
    "j3/A1": ["marked", "drawn-sign-in-gap"],
    "j3/A3": ["marked", "drawn-sign-in-gap"],
-   "e05/G": ["marked", "drawn-sign-in-gap"]
+   "e05/G": ["marked", "drawn-sign-in-gap"],
+   "i1/C": ["asked", "round-brackets-across"]
   },
   "5": {
    "a1/A": ["marked", "drawn-sign-in-gap"],
@@ -145,17 +147,26 @@
    "j3/A3": ["marked", "drawn-sign-in-gap"],
    "e08/G": ["marked", "drawn-sign-in-gap"],
    "e09/G": ["marked", "drawn-sign-in-gap"],
-   "i2/A": ["marked", "two-units-in-line"]
+   "i2/A": ["marked", "two-units-in-line"],
+   "i2/C": ["right", ""]
   },
   "7": {
    "e08/G": ["marked", "drawn-sign-in-gap"],
    "i1/A": ["marked", "two-units-in-line"],
    "i1/I": ["marked", "drawn-sign-in-gap"],
-   "i2/A": ["marked", "two-units-in-line"]
+   "i2/A": ["marked", "two-units-in-line"],
+   "i2/C": ["right", ""]
   },
   "3": {
    "e10/G": ["marked", "drawn-sign-in-gap"],
-   "e12/G": ["marked", "drawn-sign-in-gap"]
+   "e12/G": ["marked", "drawn-sign-in-gap"],
+   "i1/C": ["asked", "round-brackets-across"]
+  },
+  "6": {
+   "i1/C": ["asked", "round-brackets-across"]
+  },
+  "4": {
+   "i2/C": ["right", ""]
   }
  }
 }

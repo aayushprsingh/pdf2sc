@@ -49,32 +49,46 @@ fn refused(file: &Value, words: &[&str]) {
     }
 }
 
+/// The unit stands at the number: the depth is built in it, and the design keeps the text (docs/decisions/301-unit-kinds.md).
 #[test]
-fn a_depth_in_another_unit_than_the_drawing_is_never_taken() {
+fn a_depth_that_names_its_own_unit_is_built_in_it() {
     let mm = [
-        "x 9 IN DEEP",
-        "x 9 in. DEEP",
-        "x 9\" DEEP",
-        "x 9\u{201d} DEEP",
-        "x 9IN DEEP",
-        "9 INCHES DEEP",
-        "\u{21a7} 9 INCH",
+        ("x .354 IN DEEP", ".354 in"),
+        ("x .354 in. DEEP", ".354 in"),
+        ("x .354\" DEEP", ".354 in"),
+        ("x .354\u{201d} DEEP", ".354 in"),
+        ("x .354IN DEEP", ".354 in"),
+        (".354 INCHES DEEP", ".354 in"),
+        ("\u{21a7} .354 INCH", ".354 in"),
     ];
-    let files = mm.map(|t| with(DEPTH, json!({"text": t}))).to_vec();
+    let mm = mm.map(|(t, own)| (with(DEPTH, json!({"text": t})), own, 8.9916));
     let inch = ["x 9 MM DEEP", "x 9mm DEEP", "DEPTH 9 mm"];
-    let inch = inch.map(|t| in_inches(with(DEPTH, json!({"text": t}))));
-    for file in files.iter().chain(&inch) {
+    let inch = inch.map(|t| {
+        let file = in_inches(with(DEPTH, json!({"text": t})));
+        (file, "9 mm", 9.0)
+    });
+    for (file, own, long) in mm.iter().chain(&inch) {
         let text = &file["dimensions"][DEPTH]["text"];
-        let (_, rows) = open(file, &[]);
-        let row = &rows[DEPTH];
-        assert!(!row.ticked && row.call.is_none(), "{text}: {}", row.size);
-        assert!(
-            row.remark.contains("another unit"),
-            "{text}: {}",
-            row.remark
-        );
-        refused(file, &["another unit", "9"]);
+        let design = made(file);
+        let depth = design.iter().find(|p| p.comment().contains(": a depth, "));
+        let depth = depth.unwrap();
+        assert_eq!(&depth.expression, own, "{text}");
+        let value = depth.value.expect("a value");
+        assert!((value - long).abs() < 1e-6, "{text}: {value}");
+        // The views show the hole 9 mm deep; those of the sheet in inches are 25.4 times as large.
+        let told = told(file);
+        let fits = file["drawing"]["unit"] == json!("mm");
+        assert_eq!(told.starts_with("Will be built"), fits, "{text}: {told}");
     }
+}
+
+/// In the unit that it names it is deeper than the part is thick.
+#[test]
+fn a_depth_that_cannot_be_right_in_its_own_unit_is_refused() {
+    refused(
+        &with(DEPTH, json!({"text": "x 9 IN DEEP"})),
+        &["deeper than the views show the part", "9 in deep"],
+    );
 }
 
 #[test]

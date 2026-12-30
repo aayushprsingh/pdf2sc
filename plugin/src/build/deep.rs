@@ -9,7 +9,7 @@ pub struct Said {
     /// The number, with its unit when the note names one.
     pub text: String,
     pub value: f64,
-    /// It is in another unit than the drawing: nobody but the person can say how deep the hole is.
+    /// It names another unit than that of the drawing: the value is converted, and the text keeps its own (301-unit-kinds.md).
     pub other_unit: bool,
 }
 
@@ -20,15 +20,21 @@ pub fn deep(text: &str, unit: Unit) -> Option<Said> {
         .to_uppercase()
         .replace('↧', " DEEP ")
         .replace(['\u{201d}', '\u{2033}'], "\"");
-    let (mut number, mut its) = (None, None);
+    let (mut number, mut its, mut seen) = (None::<String>, None, false);
     for word in text.split_whitespace() {
         let bare = word.trim_end_matches(['.', ',', ';']);
         if matches!(bare, "" | "X" | "×" | "DEEP" | "DP" | "DEPTH") {
             continue;
         }
         let digits = bare.trim_end_matches(|c: char| c.is_alphabetic() || c == '"');
-        if !digits.is_empty() && number.replace(digits.to_string()).is_some() {
-            return None;
+        if !digits.is_empty() {
+            // 1 1/2 is one number.
+            let whole = number.take().filter(|_| digits.contains('/'));
+            if seen && whole.is_none() {
+                return None;
+            }
+            let before = whole.map_or(String::new(), |w| w + " ");
+            (number, seen) = (Some(before + digits), true);
         }
         let named = &bare[digits.len()..];
         if !named.is_empty() && its.replace(crate::number::unit_of(named)?.ok()?).is_some() {
@@ -36,11 +42,18 @@ pub fn deep(text: &str, unit: Unit) -> Option<Said> {
         }
     }
     let number = number?;
-    let value = crate::number::decimal_of(&number).filter(|v| *v >= crate::number::LEAST)?;
+    // A fraction is a depth only where it says that it is in inches.
+    let value = match its {
+        Some(Unit::Inch) => crate::number::one_of(&number),
+        _ => crate::number::decimal_of(&number),
+    };
+    let value = value.filter(|v| *v >= crate::number::LEAST)?;
+    let other = its.filter(|u| *u != unit);
+    let value = other.map_or(value, |u| value * u.factor() / unit.factor());
     Some(Said {
         text: its.map_or(number.clone(), |u| format!("{number} {}", u.sign())),
         value,
-        other_unit: its.is_some_and(|u| u != unit),
+        other_unit: other.is_some(),
     })
 }
 
@@ -65,6 +78,10 @@ mod tests {
             ("9 DEEP 12 DRILL", None),
             ("DEEP", None),
             ("1/2 DEEP", None),
+            ("1/2\" DEEP", Some("1/2 in")),
+            ("1 1/2 IN DEEP", Some("1 1/2 in")),
+            ("1 2 1/2 IN DEEP", None),
+            ("1/2 1/2 IN DEEP", None),
         ] {
             let said = deep(text, Unit::Mm).map(|s| s.text);
             assert_eq!(said.as_deref(), number, "{text}");

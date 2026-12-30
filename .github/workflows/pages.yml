@@ -10,6 +10,10 @@ on:
     branches: [main]
   pull_request:
 permissions: {}
+# Only a newer push of the same pull request cancels this run. Main runs have distinct groups.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pages-pull-{0}', github.event.pull_request.number) || format('pages-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   changes:
     permissions:

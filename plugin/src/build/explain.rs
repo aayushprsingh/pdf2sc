@@ -12,6 +12,9 @@ use super::side_holes::SideHole;
 use super::sides::{runs, toward};
 use super::{Res, stop};
 
+/// The reason when a view has dashed lines for which the part has nothing.
+pub const UNEXPLAINED: &str = "dashed lines that no round and no outline explains";
+
 /// The bottom of a hole: the view that shows the hole, and how far along its axis it lies, from 0 at the lowest end of the
 /// part to 1 at the other one.
 pub struct Floor {
@@ -138,10 +141,7 @@ pub fn hidden_too(
                 && !threads.iter().any(in_thread)
                 && !explains(side_holes, n, k, a[k])
             {
-                return Err(stop(
-                    "dashed lines that no round and no outline explains",
-                    view.called(),
-                ));
+                return Err(stop(UNEXPLAINED, view.called()));
             }
         }
     }

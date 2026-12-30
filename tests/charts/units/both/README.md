@@ -12,10 +12,10 @@ One of the two numbers is the one that the designer meant. The other one was con
 | f | other forms: only some sizes have both, a table of conversions, three rows, a fraction, `30 (30)`, two sizes that only look like a pair |
 
     python3 tests/charts/units/both/score.py --list      all sheets, and each that is not right or marked
-    python3 tests/charts/units/both/score.py --rule      the proposed rule beside the reader
+    python3 tests/charts/units/both/score.py --rule      the rule in rule.py beside the reader
     python3 tests/charts/units/both/score.py --only "a-inch-a [b]"    one sheet, with all that the reader says
     python3 -I tests/charts/units/both/pairs.py          only the PDFs and truth.json, in target/charts/units-both
-    python3 -I tests/charts/units/both/chance.py         the first two steps of the proposed rule on parts by chance
+    python3 -I tests/charts/units/both/chance.py         the arithmetic of the rule (steps 2 and 3) on parts by chance
 
 In the names `a` is the main number and `b` the converted one, so `b [a]` has the main number in the brackets.
 
@@ -25,4 +25,4 @@ In the names `a` is the main number and `b` the converted one, so `b [a]` has th
 
 [known.json](known.json) has all that is not right or marked today, with the reason. The run fails when a sheet does worse, and also when it does better: then take it off the list. That a sheet stands there does not say that it may stay so.
 
-[rule.py](rule.py) is a proposal and no part of the reader. It gets the true words of the sheet, so its score says nothing about how well they are read, and it was written with these sheets in view. [chance.py](chance.py) tries its arithmetic on other numbers. Neither was tried on real drawings.
+[rule.py](rule.py) is the rule of decision 201 as it was proposed, and a second look at it: it shares no code with the reader, which has the rule in Rust ([main_unit.rs](../../../../reader/src/sizes/main_unit.rs)). It gets the true words of the sheet, so its score says nothing about how well they are read, and it was written with these sheets in view. [chance.py](chance.py) tries its arithmetic on other numbers. Neither was tried on real drawings.

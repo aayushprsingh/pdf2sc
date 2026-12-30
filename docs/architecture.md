@@ -60,7 +60,7 @@ Between See and Read stands a text with its place, what else its letters can be,
 | This order of the slices | **Planned.** Today the unit is chosen before the sizes are tied to their places, and the builder finds the views last, with the help of the sizes |
 | The types at the seams, and the test that no doubt gets lost | **Built** in `sheet/`. The reader shows in them what its steps found in slices 3, 4, 6 and 7, but **nothing goes by them yet**. What slices 10, 11 and 12 hand on has no type there yet |
 | Each doubt goes through all slices | **Planned.** Today some are lost between the reader and the builder ([the plan](https://github.com/mkinney/pdf2sc/issues/301#issuecomment-8197724416), part 3) |
-| A score for each slice alone | **Planned.** What there is: a table of [what a text means](../tests/meaning/README.md), for slices 3 and 4, where some texts are still wrong without a mark, and [made-up sheets](../tests/sheets/README.md) that judge the whole part |
+| A score for each slice alone | **Planned.** What there is: a table of [what a text means](../tests/meaning/README.md), for slices 3 and 4, where no text of the table of texts is wrong without a mark any more (seven rows of the table of sheets still are), and [made-up sheets](../tests/sheets/README.md) that judge the whole part |
 | A folder for each slice | **Planned.** `slices/` holds only the list of today's files |
 | A check in CI that a pull request changes one slice | The script [one_slice.py](../scripts/one_slice.py) is **built**. That CI runs it on each pull request is **planned** |
 

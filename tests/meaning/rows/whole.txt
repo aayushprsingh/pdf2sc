@@ -1,0 +1,133 @@
+# Is all of a text said (#310)? Each rule that took a text off known/1-unmarked.txt has its neighbours here: the same word at
+# another place, other sizes, other ways to write it, and look-alikes that have to stay as they are. All texts are made up.
+# text | unit | what | means | answer | why
+
+# --- the hand of a thread: RULES 74, no word is right-hand, and a left-hand thread says so
+M12 L.H. | mm | thread | thread M12 | marked | left hand, with points
+M12x1.5 LH | mm | thread | thread M12x1.5 | marked | left hand behind the pitch
+M12-LH | mm | thread | thread M12 | marked | left hand behind a dash
+M12 6H LH | mm | thread | thread M12 | marked | left hand behind the class
+M12 LH THRU | mm | thread | thread M12 | marked | left hand before another word
+M12 LEFT-HAND | mm | thread | thread M12 | marked | left hand in words, with a dash
+4X M6 LH | mm | thread | thread M6 x4 | marked | left hand, and the count stays
+G 1/2 LH | mm | thread | thread G1/2 | marked | a pipe thread that is left-hand
+TR 20 X 4 LH | mm | thread | thread TR20X4 | marked | a trapezoid thread that is left-hand
+#10-32 UNF-2B LH | inch | thread | thread 10-32 | marked | left hand behind the class, RULES 70
+1/2-13 UNC-2A LH THRU | inch | thread | thread 1/2-13 | marked | left hand before another word
+1/4-20 UNC-2B RH | inch | thread | thread 1/4-20 | taken | right hand, said all the same
+M12 6H THRU | mm | thread | thread M12 | taken | no hand, and each word is known
+
+# --- what is left over behind a thread is named, never dropped
+M12 TOE | mm | thread | thread M12 | marked | at one end only: the reader does not know the word
+M12 BOTH ENDS | mm | thread | thread M12 | marked | at both ends
+M10 6H FULL LENGTH | mm | thread | thread M10 | marked | words that say how far it goes
+1/4-20 UNC-2B TBE | inch | thread | thread 1/4-20 | marked | at both ends, behind the class
+3/8-16 UNC NEAR SIDE | inch | thread | thread 3/8-16 | marked | from which side
+5/16-18 UNC-2B AFTER PLATING | inch | thread | thread 5/16-18 | marked | when it is cut
+1/4-20 UNC-2B THRU ALL | inch | thread | thread 1/4-20 | taken | each word is known
+5/16-18 UNC-2B TAP THRU | inch | thread | thread 5/16-18 | taken | each word is known
+3/8-16 NC-2 | inch | thread | thread 3/8-16 | taken | RULES 30: an old class without A or B
+
+# --- a number behind a metric thread that is no pitch: RULES 72
+M8 X 30 | mm | thread | thread M8 | asked | 30 is no pitch of an M8: a depth, or a screw so long
+M5x16 | mm | thread | thread M5 | asked | 16 is no pitch of an M5
+M16 × 40 | mm | thread | thread M16 | asked | the sign of its own
+4X M6 X 12 | mm | thread | thread M6 x4 | asked | 12 is no pitch, also behind a count
+M12 X 3.5 | mm | thread | thread M12 | asked | more than a quarter of the size
+M12 X 1.75 | mm | thread | thread M12X1.75 | taken | wiki-iso-thread: the coarse pitch
+M12 X 3 | mm | thread | thread M12X3 | taken | a quarter of the size can still be a pitch
+M6 X 1 | mm | thread | thread M6X1 | taken | wiki-iso-thread
+M10x1.25 | mm | thread | thread M10x1.25 | taken | wiki-iso-thread: a fine pitch
+
+# --- an inch thread without the letters of its series: only a usual pair says that it is one
+3/8-17 | inch | thread | ? | asked | wiki-uts: no usual pair
+5/16-19 | inch | thread | ? | asked | wiki-uts: no usual pair
+#6-19 | inch | thread | ? | asked | wiki-uts: no usual pair of a numbered size
+3/8-16 | inch | thread | thread 3/8-16 | taken | wiki-uts: a usual pair
+5/16-24 | inch | thread | thread 5/16-24 | taken | wiki-uts: a usual pair, fine
+#6-32 | inch | thread | thread 6-32 | taken | wiki-uts: a usual pair of a numbered size
+
+# --- a small m is the fit of a shaft, a large one a thread
+m8 | mm | thread | thread M8 | asked | lower case: a thread, or the fit m8
+M8 | mm | thread | thread M8 | taken | the large letter is a thread
+
+# --- a chamfer: typical, without its angle, and with words that are left over
+1 X 45° TYP 4 PLACES | mm | size | chamfer 1 45 | marked | typical says more places than the count
+2X 1 X 45° TYP | mm | size | chamfer 1 45 x2 | marked | typical beside a count
+1 X 45° BOTH ENDS | mm | size | chamfer 1 45 | marked | at both ends
+1 X 45° FAR SIDE | mm | size | chamfer 1 45 | marked | on which side
+.03 X 45° ALL AROUND | inch | size | chamfer 0.03 45 | marked | where it runs
+1.5 CHAM | mm | size | chamfer 1.5 | marked | its angle is not said
+.03 CHAMFER | inch | size | chamfer 0.03 | marked | its angle is not said
+1.5 X 45° CHAM | mm | size | chamfer 1.5 45 | taken | with its angle and its word
+2X 1 X 45° | mm | size | chamfer 1 45 x2 | taken | a count, and nothing left over
+
+# --- MIN and MAX of a depth
+Ø6 ↧12 MIN | mm | size | dia 6 deep 12 | marked | the depth is only a limit
+Ø6 ↧12 MAX | mm | size | dia 6 deep 12 | marked | the depth is only a limit
+Ø.250 X .75 DEEP MIN | inch | size | dia 0.25 deep 0.75 | marked | the depth in words, and only a limit
+
+# --- a length that goes through is a hole
+10 THRU | mm | size | dia 10 through | marked | no sign, but only a hole goes through
+2X .250 THRU | inch | size | dia 0.25 through x2 | marked | no sign, with its count
+4 THRU | mm | size | dia 4 through | marked | a small number alone: without the word HOLES it is no count
+.250 THRU HOLES | inch | size | dia 0.25 through | marked | a count has no decimals: the size of several holes, and not how many
+6.5 THRU HOLES | mm | size | dia 6.5 through | marked | the same in mm
+10 THRU HOLE | mm | size | dia 10 through | marked | one hole: the number is its size
+R5 THRU | mm | size | rad 5 through | taken | a round that goes through has its sign
+
+# --- so many holes that go through: a count, as 4 HOLES is
+4 THRU HOLES | mm | count | - | ignored | belongs to the size beside it
+12 THRU HOLES | inch | count | - | ignored | belongs to the size beside it
+(4 THRU HOLES) | mm | count | - | ignored | the same in brackets
+Ø6 // below 4 THRU HOLES | mm | count | dia 6 x4 through | marked | the count in the next row, and that they go through
+4 HOLES THRU | mm | count | ? | asked | how many and how far, without a size
+
+# --- a tolerance that cannot be meant
+12 ±12 | mm | tolerance | len 12 | asked | as large as the size: the least size is zero
+.250 ±.3 | inch | tolerance | len 0.25 | asked | larger than the size
+25 ±05 | mm | tolerance | len 25 | asked | a whole number with a zero in front: a point is lost
+.250 +.005 -.3 | inch | tolerance | len 0.25 | asked | the lower limit takes the whole size
+25 ±5 | mm | tolerance | len 25 tol 5 -5 | taken | wide, but a size is left
+.500 ±.05 | inch | tolerance | len 0.5 tol 0.05 -0.05 | taken | a zero behind the point is no zero in front
+.010 +.010 -.000 | inch | tolerance | len 0.01 tol 0.01 0 | taken | an upper limit as large as a small size can be meant
+25 +0.1 0 | mm | tolerance | len 25 tol 0.1 0 | taken | a zero alone is a limit
+
+# --- a size for reference has no tolerance: RULES 82 and 157
+25 ±0.1 REF | mm | tolerance | len 25 | asked | a tolerance at a size for reference
+(25 ±0.1) | mm | tolerance | len 25 | asked | the same in brackets
+25 REF | mm | reference | len 25 ref | taken | for reference, and no tolerance
+
+# --- a date is no size with two limits
+1-10-2026 | inch | none | - | ignored | a date with its year
+2026-1-10 | mm | none | - | ignored | a date, the year first
+10-11-12 | mm | none | - | ignored | three whole numbers with dashes are no size with two limits
+
+# --- a fraction that has lost its blank, or that no scale has
+13/4 | inch | size | len 1.75 or 3.25 | asked | 1 3/4 whose blank is lost, or 13 quarters
+115/16 | inch | size | len 1.9375 or 7.1875 or 11.3125 | asked | 1 15/16 or 11 5/16 whose blank is lost
+5/7 | inch | size | ? | asked | sevenths are not used on an inch scale
+3/10 | inch | size | ? | asked | tenths are written as decimals
+13/16 | inch | size | len 0.8125 | taken | below one: nothing says that a blank is lost
+3/2 | inch | size | len 1.5 | taken | above one, and no place for a blank
+1 3/4 | inch | size | len 1.75 | taken | with its blank
+
+# --- a number alone that can be a name or a count
+1.4571 | mm | none | ? | asked | the number of a steel looks like a size
+1.4301 | inch | size | len 1.4301 | taken | four decimals are usual on a sheet in inches
+2.4301 | mm | size | len 2.4301 | taken | no number of a steel begins so
+(2) | mm | count | ? | asked | a count, or a size for reference
+(6) | inch | count | ? | asked | a count, or a size for reference
+(2.5) | mm | reference | len 2.5 ref | taken | a count has no decimals
+(125) | mm | reference | len 125 ref | taken | so many are seldom counted in brackets
+
+# --- equal turns with their sum: RULES 63
+4X 30° (=120°) | mm | angle | ang 30 x4 | taken | four turns and what they make together
+8X 22.5° (= 180°) | mm | angle | ang 22.5 x8 | taken | with a blank in the brackets
+6X 20° (=100°) | mm | angle | ang 20 x6 | marked | the sum is not six times 20: one of the numbers is wrong
+
+# --- radians
+0.8 rad | mm | angle | ? | asked | an angle in radians, or a radius
+8 rad | mm | size | rad 8 | taken | more than a full circle has in radians: a radius
+0.8 RAD | mm | size | rad 0.8 | taken | large letters are the word for a radius
+.8 rad | inch | size | rad 0.8 | taken | the word for a radius, as in the forms of this table

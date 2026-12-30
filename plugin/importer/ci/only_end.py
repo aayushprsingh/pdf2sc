@@ -94,7 +94,9 @@ def goes_through(host, scratch, measure, sizes):
     for i, (note, beside) in enumerate((n, b) for n in ("BORE DEPTH 5", "BLIND", "5 TIEF") for b in (None, (0, 14), (0, -14), (30, 0))):
         _, bodies, rows, _ = opened(f"ring-with-a-depth-{i}", note, beside)
         assert not bodies and rows[0].startswith("No part: "), (note, beside, rows)
-        assert beside or rows[0] == "No part: the depth of one hole was not found.", rows
+        # TIEF is read as DEEP since #311: a depth that stands alone says so, and names no hole.
+        alone = "No part: " + ("it is not clear which hole one depth is for." if "TIEF" in note else "the depth of one hole was not found.")
+        assert beside or rows[0] == alone, rows
     others = [opened(name, *of) for name, of in NOT_THROUGH.items()] + [opened(name, data=draw()) for name, draw in ELSEWHERE.items()]
     for name, (_, bodies, rows, _) in zip([*NOT_THROUGH, *ELSEWHERE], others):
         assert not bodies and rows[0] == "No part: the depth of one hole was not found.", (name, rows)

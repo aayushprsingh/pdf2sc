@@ -3,8 +3,8 @@ page-stamp-and-day | marked | marked | 44: Near it stands COPY. It is not known 
 page-revision-letter-at-size | marked | marked | 40: Near it stands B. It is not known whether that belongs to it.
 page-marks-struck-out | asked | asked | made up: length 38.5; 39.0: Not joined to a line of the drawing.
 page-data-of-a-gear | asked | asked | made up: length 24; made up: length 16; made up: angle 20°
-page-language-german | marked | marked | 4 x 5 durch: Other words stand beside it: durch.; It is read as 4 times 5, but it can also be 4 by 5, as of a slot.; The line leads to a circle, but no Ø or R stands before the number.
-page-language-french | asked | asked | 4 trous 5: value 4.0
+page-language-german | marked | marked | 4 x 5 durch: It is read as a diameter, because of the word beside it: THRU.; It is read as 4 times 5, but it can also be 4 by 5, as of a slot.
+page-language-french | marked | marked | 4 trous 5: The line leads to a circle, but no Ø or R stands before the number.
 page-four-small-sheets | marked | marked | 24: The number fits this line, but it also stands at another one, which it does not fit.; 18: The number fits this line, but it also stands at another one, which it does not fit.; 16: The number fits this line, but it also stands at another one, which it does not fit.
 page-turned-hole-by-90 | right | marked | 4X Ø8 THRU: Near it stands PAGE-TURNED-HOLE-BY-90. It is not known whether that belongs to it.
 page-ruler-under-plate | asked | asked | made up: length 30; made up: length 20; made up: length 10

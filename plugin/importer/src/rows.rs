@@ -35,6 +35,7 @@ pub fn behind(topic: Topic) -> (&'static str, &'static str) {
         Topic::Scales => ("scales", "The part has the numbers of the sizes."),
         Topic::Notes => ("notes", NOTHING),
         Topic::Marks => ("marks", NOTHING),
+        Topic::Works => ("works", "They say how the part is made, and are no sizes."),
         Topic::TitleBlock => ("title_block", NOTHING),
         Topic::Pictures => ("pictures", "Only lines and texts are read."),
         Topic::Pictorial => (
@@ -90,7 +91,9 @@ pub fn of_topic(aside: &Aside) -> Vec<String> {
             format!("The numbers 1 to {text} in circles were taken as an inspection plan")
         }
         // They stand in one row behind all others (texts.rs).
-        Topic::Scales | Topic::Notes | Topic::Marks | Topic::TitleBlock => String::new(),
+        Topic::Scales | Topic::Notes | Topic::Marks | Topic::Works | Topic::TitleBlock => {
+            String::new()
+        }
     };
     aside.each.iter().map(row).collect()
 }

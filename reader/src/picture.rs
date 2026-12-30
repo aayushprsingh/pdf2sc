@@ -44,13 +44,13 @@ impl Painted {
         [self.0.width(), self.0.height()].map(u32::from)
     }
 
-    /// Row by row, red, green and blue of each pixel. How opaque it is stands in none: the paper is white, so nothing shines through.
-    pub fn rows(&self) -> impl Iterator<Item = Vec<u8>> {
+    /// Row by row, red, green and blue of each pixel, without allocating a row. The paper is white, so nothing shines through.
+    pub fn rows(&self) -> impl Iterator<Item = impl Iterator<Item = [u8; 3]> + '_> {
         let rows = self
             .0
             .data_as_u8_slice()
             .chunks(usize::from(self.0.width()) * 4);
-        rows.map(|row| row.chunks(4).flat_map(|p| [p[0], p[1], p[2]]).collect())
+        rows.map(|row| row.chunks(4).map(|p| [p[0], p[1], p[2]]))
     }
 
     /// `None` when no PNG could be made of it.

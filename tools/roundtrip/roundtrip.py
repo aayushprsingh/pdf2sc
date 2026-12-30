@@ -30,7 +30,7 @@ from sheet import draw
 from sort import aside_of, refuse_repo, sort
 from tables import tables
 
-LATE = "not finished within a minute"
+LATE = "not finished within three minutes"
 
 
 def read(pdf, page):
@@ -152,7 +152,12 @@ def round_trip(jobs, out, page, strict=True, label="read", workers=WORKERS):
     drawn = work({k: (step, body, out, strict) for k, (step, body) in jobs.items()}, draw_one, out / "drawn.jsonl", workers, drew)
     ready = {k: r for k, r in drawn.items() if r["state"] == "drawn"}
     seen = work({k: (r, out, page) for k, r in ready.items()}, read_one, out / f"{label}.jsonl", workers, seen_by)
-    return {k: {**r, **seen.get(k, {})} for k, r in drawn.items()}
+    done = {k: {**r, **seen.get(k, {})} for k, r in drawn.items()}
+    late = [r["number"] for r in done.values() if any(
+        stage.get("why") == LATE for stage in (r, r.get("built", {}), r.get("ideal", {})))]
+    if late:
+        raise Late(f"parts {', '.join(late)}: {LATE}; rerun these parts on an idle runner")
+    return done
 
 
 def main():
@@ -182,7 +187,10 @@ def main():
     for p in args.parts:
         files = [p.resolve()] if p.is_file() else sorted(f.resolve() for f in p.iterdir() if f.suffix.lower() in (".step", ".stp"))
         jobs.update({str(f): (str(f), None) for f in files})
-    done = round_trip(jobs, out, args.page, label=args.label, workers=args.workers)
+    try:
+        done = round_trip(jobs, out, args.page, label=args.label, workers=args.workers)
+    except Late as why:
+        sys.exit(str(why))
     print(tables(done, families, causes_too=args.part != "aside"))
     return 0
 

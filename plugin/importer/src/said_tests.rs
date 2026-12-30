@@ -221,42 +221,51 @@ fn plate(old: &str, new: &str, want: Want) -> Vec<String> {
         .collect()
 }
 
-/// The report never says that the drawing lacks its thickness: it names the texts that say it, or can say it (#196).
+/// The report never says that the drawing lacks its thickness: it names the texts that can say it (#196). One note that says
+/// it for sure, or names the stock with a unit, is taken with "Build it", and the thickness says "check this" (#301).
 #[test]
 fn a_text_that_can_be_the_thickness_is_named() {
     const NOTE: &str = "2. ALL HOLES THROUGH";
     const EDGES: &str = "1. BREAK SHARP EDGES 0.5 MAX";
     const NOT_FOUND: &str = "No part: how thick it is was not found.";
-    const NOT_USED: &str = "No part: the text that says how thick it is was not used.";
     let asks = "does it say how thick the part is?";
     let said = plate(NOTE, NOTE, MODEL);
     assert_eq!(said[0], NOT_FOUND);
     assert!(!said.iter().any(|r| r.contains("text \"")), "{said:#?}");
-    for (old, new, first, row) in [
-        (
-            NOTE,
-            "8 THK",
-            NOT_USED,
-            "is it a size? It was not read as one",
-        ),
-        (
-            NOTE,
-            "DICKE 8",
-            NOT_USED,
-            "is it a size? It was not read as one",
-        ),
-        (NOTE, "T=8", NOT_FOUND, asks),
-        (NOTE, "t = 8", NOT_FOUND, asks),
-        (NOTE, "PLATE 8 MM", NOT_FOUND, asks),
-        (EDGES, "MATERIAL: 8 MM STEEL PLATE", NOT_FOUND, asks),
-        // Beside MATERIAL in the title block.
-        ("S235", "PL 8", NOT_FOUND, asks),
-        ("S235", "8 MM", NOT_FOUND, asks),
+    for (old, new) in [
+        (NOTE, "8 THK"),
+        (NOTE, "DICKE 8"),
+        (NOTE, "PLATE 8 MM"),
+        (EDGES, "MATERIAL: 8 MM STEEL PLATE"),
     ] {
         let said = plate(old, new, MODEL);
-        assert_eq!(said[0], first, "{new}");
+        let taken = "Check the thickness: 8 mm, by the note \"";
+        assert!(said.iter().any(|r| r.starts_with(taken)), "{said:#?}");
+        // The stand-in for SolidCraft has the part of another thickness: only what is said of the thickness counts here.
+        assert!(
+            !said.iter().any(|r| r.contains("how thick it is")),
+            "{said:#?}"
+        );
+    }
+    // The drawing is in mm. The number of a list is no part of the thickness, a fraction is inch stock, and .25 is a question.
+    for (new, its) in [("3. 8 THK", "8 mm"), ("1. 1/4 PLATE", "6.35 mm")] {
+        let said = plate(NOTE, new, MODEL);
+        let row = format!("Check the thickness: {its}, by the note \"{new}\"");
+        assert!(said.contains(&row), "{said:#?}");
+    }
+    assert_eq!(plate(NOTE, ".25 STOCK", MODEL)[0], NOT_FOUND);
+    for (old, new) in [
+        (NOTE, "T=8"),
+        (NOTE, "t = 8"),
+        (NOTE, "PLATE 8"),
+        // Beside MATERIAL in the title block.
+        ("S235", "PL 8"),
+        ("S235", "8 MM"),
+    ] {
+        let said = plate(old, new, MODEL);
+        assert_eq!(said[0], NOT_FOUND, "{new}");
         let rows: Vec<&String> = said.iter().filter(|r| r.contains(new)).collect();
-        let begin = format!("The text \"{new}\": {}", &row[..10]);
+        let begin = format!("The text \"{new}\": {}", &asks[..10]);
         assert!(rows.len() == 1 && rows[0].starts_with(&begin), "{said:#?}");
     }
 }
@@ -350,4 +359,16 @@ fn only_what_can_matter_has_a_row() {
     says("1.750 in, 70 deg, which the drawing has for reference only");
     says("Check R.25 in: how many places have it? (TYP)");
     says("Assumed: R.25 in counts for 2 equal rounds");
+}
+
+/// A note about a coat says how the part is made. It stands with the other texts, behind the questions, and is never a row
+/// without words: SolidCraft shows a row by its title (#311).
+#[test]
+fn a_note_about_a_coat_is_one_of_the_texts() {
+    let coat = "CHROME PLATE .0002";
+    for (_, items) in reports(&text(coat, 0)) {
+        assert!(items.iter().all(|i| !i[1].is_empty()), "{items:#?}");
+        let its = items.iter().filter(|i| i[2].contains(coat));
+        assert_eq!(its.count(), 1, "{items:#?}");
+    }
 }

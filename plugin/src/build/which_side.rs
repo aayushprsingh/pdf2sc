@@ -3,10 +3,14 @@
 //! from the one side or from the other. When only one projection fits all of them, it is the one of the sheet.
 //! Provenance: original code; plane geometry and the meaning of full and dashed lines, as every book of drawing has it.
 
+use super::Res;
+use super::explain::UNEXPLAINED;
 use super::page::{Line, P, dist, near};
 use super::plan::Plan;
 use super::sheet::Shown;
 use super::sides::{place_on, runs, toward};
+use super::straight::is_straight;
+use crate::file::File;
 
 /// Points: how far apart two places of one edge may be drawn in two views.
 pub const SAME: f64 = 0.3;
@@ -88,6 +92,39 @@ fn fits(plan: &Plan) -> Option<usize> {
         }
     }
     Some(looked)
+}
+
+/// The one of the two projections that gives a part, when in the other one dashed lines of a view show nothing: such lines are
+/// drawn for something (#301).
+pub fn the_one_that_explains(ways: [Res<Plan>; 2]) -> Option<Plan> {
+    let (mut plan, name) = match ways {
+        [Ok(third), Err(why)] if why.rule == UNEXPLAINED => (third, "third"),
+        [Err(why), Ok(first)] if why.rule == UNEXPLAINED => (first, "first"),
+        _ => return None,
+    };
+    // The end view of a turned part says which end it shows (which_end.rs), and a section cuts away what would hide.
+    if plan.sheet.side.is_some() || plan.sheet.section.is_some() {
+        return None;
+    }
+    plan.assumed.push(format!(
+        "the views are in {name}-angle projection, which the sheet does not say: in the other one dashed lines would show nothing"
+    ));
+    Some(plan)
+}
+
+/// Whether two plans make the same part, though they take a length from two sizes that say the same number. Not asked of a straight
+/// part, whose lines have to fit too (straight.rs).
+pub fn same_part(file: &File, one: &Plan, other: &Plan) -> bool {
+    let steps = |p: &Plan| {
+        let text = serde_json::to_string(&p.steps).ok()?;
+        let sizes = file.dimensions.iter().enumerate().rev();
+        Some(sizes.fold(text, |text, (n, d)| {
+            text.replace(&format!("{{{n}}}"), &format!("<{:?}>", d.value))
+        }))
+    };
+    // The end view of a turned part has to show one of its ends (which_end.rs).
+    let is_open = one.sheet.side.is_none() && !is_straight(one);
+    is_open && steps(one).is_some() && steps(one) == steps(other)
 }
 
 /// The one of two plans, for third-angle and for first-angle projection, whose full lines are all seen. None when both fit or

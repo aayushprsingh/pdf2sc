@@ -8,10 +8,20 @@ from answers import GRADES, NONE, RIGHT, UNSURE, WRONG
 from finish_cases import IS
 
 FINISH = "at a surface sign"  # the reason that the reader gives for a number that it leaves out
+BY_WORDS = "finish"  # the same when the words of the text say it: Ra 3.2, 63 RMS
 WORDS = {"counterbore": "⌴", "countersink": "⌵", "square": "□"}
 ITSELF = {"tick": "✓", "square-root": "√"}  # a font can name them; then they are what they are
 UNKNOWN = "\ufffd"
 ORDER = (RIGHT, NONE, UNSURE, WRONG)  # the worst of the parts of an answer counts
+
+
+def with_signs(s):
+    """A size with the signs that the reader says in words. The size of a counterbore or countersink is a diameter, and the reader may
+    write its Ø: ⌴Ø40 is ⌴40."""
+    text = s["text"]
+    if any(w in ("counterbore", "countersink") for w in s["words"]):
+        text = text.removeprefix("Ø")
+    return "".join(WORDS.get(w, "") for w in s["words"]) + text
 
 
 def worst(grades):
@@ -41,7 +51,7 @@ def of_pdf(c, said):
     if "refused" in said:
         return NONE, "refused: " + said["refused"], ""
     # Each text of the answer: (the text with its signs, is it a size, has it a mark, why it is left out).
-    items = [("".join(WORDS.get(w, "") for w in s["words"]) + s["text"], True, [d for d, _ in s["doubts"]], "") for s in said["sizes"]]
+    items = [(with_signs(s), True, [d for d, _ in s["doubts"]], "") for s in said["sizes"]]
     items += [(n["text"], True, [d for d, _ in n["doubts"]], "") for n in said["notes"]] + [(text, False, [], why) for text, why in said["left"]]
     shown = "; ".join(f"{text} ({'size' if size else why}{', marked ' + ' '.join(marks) if marks else ''})" for text, size, marks, why in items) or "nothing"
     seen = "".join(text for text, *_ in items)
@@ -61,7 +71,7 @@ def of_pdf(c, said):
         if not rest:
             grades.append(NONE)
         for _, size, marks, why in rest:
-            grades.append((UNSURE if marks else WRONG) if size else RIGHT if why == FINISH else NONE)
+            grades.append((UNSURE if marks else WRONG) if size else RIGHT if why in (FINISH, BY_WORDS) else NONE)
     else:
         sign = "" if c["near"] and c["sign"] == "countersink" else IS.get(c["sign"], "")
         if sign and not rest:

@@ -10,6 +10,7 @@ use super::leaders::Circle;
 use super::pairs::{Open, Pair};
 use super::reading::{Reading, Sort};
 use super::run::{Run, over};
+use super::synonyms::is_spacing;
 use crate::shapes::{Point, distance};
 use std::collections::HashSet;
 
@@ -347,7 +348,8 @@ pub fn candidates(
             };
             add(place, scores.min_by(f64::total_cmp));
         }
-        if head[i] != i {
+        let apart = item.main.loose && item.main.words.iter().any(|w| is_spacing(w));
+        if head[i] != i || (apart && !item.main.signed) {
             continue;
         }
         for (k, l) in drawn.leaders.iter().enumerate() {

@@ -168,7 +168,9 @@ fn made(file: &File, chosen: &Chosen, first: bool, turn: &Turn, mut all: Sizes) 
     };
     let corner: P = turn.at([d.page.width, d.page.height]);
     let mut page = bounds(&[[0.0, 0.0], corner]);
-    let (views, mut left) = views_of(groups, &all.used, page)?;
+    let aside = all.aside.iter().map(|s| &s.0).chain(&all.angles.all);
+    let aside: Vec<Given> = aside.cloned().collect();
+    let (views, mut left) = views_of(groups, [&all.used, &aside], page)?;
     let (mut views, marks): (Vec<_>, Vec<_>) = views.into_iter().map(without_marks).unzip();
     left.small += marks.iter().sum::<usize>();
     let read = chosen.reading;

@@ -100,6 +100,9 @@ def of_shape(case, said):
     if found is None:
         return NONE, "nothing"
     before, _, after = found.partition(case["number"])
+    # The number at the sign of a counterbore or a countersink is a diameter: a reader that writes Ø there says what the sign says (#311).
+    if size and any(w in ("counterbore", "countersink") for w in size["words"]):
+        before = before.removeprefix("Ø")
     got = normal("".join(WORDS.get(w, "") for w in (size["words"] if size else ())) + before + after)
     is_marked = bool(of) and any(code not in OWN for code, _ in of["doubts"])
     name = case["sign"]

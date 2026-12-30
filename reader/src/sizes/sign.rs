@@ -6,6 +6,7 @@ use super::boxes::ring_of;
 use super::ground::{Ground, Shape};
 use super::run::Run;
 use crate::shapes::{Point, distance};
+use std::collections::HashSet;
 
 const MOST_STROKES: usize = 200;
 
@@ -44,6 +45,11 @@ fn single(lines: &[Stroke], em: f64) -> Vec<usize> {
 
 /// What is drawn between u0 and u1 on the line of this run.
 pub fn sign_in(ground: &Ground, r: &Run, u0: f64, u1: f64) -> Sign {
+    sign_but(ground, r, u0, u1, &HashSet::new())
+}
+
+/// The same without the shapes in `but`, which are known already.
+pub fn sign_but(ground: &Ground, r: &Run, u0: f64, u1: f64, but: &HashSet<Shape>) -> Sign {
     let em = r.size;
     let (low, high) = (r.y - 0.3 * em, r.y + 1.1 * em);
     let inside = |p: &Point| p[0] >= u0 && p[0] <= u1 && p[1] >= low && p[1] <= high;
@@ -51,7 +57,7 @@ pub fn sign_in(ground: &Ground, r: &Run, u0: f64, u1: f64) -> Sign {
     let mut bows: Vec<Stroke> = Vec::new();
     let mut rounds = Vec::new();
     for shape in ground.near.within(r.area(u0, u1, low, high)) {
-        if ground.aside.contains(&shape) {
+        if ground.aside.contains(&shape) || but.contains(&shape) {
             continue;
         }
         match shape {

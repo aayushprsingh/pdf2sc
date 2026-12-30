@@ -102,6 +102,8 @@ class Gate(unittest.TestCase):
             for line in ("every | * | a cause that is long enough to count", "every | depth, pdf as clean lines | short", "all | depth, pdf as clean lines | a cause that is long enough"):
                 file.write_text(f"# a comment\n{line}\n", encoding="utf-8")
                 self.assertRaises(ValueError, red.by_hand, file)
+            file.write_text("fuzz | 17 | a seed alone is the name of a case\ntext | 7 | and so it is in the set of the texts\n", encoding="utf-8")
+            self.assertEqual([row[:2] for row in red.by_hand(file)], [("fuzz", "17"), ("text", "7")])
             file.write_text("fuzz | 48213 | abc1234\n\n# text | 7 | not this one\ntext | 119 | abc1234\nfuzz | 9 | abc1234\n", encoding="utf-8")
             self.assertEqual((red.found("fuzz", file), red.found("text", file)), ((48213, 9), (119,)))
         self.assertEqual(fuzz.FIXED[:600], tuple(range(1, 601)))

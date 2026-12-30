@@ -99,6 +99,7 @@ fn is_never(why: Why) -> bool {
             | Why::Second
             | Why::Strange
             | Why::Scale
+            | Why::Work(_)
     )
 }
 

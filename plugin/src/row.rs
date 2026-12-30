@@ -100,8 +100,11 @@ fn shown(size: &Size) -> String {
     let (Some(value), Some(unit)) = (size.value, size.unit) else {
         return text.into();
     };
-    let plain = number::size(text, value, size.kind, unit)
-        .map_or_else(|_| format!("{value} {}", unit.sign()), |s| s.expression);
+    // As the sheet writes it: `6 mm` on a sheet in inches. A number that only the file has is cut after four decimals.
+    let plain = match number::size(text, value, size.kind, unit) {
+        Ok(read) if read.as_written => read.expression,
+        _ => format!("{} {}", tidy(value, 4), unit.sign()),
+    };
     let sign = match size.kind {
         Kind::Diameter => "Ø",
         Kind::Radius => "R",

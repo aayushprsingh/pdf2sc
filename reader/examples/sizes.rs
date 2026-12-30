@@ -92,9 +92,12 @@ fn as_json(got: &Sizes) -> Value {
         State::Unit => "unit",
     };
     let left = got.left.iter();
+    let others = got.kinds.others.iter();
+    let others = others.map(|o| json!([o.text, o.unit.to_string(), format!("{:?}", o.by)]));
     json!({
         "unit": got.unit.map(|u| u.to_string()),
         "units": got.units.iter().map(ToString::to_string).collect::<Vec<_>>(),
+        "kind": got.kinds.kind.map(|k| format!("{k:?}").to_lowercase()), "others": others.collect::<Vec<_>>(),
         "foreign": got.foreign, "scale": state, "perPoint": got.scale.per_point, "perWords": got.scale.per_words,
         "said": got.scale.said, "fit": got.scale.fit, "of": got.scale.of,
         "sizes": got.sizes.iter().map(size).collect::<Vec<_>>(),

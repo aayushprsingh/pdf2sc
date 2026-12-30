@@ -1,12 +1,4 @@
 {
- "mm-on-an-inch-sheet": {
-  "is": "question",
-  "comes out": "No part: the size of one circle was not found."
- },
- "inch-on-a-mm-sheet": {
-  "is": "question",
-  "comes out": "No part: the size of one circle was not found."
- },
  "point-at-half-height": {
   "is": "question",
   "comes out": "No part: the size of one circle was not found."
@@ -33,15 +25,15 @@
  },
  "thread-and-drill-with-a-stroke": {
   "is": "question",
-  "comes out": "No part: the size of one circle was not found."
+  "comes out": "No part: the drill of one thread was not found."
  },
  "thread-and-depth-with-a-stroke": {
   "is": "question",
-  "comes out": "No part: the size of one circle was not found."
+  "comes out": "No part: the drill of one thread was not found."
  },
  "left-hand-thread": {
-  "is": "wrong",
-  "comes out": "nothing says left-hand; built [(70297.6, [60.0, 30.0, 40.0])], holes [8.5]; right 70297.6, [60.0, 30.0, 40.0], holes [8.5]; to check: thread_m10x1_5_drill; To find the doubtful sizes: type check in Parameters' Filter; Check Ø8.50 mm: is it the right drill for M10x1.5?; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
+  "is": "marked",
+  "comes out": "built [(70297.6, [60.0, 30.0, 40.0])], holes [8.5]; right 70297.6, [60.0, 30.0, 40.0], holes [8.5]; to check: thread_m10x1_5_drill; To find the doubtful sizes: type check in Parameters' Filter; Check Ø8.50 mm: is it the right drill for M10x1.5?; Check Ø8.50 mm: a left-hand thread: is that said to who makes it?; To see the drawing: press its eye, then Top, and zoom out; Not in the part: the text \"ALL DIMENSIONS IN MM\""
  },
  "right-hand-thread": {
   "is": "marked",

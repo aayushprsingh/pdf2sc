@@ -34,14 +34,18 @@ def unit_sheet(host, name, right):
     first = "Built, but its unit is not named: it is taken as " if guess else "The part is built, but nobody has checked it yet."
     assert reply["loss_report"]["summary"].startswith(first), (name, reply)
     is_plate(name, measured, right, 1)
-    likely = "/forms-" not in name
-    sizes = without_unit(name, listed, sure=not likely)
+    mixed = name == "unit/inch-one-size-in-mm.pdf"  # that size and the lines name the unit (#301)
+    likely = "/forms-" not in name and not mixed
+    sizes = without_unit(name, listed, sure=not (likely or mixed))
     left = collections.Counter(round(n, 6) for n in right["sizes_mm"])
     left.subtract(round(p["value"], 6) for p in sizes)
     assert min(left.values()) >= 0, (name, +left, -left)
     for p in sizes:
         assert ("does not name its unit" in p["comment"] and p["comment"].startswith(MARK)) == likely, (name, p)
     rows = [i["title"] for i in reply["loss_report"]["items"] if i["code"] == "unit"]
+    if mixed:
+        assert rows == ["This drawing mixes inch and mm: 1 size was taken in mm"], (name, rows)
+        rows = []
     assert len(rows) == likely and all(r.startswith("Guess: the unit is " if guess else "Check the unit: ") for r in rows), (name, rows)
     print(f"{name}: built with its volume and box, the unit {'guessed' if guess else 'likely' if likely else 'named'}", flush=True)
 
@@ -72,7 +76,7 @@ def the_unit_is_chosen(host, truth):
         assert told == (against or not name.startswith("forms-")), (name, unit, reply)
         print(f"unit/{name}, {unit}: {said}", flush=True)
     # The choice can be why there is no part.
-    for name, unit in ((SHOP, "Millimeters"), ("unit/inch-one-size-in-mm.pdf", "Inches")):
+    for name, unit in ((SHOP, "Millimeters"), ("unit/inch-one-size-in-mm.pdf", "Millimeters")):
         reply, (measured,) = host.open(ROOT / "tests" / name, MEASURE, unit=unit)
         said = reply["loss_report"]["summary"]
         assert not measured["bodies"] and said.startswith("There is no part yet") and " You chose " in said, (name, unit, reply)

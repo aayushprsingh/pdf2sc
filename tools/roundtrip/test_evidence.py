@@ -113,7 +113,7 @@ class Results(unittest.TestCase):
     def test_a_sheet_that_was_not_read_counts(self):
         read = {"sizes": 2, "right": 2, "not_joined": 0, "wrong": 0, "joined_wrongly": 0, "missed": 0, "invented": 0, "sure_but_wrong": 0, "faults": [], "scale": "agree"}
         good = {"state": "drawn", "sheet": {"sizes": [{}, {}]}, "read": read, "built": {"state": "same", "kind": "plate"}}
-        late = {"state": "drawn", "sheet": {"sizes": [{}, {}]}, "read": None, "why": "not finished within a minute"}
+        late = {"state": "drawn", "sheet": {"sizes": [{}, {}]}, "read": None, "why": "not finished within three minutes"}
         text = tables({"a": good, "b": late}, {"a": "f", "b": "g"}, causes_too=False)
         self.assertIn("| 4 | 2 | 0 | 0 | 0 | 2 | 0 | 0 | 1 of 2 (50.0 %) |", text)
         self.assertIn("joined: 50.0 %. Sheets that were not read: 1, their 2 sizes count as missed.", text)

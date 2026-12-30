@@ -3,34 +3,20 @@
 == A diameter in other words
 why: DIAM, DIAMETER, O.D., I.D., PCD and D= say as much as DIA.
 repair: measure.rs: SIGN and BEHIND take them, letters.rs (upper) could make them one word.
-marked | inch | .375 DIAM. ¦ 2.1875 DIAMETER ¦ .0625 diameter ¦ .0625 DIAM ¦ 1.250 DIAM. ¦ .250 DIAMETER ¦ 3/4 diameter ¦ 1.250 DIAM ¦ 1/2 DIAM.
-marked | inch | 3/4 DIAMETER ¦ 13/64 diameter ¦ .250 DIAM ¦ .0625 I.D. ¦ 2-3/8 OD ¦ 1/4 O.D. ¦ 1.000 ID ¦ 1/4 I.D. ¦ 1 1/2 OD ¦ 3.500 O.D.
-marked | inch | 3.500 ID ¦ 3/4 I.D. ¦ 2.1875 OD ¦ 1 1/2 ID ¦ OD 1.250 ¦ O.D. 5/16 ¦ ID .375 ¦ I.D. 1/2 ¦ OD 1.000 ¦ O.D. .5 ¦ ID 1/4 ¦ I.D. .0625
-marked | inch | O.D. 13/64 ¦ ID 1/2 ¦ I.D. 2-3/8 ¦ 1 1/2 PCD ¦ 13/64 PCD ¦ .500 DIAM ¦ .500 DIAM. ¦ .500 DIAMETER ¦ DIAMETER .500 ¦ .500 O.D.
-marked | inch | .500 OD ¦ 1.25 I.D. ¦ 1.25 ID
-marked | mm | 3.2 DIAMETER ¦ 63.5 DIAM. ¦ 3.2 DIAM ¦ 12,5 diameter ¦ 25 DIAM. ¦ 63.5 DIAM ¦ 20.0 diameter ¦ 12,5 DIAMETER ¦ 100 DIAM. ¦ 8.5 DIAM
-marked | mm | 20 diameter ¦ 25 ID ¦ 20 I.D. ¦ 3.2 OD ¦ 100 O.D. ¦ 100 OD ¦ 20.0 O.D. ¦ 8.5 I.D. ¦ 40 OD ¦ 40 O.D. ¦ O.D. 100 ¦ ID 150
-marked | mm | I.D. 12,5 ¦ OD 31.75 ¦ O.D. 20 ¦ ID 0.8 ¦ I.D. 0.8 ¦ OD 150 ¦ O.D. 20.0 ¦ ID 31.75 ¦ I.D. 0,5 ¦ OD 25 ¦ 12.5 PCD ¦ 31.75 PCD
-marked | mm | 100 PCD ¦ OD 40
-asked | inch | D =1.250 ¦ d =.0625 ¦ D=3.500 ¦ d=1.250 ¦ D = .375 ¦ d = 2.1875 ¦ D= 1/2 ¦ d= 1 1/2 ¦ D =3.500 ¦ d =1.000 ¦ D=5/16 ¦ d=.0625
-asked | inch | d = .5 ¦ D= 1.000 ¦ D =1 1/2 ¦ d =.500 ¦ D=.500 ¦ D = .500
-asked | mm | D =40 ¦ d= 150 ¦ D= 12.5 ¦ d = 31.75 ¦ D = 40 ¦ d=12.5 ¦ D=0,5 ¦ d =0.8 ¦ D =0,5 ¦ d= 3.2 ¦ D= 63.5 ¦ d = 20 ¦ D = 3.2 ¦ D=20.0
-asked | mm | d =25 ¦ D =25 ¦ d= 40 ¦ D= 20 ¦ d = 25 ¦ D=12
-marked | inch | .62 O.D. ¦ MINOR DIA .334
-marked | mm | PCD 62 ¦ 5 x Ø8 // below PCD 62
+marked | inch | 1 1/2 PCD ¦ 13/64 PCD ¦ MINOR DIA .334
+marked | mm | ID 150 ¦ 12.5 PCD ¦ 31.75 PCD ¦ 100 PCD ¦ PCD 62 ¦ 5 x Ø8 // below PCD 62
+asked | inch | D =1.250 ¦ d =.0625 ¦ D=3.500 ¦ d=1.250 ¦ D = .375 ¦ d = 2.1875 ¦ D= 1/2 ¦ d= 1 1/2 ¦ D =3.500 ¦ d =1.000 ¦ D=5/16 ¦ d=.0625 ¦ d = .5
+asked | inch | D= 1.000 ¦ D =1 1/2 ¦ d =.500 ¦ D=.500 ¦ D = .500
+asked | mm | D =40 ¦ d= 150 ¦ D= 12.5 ¦ d = 31.75 ¦ D = 40 ¦ d=12.5 ¦ D=0,5 ¦ d =0.8 ¦ D =0,5 ¦ d= 3.2 ¦ D= 63.5 ¦ d = 20 ¦ D = 3.2 ¦ D=20.0 ¦ d =25
+asked | mm | D =25 ¦ d= 40 ¦ D= 20 ¦ d = 25 ¦ D=12
 
 == A radius in other words
 why: RADIUS, RAD in front, R. with a point behind the number, and R=10.
 repair: measure.rs: SIGN and BEHIND.
-marked | inch | 3/4 R. ¦ 3/4R. ¦ 2-3/8 R. ¦ 1/2R. ¦ 1/2 R. ¦ .500 RADIUS ¦ 13/64 RADIUS ¦ 1.000 RADIUS ¦ Radius 2.1875 ¦ RAD .375 ¦ RADIUS 1 1/2
-marked | inch | Radius 1/2 ¦ RAD 3.500 ¦ RADIUS 1.250 ¦ Radius .250 ¦ RAD 1/4 ¦ RADIUS 0.750 ¦ RAD .25 ¦ 1/16 RADIUS ¦ .25 R.
-marked | mm | 40 RADIUS ¦ 31.75 RADIUS ¦ 12.5 RADIUS ¦ RADIUS 0.8 ¦ Radius 20.0 ¦ RAD 0,5 ¦ RADIUS 0,5 ¦ Radius 0,5 ¦ RAD 150 ¦ Radius 31.75
-marked | mm | RAD 8.5 ¦ RADIUS 3
-asked | inch | .500R.
-asked | mm | R=10
-marked | inch | TRUE R2.2 ¦ R MAX .04
-marked | mm | R18 TRUE ¦ TRUE RADIUS 18 ¦ FILLET R4 ¦ 2 FILLETS R4 ¦ RAD 0.6 ¦ RAD 3.2
+marked | inch | R MAX .04
+marked | mm | R18 TRUE ¦ FILLET R4 ¦ 2 FILLETS R4
 asked | inch | R = 3.4
+asked | mm | R=10
 
 == The sign for a ball with a blank
 why: S Ø.500 is SØ.500.
@@ -41,43 +27,24 @@ asked | mm | S Ø100 ¦ S Ø25 ¦ S Ø20
 == The thickness of a plate
 why: THK, THICK, THICKNESS and t= stand at the only size of a plate that has no line.
 repair: measure.rs: BEHIND takes the words and SIGN t=; the word goes into the name of the size.
-marked | inch | .250 thk ¦ .0625 THICK ¦ 2-3/8 THK. ¦ 1/2 THK ¦ 5/16 thk ¦ .250 THICK ¦ .375 THK. ¦ 13/64 THK ¦ 13/64 thk ¦ 2.1875 THICK
-marked | inch | 1 1/2 THK. ¦ .375 THK ¦ THICKNESS 1/4 ¦ THK .250 ¦ THICKNESS .500 ¦ THK .500 ¦ THICKNESS 1/2 ¦ THK .5 ¦ .125 THK ¦ .125 THK.
-marked | inch | 1/8 THK ¦ 1/4 THICK
-marked | mm | 0.8 THK. ¦ 3.2 THK ¦ 25 thk ¦ 8.5 THICK ¦ 12,5 THK. ¦ 100 THK ¦ 3.2 thk ¦ 63.5 THICK ¦ 63.5 THK. ¦ 150 THK ¦ 12,5 thk
-marked | mm | 31.75 THICK ¦ THICKNESS 20.0 ¦ THK 0,5 ¦ THICKNESS 150 ¦ THK 25 ¦ THICKNESS 3.2 ¦ THK 20 ¦ 3 THK ¦ THK 3
 asked | inch | THICKNESS: 0.750 ¦ THICKNESS: .0625 ¦ THICKNESS: 3.500 ¦ T= 2.1875 ¦ t=.0625 ¦ T = 2-3/8 ¦ t =3.500 ¦ T=1 1/2 ¦ t= 1.250 ¦ T =1/2
 asked | inch | t = .375 ¦ T= .500 ¦ t=5/16 ¦ T = 1.000 ¦ t =2-3/8 ¦ T=.500 ¦ t= 3/4 ¦ T =.5 ¦ t = 1 1/2 ¦ T= 1.250 ¦ T = 5/16 ¦ t =.250
 asked | inch | THICKNESS: .125
-asked | mm | THICKNESS: 150 ¦ THICKNESS: 0,5 ¦ THICKNESS: 3.2 ¦ t =12.5 ¦ T= 40 ¦ t= 20.0 ¦ T = 31.75 ¦ t = 150 ¦ T=12.5 ¦ t=31.75 ¦ T =100
-asked | mm | T= 12,5 ¦ t= 0,5 ¦ T = 25 ¦ t = 40 ¦ T=8.5 ¦ t=8.5 ¦ T =3.2 ¦ t =20 ¦ t= 25 ¦ T = 3.2 ¦ t=3 ¦ t = 3
-marked | mm | 8 THK ¦ 8 THK // below BLACK OXIDE
-marked | inch | .19 THK ¦ .040 THK
+asked | mm | THICKNESS: 150 ¦ THICKNESS: 0,5 ¦ THICKNESS: 3.2 ¦ t =12.5 ¦ T= 40 ¦ t= 20.0 ¦ T = 31.75 ¦ t = 150 ¦ T=12.5 ¦ t=31.75 ¦ T =100 ¦ T= 12,5
+asked | mm | t= 0,5 ¦ T = 25 ¦ t = 40 ¦ T=8.5 ¦ t=8.5 ¦ T =3.2 ¦ t =20 ¦ t= 25 ¦ T = 3.2 ¦ t=3 ¦ t = 3
 
 == A length with its name
 why: LONG, LG, WIDE, HIGH, OVERALL and L= name a length and do not change it.
 repair: measure.rs: BEHIND takes the words, and they go into the name of the size.
-marked | inch | 13/64 long ¦ 3.500 LG ¦ .250 LG. ¦ .500 LONG ¦ .0625 long ¦ 2-3/8 LG ¦ 0.750 LG. ¦ 1.000 LONG ¦ .375 long ¦ 1/2 LG ¦ 5/16 LG.
-marked | inch | 1/4 LONG ¦ 2.1875 WIDE ¦ 5/16 OVERALL ¦ 3/4 HIGH ¦ .500 WIDE ¦ 13/64 OVERALL ¦ .5 HIGH ¦ 2-3/8 WIDE ¦ 3.500 OVERALL ¦ 2.50 LG
-marked | inch | 2 1/2 LONG ¦ 1.00 WIDE ¦ .75 HIGH ¦ 4.50 OVERALL
-marked | mm | 3.2 long ¦ 0,5 LONG ¦ 12.5 LG. ¦ 3.2 LG ¦ 150 long ¦ 100 LONG ¦ 40 LG. ¦ 150 LONG ¦ 40 LG ¦ 12.5 OVERALL ¦ 12.5 HIGH ¦ 20 WIDE
-marked | mm | 31.75 OVERALL ¦ 20.0 HIGH ¦ 25 WIDE ¦ 0,5 OVERALL ¦ 0,5 HIGH
+marked | inch | .75 FULL KNURL
+marked | mm | 52 CRS ¦ 52 C/C ¦ 18 KNURL LENGTH
 asked | mm | L=120
-marked | mm | 52 CRS ¦ 52 C/C ¦ 125 OVERALL ¦ 18 KNURL LENGTH
-marked | inch | 1.75 C TO C ¦ 3.75 LG ¦ .75 FULL KNURL
 
 == About so much
 why: ~ 3.500 is a size that is not exact: a mark, but the value is there. Now no value is given.
 repair: measure.rs: SIGN takes ~ and gives a doubt.
 asked | inch | ~ 3.500 ¦ ~ .375 ¦ ~ .0625
 asked | mm | ~ 25 ¦ ~ 0,5
-
-== Degrees and the unit in full words
-why: 45 DEGREES, 1.5 INCHES, 25 mm. with a point.
-repair: measure.rs: UNIT takes INCHES and MM., DEG takes DEGREES as value.rs does.
-marked | inch | 7.5 DEGREES ¦ 22.5 DEGREES ¦ 15 DEGREES ¦ 5/16INCHES ¦ 3.500 INCHES ¦ 2-3/8INCHES ¦ 45 DEGREES ¦ 1.5 INCHES
-marked | mm | 15 DEGREES ¦ 60 DEGREES ¦ 30 DEGREES ¦ 150 mm. ¦ 20 mm. ¦ 12,5 mm. ¦ 25 mm.
-asked | mm | 100mm. ¦ 150mm. ¦ 25mm.
 
 == The angle of a chamfer first
 why: 45° X .06 is as usual as .06 X 45°, and FASE is German for a chamfer.
@@ -100,21 +67,6 @@ why: Limits in brackets stand behind a fit.
 repair: measure.rs: limits_form takes brackets around limits.
 marked | mm | Ø20 H7 (+0.021/0)
 
-== REF in brackets or in front
-why: The brackets and the word say the same, .375 (REF).
-repair: measure.rs: BEHIND takes a word in brackets, SIZE takes REF in front.
-marked | inch | R13/64 (REF) ¦ .375 (REF) ¦ Ø1.000 (REF) ¦ R0.750 (REF) ¦ .250 (REF) ¦ REF. 1/4 ¦ REF 0.750 ¦ REF. 1 1/2 ¦ REF 3.500 ¦ REF. 0.750
-marked | inch | REF 1.500 ¦ 1.500 (REF)
-marked | mm | R12,5 (REF) ¦ Ø100 (REF) ¦ 0,5 (REF) ¦ R150 (REF) ¦ Ø0,5 (REF) ¦ 12.5 (REF) ¦ REF. 3.2 ¦ REF 100 ¦ REF. 100 ¦ REF 3.2 ¦ REF. 0.8
-marked | mm | REF 0,5
-marked | mm | Ø9 (REF)
-
-== The size in the other unit
-why: [31.75] 1.250 has the other unit in front.
-repair: twice.rs: SQUARE takes both orders.
-asked | inch | [31.75]1.250 ¦ [31.75] 1.250 ¦ [101.60]4.000 ¦ [6.35] .250 ¦ [6.35].250 ¦ [101.60] 4.000 ¦ [25.40] 1.000
-asked | mm | [4.000] 101.60 ¦ [.125]3.175 ¦ [1.250] 31.75 ¦ [3.500]88.90 ¦ [1.000] 25.40 ¦ [2.000]50.80
-
 == Thousands with a comma and a point
 why: 1,234.5 can only be 1234.5, and 1.234,5 the same.
 repair: value.rs (decimal): two different signs, three digits between them.
@@ -126,22 +78,13 @@ why: 22 1/2° is 22.5°.
 repair: value.rs (degrees): takes a mixed fraction.
 asked | inch | 22 1/2°
 
-== A thread with its depth
-why: M6 ↧12, M8 X 6 DEPTH, M6 TIEF 12: no thread and no depth is read. In an inch thread the same words are read.
-repair: threads.rs: the tail of THREAD takes a depth; words.rs (parts) cuts it off as with_depth does for a hole.
-asked | mm | M6X1 ↧6 ¦ M6X1 ↧ 12 ¦ M10X1,5 ↧10 ¦ M6X1 ↧ 6 ¦ M5X0.8 ↧6,5 ¦ M12 X 1.75 ↧ 4.5 ¦ M16 ↧10 ¦ M12 ↧ 6,5 ¦ M4 ↧10 ¦ M5 ↧ 6,5 ¦ M5 ↧ 12
-asked | mm | M16 X 12 DEEP ¦ M8 X 6 DEPTH ¦ M10 X 12 DP ¦ M4 X 4.5 DEEP ¦ M3 X 6,5 DEPTH ¦ M5 X 10 DP ¦ M3 X 12 DEEP ¦ M10 X 10 DEPTH
-asked | mm | M8 X 6 DP ¦ M6 ↧12 ¦ M6x1 ↧12 ¦ M6 X 12 DEEP ¦ M6 TIEF 12
-asked | mm | M12 x 1.75, 22 min. LENGTH ¦ M12 X 22 MIN
-
 == Other words at a thread
 why: M6 THROUGH, M8 LEFT HAND, GEWINDE M6, 1/4"-20 UNC, NO. 10-32, NPT 1/4, N.C., G1/4 A, TAP 1/4-20 THRU.
 repair: threads.rs: THREAD, SHORT and LEAD take them.
 marked | inch | 1/4"-20 UNC ¦ NO. 10-32 UNF ¦ TAP 1/4-20 THRU ¦ NPT 1/4 ¦ 1/4-20 N.C.
-asked | mm | M4 THROUGH ¦ M8 THROUGH ¦ M6 THROUGH ¦ M6X1 THROUGH ¦ M8X1.25 THROUGH ¦ M10X1,5 THROUGH ¦ M8 LEFT HAND ¦ M16 LEFT HAND
-asked | mm | M6 LEFT HAND ¦ GEWINDE M6 ¦ G1/4 A
-asked | mm | G3/8 B ¦ M12 x 1.5 - LH
+asked | mm | GEWINDE M6
 asked | inch | ISO METRIC THREAD M9
+marked | mm | G3/8 B ¦ G1/4 A
 
 == The pitch behind a dash
 why: M8-1.25 is M8x1.25 (wiki-iso-thread). threads.rs says so in a comment, but does not read it alone.
@@ -151,17 +94,11 @@ asked | mm | M8-1.25
 == A count in other words
 why: TWO HOLES, 6 PL, 10 CORNERS, 4 TROUS, - 4 HOLES and (10X).
 repair: measure.rs: count and times take these words, brackets in front, a comma and a dash.
-marked | inch | THREE PLCS Ø1.000 ¦ FOUR HOLES Ø1.250 ¦ SIX PLACES Ø1 1/2 ¦ THREE PLCS Ø.375 ¦ TWO HOLES Ø.500 ¦ EIGHT PLACES Ø3/4
-marked | inch | FOUR PLCS Ø2.1875 ¦ EIGHT HOLES Ø.0625 ¦ THREE PLACES Ø1/2 ¦ .375 (6 PL) ¦ 1/2 (2 PL) ¦ 5/16 (3 PL) ¦ .500 6 PL. ¦ 0.750 4 PL
-marked | inch | 1 1/2 2 PL. ¦ 1.000 10 PL ¦ .5 4 PL. ¦ 0.750 12 PL ¦ R2.1875 10 CORNERS ¦ R.250 2 CORNERS ¦ R1/4 2 CORNERS ¦ FOUR HOLES Ø.250
-marked | inch | .500 2 PL ¦ .500 (2 PL) ¦ .250 DIA - 4 HOLES ¦ .250 DIA, 4 HOLES ¦ .500 TWO PLACES ¦ R.25 4 CORNERS
-marked | mm | TWO PLCS Ø31.75 ¦ TWO HOLES Ø20 ¦ FOUR PLACES Ø31.75 ¦ EIGHT PLCS Ø20 ¦ SIX PLACES Ø20.0 ¦ THREE PLCS Ø40 ¦ SIX HOLES Ø3.2
-marked | mm | THREE PLACES Ø3.2 ¦ 63.5 (12 PL) ¦ 40 (2 PL) ¦ 0.8 (8 PL) ¦ 150 3 PL. ¦ 3.2 2 PL ¦ 63.5 4 PL. ¦ 3.2 3 PL ¦ 0.8 6 PL. ¦ 3.2 6 PL
-marked | mm | R8.5 8 CORNERS ¦ R3.2 2 CORNERS ¦ R12.5 6 CORNERS ¦ 4 BOHRUNGEN Ø6 ¦ 4 TROUS Ø6 ¦ 4 HÅL Ø6 ¦ Ø6 8X EQ SP
-asked | inch | (10X) Ø3.500 ¦ (12x) Ø.0625 ¦ (6) Ø.5 ¦ (8X) Ø1 1/2 ¦ (6x) Ø.500 ¦ (10) Ø.500 ¦ (8X) Ø1.250 ¦ (3x) Ø.250 ¦ (6) Ø3/4 ¦ (2) Ø.250
+marked | inch | .250 DIA, 4 HOLES
+marked | mm | Ø6 8X EQ SP ¦ 6 agujeros Ø 8 ¦ 5 taladros Ø4,5 ¦ 3 FORI Ø7 ¦ 6 agujeros M5
+asked | inch | (10X) Ø3.500 ¦ (12x) Ø.0625 ¦ (8X) Ø1 1/2 ¦ (6x) Ø.500 ¦ (8X) Ø1.250 ¦ (3x) Ø.250
 asked | inch | (2X) Ø.250
-asked | mm | (3x) Ø40 ¦ (2) Ø63.5 ¦ (6X) Ø100 ¦ (6x) Ø3.2 ¦ (12) Ø31.75 ¦ (8X) Ø100 ¦ (2x) Ø100 ¦ (2) Ø8.5 ¦ (2X) Ø31.75
-marked | mm | 6 agujeros Ø 8 ¦ 5 taladros Ø4,5 ¦ 3 FORI Ø7 ¦ 6 agujeros M5
+asked | mm | (3x) Ø40 ¦ (6X) Ø100 ¦ (6x) Ø3.2 ¦ (8X) Ø100 ¦ (2x) Ø100 ¦ (2X) Ø31.75
 
 == Threads by other letters
 why: NEF is the old extra fine, MJ has a round root, Rp and Rc are pipe threads. Of 1/2-28 NEF-2 a size of .5 is made, of Rc 1/2 too.
@@ -173,14 +110,9 @@ marked | mm | Rp 1/2 ¦ Rc 1/2
 == Class, lead and starts of a metric thread
 why: L and S behind the class say how long the threads hold, 6H/6g is a pair, L5 - P2.5 and (P7) are threads with more than one start.
 repair: threads.rs: the class takes a second one with a stroke and a letter; lead and pitch give a doubt, since the part has more than one start.
-asked | mm | M10 x 1.25 - 6H - L ¦ M12-6g-S ¦ M10-6H/6g ¦ M14 x 1.5 - 6H/6g ¦ M20 X L5 - P2.5 ¦ M20 x Ph5 P2.5
+asked | mm | M10-6H/6g
 marked | mm | Tr 40 x 14 (P7) LH
-
-== Equal steps with their sum
-why: 5X 16 (=80) is five steps and what they make together. The sum confirms the count: no doubt is needed when it is right.
-repair: measure.rs: times takes = and a number behind it, in brackets or not, and compares them.
-marked | mm | 5X 16 (=80) ¦ 4 x 18 = 72
-marked | inch | 4X .75 (=3.00)
+marked | mm | M10 x 1.25 - 6H - L ¦ M12-6g-S
 
 == A length along a curve
 why: ⌒ in front of a number says that it is measured along the arc. No value is given, and of 4 x ⌒55 the count becomes the size.
@@ -196,7 +128,7 @@ marked | inch | .0478 (18 GA) ¦ .0478 // below (18 GA) ¦ 18 GA (.0478)
 == A tube with its wall
 why: .625 OD X .065 WALL has two sizes. The wall gets lost, and OD is no diameter.
 repair: words.rs (parts): cut the text at X when WALL stands behind the second number.
-marked | inch | .625 OD X .065 WALL ¦ .065 WALL
+marked | inch | .625 OD X .065 WALL
 marked | mm | Ø16 X 1.5 WALL
 
 == A decimal point at half height

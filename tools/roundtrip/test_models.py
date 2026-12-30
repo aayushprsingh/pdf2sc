@@ -19,7 +19,7 @@ from roundtrip import built, draw_one, read  # noqa: E402
 
 MODELS = HERE.parents[1] / "tests/models"
 # Why there is no full drawing, the issue, and what is said of the sheet with gaps. None: that sheet is not finished
-# within the minute that a part gets, and waiting for it would tell nothing.
+# within the three minutes that a part gets, and waiting for it would tell nothing.
 SAID = {
     "filleted-boss-grid": ("free, ball or ring faces", 98, None),
     "sliver-faces": ("a step or an offset too small to be seen", 99, "a side that no view shows"),

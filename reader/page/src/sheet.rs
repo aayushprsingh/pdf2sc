@@ -102,7 +102,8 @@ fn why(why: Why) -> &'static str {
         Why::Letter => "letter",
         Why::Flag => "flag",
         Why::Finish => "finish",
-        Why::Note => "note",
+        // A finish or a hardness by its words (works.rs): the page knows it as a note.
+        Why::Note | Why::Work(_) => "note",
         Why::Strange => "strange",
         Why::Second => "second",
         Why::Joined => "joined",

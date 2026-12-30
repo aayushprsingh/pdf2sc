@@ -9,7 +9,7 @@ const MAX: f64 = 1e6;
 /// Of a tolerance that is not 0.
 const LEAST: f64 = 1e-6;
 /// How an inch is divided on a drawing.
-const PARTS: [u64; 7] = [2, 4, 8, 16, 32, 64, 128];
+pub const PARTS: [u64; 7] = [2, 4, 8, 16, 32, 64, 128];
 const NUMBER: &str = r"(?:\d+ )?\d+ ?[/⁄] ?\d+|\d+[.,]?\d*|[.,]\d+";
 
 /// The two limits, as what is added to the size.

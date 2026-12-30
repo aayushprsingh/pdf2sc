@@ -103,7 +103,7 @@ fn a_likely_unit_is_to_be_checked_at_each_size() {
         let sizes = sizes.filter(|(_, d)| d.value.is_some());
         let sizes: Vec<bool> = sizes.map(|(n, _)| said(n)).collect();
         assert!(sizes.len() > 6, "{name}");
-        let likely = !name.starts_with("forms-");
+        let likely = !name.starts_with("forms-") && name != "inch-one-size-in-mm"; // mixed: told once (#301)
         assert!(sizes.iter().all(|s| *s == likely), "{name}: {sizes:?}");
         // The report asks it in one row. The rows of the sizes are for what is asked about one of them.
         let row = read.unit.as_ref().map_or("", |u| u[0].as_str());
@@ -308,7 +308,7 @@ fn a_choice_against_the_drawing_is_told_without_a_part_too() {
             "You chose mm, but the drawing says inches.",
         ),
         (
-            "inch-one-size-in-mm",
+            "mm-numbers-inch-lines",
             Unit::Inch,
             "You chose inches, but the sheet speaks for mm.",
         ),

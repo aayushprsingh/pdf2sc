@@ -187,7 +187,8 @@ fn a_view_that_touches_the_frame_is_a_question() {
     let mut file = plate();
     let (l, t, r, b) = (28.0, 28.0, 1162.0, 813.0);
     draw(&mut file, 1.42, "none", &rectangle(l, t, r, b), &[]);
-    built(&file, "4 lines of the sheet (its frame");
+    // Its four sides, and four thin marks of the example that stand on them.
+    built(&file, "8 lines of the sheet (its frame");
     let end = lines_of(&[[r - 79.0, 212.598], [r, 484.724], [r - 79.0, 484.724]]);
     draw(&mut file, 1.42, "none", &end, &[]);
     asked(&file, "a view that touches the frame of the sheet");

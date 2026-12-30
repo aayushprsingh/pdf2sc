@@ -3,6 +3,7 @@
 
 use super::Unit;
 use super::join::Item;
+use super::kinds::is_torn;
 use super::letters::{tidy, upper};
 use super::pattern::patterns;
 use super::phrases::places;
@@ -188,7 +189,7 @@ fn measures(text: &str) -> bool {
 }
 
 /// A thread or a pipe has inches on a drawing in millimeters too.
-fn is_bought(text: &str) -> bool {
+pub fn is_bought(text: &str) -> bool {
     const WHOLE: [&str; 17] = [
         "NC", "NF", "NS", "PIPE", "TUBE", "THREAD", "THREADS", "THD", "THDS", "TAP", "TAPPED",
         "BOLT", "BOLTS", "SCREW", "SCREWS", "NPT", "BSP",
@@ -207,6 +208,8 @@ pub struct Marks {
     pub mm: usize,
     pub inch: usize,
     pub none: usize,
+    /// Each size has a unit of its own, and no two of them stand above each other in different ones.
+    pub all_say: bool,
 }
 
 pub fn marks_of(items: &[Item]) -> Marks {
@@ -224,6 +227,7 @@ pub fn marks_of(items: &[Item]) -> Marks {
             }
         }
     }
+    marks.all_say = marks.none == 0 && !is_torn(items);
     marks
 }
 
@@ -243,6 +247,14 @@ pub fn named(words: &[Unit], marks: Marks) -> (Option<(Unit, By)>, Vec<Unit>) {
         (Unit::Inch, marks.inch, marks.mm)
     };
     let sizes = (n > marks.none + other && n >= 4 * other).then_some(most);
+    // Each size says its own unit. The sheet needs one all the same, and none of them changes by it (#301).
+    if marks.all_say && n > 0 && other > 0 {
+        let one = match words {
+            [one] => *one,
+            _ => most,
+        };
+        return (Some((one, By::Sizes)), vec![one]);
+    }
     let unit = match words {
         [one] if sizes.is_none_or(|s| s == *one) => Some((*one, By::Words)),
         [_] => None,

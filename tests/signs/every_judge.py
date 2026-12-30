@@ -93,7 +93,12 @@ def digits(text):
 
 
 def holds(want, text):
-    """Is this size in the text, and not as a piece of a longer number?"""
+    """Is this size in the text, and not as a piece of a longer number? The size of a counterbore or countersink is a diameter, and the
+    reader may write its Ø where the sheet has none: ⌴Ø40 is ⌴40."""
+    return any(holds_so(want, t) for t in {text, text.replace("⌴Ø", "⌴").replace("⌵Ø", "⌵")})
+
+
+def holds_so(want, text):
     return re.search(rf"(?<![\d.,]){re.escape(want)}(?!\d)" if want[0].isdigit() else rf"{re.escape(want)}(?!\d)", text) is not None
 
 
@@ -122,11 +127,11 @@ def of_pdf(c, said):
     items, of, wanted = items_of(said, c), whole(c), [normal(want) for want in c["sizes"]]
     shown = "; ".join(f"{text} ({'size' if is_size else why}{', marked ' + ' '.join(every) if every else ''})" for text, is_size, _, every, why in items) or "nothing"
     grades = [of_want(want, items, c["near"]) for want in wanted]
-    for text, is_size, marks, _, _ in items:
+    for text, is_size, marks, every, _ in items:
         if any(holds(want, text) or (is_size and digits(text) == digits(want)) for want in wanted):
             continue  # judged as the size that it is
         if is_size and not (c["part"] == "alone" and is_part(text, of)):
-            grades.append(UNSURE if marks or "NotJoined" in shown else WRONG)
+            grades.append(UNSURE if marks or "NotJoined" in every else WRONG)  # its own marks, not those of another text
         elif not is_size and characters(text) - characters(of):
             grades.append(UNSURE if UNKNOWN in text else WRONG)
     extra = "".join(sorted((characters("".join(i[0] for i in items)) - characters(of)).elements()))

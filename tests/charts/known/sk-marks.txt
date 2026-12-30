@@ -2,5 +2,6 @@
 std-box-with-line-below | right | marked | 46: The number does not fit the length of its line.
 std-both-sides-radius | asked | asked | R3 BOTH SIDES: count 1
 std-both-sides-cbore | missed | missed | ⌴ Ø14: not found; ↧ 3: not found; made up: diameter Ø14
+std-each-end | marked | marked | 2 X 45° EACH END: In its text also stands EACH END, and that is not read.
 std-half-with-strokes-whole-size | marked | marked | 56: Not joined to a line of the drawing.
 std-level-zero | asked | asked | made up: length 0,000

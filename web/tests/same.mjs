@@ -1,14 +1,19 @@
 // The page gets from the Rust reader (read-pdf.js, #303) what its reader before gave, on each page of each PDF: the same sizes,
 // each with its kind, value, tolerance, count and place, and the same unit and scale. A size that the old one asked about is asked
 // about still. What only asks more, or says it in other words, is printed and does not fail. sizes.mjs compares the doubts one by one.
-// Usage: node web/tests/same.mjs <built page> <file.pdf or folder>... Original code, no packages.
+// Where the Rust reader reads a first page otherwise on purpose, the difference stands with its reason in the list of sizes.mjs
+// (reader/tests/differences.json): with --list such a difference is printed and does not fail here either. No other one passes.
+// Usage: node web/tests/same.mjs <built page> [--list <differences.json>] <file.pdf or folder>... Original code, no packages.
 
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { oldReader, pageReader } from "./pdf.mjs";
 
-const [dir, ...given] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const at = args.indexOf("--list");
+const known = at < 0 ? { files: {} } : JSON.parse(readFileSync(args.splice(at, 2)[1], "utf8"));
+const [dir, ...given] = args;
 const inFolder = (g) => readdirSync(g, { recursive: true }).filter((n) => n.endsWith(".pdf")).sort().map((n) => join(g, n));
 const files = given.flatMap((g) => (statSync(g).isDirectory() ? inFolder(g) : [g]));
 assert.ok(files.length, "no PDF is given");
@@ -42,7 +47,22 @@ function other(s, t) {
 const samePoints = (p, q) => p.length === q.length && p.every((x, i) => away(x, q[i]) < 0.5);
 const sameLine = (s, t) => samePoints(s.points, t.points) || samePoints(s.points, [...t.points].reverse());
 
-const sum = { pages: 0, same: 0, sizes: 0, faults: 0, told: 0 };
+// The same difference in the words of the list: its rows are `{size, what}`, and a size has one space between its words.
+const placeOf = (file) => file.split("\\").join("/").match(/(?:^|\/)tests\/(.+)$/)?.[1] ?? file.split(/[\\/]/).pop();
+const tidy = (size) => size.replace(/ +/g, " ").replace(/^note /, "");
+function listed(file, fault) {
+  const rows = (known.files[placeOf(file)] ?? []).map((d) => [d.size, d.what]);
+  const has = (size, is) => rows.some(([s, what]) => s === size && is(what));
+  if (/^(?:unit|scale|foreign) /.test(fault)) return has("the sheet", (what) => what === fault);
+  if (fault.startsWith("gone: ")) return has(tidy(fault.slice(6)), (what) => what === "only the page has it");
+  const [, size, what] = /^(.* at -?\d+,-?\d+): (.*)$/.exec(fault) ?? [];
+  if (!size) return false;
+  if (what === "at another line") return has(tidy(size), (w) => /^(?:another line|a line, the page has none|no line, the page has one)$/.test(w));
+  if (what.startsWith("tolerance ")) return has(tidy(size), (w) => w.startsWith("tolerance "));
+  return has(tidy(size), (w) => w === what);
+}
+
+const sum = { pages: 0, same: 0, sizes: 0, faults: 0, told: 0, listed: 0 };
 for (const file of files) {
   const bytes = readFileSync(file);
   for (let number = 1, pages = 1; number <= Math.min(pages, PAGES); number += 1) {
@@ -71,14 +91,19 @@ for (const file of files) {
       if (t.look && !s.look) told.push(`${own(s)}: it asks now: ${t.hints.join(" ")}`);
     }
     for (const t of left) faults.push(`only the new one has: ${own(t)}`);
+    // The list is about first pages.
+    const onList = number === 1 ? faults.filter((what) => listed(file, what)) : [];
+    for (const what of onList) faults.splice(faults.indexOf(what), 1);
+    for (const what of onList) console.log(`listed: ${file}, page ${number}: ${what}`);
+    sum.listed += onList.length;
     sum.pages += 1;
     sum.sizes += seen.size;
     sum.faults += faults.length;
     sum.told += told.length;
-    if (!faults.length && !told.length) sum.same += 1;
+    if (!faults.length && !told.length && !onList.length) sum.same += 1;
     for (const what of faults) console.error(`${file}, page ${number}: ${what}`);
     for (const what of told) console.log(`told: ${file}, page ${number}: ${what}`);
   }
 }
-console.log(`${sum.pages} pages, ${sum.sizes} sizes, ${sum.same} pages the same; ${sum.told} only told, ${sum.faults} faults`);
+console.log(`${sum.pages} pages, ${sum.sizes} sizes, ${sum.same} pages the same; ${sum.told} only told, ${sum.listed} on the list, ${sum.faults} faults`);
 process.exit(sum.faults ? 1 : 0);

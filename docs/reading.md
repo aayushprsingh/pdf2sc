@@ -39,7 +39,13 @@ The rules for a PDF stand in `reader/src/sizes/`. Where a file of `web/page/` is
 | `10-32 THREADS`, `10 - 32 TAP`, `20 - 25 THREADED` | a thread that can also be a range, so it asks for a look; with spaces around the line only a usual pair is one, and `20 - 25` is a length of 20, in doubt |
 | `TAP 6-32`, `DRILL AND TAP M6`, `7BA`, `TAPPED` over `8-32 THRU` | a thread too. `6-32` alone can be a range, so it asks for a look |
 | `CLEARANCE 8-32`, `4X M6 CLEARANCE` | a note with its count: a hole that this screw goes through. Its size is not said, so it asks for a look |
-| `.375 DRILL`, `REAMED .375 THRU`, `BORE .875`, `REAMED` over `.375` | a diameter, because of the word. It always asks for a look. Not for a rod, a depth or a count, as in `DRILL ROD` or `DRILL 4 HOLES`. What stands before and behind the word is never one number: `2 DRILL 3/8` is not 2 3/8 |
+| `.375 DRILL`, `REAMED .375 THRU`, `BORE .875`, `REAMED` over `.375` | a diameter, because of the word. The page always asks for a look. The Rust library asks only for a whole number on a sheet that is not in mm, which can be the number of a drill ([decision](decisions/311-statements.md)). Not for a rod, a depth or a count, as in `DRILL ROD` or `DRILL 4 HOLES`. What stands before and behind the word is never one number: `2 DRILL 3/8` is not 2 3/8 |
+| `Ra 3.2`, `58 HRC`, `CASE HARDEN .03 DEEP`, `ZINC PLATE .0002`, `TORQUE 25 Nm`, `WEIGHT 3.5 LB` | a finish, a hardness, a treatment, a coat, a torque, a weight: named as what it is, and no size, also at a line. Only the Rust library does this |
+| `12/05/2026` | a date, no size. Only the Rust library knows it |
+| `C'BORE .500`, `CSK 82° X .500`, `.500 DIAMETER`, `RADIUS 3`, `THROUGH`, `TWO HOLES`, `DEPTH 12` | the same as `⌴`, `⌵`, `DIA`, `R`, `THRU`, `2 HOLES`, `↧12`. Only the Rust library does this |
+| `.125 THK`, `2.50 LG` at a dimension line | a length with its name; without a line a note. The page asks for a look |
+| `R.5 TYP 6 PLCS` | the size six times. `TYP` alone asks how often |
+| `M12 x 45` | a thread that asks for a look: no thread has this pitch. Only the Rust library does this |
 | `0.8` over `.03` on a drawing in mm | 0.8, with its rounded inches; it asks for a look |
 | `1.25 THREAD LENGTH`, `5/16 TAP DRILL` | the size, in doubt: without a pitch it is no thread |
 | `1.` `2.` `3.` below or above each other, each with words behind it | a list of notes: no number in it is a size. What stands at a dimension line, a circle or a leader of its own stays a size, and the list ends there |
@@ -142,7 +148,7 @@ The page takes the unit that the drawing names. It can stand in three places:
 | On the drawing | What the page says |
 |---|---|
 | words and sizes say the same, or only one of them says something | From the drawing. When only the sizes say it, and not all of them: From the drawing: 3 of 5 sizes say inches. |
-| the same, but a few sizes have the other unit | From the drawing. But 1 size says inches, please check. A size with the other unit behind it, as `12 mm` among inches, gets no value until you give it one. Of two numbers for one size that say their unit, as `2.00in (50.8mm)`, the one in the unit of the drawing is taken; when the first one is a fraction of the other unit, as `5/8in [15.9mm]`, the size gets no value until you give it one. Without a unit, as `2.00 (50.8)` on a drawing in millimeters, the first one is taken as it stands, 2 mm, and asks for a look |
+| the same, but a few sizes have the other unit | From the drawing. But 1 size says inches, please check. A size with the other unit behind it, as `12 mm` among inches, is taken in that unit and converted, and its row says so; from a scan it gets no value until you give it one. A fraction without a sign on a drawing in millimeters, as `3/8`, is taken in inch and asks for a look, unless its line fits in millimeters ([decision](decisions/301-unit-kinds.md)). Of two numbers for one size that say their unit, as `2.00in (50.8mm)`, the one in the unit of the drawing is taken; when the first one is a fraction of the other unit, as `5/8in [15.9mm]`, the size gets no value until you give it one. Without a unit, as `2.00 (50.8)` on a drawing in millimeters, the first one is taken as it stands, 2 mm, and asks for a look |
 | words and most sizes differ, or the sizes say both | The drawing names both units, please check. |
 | each size stands there in both units | The drawing gives sizes in both units, up to 0.094 mm apart (.39" and 10 mm). It is set to millimeters, please check. |
 | only a few sizes say one | Only 1 of 4 sizes says inches, please check. It does not decide: a pipe has inches on a drawing in millimeters too |

@@ -3,17 +3,19 @@
 
 use super::ground::Ground;
 use super::join::Item;
+use super::kinds::is_conversion;
 use super::letters::{readable, tidy, upper};
 use super::pattern::{Found, patterns};
 use super::reading::Reading;
 use super::run::Run;
-use super::value::plain;
+use super::synonyms::plain;
+use super::value;
 
 const SHOWN: usize = 120;
 
 patterns! {
-    /// In 4XØ8 and 4XR2 the X belongs to the number before it.
-    PIECE = new(r"\d*[.,]?\d+|(?<=\d)X(?=S?[RØ][.,]?\d)|\p{{L}}+|[^\s\p{{L}}\d.,;:()\[\]+±\-/⁄×]");
+    /// The X of 3XR5 is a sign of its own.
+    PIECE = new(r"\d*[.,]?\d+|(?<=\d)X(?=S?[RØ])|(?<=\d )X(?=S?[RØ])|\p{{L}}+|[^\s\p{{L}}\d.,;:()\[\]+±\-/⁄×]");
     /// Said by its kind, or in words.
     KNOWN = new(r"^[XØ⌴⌵□]$");
     /// What its kind, its count and its unit say without the words: Ø for DIA, 4 x for 4 HOLES.
@@ -26,7 +28,8 @@ pub fn text_of(r: &Run) -> String {
     let limits = r.limits.iter().flatten();
     let pair = r.pair.iter().map(|p| &p[1]);
     let all = [&r.text].into_iter().chain(limits).chain(pair);
-    let all: Vec<&str> = all.chain(&r.after).map(String::as_str).collect();
+    let all = all.chain(&r.after).chain(&r.second);
+    let all: Vec<&str> = all.map(String::as_str).collect();
     all.join(" ")
 }
 
@@ -37,12 +40,12 @@ pub fn shown(text: &str) -> String {
 }
 
 fn pieces(text: &str) -> Vec<String> {
-    let all = PIECE.all(&upper(&tidy(&readable(text))));
+    let all = PIECE.all(&upper(&plain(&tidy(&readable(text)))));
     let mut all: Vec<String> = all.iter().map(Found::all).collect();
     all.retain(|t| !KNOWN.is(t));
     // 007 and 7.0 are one number here.
     for t in &mut all {
-        if let Some(n) = plain(t) {
+        if let Some(n) = value::plain(t) {
             *t = n.to_string();
         }
     }
@@ -50,12 +53,15 @@ fn pieces(text: &str) -> Vec<String> {
 }
 
 fn says(m: &Reading) -> Vec<String> {
-    let limits = m.tolerance.iter().flat_map(|t| [t.upper, t.lower]);
+    // What a size is in the other unit stands nowhere in its text (kinds.rs).
+    let limits = m.written.or(m.tolerance);
+    let limits = limits.into_iter().flat_map(|t| [t.upper, t.lower]);
+    let told = m.told.iter().filter(|t| !is_conversion(t));
     let all = [m.text.clone(), m.count.to_string()].into_iter();
     let all = all
         .chain(m.words.iter().cloned())
         .chain(m.doubts.iter().map(ToString::to_string))
-        .chain(m.told.iter().cloned())
+        .chain(told.cloned())
         .chain(limits.map(|l| l.to_string()));
     all.flat_map(|t| pieces(&t)).collect()
 }

@@ -12,7 +12,7 @@ python3 tools/roundtrip/roundtrip.py --sorted target/sorted --root target/librar
   --page target/web-page
 ```
 
-`--part aside` does the same with the parts that are set aside, and prints only totals. Both programs work with five at once (`--workers`), write each finished part into a journal and go on there when they are started again. A part gets one minute for each step, so a slow or busy computer can leave out a few more. A run over all parts of the library takes about an hour.
+`--part aside` does the same with the parts that are set aside, and prints only totals. Both programs work with five at once (`--workers`), write each finished part into a journal and go on there when they are started again. A part gets three minutes for each step. A round trip that runs out of time fails and names the part numbers; it never reports a smaller successful table. A run over all parts of the library takes about an hour.
 
 Other sources: `roundtrip.py <STEP files or folders>` takes any file, and `own_parts.py <folder>` makes 21 made-up parts, each in two sizes. Results, also those of `sort.py` and `--sorted`, are refused inside of the repository, except below `target/`. **Never commit those of private parts:** the journals name the files. The program that chose the private parts and made their tables is not here.
 

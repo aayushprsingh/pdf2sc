@@ -1,0 +1,164 @@
+//! The first two of the five steps of reading a page (read.rs): its texts with the sheet around the part, and what each text says
+//! with the unit. Moved out of read.rs.
+//! Provenance: port of `readPage` in `web/page/read.js`, of this repository.
+
+use super::areas::{Why, sheet_of};
+use super::arrows::arrows_of;
+use super::budget::Budget;
+use super::callouts::callouts;
+use super::doubt::Doubt;
+use super::dual_text::part_rows;
+use super::ground::Ground;
+use super::guard::unknown_beside;
+use super::join::Item;
+use super::kinds;
+use super::letters::strange;
+use super::named::named;
+use super::pairs::pairs_of;
+use super::places::in_views;
+use super::run::{Run, runs_of};
+use super::seams::{Seen, Statements, Taken, Texts};
+use super::second::second_units;
+use super::two_lines::apart;
+use super::words::read_drawn;
+use super::words_of::conversions;
+use super::works::set_aside;
+use super::{By, Unit, none};
+use crate::Page;
+use std::collections::HashSet;
+
+pub fn item(runs: &[Run], id: usize, unit: Option<Unit>) -> Option<Item> {
+    Item::of(id, runs[id].clone(), read_drawn(&runs[id], unit))
+}
+
+/// What the free texts say when the drawing has this unit.
+pub fn take(runs: &[Run], others: &[Option<Why>], unit: Option<Unit>) -> Vec<Item> {
+    let free = (0..runs.len()).filter(|i| others[*i].is_none() && !runs[*i].nil);
+    free.filter_map(|i| item(runs, i, unit)).collect()
+}
+
+/// Step 1 (slice 3): the texts of a page as a person sees them, and which of them belong to the sheet and not to the part.
+/// `known`: the texts of the page that something else has read. One page at a time in a thread: the limit on work is one counter
+/// for each thread, and only `sizes_of` says that it was reached, so what the steps show before that can be incomplete.
+pub fn texts_of<'a>(page: &'a Page, known: &HashSet<usize>) -> Texts<'a> {
+    let budget = Budget::begin();
+    let mut ground = Ground::without(page, known);
+    let mut runs = runs_of(&mut ground);
+    apart(&mut runs);
+    let arrows = arrows_of(&ground);
+    let unknown = unknown_beside(&ground, &arrows, &runs);
+    let tips: Vec<_> = arrows.all.iter().map(|a| a.tip).collect();
+    let mut sheet = sheet_of(&ground, &runs, &tips);
+    set_aside(&runs, &mut sheet.others);
+    let boxed = |why: &Option<Why>| matches!(why, Some(Why::Table | Why::Zone));
+    if sheet.others.iter().any(boxed) {
+        none::keep_balloons(&mut sheet, &tips, &runs);
+        none::no_cells(&pairs_of(&ground, &arrows, &runs).pairs, &mut sheet);
+    }
+    part_rows(&mut runs, &mut sheet.others);
+    let tables = conversions(&runs);
+    for i in &tables {
+        sheet.others[*i] = Some(Why::Table);
+    }
+    let seen = Seen {
+        page,
+        budget,
+        ground,
+        runs,
+        sheet,
+        unknown,
+    };
+    Texts {
+        seen,
+        arrows,
+        tables,
+    }
+}
+
+/// Step 2 (slice 4): what each free text says. `chosen`: the unit that a person chose. The numbers are read in it, whatever the
+/// drawing names.
+pub fn statements_of(texts: Texts<'_>, chosen: Option<Unit>) -> Statements<'_> {
+    statements_as(texts, chosen, None)
+}
+
+/// `tried`: the unit of the sizes that name none, when nothing on the sheet says it (tries.rs).
+pub(super) fn statements_as(
+    texts: Texts<'_>,
+    chosen: Option<Unit>,
+    tried: Option<Unit>,
+) -> Statements<'_> {
+    let Texts {
+        mut seen,
+        arrows,
+        tables,
+    } = texts;
+    let tips: Vec<_> = arrows.all.iter().map(|a| a.tip).collect();
+    let views = none::in_views(&seen.sheet, &tips, &seen.runs);
+    let mut named = named(
+        &seen.runs,
+        &seen.sheet.others,
+        &views,
+        &tables,
+        &seen.ground,
+    );
+    if let Some(unit) = tried {
+        named.unit.get_or_insert((unit, By::Sizes));
+        named.units = vec![unit];
+    }
+    let by = named.unit.map(|n| n.0);
+    let unit = chosen.or(by);
+    if let Some(unit) = unit {
+        named.dual.put(&mut seen.runs, unit);
+    }
+    named.dual.free(&seen.runs, &mut seen.sheet.others);
+    let crowded = in_views(&seen.runs, &mut seen.sheet, unit, &arrows);
+    callouts(&mut seen.runs, &mut seen.sheet.others, &seen.ground, unit);
+    // The texts of the sheet come first, then those without a size, then loose numbers: in a crowd, the first ones find room in
+    // the name of a size.
+    let is_of_sheet: Vec<bool> = seen.sheet.others.iter().map(Option::is_some).collect();
+    let mut items = take(&seen.runs, &seen.sheet.others, unit);
+    for item in items.iter_mut().filter(|i| crowded.contains(&i.id)) {
+        item.main
+            .doubt(Doubt::Where("among many lines, as in a table"));
+    }
+    let taken: HashSet<usize> = items.iter().map(|i| i.id).collect();
+    for (i, r) in seen.runs.iter().enumerate() {
+        if seen.sheet.others[i].is_none() && !taken.contains(&i) {
+            let odd = strange(&r.text);
+            seen.sheet.others[i] = Some(if odd { Why::Strange } else { Why::Note });
+        }
+    }
+    let is_text: Vec<bool> = seen.sheet.others.iter().map(Option::is_some).collect();
+    let second = second_units(&mut items, unit, &seen.ground, &named.dual);
+    let taken = Taken {
+        unit,
+        own: unit.filter(|unit| by.is_none_or(|by| by == *unit)),
+        is_chosen: chosen.is_some(),
+        is_both: named.dual.main.is_some() || second.len() > items.len() / 2,
+    };
+    if let Some(own) = taken.own {
+        kinds::own_signs(&mut items, own);
+    }
+    for s in second {
+        let why = if s.may_count {
+            Why::Joined
+        } else {
+            Why::Second
+        };
+        seen.sheet.others[s.id] = Some(why);
+        seen.unknown.is_second(&seen.runs[s.id]);
+        if let Some(main) = s.in_square {
+            seen.unknown.is_second(&seen.runs[main]);
+        }
+    }
+    Statements {
+        seen,
+        arrows,
+        named,
+        taken,
+        crowded,
+        is_of_sheet,
+        is_text,
+        items,
+    }
+}

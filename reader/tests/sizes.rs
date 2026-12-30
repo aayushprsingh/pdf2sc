@@ -6,7 +6,7 @@ mod common;
 use common::drawn::{arm, leader, length, one, others_are_sure, read, round, sizes_of, two};
 use common::{text, with};
 use pdf2sc_reader::Refusal;
-use pdf2sc_reader::sizes::{About, Doubt, Kind, Sizes, State, Unit};
+use pdf2sc_reader::sizes::{Doubt, Kind, Sizes, State, Unit};
 
 #[test]
 fn plain_lengths_are_sure_and_give_the_scale() {
@@ -151,18 +151,21 @@ fn of_two_units_the_one_of_the_sheet_is_taken() {
     assert!(size.sure() && size.told.len() == 1, "{size:?}");
     let all = read(&length("1.77in [40mm]", 60.0, 200.0, 80.0));
     let other = one(&all, "40 mm");
-    let not_same = Doubt::NotTheSame("[1.77in]".into());
-    assert!(other.doubts.contains(&not_same) && !other.sure());
+    let not_same = |d: &Doubt| matches!(d, Doubt::NotTheSame { other, apart: Some(apart), .. } if other == "[1.77in]" && (apart - 4.958).abs() < 1e-9);
+    assert!(other.doubts.iter().any(not_same) && !other.sure());
     others_are_sure(&all);
 }
 
-/// The unit behind a tolerance is not the one of a size: neither number is taken.
+/// The unit behind a tolerance is that of its number. Only the inches have limits here: the size in mm is taken, and asks.
 #[test]
-fn a_tolerance_with_its_unit_is_no_size_in_two_units() {
+fn a_tolerance_of_the_other_unit_is_told_and_asked_about() {
     let all = read(&length("0.63 \\261.01in [15.9mm]", 60.0, 200.0, 80.0));
-    let size = all.sizes.iter().find(|s| s.text.contains("0.63"));
-    let size = size.unwrap_or_else(|| panic!("{all:#?}"));
-    assert!(size.value.is_none() && !size.sure(), "{size:?}");
+    let size = one(&all, "15.9 mm");
+    let other = |d: &Doubt| matches!(d, Doubt::OtherSays(text) if text.contains(".01in"));
+    assert!(
+        size.value == Some(15.9) && size.doubts.iter().any(other),
+        "{size:?}"
+    );
     others_are_sure(&all);
 }
 
@@ -362,25 +365,4 @@ fn a_page_that_takes_too_long_is_refused() {
         .collect();
     let page = with(&(two() + &lines)).read().unwrap();
     assert_eq!(page.sizes().unwrap_err(), Refusal::Crowded);
-}
-
-/// No sign is put before a text at a hole that was not read (#206).
-#[test]
-fn what_cannot_be_read_at_a_hole_stays_as_it_stands() {
-    for said in ["\\33012 C'BORE X 15 DEEP", "M12 X 1.75 X 20 DEEP"] {
-        let all = read(&leader(said, 100.0, 200.0, 12.0));
-        let hole = one(&all, &said.replace("\\330", "Ø"));
-        assert_eq!((hole.kind, hole.value), (Kind::Diameter, None));
-        assert!(hole.others.is_empty() && !hole.sure(), "{hole:?}");
-    }
-}
-
-/// The builder takes the depth from the text of the note (#74).
-#[test]
-fn an_inch_thread_with_its_depth_is_one_note() {
-    for said in ["#4-40 UNC-2B .50 DEEP", "1/4-20 UNC .50 DEEP, DRILL THRU"] {
-        let all = read(&leader(said, 100.0, 200.0, 12.0));
-        let notes: Vec<_> = all.notes.iter().map(|n| (n.about, &n.text[..])).collect();
-        assert_eq!(notes, [(About::Thread, said)]);
-    }
 }

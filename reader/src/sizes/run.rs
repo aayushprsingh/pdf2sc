@@ -11,6 +11,7 @@ use super::level::{cut, zeros};
 use super::sign::{Sign, sign_in};
 use super::sign_beside::{Span, degree, first, has_round, minutes};
 use super::slanted::{slanted, stays_apart};
+use super::square::in_square;
 use super::stack::stack;
 use super::words::{is_number, lone_letters, sign_before};
 use crate::Text;
@@ -53,6 +54,8 @@ pub struct Run {
     pub from: Vec<usize>,
     /// Something is drawn before it that is not known.
     pub odd: bool,
+    /// That is only the drawn square bracket of a second unit (square.rs).
+    pub square: bool,
     pub frame: Option<Frame>,
     pub bracket: Option<Bracket>,
     /// Two limits that stand above each other behind it, and how high it is without them.
@@ -75,9 +78,42 @@ pub struct Run {
     pub nil: bool,
     /// It begins with the letter n, and no number near it makes it a fit.
     pub lone: bool,
+    /// The same size in the other unit, which stood in this text too (dual.rs).
+    pub second: Option<String>,
 }
 
 impl Run {
+    /// A text without a place.
+    pub fn plain(text: &str) -> Self {
+        Self {
+            text: text.into(),
+            along: [1.0, 0.0],
+            size: 0.0,
+            x0: 0.0,
+            x1: 0.0,
+            y: 0.0,
+            low: 0.0,
+            high: 0.0,
+            from: Vec::new(),
+            odd: false,
+            square: false,
+            frame: None,
+            bracket: None,
+            limits: None,
+            row: None,
+            stacked: false,
+            crossed: false,
+            pair: None,
+            after: None,
+            vague: Vec::new(),
+            pieces: Vec::new(),
+            whole: None,
+            nil: false,
+            lone: false,
+            second: None,
+        }
+    }
+
     pub fn local(&self, [x, y]: Point) -> Point {
         let [cos, sin] = self.along;
         [x * cos + y * sin, x * sin - y * cos]
@@ -152,29 +188,10 @@ pub fn over(a: &Run, b: &Run) -> f64 {
 /// One text of the page as a run. `i`: its number.
 pub fn run(t: &Text, i: usize) -> Run {
     let mut out = Run {
-        text: t.text.trim().to_string(),
         along: t.along,
         size: t.height,
-        x0: 0.0,
-        x1: 0.0,
-        y: 0.0,
-        low: 0.0,
-        high: 0.0,
         from: vec![i],
-        odd: false,
-        frame: None,
-        bracket: None,
-        limits: None,
-        row: None,
-        stacked: false,
-        crossed: false,
-        pair: None,
-        after: None,
-        vague: Vec::new(),
-        pieces: Vec::new(),
-        whole: None,
-        nil: false,
-        lone: false,
+        ..Run::plain(t.text.trim())
     };
     let [x0, y] = out.local(t.at);
     (out.x0, out.x1, out.y) = (x0, x0 + t.width, y);
@@ -346,6 +363,7 @@ pub fn runs_of(ground: &mut Ground) -> Vec<Run> {
         if r.pair.is_some() && !r.text.contains(['Ø', 'R']) {
             first(ground, r, &spans);
         }
+        r.square = r.odd && in_square(ground, r);
         r.frame = frame(ground, r);
         r.bracket = ring(r, ground);
     }

@@ -1,26 +1,22 @@
-//! Three larger steps of reading a page, which `read.rs` calls: the unit that a drawing names, the places at which a size can
-//! stand, and which text stands at which place. They were in read.rs and are unchanged.
+//! Two larger steps of reading a page, which `read.rs` calls: the places at which a size can stand, and which text stands at which
+//! place. They were in read.rs and are unchanged. The third one, the unit that a drawing names, is in named.rs.
 //! Provenance: port of `readPage` in `web/page/read.js`, of this repository.
 
 use super::angles::fans_of;
 use super::areas::{Sheet, Why};
 use super::arrows::Arrows;
 use super::assign::{Done, assign, key};
-use super::callouts::callouts;
 use super::depth::depths_at_lines;
 use super::geometry::middle;
 use super::ground::Ground;
 use super::join::{Candidate, Candidates, Drawn, Item, Leader, candidates};
 use super::leaders::{circle_at, circles_of, leaders_of};
-use super::letters::{tidy, upper};
 use super::pairs::pairs_of;
 use super::places::at_lines;
-use super::read::take;
 use super::run::Run;
 use super::scale::{Lines, lengths_say};
-use super::second::second_units;
 use super::twin::twins;
-use super::{Both, Unit, none, unit};
+use super::{Unit, none};
 use crate::shapes::distance;
 use std::collections::HashSet;
 
@@ -106,50 +102,5 @@ pub fn join(
         done,
         head,
         lines,
-    }
-}
-
-/// The unit that a drawing names, by its words and by its sizes.
-pub struct Named {
-    pub unit: Option<(Unit, unit::By)>,
-    pub units: Vec<Unit>,
-    pub marks: unit::Marks,
-    pub foreign: Option<&'static str>,
-    pub both: Option<Both>,
-}
-
-pub fn named(runs: &[Run], others: &[Option<Why>], ground: &Ground) -> Named {
-    let sayings: Vec<String> = runs
-        .iter()
-        .filter(|r| !r.text.starts_with('['))
-        .map(|r| upper(&tidy(&r.text)))
-        .collect();
-    // The sizes say their unit too. They are asked on a copy: the pieces of a callout are put together for good only when the
-    // unit is known, because a size of the other one has no value.
-    let in_words = unit::units_of(&sayings);
-    let before = match in_words[..] {
-        [one] => Some(one),
-        _ => None,
-    };
-    let (mut copy, mut whys) = (runs.to_vec(), others.to_vec());
-    callouts(&mut copy, &mut whys, ground, before);
-    let mut asked = take(&copy, &whys, before);
-    let both = second_units(&mut asked, before, ground).into_iter();
-    let both = both.filter_map(|s| s.both);
-    let both = both.max_by(|a, b| a.apart.total_cmp(&b.apart));
-    let marks = unit::marks_of(&asked);
-    let (unit, units) = unit::named(&in_words, marks);
-    let foreign = if units.is_empty() {
-        unit::foreign_of(&sayings, &asked)
-    } else {
-        None
-    };
-    Named {
-        // Words that name one unit leave no choice.
-        both: both.filter(|_| unit.is_some_and(|u| u.1 == unit::By::Sizes)),
-        unit,
-        units,
-        marks,
-        foreign,
     }
 }

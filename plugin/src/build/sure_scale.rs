@@ -5,6 +5,7 @@
 use super::Given;
 use super::page::{View, near};
 use super::true_scale::{LIMIT, all, longest};
+use crate::file::{File, PageUnit};
 
 /// What the sizes of a view say about its scale.
 #[derive(Clone, Debug, PartialEq)]
@@ -39,6 +40,21 @@ impl Sure {
 
 /// `sizes`: all that the drawing gives, also those for reference.
 pub fn scale_of(v: &View, sizes: &[&Given]) -> Scale {
+    scale_with(v, sizes, None)
+}
+
+/// How many mm of the part a point of the page is, by the scale that the sheet states: `2:1` on a page in points of 1/72 inch.
+pub fn stated(file: &File) -> Option<f64> {
+    let text = file.drawing.title_block.scale.as_deref()?;
+    let (paper, part) = text.trim().split_once(':')?;
+    let [paper, part] = [paper, part].map(|n| n.trim().parse::<f64>().ok().filter(|n| *n > 0.0));
+    let in_points = matches!(file.drawing.page.unit, PageUnit::Pt);
+    Some(25.4 / 72.0 * part? / paper?).filter(|by| in_points && by.is_finite())
+}
+
+/// The same with a second witness for a view whose sizes are all as long (#301): the scale that the sheet `stated`, when the
+/// line of the longest size is as long as that scale says.
+pub fn scale_with(v: &View, sizes: &[&Given], stated: Option<f64>) -> Scale {
     let all = all(v, sizes);
     // A number with a second reading may have been read by the length of its line: it cannot prove that line.
     let witnesses = || all.iter().filter(|c| c.given.one_reading);
@@ -63,7 +79,8 @@ pub fn scale_of(v: &View, sizes: &[&Given]) -> Scale {
         return no_size();
     }
     // Two sizes that are as long agree in any scale, such as those of two small holes that are drawn larger than they are.
-    if witnesses().all(|c| near(c.points, first.points, 1.0)) {
+    let said_too = stated.is_some_and(|by| near(first.points * by, first.mm, 2.0 * LIMIT * by));
+    if !said_too && witnesses().all(|c| near(c.points, first.points, 1.0)) {
         let why = format!(
             "only {} says the scale of {}",
             first.given.name(),
@@ -127,6 +144,32 @@ mod tests {
         assert!(s.runs(0) && s.runs(1));
         // 0.2 points are 0.4 mm. The longest size that runs across has 100 points, and the one that runs down only 50.
         assert!(near(s.measure(0, 100.0)[1], 0.8, 1e-9) && near(s.measure(1, 100.0)[1], 1.2, 1e-9));
+    }
+
+    #[test]
+    fn the_scale_that_the_sheet_states_is_a_second_witness_when_the_line_is_as_long() {
+        let sizes = [wide(200.0)];
+        let sizes: Vec<&Given> = sizes.iter().collect();
+        // 100 points for 200 mm: 2 mm for a point.
+        assert!(matches!(
+            scale_with(&view(), &sizes, Some(2.0)),
+            Scale::Sure(_)
+        ));
+        assert!(matches!(
+            scale_with(&view(), &sizes, Some(2.02)),
+            Scale::Unknown(_)
+        ));
+        assert!(matches!(
+            scale_with(&view(), &sizes, None),
+            Scale::Unknown(_)
+        ));
+        // A stated scale never mends sizes that do not agree with each other.
+        let sizes = [wide(200.0), part(81.0)];
+        let sizes: Vec<&Given> = sizes.iter().collect();
+        assert!(matches!(
+            scale_with(&view(), &sizes, Some(2.0)),
+            Scale::Wrong(_)
+        ));
     }
 
     #[test]

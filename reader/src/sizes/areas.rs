@@ -12,6 +12,7 @@ use super::parts::in_parts;
 use super::pattern::patterns;
 use super::run::Run;
 use super::said::{Said, scale_of};
+use super::works::Work;
 use super::zones::zones;
 use crate::shapes::Point;
 use std::collections::HashSet;
@@ -42,6 +43,8 @@ pub enum Why {
     Joined,
     /// A tolerance that stands at no size, or as near to two.
     Tolerance,
+    /// A finish, a hardness and so on: by its words, wherever it stands (works.rs).
+    Work(Work),
 }
 
 /// What stands in a table can be about a hole. The other marks say how exact or how smooth something is.
@@ -62,6 +65,7 @@ impl Why {
             Self::Strange => "a letter of it cannot be read",
             Self::Second => "the same size in another unit",
             Self::Joined => "taken by a size beside it",
+            Self::Work(work) => work.said(),
             Self::Tolerance => "a tolerance that belongs to no size for sure",
         }
     }

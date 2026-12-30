@@ -7,6 +7,7 @@
 use super::look_bend::slight;
 use super::look_hidden::{bare, none, shown_elsewhere};
 use super::look_middle::{on_middle, pitch, ring};
+use super::look_mouth::through_the_mouth;
 use super::look_thread::{as_built, in_place, reach, walls};
 use super::page::{Arc, Line, P, View, dist, near};
 use super::places::AGREE;
@@ -325,7 +326,9 @@ pub fn unlike(sheet: &Sheet, shots: &[Value]) -> Result<(), String> {
         }
         // The wall of a thread that is seen may have its outside dashed.
         let walls = walls(sheet, i, scale, &part.seen);
-        if !hidden.all_on(&[&part.hidden, &part.smooth_hidden, &walls]) {
+        // The walls of a hole may be drawn on through its counterbore.
+        let mouths = through_the_mouth(&part.hidden);
+        if !hidden.all_on(&[&part.hidden, &part.smooth_hidden, &walls, &mouths]) {
             return wrong("has a hidden line that the part lacks");
         }
         let cut = sheet.section.is_some_and(|s| s.view == i);

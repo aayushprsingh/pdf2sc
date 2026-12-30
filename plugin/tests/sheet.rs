@@ -72,14 +72,15 @@ fn threaded(note: &str) -> Value {
 #[test]
 fn centering_marks_are_no_views_and_they_are_counted() {
     let plain = told(&plate());
-    // The marks touch the frame of the example, and lie alone when it is taken away.
+    // The marks touch the frame of the example, as four thin ones of its own do, and lie alone when it is taken away.
     let mut file = with_edges(&marks());
-    for (words, frame) in [
+    for (many, words, frame) in [
         (
+            8,
             "of the sheet (its frame, what lies outside of it or touches it)",
             true,
         ),
-        ("that enclose nothing, such as centering marks", false),
+        (4, "that enclose nothing, such as centering marks", false),
     ] {
         let all = file["drawing"]["lines"].as_array_mut().unwrap();
         all.retain(|g| frame || !(g["width"] == 1.98 || g["width"] == 0.99));
@@ -87,7 +88,7 @@ fn centering_marks_are_no_views_and_they_are_counted() {
         let (first, rest) = text.split_once('\n').unwrap();
         assert!(plain.starts_with(first), "the same part: {text}");
         assert!(
-            rest.starts_with(&format!("Not built: 4 lines {words}")),
+            rest.starts_with(&format!("Not built: {many} lines {words}")),
             "{rest}"
         );
     }
@@ -102,7 +103,8 @@ fn a_frame_with_its_marks_is_no_view() {
         text.starts_with("Will be built: a plate of total_width"),
         "{text}"
     );
-    assert!(text.contains("8 lines of the sheet (its frame"), "{text}");
+    // Its four sides, the four marks, and four thin ones of the example.
+    assert!(text.contains("12 lines of the sheet (its frame"), "{text}");
 }
 
 #[test]

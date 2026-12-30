@@ -101,6 +101,9 @@ class Judge(unittest.TestCase):
         self.assertEqual(grade("diameter"), "wrong")  # lost in silence
         self.assertEqual(grade("diameter", doubts=["OddSign"]), "unsure")
         self.assertEqual(grade("counterbore", words=["counterbore"]), "right")
+        self.assertEqual(grade("counterbore", "Ø25", words=["counterbore"]), "right")  # its number is a diameter
+        self.assertEqual(grade("counterbore", "Ø25"), "wrong")
+        self.assertEqual(grade("diameter", "Ø25", words=["counterbore"]), "wrong")
         self.assertEqual(grade("spherical-diameter", "Ø25"), "wrong")
         self.assertEqual(grade("surface-any"), "right")
         self.assertEqual(grade("surface-any", words=["countersink"]), "wrong")

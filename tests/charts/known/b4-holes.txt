@@ -1,6 +1,6 @@
 # name | alone | on the sheet | why
 hole-counterbore | right | marked | ⌴ Ø.500: Near it stands Ø.281 THRU. It is not known whether that belongs to it.; Ø.281 THRU: Two circles lie one inside the other here, and the arrow ends at the other one. Look which of the two has this size.
-hole-countersink | marked | marked | ⌵ Ø.531 X 82°: Other words stand beside it: X 82°.; Ø.250 THRU: Near it stands ⌵ Ø.531 X 82°. It is not known whether that belongs to it.
+hole-countersink | right | marked | ⌵ Ø.531 X 82°: Near it stands Ø.250 THRU. It is not known whether that belongs to it.; Ø.250 THRU: Two circles lie one inside the other here, and the arrow ends at the other one. Look which of the two has this size.
 hole-spotface-words | marked | marked | Ø.625 SPOTFACE: Other words stand beside it: SPOTFACE.; Ø.344 THRU: Near it stands Ø.625 SPOTFACE. It is not known whether that belongs to it.
 hole-four-rows | right | marked | ⌴ Ø.563: Near it stands Ø.312 ↧ .90. It is not known whether that belongs to it.; Ø.312: Two circles lie one inside the other here, and the arrow ends at the other one. Look which of the two has this size.; 3/8-16 UNC-2B: Near it stands Ø.312 ↧ .90. It is not known whether that belongs to it.
 hole-four-holes-note | marked | marked | 4X Ø.23: Near it stands THRU. It is not known whether that belongs to it.
@@ -8,5 +8,4 @@ hole-circle-bolts | marked, not at its place | marked, not at its place | ON Ø1
 hole-letters-table | missed | missed | Ø.391: left out: in a table; Ø.266: left out: in a table
 hole-side-view-leader | marked, not at its place | marked, not at its place | Ø.40 THRU: Not joined to a line of the drawing.
 hole-leader-middle | marked, not at its place | marked, not at its place | Ø.453 THRU: Not joined to a line of the drawing.
-hole-word-drill | marked | marked | .359 DRILL: It is read as a diameter, because of the word beside it: DRILL.
-hole-drill-ream-words | marked | marked | REAM .515: It is read as a diameter, because of the word beside it: REAM.; One arrow stands here for more than one size, and the circles do not show which of them has this one. Look which circle it is.; DRILL .500: It is read as a diameter, because of the word beside it: DRILL.; One arrow stands here for more than one size, and the circles do not show which of them has this one. Look which circle it is.
+hole-drill-ream-words | marked | marked | REAM .515: One arrow stands here for more than one size, and the circles do not show which of them has this one. Look which circle it is.; DRILL .500: One arrow stands here for more than one size, and the circles do not show which of them has this one. Look which circle it is.

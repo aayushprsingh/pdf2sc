@@ -14,7 +14,7 @@
   "9": {"pdf as clean lines, in 1*.5": "none: 1.5 (a note)", "pdf by hand 1, in 1*.5": "none: 1?.5 (a note)"},
   "X": {"pdf as clean lines, in 3* Ø.25": "none: 3?Ø.25 (a note)"},
   "counterbore": {"pdf by hand 1, in * Ø.50 ↧ .25": "none: Ø.50?.25 (a note)"},
-  "countersink": {"pdf by hand 1, in * Ø.50 X 82°": "none: Ø.50X82° (a note)"},
+  "countersink": {"pdf as clean lines, in * Ø.50 X 82°": "none: ⌵Ø.50 (size, marked NotJoined)", "pdf by hand 1, in * Ø.50 X 82°": "none: Ø.50X82° (a note)", "pdf as a letter of the font signs, in * Ø.50 X 82°": "none: ⌵Ø.50 (size, marked NotJoined)"},
   "depth": {"pdf by hand 1, in Ø.25 * .50": "none: Ø.25?.50 (a note)"},
   "times": {"pdf as clean lines, in 3* Ø.25": "none: 3?Ø.25 (a note)"},
   "counterdrill": {"pdf by hand 1, in * Ø.50 ↧ .25": "none: Ø.50?.25 (a note)"}}}

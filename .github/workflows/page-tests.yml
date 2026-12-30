@@ -1,4 +1,4 @@
-# Builds the web page (#2) once and tests this build, side by side: all tests in headless Chrome, in three parts, and the
+# Builds the web page (#2) once and tests this build, side by side: all tests in headless Chrome, in four parts, and the
 # way of a person in Firefox and WebKit (#130). Used by pages.yml, and by plugin-release.yml before a release.
 name: Page tests
 on:
@@ -19,6 +19,16 @@ jobs:
         run: |
           rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
           rustup default 1.99.1
+      - name: Rust packages and compiled page libraries, by both lock files and the toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+            target/wasm32-unknown-unknown
+            plugin/target/release
+            plugin/target/wasm32-unknown-unknown
+          key: page-rust-${{ runner.os }}-1.99.1-${{ hashFiles('Cargo.lock', 'plugin/Cargo.lock', 'web/rules.sh', 'web/reader.sh') }}
       - name: Build the page
         env:
           # In a pull request, its head commit, not GitHub's merge of it.
@@ -33,15 +43,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Pack the page for labs.craftydevs.org
+        if: github.event_name != 'pull_request'
         run: |
           mkdir -p target/labs-page
           tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C target/web-page -czf "target/labs-page/pdf2sc-page-$GITHUB_SHA.tar.gz" .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name != 'pull_request'
         with:
           name: labs-page
           path: target/labs-page/*.tar.gz
           if-no-files-found: error
           retention-days: 14
+  moved:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: "22"}
       - name: The page at the old address, and its test in headless Chrome
         run: |
           mkdir -p target/moved
@@ -50,6 +70,7 @@ jobs:
           cp format/pdf2sc-1.schema.json format/pdf2sc-2.schema.json target/moved/
           node web/tests/moved.mjs target/moved
       - name: Keep the page of the old address
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: target/moved
@@ -58,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -99,6 +120,11 @@ jobs:
         with:
           name: built-page
           path: target/web-page
+      - name: Browser downloads by the Playwright lock file
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: page-browsers-${{ runner.os }}-${{ hashFiles('web/tests/browsers/package-lock.json') }}
       - name: Install Playwright as its lock file says, with its Firefox and WebKit
         run: |
           npm ci --ignore-scripts --no-fund --no-audit --prefix web/tests/browsers

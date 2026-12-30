@@ -49,7 +49,7 @@
  "cover/filled": {"is": "marked", "why": "It asks if 52 and 78, the ways between the four holes, are sizes or stand in a table"},
  "cover/no-unit": {"is": "question", "why": "No part: one size was not found. All sizes stand on the sheet"},
  "cover/hand": {"is": "question", "why": "No part: one size was not found. All sizes stand on the sheet"},
- "cover/angle": {"is": "question", "why": "First angle, and nothing says so. No part, and the report asks for the projection"},
+ "cover/angle": {"is": "marked", "why": "The part is right: only first angle explains the dashed lines. It asks which of two lines 78 and 11 belong to"},
  "cover/strokes": {"is": "question", "why": "No part: no view shows what one of its sides looks like. The dashes of the pocket and the holes stand as single lines"},
  "cover/section": {"is": "question", "why": "No part: no view shows what one of its sides looks like. The view from the side is a section, and the pocket has full lines there"},
  "bracket/filled": {"is": "question", "why": "No part: one size was not found. The faces are filled with a light colour"},

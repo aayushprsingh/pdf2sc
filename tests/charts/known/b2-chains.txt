@@ -5,4 +5,4 @@ chain-ordinates-bent-line | asked | asked | 0: its number has no value; 47: Not 
 chain-running-sizes-over-line | marked, not at its place | marked, not at its place | 47: Not joined to a line of the drawing.; 32: Not joined to a line of the drawing.; 12: Not joined to a line of the drawing.
 chain-running-sizes-ends | asked | asked | 0: its number has no value; 47: Not joined to a line of the drawing.; 32: Not joined to a line of the drawing.
 chain-narrow-place | marked, not at its place | marked, not at its place | 4: Not joined to a line of the drawing.; 22: Near it stands 4. It is not known whether that belongs to it.
-chain-equal-steps-count | marked | marked | 4X 10 (=40): Other words stand beside it: (=40).; It is read as 4 times 10, but it can also be 4 by 10, as of a slot.
+chain-equal-steps-count | right | marked | 4X 10 (=40): The number does not fit the length of its line.

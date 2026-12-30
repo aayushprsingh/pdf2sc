@@ -64,6 +64,7 @@ pub mod look_ask;
 mod look_bend;
 pub mod look_hidden;
 pub mod look_middle;
+mod look_mouth;
 pub mod look_odd;
 pub mod look_thread;
 pub mod lost;

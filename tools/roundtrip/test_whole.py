@@ -11,13 +11,14 @@ import pathlib
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import own_parts
 from bodies import compare, same_holes
 from cad import CadError, Late, limit, nameless, run
 from family import aside
 from journal import lines, work
-from roundtrip import alone, built, draw_one, ideal, name_of, read
+from roundtrip import LATE, alone, built, draw_one, ideal, name_of, read, round_trip
 from sort import look
 from tables import tables
 
@@ -62,6 +63,27 @@ class Alone(unittest.TestCase):
         with self.assertRaises(Late), limit(0.2):
             while True:
                 pass
+
+    def test_timed_out_part_is_an_error_not_a_smaller_green_table(self):
+        # Exercise the real collector, including a timeout kept in a journal.
+        for timed in ({"why": LATE}, {"built": {"why": LATE}}, {"ideal": {"why": LATE}}):
+            record = {"number": "part-17", "state": "drawn", **timed}
+            with self.subTest(timed=timed), tempfile.TemporaryDirectory() as folder:
+                with patch("roundtrip.checksum", return_value="sum"), patch("roundtrip.found", return_value="cli"), patch("roundtrip.work", side_effect=[{"key": record}, {}]):
+                    with self.assertRaisesRegex(Late, "part-17.*three minutes"):
+                        round_trip({}, pathlib.Path(folder), folder)
+
+    def test_a_real_refusal_is_still_counted(self):
+        record = {"number": "part-18", "state": "left out", "why": "a place without a size"}
+        with tempfile.TemporaryDirectory() as folder:
+            with patch("roundtrip.checksum", return_value="sum"), patch("roundtrip.found", return_value="cli"), patch("roundtrip.work", side_effect=[{"key": record}, {}]):
+                self.assertEqual(round_trip({}, pathlib.Path(folder), folder), {"key": record})
+
+    def test_three_minutes_are_allowed_to_each_operation(self):
+        from cad import SECONDS, left
+        self.assertEqual(SECONDS, 180)
+        with limit():
+            self.assertGreater(left(), 179)
 
     def test_no_name_in_an_error(self):
         text = nameless("error: /some/where/SECRET one.step: cannot read SECRET one.step", pathlib.Path("/some/where/SECRET one.step"))

@@ -208,7 +208,7 @@ fn views(file: &File, turn: &Turn) -> (Vec<View>, Vec<usize>) {
         return Default::default();
     };
     let sizes = super::views::marks(file, turn);
-    let views = views_of(&chosen.groups, &sizes, bounds(&[[0.0, 0.0], page]));
+    let views = views_of(&chosen.groups, [&sizes, &[]], bounds(&[[0.0, 0.0], page]));
     let skip = chosen.skip.iter().copied().collect();
     (views.map_or_else(|_| Vec::new(), |v| v.0), skip)
 }

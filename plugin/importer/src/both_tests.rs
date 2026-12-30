@@ -74,6 +74,57 @@ fn the_report_says_which_unit_was_taken_and_the_largest_difference() {
     }
 }
 
+/// 120 mm is 4.72 in, but 4.72 in is not 120.0 mm: the mm were there first, and the note is told once, not at each size.
+#[test]
+fn a_note_that_the_numbers_do_not_bear_out_is_told_once() {
+    let note = "DIMENSIONS IN INCHES";
+    let sizes = [
+        ["4.72 [120.0]", ""],
+        ["2.76 [70.0]", ""],
+        ["1.18 [30.0]", note],
+    ];
+    let (report, design) = opened(&sizes, REVIEW);
+    let rows = rows(&report);
+    assert_eq!(rows.len(), 1, "{report:#}");
+    assert_eq!(
+        rows[0][0],
+        "Check the unit: mm taken, but a note says inches"
+    );
+    for more in [
+        "the conversion says mm",
+        "But a note says inches",
+        "The largest difference is 0.112 mm",
+    ] {
+        assert!(rows[0][1].contains(more), "{more}: {rows:?}");
+    }
+    let note = design["text_params"][0]["comment"].as_str();
+    assert!(
+        note.is_some_and(|n| n.starts_with("?? check this: ")),
+        "{note:?}"
+    );
+}
+
+/// Also the longest row fits its place.
+#[test]
+fn each_sign_has_a_row_that_fits() {
+    use pdf2sc_reader::sizes::MainSign as Sign;
+    for sign in [
+        Sign::OneNumber,
+        Sign::Sum,
+        Sign::Round,
+        Sign::Note,
+        Sign::Title,
+        Sign::Brackets,
+        Sign::General,
+        Sign::Limits,
+    ] {
+        for unit in [Unit::Mm, Unit::Inch] {
+            let row = crate::unit::against_row(sign, unit);
+            assert!(row.chars().count() <= ROW, "{row}");
+        }
+    }
+}
+
 /// Nobody says which of the two counts, so the name of the part begins with "CHECK: ". With a part: ci/both_units.py.
 #[test]
 fn one_of_two_units_is_a_guess() {

@@ -15,7 +15,7 @@ FOUND = HERE / "found.txt"
 SETS = ("small", "large", "share", "finish", "every", "fuzz", "text", "text-all")
 BETTER = "better than the list says: run with --write, that takes it off the list"
 SHORTEST = 20  # letters of a cause
-PLAIN = 6  # letters of a pattern that are no star
+PLAIN = 6  # letters of a pattern that are no star; a seed, a name of digits only, may be shorter
 
 
 def again(script, *words):
@@ -40,7 +40,7 @@ def by_hand(file=None):
         if len(parts) != 3 or parts[0] not in SETS:
             raise ValueError(f"{BY_HAND.name}:{n}: a line is `set | case | cause`, and the set is one of {', '.join(SETS)}")
         name, _, most = parts[1].partition(" = ")
-        if len(parts[2]) < SHORTEST or sum(ch not in "*?[]" for ch in name) < PLAIN:
+        if len(parts[2]) < SHORTEST or not (name.isdecimal() or sum(ch not in "*?[]" for ch in name) >= PLAIN):
             raise ValueError(f"{BY_HAND.name}:{n}: the cause is too short, or the case is hardly more than a star")
         out.append((parts[0], name, int(most) if most else None, parts[2]))
     return out

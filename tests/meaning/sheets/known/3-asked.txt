@@ -44,12 +44,6 @@ repair: unit_signs.rs (unit_signs): a thread is a weak sign when numbers speak f
 asked | unit-mixed.txt | 3/4 ¦ 1-1/4 ¦ M5
 asked | unit-signs.txt | M6 ¦ 1.250 ¦ .500
 
-== One odd size among sizes that name their unit
-why: Three sizes with " and one with mm: the sheet is asked, though one size in four is the odd one.
-repair: unit.rs (named): the share at which the sizes name the unit.
-asked | unit-mixed.txt | 1.50" ¦ 2.25" ¦ 3.00" ¦ 40 mm
-asked | unit-mixed.txt | 25 mm ¦ 40 mm ¦ 60 mm ¦ 1.5"
-
 == The way of writing numbers alone is too few signs
 why: Three sizes written the inch or the mm way, also with a tolerance or a thread that says the same, give no unit: not even a guess with a mark.
 repair: unit_signs.rs (numbers, says): on a small sheet the shares are never reached, and one kind of sign is too few; RULES 47 wants the unit, marked.

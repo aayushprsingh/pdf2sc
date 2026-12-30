@@ -22,6 +22,8 @@ mod both_tests;
 #[cfg(test)]
 mod by_shape_tests;
 #[cfg(test)]
+mod check_tests;
+#[cfg(test)]
 mod choice_tests;
 #[cfg(test)]
 mod color_tests;
@@ -56,6 +58,9 @@ mod measured;
 #[cfg(test)]
 mod measured_tests;
 mod meet;
+mod mixed;
+#[cfg(test)]
+mod mixed_tests;
 mod model;
 #[cfg(test)]
 mod mouth_tests;
@@ -81,6 +86,10 @@ mod part;
 mod path;
 #[cfg(test)]
 mod pictured_tests;
+#[cfg(test)]
+mod plain_report_tests;
+#[cfg(test)]
+mod plain_tests;
 mod points;
 mod report;
 mod rows;
@@ -114,6 +123,7 @@ mod surfaces;
 mod tests;
 mod texts;
 mod thick;
+mod thick_note;
 mod thoughts;
 mod tried;
 #[cfg(test)]
@@ -199,24 +209,19 @@ fn built(
     host: &mut dyn Host,
 ) -> Result<More, Why> {
     let built = &tried.built;
-    let made = written(&built.features, &built.params.names, &built.body, FIRST);
+    let body = tried.guesses.body(built);
+    let made = written(&built.features, &built.params.names, &body, FIRST);
     let params = [built.params.all.as_slice(), &made.params].concat();
     let more = More {
         params,
         unit: tried.unit.clone(),
         features: made.features,
-        body: Some(built.body.clone()),
+        body: Some(body.clone()),
         from: Some(built.ends()[0][0]),
         title: tried.guesses.title(built, name),
         ..More::default()
     };
-    compare(
-        host,
-        &whole(&more),
-        &built.body,
-        (&built.solid, built.stood),
-    )
-    .map_err(|why| Why {
+    compare(host, &whole(&more), &body, (&built.solid, built.stood)).map_err(|why| Why {
         more: format!("What it made was not kept: {why}."),
         ..Why::new("SolidCraft makes something else from its sizes")
     })?;

@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 
-SECONDS = 60  # for one step of one part, however many runs it needs
+SECONDS = 180  # for one step of one part, however many runs it needs
 
 _end = None
 

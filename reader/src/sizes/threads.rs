@@ -4,22 +4,25 @@
 //! en.wikipedia.org/wiki/British_Association_screw_threads, all as named there.
 
 use super::doubt::Doubt;
+use super::odd::Odd;
 use super::pattern::{Found, patterns};
+use super::pitches;
 use super::value::plain;
+use super::whole::of_thread;
 
 const FRACTION: &str = r"(?:\d+[ -])?\d+[/⁄]\d+";
 /// A size that is a usual fraction of an inch, with the threads for an inch.
 const PITCH: &str =
     r"(?:#\d{1,2}|(?:\d+[ -])?\d+[/⁄](?:2|4|8|16|32|64)|\d*\.\d+|\d{1,2}) ?- ?\d{1,2}(?:\.5)?";
 const TAPPED: &str = r"(?:THREAD(?:S|ED)?|THDS?|THRDS?|TAP(?:PED)?)\b";
-const NUMBERED: &str = r"(?:0-80|1-(?:64|72)|2-(?:56|64)|3-(?:48|56)|4-(?:40|48)|5-(?:40|44)|6-(?:32|40)|8-(?:32|36)|10-(?:24|32)|12-(?:24|28|32))(?: ?-? ?[123][AB])?";
+pub const NUMBERED: &str = r"(?:0-80|1-(?:64|72)|2-(?:56|64)|3-(?:48|56)|4-(?:40|48)|5-(?:40|44)|6-(?:32|40)|8-(?:32|36)|10-(?:24|32)|12-(?:24|28|32))(?: ?-? ?[123][AB])?";
 const ASSOCIATION: &str = r"(?:1?\d|2[0-2]) ?B\.?A(?:\.|\b)";
 /// The number at one of these words is the diameter of a hole.
 pub const CUT: &str = r"(?:DRILL(?:ED)?|REAM(?:ED)?|BORED?)\b(?!-)";
 const MEASURE: &str = r"\b(?:LENGTH|LG|LONG|DEPTH|DRILL)\b";
 
 patterns! {
-    THREAD = new(r"^(?:\d{{1,3}} ?[X×] ?)?(?:M\d+(?:[.,]\d+)?(?: ?[X×] ?\d+(?:[.,]\d+)?)?(?: ?-? ?\d[A-Z]{{1,2}})?|(?:#?\d+|\d+/\d+|\d+[ -]\d+/\d+|\d*\.\d+) ?- ?\d+(?:\.\d+)? ?-? ?(?:UN[A-Z]*|N[CFS]|NPT[A-Z]*|ACME)\b.*|\d+/\d+ ?(?:NPT[A-Z]*|BSP[A-Z]*)\b.*|G ?\d+/\d+|TR ?\d+ ?[X×] ?\d+)(?: ?(?:TAP|THRU|LH|RH|TYP|REF).*)?$");
+    THREAD = new(r"^(?:\d{{1,3}} ?[X×] ?)?(?:M\d+(?:[.,]\d+)?(?: ?[X×] ?\d+(?:[.,]\d+)?)?(?: ?-? ?\d[A-Z]{{1,2}})?|(?:#?\d+|\d+/\d+|\d+[ -]\d+/\d+|\d*\.\d+) ?- ?\d+(?:\.\d+)? ?-? ?(?:UN[A-Z]*|N[CFS]|NPT[A-Z]*|ACME)\b.*|\d+/\d+ ?(?:NPT[A-Z]*|BSP[A-Z]*)\b.*|G ?\d+/\d+|TR ?\d+ ?[X×] ?\d+)(?: ?(?:TAP|THRU|LH|RH|TYP|REF).*|[ -] ?[A-Z].*)?$");
     /// Without the letters of its standard: 3/8-16, #10-32.
     BARE = new(r"^(?:#\d{{1,2}}|(?:\d+[ -])?\d+[/⁄](?:2|4|8|16|32|64)) ?- ?\d{{1,2}}(?: ?-? ?[123][AB])?$");
     SHORT = new(r"^(?:{NUMBERED}|{ASSOCIATION})(?: (?:TAP|THRU|THROUGH|LH|RH|TYP|REF)\b.*)?$");
@@ -146,6 +149,15 @@ pub fn threads(up: &str) -> Option<Thread> {
     if let Some(said) = EACH.find(&rest).filter(|_| all.is_empty()) {
         doubts.push(Doubt::Count(said.all()));
     }
+    // What no part of the thread says is never dropped (whole.rs).
+    let own = NAMED.without(&REQUIRED.without(&COUNTS.replaced(&rest, |_| " ".into())));
+    let said = !doubts.is_empty() || measured;
+    let mut own = of_thread(up, &rest, &own, said);
+    let judged = [Odd::NoPitch, Odd::NoUsualPair].map(Doubt::Odd);
+    if !own.iter().any(|d| judged.contains(d)) {
+        own.extend(pitches::pitch(&rest).map(Doubt::Odd));
+    }
+    doubts.extend(own);
     let range = range.map(|r| Doubt::Range(first(&r), r.group(3).unwrap_or_default()));
     doubts.extend(range.clone());
     if measured {
@@ -191,6 +203,8 @@ mod tests {
             "G 1/2-14 HOLES",
             "M6 (5)",
             "6-32",
+            "M6 X 12",
+            "1/4-19",
         ] {
             let read = threads(text).unwrap_or_else(|| panic!("{text}"));
             assert!(!read.doubts.is_empty(), "{text}");

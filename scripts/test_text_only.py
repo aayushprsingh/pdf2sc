@@ -99,8 +99,35 @@ def test_workflows(_):
             assert "needs.changes.outputs.text_only" in job or "    needs: pack\n" in job or "    needs: reader\n" in job, f"{file}: {name} does not ask"
 
 
+def test_pages_gate(_):
+    """The required build stays red for failure, cancellation or missing page tests (#328)."""
+    pages = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+    gate = pages.split("\n  build:\n")[1].split("\n  publish:\n")[0]
+    assert "if: ${{ always() }}" in gate and "needs: [changes, page]" in gate
+    assert "RESULT: ${{ needs.changes.result }} ${{ needs.page.result }}" in gate
+    assert "RIGHT: success ${{ needs.changes.outputs.text_only == 'true' && 'skipped' || 'success' }}" in gate
+    shell = gate.split("        run: |\n")[1]
+    shell = "\n".join(line[10:] for line in shell.splitlines() if line.startswith("          "))
+    for changed in ("true", "false"):
+        right = "success " + ("skipped" if changed == "true" else "success")
+        for changes in ("success", "failure", "cancelled", "skipped"):
+            for page in ("success", "failure", "cancelled", "skipped"):
+                result = changes + " " + page
+                done = subprocess.run(["sh", "-c", shell], env={"RESULT": result, "RIGHT": right}, capture_output=True)
+                assert (done.returncode == 0) == (result == right), (changed, result)
+    assert "format('pages-pull-{0}', github.event.pull_request.number) || format('pages-run-{0}', github.run_id)" in pages
+    assert "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" in pages
+    tests = (ROOT / ".github/workflows/page-tests.yml").read_text(encoding="utf-8")
+    jobs = re.findall(r"^  ([a-z]+):$", tests.split("\njobs:\n")[1], re.M)
+    assert jobs == ["build", "moved", "chrome", "browsers"], "account for each job in the required check"
+    assert tests.count("    needs: build\n") == 2
+    assert "part: [1, 2, 3, 4]" in tests
+    assert "continue-on-error" not in tests and "fail-fast: false" in tests
+    assert "permissions: {contents: read}" in tests and "secrets." not in tests
+
+
 if __name__ == "__main__":
-    for test in (test_changes, test_main_goes_on, test_doubt, test_list, test_workflows):
+    for test in (test_changes, test_main_goes_on, test_doubt, test_list, test_workflows, test_pages_gate):
         with tempfile.TemporaryDirectory() as scratch:
             test(pathlib.Path(scratch))
     print("test_text_only: ok")

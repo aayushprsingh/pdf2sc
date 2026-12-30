@@ -186,9 +186,6 @@ pub fn advice(rule: &str) -> &'static str {
         "a word beside a hole that the builder does not know" => {
             "It knows only THRU and one fit for a hole there, such as H7. When the word changes nothing about the shape, take it out of what stands beside the number on the web page, and keep it as a note."
         }
-        "a depth in another unit than the drawing" => {
-            "Change the note on the web page: the depth in the unit of the drawing."
-        }
         "a depth that is no plain number" => {
             "Write the note on the web page with one number and DEEP, such as 9 DEEP or 1.25 DEEP."
         }

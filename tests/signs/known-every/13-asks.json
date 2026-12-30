@@ -13,6 +13,6 @@
   "counterbore": {"pdf as a letter of the font signs, in * Ø.50 ↧ .25": "unsure: ⌴Ø.50 (size, marked NotJoined); ↧.25 (size, marked ByShape)"},
   "not-to-scale": {"pdf as clean lines, beside 40": "unsure: 40 (size, marked Underlined)"},
   "weld-spacer": {"pdf as clean lines, beside 40": "unsure: □40 (size, marked Word(Square) Beside)"},
-  "thread-outside": {"pdf as a letter of a font made here, beside 40": "unsure: ⌴40 (size, marked ByShape)"},
-  "counterdrill": {"pdf as a letter of a font made here, beside 40": "unsure: ⌴40 (size, marked ByShape)", "pdf as a letter of a font made here, in * Ø.50 ↧ .25": "unsure: ⌴Ø.50 (size, marked NotJoined); ↧.25 (size, marked ByShape)"}}}
+  "thread-outside": {"pdf as a letter of a font made here, beside 40": "unsure: ⌴Ø40 (size, marked ByShape)"},
+  "counterdrill": {"pdf as a letter of a font made here, beside 40": "unsure: ⌴Ø40 (size, marked ByShape)", "pdf as a letter of a font made here, in * Ø.50 ↧ .25": "unsure: ⌴Ø.50 (size, marked NotJoined); ↧.25 (size, marked ByShape)"}}}
 }

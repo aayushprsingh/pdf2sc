@@ -161,7 +161,8 @@ function* runs(data, m) {
       i += 1 + 2 * n;
     } else {
       if (points.length > 1) {
-        if (distance(points[0], points.at(-1)) > 0.01) {
+        // One line that is closed goes back over itself: it is that one line, not two (#301).
+        if (distance(points[0], points.at(-1)) > 0.01 && points.length > 2) {
           points.push(points[0]);
           bent.push(false);
         }
@@ -307,7 +308,7 @@ function shapes({ fnArray, argsArray }, OPS, viewport, layers) {
       if (steps > 3 * MOST.steps) return null;
       for (const run of runs(data, state.m)) {
         if (stroke) {
-          if (CLOSES.has(args[0]) && !run.closed && distance(run.points[0], run.points.at(-1)) > 0.01) {
+          if (CLOSES.has(args[0]) && !run.closed && run.points.length > 2 && distance(run.points[0], run.points.at(-1)) > 0.01) {
             run.points.push(run.points[0]);
             run.bent.push(false);
           }

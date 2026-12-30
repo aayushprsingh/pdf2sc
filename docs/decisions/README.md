@@ -60,6 +60,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [188-asked-in-solidcraft.md](188-asked-in-solidcraft.md) | What the drawing does not say is asked in SolidCraft |
 | [189-page-saves-sc.md](189-page-saves-sc.md) | The page saves a SolidCraft file |
 | [201-always-a-file.md](201-always-a-file.md) | A SolidCraft file also without a part |
+| [288-picture-palette.md](288-picture-palette.md) | A smaller original-sheet picture, with bounded gray and red error |
 
 ## The web page
 

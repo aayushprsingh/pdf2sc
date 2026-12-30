@@ -12,7 +12,7 @@ use super::given::{Sizes, Turn};
 use super::page::{Arc, P, View, circle, dist, near};
 use super::places::Solver;
 use super::sides::{page_at, place_on, runs};
-use super::sure_scale::{Scale, scale_of};
+use super::sure_scale::{Scale, scale_with, stated};
 use super::true_scale::{against, mm_per_point};
 use super::unplaced::own;
 use super::{Given, Stop};
@@ -251,7 +251,7 @@ impl Sheet<'_> {
             from_edge_to_edge(self.views, at, &self.sizes)
         });
         let sizes: Vec<&Given> = self.sizes.iter().copied().chain(&across).collect();
-        scale_of(&self.views[view], &sizes)
+        scale_with(&self.views[view], &sizes, stated(self.file))
     }
 
     /// The axis of this place in each view that shows it: depth runs up and down in one view, and from left to right in another.

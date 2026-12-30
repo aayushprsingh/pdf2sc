@@ -1,6 +1,7 @@
 //! What is not sure about a size, as one short question for the row of the report. The whole sentence stands behind it.
 //! Provenance: original code; the doubts are those of `reader/`.
 
+use pdf2sc_plugin::measure::tidy;
 use pdf2sc_plugin::short;
 use pdf2sc_reader::sizes::{Doubt, Taken, Word};
 
@@ -108,7 +109,9 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::AsNear | Doubt::OnlyFits => "which of two lines does it belong to?",
         Doubt::Pushed => "another number stands at its line too",
         Doubt::OtherCircle => "which of two circles does it mean?",
+        Doubt::WhichUnit | Doubt::DepthUnit => "is it in mm or in inches?",
         Doubt::WhichCircle => "which circle has this size?",
+        Doubt::Fraction => "a fraction, taken in inch. Is that right?",
         Doubt::Crowd => "which texts around it belong to it?",
         Doubt::Frame => "the tolerance frame at it is not read",
         Doubt::MoreComments => "a comment in the PDF may change it",
@@ -116,13 +119,15 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::TwoHeights(_) => "is it one text or two?",
         Doubt::MoreTolerances(_) => "which tolerance does it have?",
         Doubt::Word(w) => word(*w),
+        Doubt::Odd(odd) => odd.asks(),
         _ => "",
     };
     if !plain.is_empty() {
         return plain.into();
     }
     match doubt {
-        Doubt::OtherUnit(u) => format!("is it in {u}?"),
+        Doubt::OtherUnit(u) | Doubt::LooksLike(u) => format!("is it in {u}?"),
+        Doubt::TakenIn(u) => format!("taken in {u}, by its line. Is that right?"),
         Doubt::Unread(s) | Doubt::BehindCount(s) | Doubt::Left(s) | Doubt::Row(s) => {
             format!("what does \"{}\" mean?", t(s))
         }
@@ -134,7 +139,10 @@ fn ask(doubt: &Doubt) -> String {
         Doubt::HoleOrDepth(s) => format!("is \"{}\" for the hole or its depth?", t(s)),
         Doubt::TimesOrBy(n, s) => format!("is it {n} times {0}, or {n} by {0}?", t(s)),
         Doubt::Range(a, b) => format!("is it a thread, or from {} to {}?", t(a), t(b)),
-        Doubt::NotTheSame(s) => format!("\"{}\" beside it is another size", t(s)),
+        Doubt::NotTheSame { other, apart, .. } => match apart {
+            Some(apart) => format!("\"{}\" beside it is {} mm off", t(other), tidy(*apart, 3)),
+            None => format!("\"{}\" beside it is another size", t(other)),
+        },
         Doubt::Rough(s) => format!("is \"{}\" the same size?", t(s)),
         Doubt::OtherSays(s) => format!("the other unit says \"{}\"", t(s)),
         Doubt::MaybeCount(s) => format!("is \"{}\" how often it is there?", t(s)),

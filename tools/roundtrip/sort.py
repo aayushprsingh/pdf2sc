@@ -72,7 +72,7 @@ def look(file):
             else:
                 out["why"] = "more than one body" if bodies else "no solid body"
     except Late:
-        out["why"] = "not opened and measured within a minute"
+        out["why"] = "not opened and measured within three minutes"
     except CadError as error:
         out.update(why="SolidCraft does not open or measure it", error=plain(str(error)))
     # What is not simple gets a coarse family, so that the same kinds stay together there too.

@@ -23,6 +23,7 @@ A wrong unit makes a part 25.4 times too large or too small. So when a drawing d
   - `0.250` and `1.375` only when all lengths with a line, two or more, are drawn at one usual scale in inches and in inches only. This counts also when the title block names another scale: the report says that too.
   - One tolerance, one thread or one size with a unit is never enough: a sheet in mm can name a thread of inches.
   - With "Stop and tell me" there is no part, as before.
+- One size with a unit behind it is more than one sign when the lines of the other sizes fit at its scale in one unit only ([decision 301](301-unit-kinds.md)).
 - One kind of sign counts once, however often it is there. Numbers written in both ways speak for both units.
 - **One text is one sign.** The three rows about tolerances and the unit at a size are one kind together, because `±.005 IN` and `4.00" ±.005` are both at once. A size, a tolerance or a thread in a text that is a sign already does not count again.
 - **`1.375` is only a weak sign.** The issue names it for inches, but a program can write mm with three decimals too, as `7.000`. It counts for inches only beside two sizes such as `.250` or `3/8`. Alone it is still against mm: then there is no part.

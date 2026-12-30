@@ -3,8 +3,8 @@ python3 tools/roundtrip/by_plugin.py <package folder> <run folder> <folder of pa
 
 <run folder> is what roundtrip.py wrote (drawn.jsonl), the page files are those of pagefile.mjs, one for each sheet.
 Each part: the plugin opens the file and builds, the part is exported and laid on the STEP file, as bodies.py does it.
-Then one parameter is changed: the part has to follow without an error. "late" is a comparison that did not finish within a
-minute, also when it was repeated alone. Original code."""
+Then one parameter is changed: the part has to follow without an error. "late" is a comparison that did not finish within
+three minutes, also when it was repeated alone. Original code."""
 
 import argparse
 import concurrent.futures

@@ -3,9 +3,9 @@
 == The scale in other languages, and in inches
 why: SCALE is the only word that is known, MASSSTAB, ECHELLE and SKALA are not. 1/4" = 1" is usual in old drawings.
 repair: said.rs: SCALE takes the words, and a form with two lengths.
-lost | mm | ECHELLE 5:1 ¦ SKALA 2:1 ¦ MASSSTAB: 5:1 ¦ MAßSTAB: 1:1 ¦ ECHELLE: 1:2 ¦ SKALA: 1:5 ¦ MASSSTAB 2:1 ¦ MAßSTAB 1:10 ¦ ECHELLE 1:1
-lost | mm | SKALA 1:5 ¦ MASSSTAB: 1:1 ¦ ECHELLE: 2:1 ¦ SKALA: 1:10 ¦ MAßSTAB 5:1 ¦ SKALA 1:1 ¦ MASSSTAB: 1:10 ¦ MAßSTAB: 5:1 ¦ MASSSTAB 1:2
-lost | mm | ECHELLE 1:2 ¦ SKALA 1:2
+lost | mm | ECHELLE 5:1 ¦ SKALA 2:1 ¦ MASSSTAB: 5:1 ¦ MAßSTAB: 1:1 ¦ ECHELLE: 1:2 ¦ SKALA: 1:5 ¦ MASSSTAB 2:1 ¦ MAßSTAB 1:10 ¦ ECHELLE 1:1 ¦ SKALA 1:5
+lost | mm | MASSSTAB: 1:1 ¦ ECHELLE: 2:1 ¦ SKALA: 1:10 ¦ MAßSTAB 5:1 ¦ SKALA 1:1 ¦ MASSSTAB: 1:10 ¦ MAßSTAB: 5:1 ¦ MASSSTAB 1:2 ¦ ECHELLE 1:2
+lost | mm | SKALA 1:2
 lost | inch | SCALE 1/4" = 1"
 
 == The unit in other languages
@@ -16,29 +16,24 @@ lost | ? | COTES EN MM ¦ MÅTT I MM ¦ COTAS EN MM
 == A part of a general tolerance, alone
 why: FRACTIONS ±1/64 or ANGLES ±1° as a text of its own is one row of a title block. .XXX without its tolerance asks for it.
 repair: statement.rs: one rule with its name is enough for a question; the Swedish words in SPEAKS.
-lost | inch | .XXX ¦ XXX ±.005 ¦ FRACTIONS ±1/64 ¦ FRACTIONAL ±1/32 ¦ FRACT. ±1/64 ¦ ANGLES ±1°
-lost | mm | GENERELL TOLERANS ±0,1
-lost | inch | FRACTIONAL ±1/32 // below ANGULAR ±1/2°
-lost | mm | ANGLES ±0°30'
+lost | inch | .XXX ¦ XXX ±.005 ¦ FRACTIONS ±1/64 ¦ FRACTIONAL ±1/32 ¦ FRACT. ±1/64 ¦ ANGLES ±1° ¦ FRACTIONAL ±1/32 // below ANGULAR ±1/2°
+lost | mm | GENERELL TOLERANS ±0,1 ¦ ANGLES ±0°30'
 
 == A radius or a bore without a number
 why: FULL R is half the width of a slot. CSK FAR SIDE belongs to a hole.
 repair: words.rs: a question that says what is missing.
-lost | inch | CSK FAR SIDE ¦ FULL R
+lost | inch | CSK FAR SIDE ¦ FULL R ¦ FULL RAD
 lost | mm | FULL RADIUS
-lost | inch | FULL RAD
 
 == A letter of a drill
 why: F DRILL is .257 (wiki-drill).
 repair: the table of drill sizes, as for the numbers.
-lost | inch | H DRILL ¦ X DRILL ¦ Q DRILL ¦ F DRILL ¦ "F" DRILL
-lost | inch | Q DRILL THRU
+lost | inch | H DRILL ¦ X DRILL ¦ Q DRILL ¦ F DRILL ¦ "F" DRILL ¦ Q DRILL THRU
 
 == A letter in front of a number
 why: D12, C1, CR5 and t3 can be a diameter, a chamfer, a radius and a thickness, or names: that is a question.
 repair: words.rs: a question when nothing else says that the text is a name (zones, items).
-lost | mm | C1 ¦ CR5 ¦ t3 ¦ D12
-lost | mm | MT3 ¦ a5 ¦ CR6 ¦ C6 ¦ DN65 ¦ C45 ¦ X26 Y11
+lost | mm | C1 ¦ CR5 ¦ t3 ¦ D12 ¦ MT3 ¦ a5 ¦ CR6 ¦ C6 ¦ DN65 ¦ C45 ¦ X26 Y11
 
 == Letters that a scan mixes up
 why: Q12 is Ø12, Ml0 is M10, l50 is 150. No value is taken, and that is right, but nobody asks.

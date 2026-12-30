@@ -3,10 +3,11 @@
 //! guesses (tried.rs). When the signs of the sheet disagree or are too few, there is no part.
 //! Provenance: original code; the rules are in docs/decisions/187-unit-from-the-sheet.md. What the signs are stands in `reader/`.
 
+use crate::mixed;
 use crate::part::Why;
 use crate::tried::Doubt;
 use pdf2sc_plugin::measure::tidy;
-use pdf2sc_reader::sizes::{Both, Says, Sizes, Unit, UnitSigns};
+use pdf2sc_reader::sizes::{Both, By, MainSign as Sign, Says, Sizes, Unit, UnitSigns};
 use pdf2sc_reader::{Page, Refusal};
 
 pub struct Taken {
@@ -19,6 +20,8 @@ pub struct Taken {
     pub told: Option<[String; 2]>,
     /// One sign alone says it.
     pub is_guess: bool,
+    /// Words of the sheet name it, and nothing else on the sheet asks about it.
+    pub is_said: bool,
 }
 
 /// The unit that the person chose. It can be left over from the drawing before.
@@ -63,6 +66,52 @@ fn other(unit: Unit) -> Unit {
     }
 }
 
+/// What says the unit, as the begin of a sentence that ends with the unit.
+fn sign_says(sign: Sign) -> &'static str {
+    match sign {
+        Sign::OneNumber => "the sizes with one number say",
+        Sign::Sum => "the conversion says",
+        Sign::Round => "the round numbers say",
+        Sign::Note => "a note says",
+        Sign::Title => "the title block says",
+        Sign::Brackets => "the brackets say",
+        Sign::General => "the general tolerance says",
+        Sign::Limits => "the tolerances at the sizes say",
+        Sign::First => "the first numbers say",
+    }
+}
+
+/// Why this unit was taken, and what says the other one.
+fn reason(both: &Both, unit: Unit) -> String {
+    let (yes, no) = (word(unit), word(other(unit)));
+    let mut out = match both.by {
+        Sign::First => {
+            format!("Nothing says which one counts, so the first numbers were taken: the {yes}.")
+        }
+        by => format!("The {yes} were taken: {} {yes}.", sign_says(by)),
+    };
+    for sign in &both.against {
+        out += &format!(" But {} {no}.", sign_says(*sign));
+    }
+    if both.mixed {
+        out += " Some sizes are round numbers in mm only, and others in inches only.";
+    }
+    out
+}
+
+/// The row when something on the sheet says the other unit.
+pub fn against_row(sign: Sign, unit: Unit) -> String {
+    let (yes, no) = (word(unit), word(other(unit)));
+    format!("Check the unit: {yes} taken, but {} {no}", sign_says(sign))
+}
+
+/// The row for a unit that the reader took by itself.
+fn guessed_row(both: &Both, unit: Unit) -> [String; 2] {
+    let [row, whole] = both_row(both, unit, &reason(both, unit));
+    let against = both.against.first().map(|sign| against_row(*sign, unit));
+    [against.unwrap_or(row), whole]
+}
+
 /// The row for a sheet that gives its sizes in both units: the one that was taken, and how far the other one is from it.
 fn both_row(both: &Both, unit: Unit, from: &str) -> [String; 2] {
     let (yes, no) = (word(unit), word(other(unit)));
@@ -82,7 +131,7 @@ fn both_row(both: &Both, unit: Unit, from: &str) -> [String; 2] {
         )
     };
     let row = format!("The sheet gives mm and inches: {yes} taken, {short}");
-    let begin = "The sheet gives sizes in both units, and no words say which one counts.";
+    let begin = "The sheet gives sizes in both units.";
     let end = format!("If it should be {no}, open the drawing again and choose its Unit.");
     let all = [begin, from, &long, &end];
     let all: Vec<&str> = all.into_iter().filter(|s| !s.is_empty()).collect();
@@ -194,6 +243,7 @@ impl Choice {
             told,
             doubt,
             is_guess: false,
+            is_said: false,
         }
     }
 }
@@ -211,18 +261,18 @@ pub fn taken(
         )));
     }
     if let Some(choice) = choice {
-        return Ok(choice.taken());
+        let mut taken = choice.taken();
+        taken.told = mixed::with(taken.told, &sizes.kinds, taken.unit);
+        return Ok(taken);
     }
     if let Some(unit) = sizes.unit {
-        let from = match unit {
-            Unit::Mm => "The mm were taken.",
-            Unit::Inch => "The inches were taken.",
-        };
+        let both = sizes.both.as_ref().map(|b| guessed_row(b, unit));
         return Ok(Taken {
             unit,
             from: "drawing",
             doubt: None,
-            told: sizes.both.as_ref().map(|b| both_row(b, unit, from)),
+            is_said: both.is_none() && sizes.by == Some(By::Words) && !sizes.kinds.is_open,
+            told: mixed::with(both, &sizes.kinds, unit),
             is_guess: false,
         });
     }
@@ -262,5 +312,6 @@ pub fn taken(
         doubt: Some(text.clone()),
         told: Some([row, text]),
         is_guess,
+        is_said: false,
     })
 }

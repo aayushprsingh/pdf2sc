@@ -168,13 +168,18 @@ fn a_page_that_is_damaged_is_said() {
 /// Each size says that it was read from a picture, and the report says it once. SolidCraft would build this part.
 #[test]
 fn a_picture_opens_with_its_sizes() {
-    for (name, kind) in [("plate.png", "PNG"), ("plate.jpg", "JPEG")] {
-        let bytes = drawing(&format!("pictures/{name}"));
+    for (file_name, opened_name, kind) in [
+        ("plate.png", "plate.png", "PNG"),
+        ("plate.jpg", "plate.jpg", "JPEG"),
+        ("plate.png", "plate.pdf", "PNG as .pdf"),
+        ("plate.jpg", "plate.pdf", "JPEG as .pdf"),
+    ] {
+        let bytes = drawing(&format!("pictures/{file_name}"));
         let want = Want {
             unit: Some(pdf2sc_reader::sizes::Unit::Mm),
             ..Want::default()
         };
-        let opened = pdf2sc_importer::open(bytes, name, want, &mut Nobody).expect("opened");
+        let opened = pdf2sc_importer::open(bytes, opened_name, want, &mut Nobody).expect("opened");
         let rows = opened.report["items"].as_array().expect("rows");
         let with = |code: &str| rows.iter().filter(|r| r["code"] == code).count();
         assert_eq!(with("scanned"), 1, "{kind}: {rows:?}");
@@ -208,6 +213,7 @@ fn a_picture_that_cannot_be_read_says_so() {
     assert_eq!(why(b"60 x 40 x 8", "part.pdf"), Refusal::NoPdf);
     let cut = &drawing("pictures/plate.png")[..9000];
     assert_eq!(why(cut, "part.png"), Refusal::BadPicture);
+    assert_eq!(why(cut, "part.pdf"), Refusal::BadPicture);
     let words = Refusal::BadPicture.to_string();
     assert!(words.contains("Save it again as PNG"), "{words}");
 }

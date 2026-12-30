@@ -64,7 +64,7 @@ const worker = async () => {
     if (code !== 0) failed += 1;
   }
 };
-await Promise.all(Array.from({ length: Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2))) }, worker));
+await Promise.all(Array.from({ length: Math.max(1, Math.min(4, availableParallelism())) }, worker));
 console.log(`the tests that took longest, of ${seconds(performance.now())} in all:`);
 for (const { name, ms } of times.sort((a, b) => b.ms - a.ms).slice(0, 10)) console.log(`${seconds(ms).padStart(9)} ${name}`);
 if (failed) {

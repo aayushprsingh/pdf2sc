@@ -57,10 +57,11 @@ pub fn only_texts(asides: &[Aside]) -> Option<[String; 2]> {
         (Topic::Notes, ""),
         (Topic::TitleBlock, " in the title block"),
         (Topic::Marks, ""),
+        (Topic::Works, ""),
     ] {
         for [text, why] in of(topic).flat_map(|a| &a.each) {
             let why = match topic {
-                Topic::Marks => format!(" {why}"),
+                Topic::Marks | Topic::Works => format!(" {why}"),
                 _ => place.into(),
             };
             all.push((text, format!("\"{text}\"{why}")));

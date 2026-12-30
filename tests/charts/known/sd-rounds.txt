@@ -2,10 +2,10 @@
 std-circle-bare-number | wrong | wrong | 32: a length of 32.0
 std-controlled-radius | missed | missed | CR5: left out: a note
 std-moved-middle | marked, not at its place | marked, not at its place | R60: Not joined to a line of the drawing.; 44: Not joined to a line of the drawing.
-std-true-radius | marked | marked | TRUE R9: Other words stand beside it: TRUE.
+std-true-radius | right | marked | TRUE R9: The number does not fit the length of its line.
+std-one-or-two-radii | asked | asked | made up: diameter Ø3
 std-triangle-for-arrow | marked, not at its place | marked, not at its place | Ø16: Not joined to a line of the drawing.
 std-arc-with-its-radius | missed | missed | ⌒44 (R40): left out: a note
 std-all-fillets | marked | marked | ALL FILLETS R6: Other words stand beside it: ALL FILLETS.; Not joined to a line of the drawing.
-std-rounded-corners | marked, not at its place | marked, not at its place | R8: Not joined to a line of the drawing.
 std-radius-max | marked | marked | R.06 MAX: Only a limit (MAX): at most this size.
 std-radius-min | marked | marked | R.09 MIN: Only a limit (MIN): at least this size.

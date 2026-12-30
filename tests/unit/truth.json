@@ -8,7 +8,7 @@
  "mm-by-title-alone": {"volume_mm3": 46768.4956797928, "box_mm": [100.0, 60.0, 8.0], "sizes_mm": [15.0, 70.0, 100.0, 60.0, 15.0, 30.0, 7.0, 8.0]},
  "inch-by-title-alone": {"volume_mm3": 80326.52375386545, "box_mm": [101.6, 63.5, 12.7], "sizes_mm": [12.7, 76.19999999999999, 101.6, 63.5, 12.7, 38.099999999999994, 6.35, 12.7]},
  "mm-one-text-of-inches": null,
- "inch-one-size-in-mm": null,
+ "inch-one-size-in-mm": {"volume_mm3": 80326.52375386545, "box_mm": [101.6, 63.5, 12.7], "sizes_mm": [12.7, 76.19999999999999, 101.6, 63.5, 12.7, 38.099999999999994, 6.35, 12.7]},
  "mm-three-decimals-inch-thread": null,
  "inch-numbers-mm-lines": null,
  "mm-numbers-inch-lines": null,

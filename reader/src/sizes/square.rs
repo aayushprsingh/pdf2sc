@@ -6,7 +6,9 @@
 use super::geometry::{Area, box_of, cross, minus};
 use super::ground::{Ground, Shape};
 use super::run::Run;
+use super::sign::{Sign, sign_but};
 use crate::shapes::Point;
+use std::collections::HashSet;
 
 /// All in heights of the letters. How high a bracket is, and how far from its number.
 const HIGH: [f64; 2] = [0.9, 1.8];
@@ -164,5 +166,14 @@ pub fn around(ground: &Ground, r: &Run) -> Option<Square> {
     is_pair.then(|| Square {
         edges: [left.x, right.x],
         own: left.own.into_iter().chain(right.own).collect(),
+    })
+}
+
+/// Does this number stand between two such brackets, with nothing else drawn before it? Then the other number of its size says
+/// what the brackets are (second.rs); until then the number asks (guard.rs).
+pub fn in_square(ground: &Ground, r: &Run) -> bool {
+    around(ground, r).is_some_and(|s| {
+        let own: HashSet<Shape> = s.own.iter().copied().collect();
+        sign_but(ground, r, s.edges[0], r.x0 + 0.1 * r.size, &own) == Sign::None
     })
 }

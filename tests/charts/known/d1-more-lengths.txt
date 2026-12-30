@@ -4,7 +4,6 @@ length-detail-larger | right | marked | 2: The number does not fit the length of
 length-detail-larger-5 | right | marked | 1.6: The number does not fit the length of its line.
 length-word-both-ends | asked | asked | 18 BOTH ENDS: count 1
 length-word-nominal | marked | marked | 32 NOMINAL: Other words stand beside it: NOMINAL.
-length-word-width-before | marked | marked | WIDTH 45: Other words stand beside it: WIDTH.
 length-word-slot-center | marked | marked | 48 SLOT CENTER: Other words stand beside it: SLOT CENTER.
 length-unit-cm | asked | asked | 3.7 cm: value 3.7
 parts-four-on-a-sheet | marked | marked | 24: Near it stands PART 3 SCALE 1:1. It is not known whether that belongs to it.; The number fits this line, but it also stands at another one, which it does not fit.; 20: Near it stands PART 1 SCALE 1:1. It is not known whether that belongs to it.; 18: Near it stands PART 4 SCALE 1:1. It is not known whether that belongs to it.; The number fits this line, but it also stands at another one, which it does not fit.

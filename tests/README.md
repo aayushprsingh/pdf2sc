@@ -57,7 +57,7 @@ The made-up tests of signs, texts and fonts, and what the CI does with each (#31
 
 | Set | Asks | Cases | Here | CI | Job | Before | Now |
 |---|---|---|---|---|---|---|---|
-| [What a text means](meaning/README.md), `cargo test --test meaning` | the Rust reader, in Rust | 6087 rows | 2 s | | `rust` | each pull request | each pull request |
+| [What a text means](meaning/README.md), `cargo test --test meaning` | the Rust reader, in Rust | 6184 rows | 2 s | | `rust` | each pull request | each pull request |
 | [What the texts say about the sheet](meaning/README.md#what-the-texts-say-about-the-sheet), `cargo test --test sheets` | the Rust reader, in Rust | 259 rows | 1 s | | `rust` | not there | each pull request |
 | The checks of the test tools, `signs/test_*.py` | no reader | 6 files | 3 s | 4 s | `signs` | one of them | each pull request |
 | [Each sign, the small set](signs/README.md), `signs/run.py` | PDF: the Rust program; pictures: the page | 1451 | 5 s | 11 s | `signs` | each pull request, by counts | each pull request, case by case |
@@ -112,7 +112,7 @@ Real sheets of single parts, for all to use (#4). [public/SHA256SUMS](public/SHA
 | [unit/mm-by-title-alone.pdf](unit/mm-by-title-alone.pdf) | the same, and numbers such as 100.00 say nothing: the title block is the only sign | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/inch-by-title-alone.pdf](unit/inch-by-title-alone.pdf) | the same in inches | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/mm-one-text-of-inches.pdf](unit/mm-one-text-of-inches.pdf) | a plate in mm; only one text, ±.005 IN, says a unit: no part | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
-| [unit/inch-one-size-in-mm.pdf](unit/inch-one-size-in-mm.pdf) | a plate in inches; only one size, 101,6 mm ±0,1, says a unit: no part | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
+| [unit/inch-one-size-in-mm.pdf](unit/inch-one-size-in-mm.pdf) | a plate in inches; only one size, 101,6 mm ±0,1, says a unit, and the lines of the others say inches at its scale: a part | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/mm-three-decimals-inch-thread.pdf](unit/mm-three-decimals-inch-thread.pdf) | a plate in mm with numbers such as 100.000, and a thread in a note that says inches: no part | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/inch-numbers-mm-lines.pdf](unit/inch-numbers-mm-lines.pdf) | numbers as inches are written, at lines that fit a usual scale only in mm: no part | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
 | [unit/mm-numbers-inch-lines.pdf](unit/mm-numbers-inch-lines.pdf) | numbers as mm are written, at lines that fit no usual scale: no part | made up, drawn by [unit/make.py](unit/make.py); no real part | Apache-2.0, as this repository |
@@ -162,6 +162,9 @@ Real sheets of single parts, for all to use (#4). [public/SHA256SUMS](public/SHA
 | [assembly/one-part-inspected.pdf](assembly/one-part-inspected.pdf) | the same with the numbers of an inspection plan at its sizes | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
 | [assembly/one-part-of-assembly.pdf](assembly/one-part-of-assembly.pdf) | the same with NEXT ASSEMBLY, USED ON and QTY in its title block | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
 | [assembly/one-plate.pdf](assembly/one-plate.pdf) | a plate with its name and how many | made up, drawn by [assembly/make.py](assembly/make.py); no real part | Apache-2.0, as this repository |
+| [plain/seven/a-inch-marks-and-6mm.pdf](plain/seven/a-inch-marks-and-6mm.pdf), [plain/seven/b-decimals-inches-stated.pdf](plain/seven/b-decimals-inches-stated.pdf), [plain/seven/c-no-scale-given.pdf](plain/seven/c-no-scale-given.pdf), [plain/seven/d-no-units-at-all.pdf](plain/seven/d-no-units-at-all.pdf), [plain/seven/e-drill-in-words.pdf](plain/seven/e-drill-in-words.pdf), [plain/seven/f-mm-sheet-inch-plate.pdf](plain/seven/f-mm-sheet-inch-plate.pdf), [plain/seven/g-no-units-no-scale.pdf](plain/seven/g-no-units-no-scale.pdf), [plain/seven/h-hole-off-center-no-position.pdf](plain/seven/h-hole-off-center-no-position.pdf), [plain/seven/i-hole-off-center-both-ways.pdf](plain/seven/i-hole-off-center-both-ways.pdf) | an example of a home drawing: one plate, 1 x 1 x 1/4 inch with a hole of 6 mm, in seven ways of writing its sizes (inch marks, decimals, no unit, no scale, the hole in words), and two with the hole beside the middle; no sheet says where the hole is | made up, drawn by a small script with a PDF library, which is not in this repository; no real part | Apache-2.0, as this repository |
+
+[plain/README.md](plain/README.md) says what each of these has to give; [plain/seven/truth.json](plain/seven/truth.json) has the part. The family of home drawings, 208 made-up sheets of 13 simple parts, is not stored: [plain/make.py](plain/make.py) draws it, each sheet with its true part.
 
 [unit/truth.json](unit/truth.json) has the volume and the box of each plate of `unit/` by school arithmetic; null means that no part may come from the sheet. The reason stands in [samples.json](../plugin/importer/tests/samples.json).
 

@@ -3,11 +3,11 @@ std-limits-then-depth | missed | missed | Ø8.1 - 8.4: not found; ↧ 17: its nu
 std-cbore-with-radius | missed | missed | ↧ 6: not found; R1: not found; ⌴ Ø16: Other words stand beside it: ↧ 6 R1.
 std-cbore-by-what-is-left | marked, not at its place | marked, not at its place | ⌴ Ø18: Not joined to a line of the drawing.
 std-csk-by-depth | right | marked | 90°: Near it stands 4. It is not known whether that belongs to it.; Near it stands STD-CSK-BY-DEPTH. It is not known whether that belongs to it.
-std-csk-on-bar | missed | missed | X 90°: not found; ⌵ Ø11: Other words stand beside it: X 90°.; Ø6 THRU: Near it stands ⌵ Ø11 X 90°. It is not known whether that belongs to it.
+std-csk-on-bar | missed | missed | X 90°: not found
 std-counterdrill | missed | missed | ↧ .30: not found; CDRILL Ø.50: not found; Ø.25 THRU: Near it stands CDRILL Ø.50 ↧ .30. It is not known whether that belongs to it.
 std-count-spanish | asked | asked | 4 agujeros Ø6: value 4.0
 std-other-side | missed | missed | X 82°: not found; Ø.25 THRU: Near it stands CSKO Ø.50 X 82°. It is not known whether that belongs to it.; CSKO Ø.50: Other words stand beside it: CSKO ... X 82°.
-std-far-side | missed | missed | ↧ .20: not found; Ø.25 THRU: Near it stands CBORE Ø.50 ↧ .20 FS. It is not known whether that belongs to it.; CBORE Ø.50: Other words stand beside it: CBORE ... ↧ .20 FS.
+std-far-side | missed | missed | ↧ .20: not found; Ø.25 THRU: Near it stands CBORE Ø.50 ↧ .20 FS. It is not known whether that belongs to it.; CBORE Ø.50: Other words stand beside it: ↧ .20 FS.
 std-crs | marked | marked | 45 CRS: Other words stand beside it: CRS.
 std-count-alone | wrong | wrong | Ø7: count 1
 std-steel-cross | marked, not at its place | marked, not at its place | Ø15: Not joined to a line of the drawing.
@@ -15,6 +15,7 @@ std-steel-cross-v-near | marked, not at its place | marked, not at its place | �
 std-steel-cross-v-far | marked, not at its place | marked, not at its place | Ø9: Not joined to a line of the drawing.
 std-steel-cross-v-both | marked, not at its place | marked, not at its place | Ø9: Not joined to a line of the drawing.
 std-steel-cross-flag | marked, not at its place | marked, not at its place | Ø9: Not joined to a line of the drawing.
+std-bolt-with-length | marked | marked | M10 x 35: The number behind the thread is too large for its pitch: it can be the depth of the thread, or the length of a screw.
 std-rivet-with-length | missed | marked, not at its place | Ø10 x 35: left out: a note
 std-spotface-sign | marked | marked | Ø10 THRU: Near it stands SF. It is not known whether that belongs to it.; SF Ø22: Near it stands SF. It is not known whether that belongs to it.
 std-spotface-not-drawn | marked | marked | Ø.40 THRU: One arrow stands here for more than one size, and the circles do not show which of them has this one. Look which circle it is.; Near it stands SF Ø.90. It is not known whether that belongs to it.; SF Ø.90: Other words stand beside it: SF.; One arrow stands here for more than one size, and the circles do not show which of them has this one. Look which circle it is.

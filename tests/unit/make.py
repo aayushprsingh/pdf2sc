@@ -207,7 +207,8 @@ SHEETS = {
     "inch-by-title-alone": (HALF, lambda: draw(HALF, NEUTRAL, rows=[("SCALE", "1:1")])),
     # A wrong unit would make these 25.4 times too large or too small.
     "mm-one-text-of-inches": (None, lambda: draw(METRIC, MM2, rows=[("TOLERANCES", f"{PM}.005 IN")], **SMALLER)),
-    "inch-one-size-in-mm": (None, lambda: draw(HALF, {**NEUTRAL, 4: f"101,6 mm {PM}0,1"}, **SMALLER)),
+    # But one size with its unit, and the lines of the others in inches at the scale of that size, say it (#301).
+    "inch-one-size-in-mm": (HALF, lambda: draw(HALF, {**NEUTRAL, 4: f"101,6 mm {PM}0,1"}, **SMALLER)),
     "mm-three-decimals-inch-thread": (None, lambda: draw(METRIC, MM3, notes=("THREADS OF THE MATING PART: 1/4-20 UNC",), **SMALLER)),
     "inch-numbers-mm-lines": (None, lambda: draw(THIN, DECIMAL, 20 * pen.MM)),
     "mm-numbers-inch-lines": (None, lambda: draw(LARGE, on_paper=pen.INCH / 25)),

@@ -100,7 +100,7 @@ The same kind of test for every sign of the list, by the same run ([#311](https:
 ```sh
 python3 tests/signs/test_every.py                                                                  # the cases and the judge, without a reader
 python3 tests/signs/every_sign.py target/web-page target/release/examples/sizes                    # one of twelve, always the same ones
-python3 tests/signs/every_sign.py target/web-page target/release/examples/sizes --all              # all, against known-every.json
+python3 tests/signs/every_sign.py target/web-page target/release/examples/sizes --all              # all, against known-every/
 python3 tests/signs/every_sign.py target/web-page target/release/examples/sizes --all --show "depth, pdf"
 python3 tests/signs/every_sign.py target/web-page target/release/examples/sizes --case "depth, pdf as clean lines, beside 40"   # one test
 ```

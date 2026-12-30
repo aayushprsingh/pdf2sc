@@ -23,11 +23,6 @@ marked | counts.txt | Ø8 // behind 3 HOLES EQ SP
 marked | counts.txt | Ø.250 // behind (4) HOLES
 marked | counts.txt | Ø.250 // behind (4)
 
-== The sum behind equal steps
-why: 5X 14 (=70): five times 14 is right, and (=70) marks it as other words.
-repair: words.rs (among): a sum in brackets with = behind a count and its step is no doubt.
-marked | counts.txt | 5X 14 (=70)
-
 == The name of an assembly is no sign of several parts
 why: PUMP ASSEMBLY, BRACKET ASSEMBLY and PARTS LIST are not seen here; one sign is left, which is not enough to be sure.
 repair: assembly.rs (signs_of): it takes the title only from a title block, which needs drawn lines; a text alone that ends in ASSEMBLY is a sign too.

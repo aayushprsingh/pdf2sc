@@ -21,6 +21,18 @@ use serde_json::{Value, json};
 
 /// Letters of the first line. With more of them SolidCraft 0.75.0 does not open the drawing at all.
 const LINE: usize = 240;
+/// Share of the page up to which a raster picture is a small logo or stamp, not a view (reader/src/sizes/no_sizes.rs).
+const SMALL_PICTURE: f64 = 0.1;
+
+/// Rows about what cannot make the part wrong: reference-only or redundant sizes, centering marks, and small signs in line with
+/// no view.
+fn harmless(text: &str) -> bool {
+    text.ends_with(", which the drawing has for reference only")
+        || text.contains(": it is for reference only, and nothing checks how many there are")
+        || (text.starts_with("a change of ") && text.ends_with("and the part does not go by it"))
+        || text.ends_with("that enclose nothing, such as centering marks")
+        || text.contains("such as the sign of the projection (")
+}
 
 pub struct Report {
     /// Which page it is, when the file has more.
@@ -30,6 +42,7 @@ pub struct Report {
     /// What stands on the sheet and is in no size.
     pub asides: Vec<Aside>,
     from: From,
+    small_pictures: bool,
     /// The unit that the person chose is not the one of the drawing.
     pub against: Option<Against>,
     /// What the first line says of the chosen unit when there is a part.
@@ -86,6 +99,7 @@ impl Report {
             points: Points::default(),
             asides: Vec::new(),
             from: if painted { From::Picture } else { From::Lines },
+            small_pictures: page.pictured <= SMALL_PICTURE,
             against: None,
             chose: None,
             typed: Vec::new(),
@@ -95,7 +109,7 @@ impl Report {
         }
         if !painted {
             out.add(
-                LEFT,
+                LOOK,
                 "picture",
                 "The picture of the sheet: only its lines are here",
                 "",
@@ -112,6 +126,7 @@ impl Report {
             points: Points::default(),
             asides: Vec::new(),
             from: From::File,
+            small_pictures: true,
             against: None,
             chose: None,
             typed: Vec::new(),
@@ -129,8 +144,9 @@ impl Report {
         self.asides = others;
         let all: Vec<Aside> = all;
         for a in all {
-            use Topic::{Hidden, Plan, Scales};
-            let look = matches!(a.topic, Hidden | Scales | Plan);
+            use Topic::{Comments, Hidden, Pictures, Plan, Scales};
+            let look = matches!(a.topic, Hidden | Scales | Plan | Comments)
+                || (a.topic == Pictures && self.small_pictures);
             let severity = if look { LOOK } else { LEFT };
             let (code, more) = behind(a.topic);
             for row in of_topic(&a) {
@@ -181,13 +197,19 @@ impl Report {
         for [row, more] in &said.about {
             self.add(LOOK, "drawing", row, more);
         }
-        self.aside(|topic| !matches!(topic, Topic::Notes | Topic::TitleBlock | Topic::Marks));
+        self.aside(|topic| {
+            !matches!(
+                topic,
+                Topic::Notes | Topic::TitleBlock | Topic::Marks | Topic::Works
+            )
+        });
     }
 
     fn left(&mut self, not: &[String]) {
         for text in not {
+            let severity = if harmless(text) { LOOK } else { LEFT };
             for row in left(text) {
-                self.add(LEFT, "left", &row, &format!("{}.", large(text)));
+                self.add(severity, "left", &row, &format!("{}.", large(text)));
             }
         }
     }
@@ -273,7 +295,9 @@ impl Report {
         } else {
             ""
         };
-        let next = format!("check the points below against {drawing}");
+        let all = format!("compare it with {drawing}{seen}");
+        let some = format!("check the points below against {drawing}");
+        let next = if self.points.is_empty() { &all } else { &some };
         // What was guessed is more than how many sizes are doubtful, and there is no room for both.
         let used = self.page.len() + next.len() + " Next: .".len();
         let chose = self
@@ -287,13 +311,36 @@ impl Report {
             self.summary = format!("{}{line}{chose} Next: {next}.", self.page);
             return;
         }
-        let all = format!("compare it with {drawing}{seen}");
-        self.next(how, &built.params, &all, &next);
+        self.next(how, &built.params, &all, &some);
     }
 
     pub fn json(self) -> Value {
         let items = self.points.items();
         let line = and_drawn(self.summary, &items, LINE);
         json!({"summary": short(&line, LINE), "items": items})
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::tried::{Answers, tried};
+    use crate::unit_tests::read_in;
+
+    #[test]
+    fn points_below_is_not_said_when_there_are_no_points_below() {
+        let read = read_in("forms-fractions", None).expect("read");
+        let mut made = tried(read, Answers::default(), &[]).1.expect("tried");
+        made.guesses.unit = Some("mm");
+        let mut report = Report::of_a_file();
+        report.part(&made);
+        let out = report.json();
+        assert_eq!(out["items"], json!([]));
+        let summary = out["summary"].as_str().expect("summary");
+        assert!(!summary.contains("points below"), "{summary}");
+        assert!(
+            summary.contains("Next: compare it with your drawing."),
+            "{summary}"
+        );
     }
 }

@@ -8,7 +8,7 @@ use super::doubt::Doubt;
 use super::ground::Ground;
 use super::join::{Drawn, Item, candidates};
 use super::pairs::Pair;
-use super::read::item;
+use super::read_texts::item;
 use super::reading::Sort;
 use super::run::Run;
 use super::scale::is_off;
@@ -53,6 +53,7 @@ pub fn at_lines(
                     | Why::Second
                     | Why::Joined
                     | Why::Tolerance
+                    | Why::Work(_)
             )
         })
     };

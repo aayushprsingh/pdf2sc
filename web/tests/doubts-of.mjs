@@ -75,6 +75,7 @@ const SAYS = [
   [/^The file has the letter n before this number/, null, /^The file has the letter n/],
   [/^Basic size \(in a box\)/, null],
   [/^Of a counter/, null],
+  [/^TYP: it counts for all places/, null, /^TYP: it counts for all places/],
   [/^It fits the scale /, null, /^It fits the scale /],
   [/^A depth \(↧\) with a dimension line of its own/, null, /^A depth \(↧\) with/],
 ];

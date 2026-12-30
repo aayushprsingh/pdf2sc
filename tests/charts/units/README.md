@@ -10,6 +10,8 @@ Made-up sheets that do not name their unit, each with an easy part and enough si
 | d | both units at the sizes, in brackets and one above the other |
 | e | old habits: inches with two decimals, mm with three |
 
+What kind of sheet it is, inch, mm, both or mixed, has its own sheets and score in [kinds](kinds).
+
     python3 tests/charts/units/run.py            all sheets, as the CI runs them with each pull request
     python3 tests/charts/units/run.py --small    the small part, quick at the desk
     python3 tests/charts/units/run.py --only "c-mm-only 1-4-20 and .XXX"    one sheet, with all that the reader says

@@ -3,35 +3,45 @@
 //! Provenance: port of `readRun`, `parts`, `cut`, `among` and `markOf` in `web/page/read-words.js`, of this repository.
 
 use super::Unit;
+use super::bores::bored;
 use super::brackets::Bracket;
-use super::doubt::Doubt;
+use super::dates::is_date;
+use super::doubt::{Doubt, Word};
 use super::letters::{readable, strange, tidy, upper};
 use super::measure::{BEHIND, NUMBER, SIGN, UNIT, ZERO, limits_form, size};
 use super::pattern::{Found, patterns};
 use super::reading::{About, Reading, Sort};
 use super::run::Run;
+use super::sound::unguess;
+use super::sums::steps;
+use super::synonyms::{is_name, plain};
 use super::threads::{CUT, threads};
-use super::twice::{in_unit, rounded, second, square};
+use super::twice::{beside as told, in_unit, rounded, second, square};
+use super::whole::{chamfer, of_note};
+use super::works::work_of;
 
 patterns! {
-    DEPTH = new(r" ?(?:↧ ?(?<a>{NUMBER})|[X×]? ?(?<b>{NUMBER}) ?(?:DEEP|DP\.?|DEPTH))(?<more> (?:MIN|MAX)\.?)?$");
+    DEPTH = new(r" ?(?:↧ ?(?<a>{NUMBER})(?: ?{UNIT})?|[X×]? ?(?<b>{NUMBER})(?: ?{UNIT})? ?(?:DEEP|DP\.?|DEPTH))(?<more> (?:MIN|MAX)\.?)?$");
     CHAMFER = new(r"^(?:\d{{1,3}} ?[X×] ?)?(?:{NUMBER} ?[X×] ?{NUMBER} ?°|\d*[./,]\d+ ?[X×] ?{NUMBER})(?: .*)?$|CHAM");
-    SOME_ANGLES = new(r"^\d{{1,3}} ?[X×] ?[\d.,]+ ?°$");
     /// The number at one of these words is the diameter of a hole; not of a tool, a bar or a depth.
     HOLE = new(r"(?<![A-Z-])(?<!\bTAP ){CUT}(?: ?(?:AND|&|\+) ?{CUT})*(?! ?(?:RODS?|BUSH|JIG|POINT|TIP|BITS?|SIZE|DEPTH|DEEP|LENGTH|STOP))");
+    /// One hole, named as such, and no count before it: 6mm HOLE, HOLE 1/4.
+    ONE_HOLE = new(r"(?<![A-Z-])(?<!\d )HOLE(?![A-Z-])");
+    /// The depth behind a thread.
+    DEEP = new(r"(?<=.)[ ,]*(?:↧ ?{NUMBER}|(?:[X×] ?| ){NUMBER} ?(?:DEEP|DP\.?|DEPTH))$");
     /// A hole that a screw goes through: the thread is the one of the screw.
     CLEARANCE = new(r"^(?:(?<n>\d{{1,3}})(?: ?[X×]| (?:PLACES?|PLCS?)\.?| (?=CLEARANCE HOLES)),? ?)?CLEARANCE(?: HOLES?)?(?: FOR)? (?<a>.+)$|^(?<b>.+?) CLEARANCE(?: HOLES?)?(?:[ ,]+(?<behind>THRU(?: ALL)?|\(?\d{{1,3}} ?(?:[X×]|PLACES?\b|PLCS?\b\.?|HOLES?\b)\)?|\(\d{{1,3}}\)))?$");
     /// A size among other words: DRILL .213, .256 TO PIN, .7500 (.745).
     AMONG = new(r#"^(?<before>[A-Z][A-Z .]{{1,24}} )?(?<size>(?:\d{{1,3}} ?[X×] ?)?{SIGN}? ?{NUMBER}(?: ?{})?(?: ?(?:°(?: ?\d+ ?')?|"|(?:MM|INCH|IN)(?![A-Z]))(?!\d))?)(?<words>[ ,;(+/±*-].{{0,50}})?$"#, limits_form());
     /// What can stand beside a size as a text of its own: a tolerance, a count, a word such as TYP or a fit.
     APART = new(r"^\(?({}|[+-] ?(?=[\d ]*[.,/]){NUMBER}|\+ ?\d+)( ?(?:°|{UNIT}))?\)?$", limits_form());
-    TIMES = new(r"^\(?(\d{{1,3}}) ?(?:[X×]|PLACES?|PLCS?\.?|HOLES?)\)?$");
+    /// 4 THRU HOLES says how many; 10 THRU HOLE is one hole and its size.
+    TIMES = new(r"^\(?(\d{{1,3}}) ?(?:[X×]|PLACES?|PLCS?\.?|HOLES?|THRU HOLES)\)?$");
     /// R10 alone is a radius and M6 a thread, no fit.
     WORD = new(r"^(?!S?R ?\d|M\d)\(?(?:(?:{BEHIND})(?![A-Z])[ ,]*)+\)?$");
     /// How many, and no size: 4 HOLES EQ SP.
     MANY = new(r"^\(?\d{{1,3}} ?(?:HOLES?|PLACES?|PLCS?)(?![A-Z])\D*$");
     BORED = new(r"^(?:\d{{1,3}} ?[X×] ?)?[⌴⌵]");
-    BORE_SIGN = new(r"[⌴⌵] ?");
     IN_SQUARE = new(r"^\[ ?([^\[\]]*?) ?\]$");
     NO_LETTERS = new(r"^[^A-Za-z]{{2,20}}$");
     LAST_X = new(r" ?[Xx×]$");
@@ -106,7 +116,7 @@ pub fn mark_of(text: &str) -> Option<Mark> {
     WORD.is(&up).then(|| Mark::Word(tidy(text)))
 }
 
-fn unread(text: &str) -> Vec<Reading> {
+pub fn unread(text: &str) -> Vec<Reading> {
     if text.chars().count() > 40 {
         return Vec::new();
     }
@@ -116,7 +126,7 @@ fn unread(text: &str) -> Vec<Reading> {
 }
 
 /// The two limits that the run has above each other, as one text.
-fn beside(r: &Run) -> String {
+pub fn beside(r: &Run) -> String {
     let both = r.limits.as_ref().or(r.pair.as_ref());
     both.map_or(String::new(), |b| b.join(" "))
 }
@@ -130,10 +140,13 @@ fn part(text: &str, from: usize, to: usize) -> String {
     text.chars().take(to).skip(from).collect()
 }
 
-/// A size with one word such as DRILL or REAM in it, and nothing else that is not known: the diameter of a hole. It is the word
-/// that says so and no sign, so a person looks.
+/// A size with one word such as DRILL or REAM in it, and nothing else that is not known: the diameter of a hole. A person looks when
+/// the number can be another one.
 fn cut(r: &Run, text: &str, unit: Option<Unit>) -> Option<Reading> {
-    let found = HOLE.all(&upper(text));
+    let mut found = HOLE.all(&upper(text));
+    if found.is_empty() {
+        found = ONE_HOLE.all(&upper(text));
+    }
     let [word] = &found[..] else { return None };
     let long = text.chars().count();
     let left = part(text, 0, word.start()).trim().to_string();
@@ -145,14 +158,21 @@ fn cut(r: &Run, text: &str, unit: Option<Unit>) -> Option<Reading> {
     let rest = BLANKS.replaced(&format!("{left} {right}"), |_| " ".into());
     let rest = rest.trim_matches([' ', ':', ',', '-']);
     let mut main = size(r, rest, unit).filter(|_| !MANY.is(&upper(rest)))?;
+    // DRILL says more than THRU: it is a hole at any line, and a whole number can be the one of a drill. HOLE does not.
+    if !ONE_HOLE.is(&word.all()) {
+        unguess(&mut main);
+    }
     let of_hole = matches!(main.sort, Sort::Length | Sort::Diameter);
     main.value.filter(|_| of_hole)?;
     let said = part(text, word.start(), word.end());
-    main.doubt(Doubt::ByWord(said.clone()));
     if main.sort == Sort::Length {
-        if WHOLE.is(&main.text) && unit != Some(Unit::Mm) {
+        // 7 DRILL can also be the number of a drill, or how many; HOLE 1 also the name of a hole, in mm too.
+        if WHOLE.is(&main.text) && (unit != Some(Unit::Mm) || ONE_HOLE.is(&word.all())) {
+            main.doubt(Doubt::ByWord(said.clone()));
             main.doubt(Doubt::DrillNumber);
         }
+    }
+    if main.sort == Sort::Length {
         main.text.insert(0, 'Ø');
     }
     main.sort = Sort::Diameter;
@@ -175,8 +195,12 @@ fn among(r: &Run, text: &str, unit: Option<Unit>) -> Option<Reading> {
     }
     let (from, to) = m.span_of("size")?;
     let mut read = size(r, &part(text, from, to), unit)?;
+    let named = words.iter().all(|w| is_name(w));
     let words = words.join(" ... ");
-    read.doubt(Doubt::Among(words.clone()));
+    // .25 THK is a length with its name.
+    if !named {
+        read.doubt(Doubt::Among(words.clone()));
+    }
     read.word(words);
     read.loose = true;
     Some(read)
@@ -205,7 +229,14 @@ fn with_depth(r: &Run, text: &str, unit: Option<Unit>, head: &str) -> Option<Vec
         };
         out.push(hole);
     }
-    out.push(Reading::new(Sort::Note(About::Depth), deep));
+    let mut note = Reading::new(Sort::Note(About::Depth), deep);
+    // .75 MIN: the hole can be deeper.
+    let limit = depth.named("more").map(|m| match m.contains("MIN") {
+        true => Word::AtLeast,
+        false => Word::AtMost,
+    });
+    note.doubts.extend(limit.map(Doubt::Word));
+    out.push(note);
     if !limits.is_empty() && !known {
         for read in &mut out {
             read.doubt(Doubt::HoleOrDepth(limits.clone()));
@@ -232,37 +263,6 @@ fn clearance(up: &str, text: &str) -> Option<Reading> {
     Some(read)
 }
 
-fn chamfer(up: &str, text: String) -> Reading {
-    let mut read = Reading::new(Sort::Note(About::Other), text);
-    if SOME_ANGLES.is(up) {
-        read.doubt(Doubt::MaybeChamfer("an angle that is there several times"));
-    } else if !up.contains('°') && !up.contains("CHAM") {
-        read.doubt(Doubt::MaybeChamfer("two sizes"));
-    }
-    read
-}
-
-/// The counterbore or countersink of a hole.
-fn bored(r: &Run, text: &str, unit: Option<Unit>, head: &str) -> Vec<Reading> {
-    let behind = text.strip_prefix(head);
-    let own = Run {
-        text: BORE_SIGN.without(if behind.is_some() { head } else { text }),
-        after: behind.filter(|b| !b.is_empty()).map(String::from),
-        ..r.clone()
-    };
-    let mut reads = read_run(&own, unit);
-    let what = if text.contains('⌴') {
-        "counterbore"
-    } else {
-        "countersink"
-    };
-    if let Some(read) = reads.first_mut().filter(|r| r.is_size()) {
-        read.told.push(format!("Of a {what}."));
-        read.words.insert(0, what.into());
-    }
-    reads
-}
-
 /// `head`: the part of the text that stands before the limits of the run, when it has some.
 fn parts(r: &Run, text: &str, unit: Option<Unit>, head: &str) -> Vec<Reading> {
     let up = upper(text);
@@ -271,13 +271,13 @@ fn parts(r: &Run, text: &str, unit: Option<Unit>, head: &str) -> Vec<Reading> {
         if let Some(read) = clearance(&up, text) {
             return vec![read];
         }
-        if let Some(thread) = threads(&up) {
-            let mut read = Reading::new(Sort::Note(About::Thread), text);
-            read.count = thread.count;
-            read.range = thread.range.is_some();
-            read.doubts = thread.doubts;
-            return vec![read];
+        // Its depth is a part of the note, and no count: M6 X 12 DEEP, M6 ↧12.
+        if let Some(thread) = threads(&DEEP.without(&up)) {
+            return vec![of_note(text, thread)];
         }
+    }
+    if let Some(read) = steps(r, &up, unit) {
+        return vec![read];
     }
     if CHAMFER.is(&up) {
         return vec![chamfer(&up, together(text, &limits))];
@@ -300,7 +300,10 @@ fn parts(r: &Run, text: &str, unit: Option<Unit>, head: &str) -> Vec<Reading> {
 /// The readings of a run: one, or a hole and its depth; nothing when it is no size.
 pub fn read_run(r: &Run, unit: Option<Unit>) -> Vec<Reading> {
     let whole = r.after.as_ref().map(|a| format!("{} {a}", r.text));
-    let said = tidy(whole.as_ref().unwrap_or(&r.text));
+    let said = plain(&tidy(whole.as_ref().unwrap_or(&r.text)));
+    if is_date(&said) || work_of(&said).is_some() {
+        return Vec::new();
+    }
     let both = if beside(r).is_empty() {
         in_unit(&said, unit)
     } else {
@@ -309,7 +312,7 @@ pub fn read_run(r: &Run, unit: Option<Unit>) -> Vec<Reading> {
     if r.limits.is_none() && r.pair.is_none() && !r.lone && mark_of(&both).is_some() {
         return Vec::new();
     }
-    let said = tidy(&r.text);
+    let said = plain(&tidy(&r.text));
     // n6 near another number is a fit, also with its limits (`lone_letters`).
     let fit = || {
         let limits = r.limits.as_ref().map_or(String::new(), |l| l.join(" "));
@@ -360,10 +363,12 @@ pub fn read_run(r: &Run, unit: Option<Unit>) -> Vec<Reading> {
     };
     let mut reads = match round {
         Some(read) => vec![read],
-        None => parts(r, &text, unit, &without(&tidy(&r.text))),
+        None => parts(r, &text, unit, &without(&said)),
     };
     if let Some(main) = reads.first_mut().filter(|m| m.is_size()) {
-        if !inside.is_empty() {
+        if let Some(other) = &r.second {
+            told(main, r, other, unit);
+        } else if !inside.is_empty() {
             second(main, &inside, unit);
         } else if text != both {
             main.doubt(Doubt::SquareBrackets);

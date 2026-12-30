@@ -1,148 +1,40 @@
 //! Finds the sizes of a page in five steps, each a function of its own (#301): its texts and the sheet around the part, what
 //! each text says and the unit, the places at the lines, which number stands at which place, and the sizes with their doubts.
-//! `read_page` is the five one after the other. What one step hands to the next is in seams.rs.
+//! `read_as` is the five one after the other. What one step hands to the next is in seams.rs. The first
+//! two steps are in read_texts.rs.
 //! Provenance: port of `readPage` in `web/page/read.js`, of this repository.
 
-use super::areas::{Why, sheet_of, way_of};
-use super::arrows::arrows_of;
+use super::areas::{Why, way_of};
 use super::assembly::signs_of;
 use super::bare::bare_lines;
 use super::beside::{Texts as Beside, beside};
-use super::budget::Budget;
-use super::callouts::{callouts, is_harmless};
 use super::doubt::Doubt;
 use super::drawn_words::drawn_beside;
 use super::finish::{Round, Whole, count_circles, doubt_file, finish, is_stray};
 use super::frames::{frames, joined};
 use super::general::general_of;
 use super::geometry::round;
-use super::ground::Ground;
-use super::guard::{Unknown, unknown_beside};
-use super::join::Item;
-use super::letters::strange;
+use super::kinds::{self, Kinds};
 use super::lost::{missed, only_words};
+use super::named::Named;
+use super::note::note;
 use super::notes::in_lists;
 use super::order::order;
 use super::own::of_sheet;
-use super::pairs::pairs_of;
 use super::pictured::{by_words, from_picture, is_aside};
-use super::places::{Placed, in_views, place};
-use super::read_steps::{Joined, Named, drawn_of, join, named};
-use super::reading::{Reading, Sort};
+use super::places::{Placed, place};
+use super::read_steps::{Joined, drawn_of, join};
+use super::read_texts::{statements_as, texts_of};
 use super::rings;
-use super::run::{Run, runs_of};
 use super::scale::weigh;
-use super::seams::{Places, Seen, Statements, Texts, Ties};
-use super::second::second_units;
+use super::seams::{Places, Seen, Statements, Ties};
+use super::synonyms::says_no_more;
 use super::times::Counts;
 use super::title::title_of;
 use super::unsaid::text_of;
-use super::words::read_drawn;
-use super::{Left, Note, Sizes, Unit, none};
+use super::{By, Left, Sizes, Unit};
 use crate::{Page, Refusal};
 use std::collections::HashSet;
-
-pub fn item(runs: &[Run], id: usize, unit: Option<Unit>) -> Option<Item> {
-    Item::of(id, runs[id].clone(), read_drawn(&runs[id], unit))
-}
-
-/// What the free texts say when the drawing has this unit.
-pub fn take(runs: &[Run], others: &[Option<Why>], unit: Option<Unit>) -> Vec<Item> {
-    let free = (0..runs.len()).filter(|i| others[*i].is_none() && !runs[*i].nil);
-    free.filter_map(|i| item(runs, i, unit)).collect()
-}
-
-/// Nothing in the drawing is compared with a note, so nothing confirms a sign in it that only its shape tells.
-fn note(read: &Reading, r: &Run, ground: &Ground, unknown: &Unknown) -> Option<Note> {
-    let Sort::Note(about) = read.sort else {
-        return None;
-    };
-    let signs = r.by_shape(&read.text, ground).into_iter();
-    let is_unknown = unknown.has(r);
-    Some(Note {
-        about,
-        text: read.text.clone(),
-        count: read.count,
-        doubts: (read.doubts.iter().cloned())
-            .chain(signs.map(Doubt::ByShape))
-            .chain(is_unknown.then_some(Doubt::Beside))
-            .collect(),
-        corners: r.corners(0.0).map(round),
-        at: round(r.middle()),
-    })
-}
-
-/// Step 1 (slice 3): the texts of a page as a person sees them, and which of them belong to the sheet and not to the part.
-/// `known`: the texts of the page that something else has read. One page at a time in a thread: the limit on work is one counter
-/// for each thread, and only `sizes_of` says that it was reached, so what the steps show before that can be incomplete.
-pub fn texts_of<'a>(page: &'a Page, known: &HashSet<usize>) -> Texts<'a> {
-    let budget = Budget::begin();
-    let mut ground = Ground::without(page, known);
-    let runs = runs_of(&mut ground);
-    let arrows = arrows_of(&ground);
-    let unknown = unknown_beside(&ground, &arrows, &runs);
-    let tips: Vec<_> = arrows.all.iter().map(|a| a.tip).collect();
-    let mut sheet = sheet_of(&ground, &runs, &tips);
-    let boxed = |why: &Option<Why>| matches!(why, Some(Why::Table | Why::Zone));
-    if sheet.others.iter().any(boxed) {
-        none::keep_balloons(&mut sheet, &tips, &runs);
-        none::no_cells(&pairs_of(&ground, &arrows, &runs).pairs, &mut sheet);
-    }
-    let seen = Seen {
-        page,
-        budget,
-        ground,
-        runs,
-        sheet,
-        unknown,
-    };
-    Texts { seen, arrows }
-}
-
-/// Step 2 (slice 4): what each free text says. `chosen`: the unit that a person chose. The numbers are read in it, whatever the
-/// drawing names.
-pub fn statements_of(texts: Texts<'_>, chosen: Option<Unit>) -> Statements<'_> {
-    let Texts { mut seen, arrows } = texts;
-    let named = named(&seen.runs, &seen.sheet.others, &seen.ground);
-    let unit = chosen.or(named.unit.map(|n| n.0));
-    let crowded = in_views(&seen.runs, &mut seen.sheet, unit, &arrows);
-    callouts(&mut seen.runs, &mut seen.sheet.others, &seen.ground, unit);
-    // The texts of the sheet come first, then those without a size, then loose numbers: in a crowd, the first ones find room in
-    // the name of a size.
-    let is_of_sheet: Vec<bool> = seen.sheet.others.iter().map(Option::is_some).collect();
-    let mut items = take(&seen.runs, &seen.sheet.others, unit);
-    for item in items.iter_mut().filter(|i| crowded.contains(&i.id)) {
-        item.main
-            .doubt(Doubt::Where("among many lines, as in a table"));
-    }
-    let taken: HashSet<usize> = items.iter().map(|i| i.id).collect();
-    for (i, r) in seen.runs.iter().enumerate() {
-        if seen.sheet.others[i].is_none() && !taken.contains(&i) {
-            let odd = strange(&r.text);
-            seen.sheet.others[i] = Some(if odd { Why::Strange } else { Why::Note });
-        }
-    }
-    let is_text: Vec<bool> = seen.sheet.others.iter().map(Option::is_some).collect();
-    for s in second_units(&mut items, unit, &seen.ground) {
-        let why = if s.may_count {
-            Why::Joined
-        } else {
-            Why::Second
-        };
-        seen.sheet.others[s.id] = Some(why);
-        seen.unknown.is_second(&seen.runs[s.id]);
-    }
-    Statements {
-        seen,
-        arrows,
-        named,
-        unit,
-        crowded,
-        is_of_sheet,
-        is_text,
-        items,
-    }
-}
 
 /// Step 3 (slice 6): the places at which a size can stand, from the arrows and the lines.
 pub fn places_of(said: Statements<'_>) -> Places<'_> {
@@ -150,7 +42,7 @@ pub fn places_of(said: Statements<'_>) -> Places<'_> {
         seen,
         arrows,
         named,
-        unit,
+        taken,
         crowded,
         is_of_sheet,
         is_text,
@@ -160,7 +52,7 @@ pub fn places_of(said: Statements<'_>) -> Places<'_> {
     Places {
         seen,
         named,
-        unit,
+        taken,
         crowded,
         is_of_sheet,
         is_text,
@@ -174,13 +66,14 @@ pub fn ties_of(places: Places<'_>) -> Ties<'_> {
     let Places {
         mut seen,
         named,
-        unit,
+        taken,
         crowded,
         is_of_sheet,
         is_text,
         mut items,
         drawn,
     } = places;
+    let unit = taken.unit;
     // The numbers of a list of notes, and those in it, are no sizes; what has a line of its own stays one.
     let listed = in_lists(&items, &seen.runs, &seen.ground, &drawn);
     items.retain(|i| !listed.contains(&i.id));
@@ -209,6 +102,18 @@ pub fn ties_of(places: Places<'_>) -> Ties<'_> {
         let by_words = by_words(seen.page, seen.sheet.scale.as_ref(), unit);
         rings::share(&mut items, &mut got, &drawn, by_words)
     });
+    if let Some(own) = taken.own {
+        let stated = (seen.sheet.scale.as_ref(), seen.sheet.unsure.clone());
+        let before = kinds::Before {
+            unit: own,
+            by_words: named.unit.is_some_and(|by| by.1 == By::Words),
+            is_chosen: taken.is_chosen,
+            per_point,
+            per_words: weigh(stated.0, stated.1, unit, lines.as_ref()).per_words,
+        };
+        kinds::fractions(&mut items, &got, &drawn, &before);
+        kinds::by_lines(&mut items, &got, &drawn, &before);
+    }
     // Only now, with each size at its line, it is known which texts are left: none of them near a size is passed over.
     let stray = items.iter().zip(&got).map(|(i, got)| {
         i.main.is_size() && is_stray(&i.main, got.as_ref().map(|g| &g.place), &drawn, per_point)
@@ -236,7 +141,7 @@ pub fn ties_of(places: Places<'_>) -> Ties<'_> {
     Ties {
         seen,
         named,
-        unit,
+        taken,
         items,
         got,
         times,
@@ -255,7 +160,7 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
     let Ties {
         seen,
         named,
-        unit,
+        taken,
         items,
         got,
         times,
@@ -280,7 +185,9 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
         marks,
         foreign,
         both,
+        dual: _,
     } = named;
+    let unit = taken.unit;
     let per_point = lines.as_ref().map(|l| l.per_point);
     let counts = Counts::new(
         &ground,
@@ -297,11 +204,13 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
         unknown: &unknown,
     };
     let (mut sizes, mut at, mut notes) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut said, mut is_free) = (Kinds::default(), Vec::new());
     let mut loose = Vec::new();
     for (i, (item, got)) in items.iter().zip(&got).enumerate() {
         let reads = [&item.main].into_iter().chain(&item.more);
         notes.extend(reads.filter_map(|read| note(read, &item.run, &ground, &unknown)));
         if !item.main.is_size() {
+            (taken.own.iter()).for_each(|own| said.take_depths(item, *own));
             continue;
         }
         let (mut size, round_at) = finish(item, got.as_ref(), &whole);
@@ -310,12 +219,18 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
             loose.push((item.id, size));
             continue;
         }
-        let odd = |w: &&String| !is_harmless(w);
+        let odd = |w: &&String| !says_no_more(w);
         if size.doubts.is_empty()
             && let Some(word) = size.words.iter().find(odd)
         {
             size.doubts.push(Doubt::Among(word.clone()));
         }
+        said.add(item, &size);
+        if let Some(own) = taken.own {
+            said.take(item, &size, own);
+            said.take_depths(item, own);
+        }
+        is_free.push(item.main.unit.is_none() && item.main.other.is_none());
         sizes.push(size);
         let times = times.as_ref().map_or(item.main.count, |t| t[i]);
         at.push(round_at.map(|(centre, radius)| Round {
@@ -324,6 +239,11 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
             times,
         }));
     }
+    if let Some(own) = taken.own {
+        kinds::by_writing(&mut sizes, &is_free, own);
+        kinds::depths_behind(&sizes, &mut notes);
+    }
+    said.close(unit, taken.is_both);
     (loose.iter()).for_each(|l: &(usize, super::Size)| sheet.others[l.0] = Some(Why::Note));
     from_picture(&mut sizes, &mut notes, page);
     count_circles(&mut sizes, &at, &drawn.circles);
@@ -357,6 +277,7 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
         marks,
         foreign,
         both,
+        kinds: said,
         scale: scale.seen_on(page, unit),
         sizes,
         loose: loose.into_iter().map(|l| l.1).collect(),
@@ -376,13 +297,15 @@ pub fn sizes_of(ties: Ties<'_>) -> Result<Sizes, Refusal> {
     })
 }
 
-/// `chosen`: the unit that a person chose. The numbers are read in it, whatever the drawing names. `known`: the texts of the page
-/// that something else has read.
-pub fn read_page(
+/// `chosen`: the unit that a person chose. The numbers are read in it, whatever the drawing names.
+/// `tried`: the unit of the sizes that name none, when nothing on the sheet says it.
+/// `known`: the texts of the page that something else has read.
+pub fn read_as(
     page: &Page,
     chosen: Option<Unit>,
+    tried: Option<Unit>,
     known: &HashSet<usize>,
 ) -> Result<Sizes, Refusal> {
-    let said = statements_of(texts_of(page, known), chosen);
+    let said = statements_as(texts_of(page, known), chosen, tried);
     sizes_of(ties_of(places_of(said)))
 }

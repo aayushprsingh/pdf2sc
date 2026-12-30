@@ -8,19 +8,39 @@
 | **A V that opens away from its line**, and **a dot** | another straight line passes its tip or middle; a dot is a small filled round | it is no arrow |
 | **Half an arrow** ([#188](https://github.com/mkinney/pdf2sc/issues/188)): a filled triangle with one side on its line, from the tip back, and the third corner beside the line, level with the end of that side or behind it, up to 1.8 times as far from the tip | its line or round line goes on behind it, and another line or curve passes its tip; the corner stands 0.1 to 0.6 times as far beside the line as it stands behind the tip | it is no half arrow |
 | **The unit behind a word in other languages**, such as `Einheit: mm` or `单位 mm` | the unit stands right behind the word, and the word stands alone | the sheet names no unit, as before |
-| **One size in two units above each other**, each with its unit, on a sheet that names none | one is the other one converted, to the last digit of the inches; whole inches and fractions within 1 % | they stay two sizes, and the sheet names both units |
+| **One size in two units**: in one text or above each other, with brackets, with both units named, or as bare numbers | one is the other one converted, to the last digit that it shows; whole inches and fractions within 1 %. Round brackets above or below, and a bar between two numbers, count from two such sizes on, bare numbers above each other from three, and then only when most sizes of the sheet are so | they stay two sizes, or the number in brackets stays a question |
 | **1, 2, 3, 4 in equal steps** along the frame of a sheet | four or more in one row, not in circles; the same row stands across from it, and all other texts between the two | they are numbers like any other |
 
 **The ends of a V and a dot do not say their direction.** They are only taken in pairs, as slashes are.
 
 **Such an end at a circle is not taken:** a round is no straight line that passes its tip. The size stays without that line, as before.
 
-**Which of two units.** The one that more sizes of the sheet name. In the other one, a size that has only the first would have no number. When both are named as often, it is the unit of the upper one.
+**Which of two units** (changed for [#301](https://github.com/mkinney/pdf2sc/issues/301), skill 3). One of the two numbers is the one that the designer meant, the other was converted and rounded. The reader looks first which one was converted, then at what the sheet says about itself. The first step that gives an answer wins:
 
-**The person is told.** One row of the report says that the sheet has both units, which one was taken and the largest difference between the two numbers of a size: "The sheet gives mm and inches: inches taken, up to 0.094 mm apart". The text behind it names that size and how to choose the other unit. The row is there with a part and without. When the person chose the unit, the report says it too. The web page takes the same unit from a PDF, and says which one and the largest difference beside the unit, at the button of the part and in the saved design ([303](303-assumed-about-the-sheet.md)).
+| Step | Sign | When it counts |
+|---|---|---|
+| 1 | **Sizes with one number only** | all are in one unit: in the other they would have no number |
+| 2 | **The sum goes one way only.** 4.72 in is 119.89 mm and not 120.0, but 120 mm is 4.72 in: 120 was there first | two sizes or more show it, none shows the opposite. Less than one of the last digit apart counts as converted, because some programs cut off |
+| 3 | **Round numbers:** whole and half mm; fractions, sixteenths and steps of .05 in inches | three sizes or more, half of all, and four times as many as for the other unit |
+| 4 | **Words:** a note, then the title block | it names a unit |
+| 5 | **Brackets** | the number without them is the main one |
+| 6 | **Tolerance:** the general one, then the number that has one | only one unit has it |
+| 7 | **The first number**, upper or left | nothing else says it |
 
-**When the two numbers of a size are far apart.** From 1 % on, the size asks for a look, because its inches are rounded too far.
+- **What is against it is told once.** When a later step says the other unit, or when step 7 decided, the unit is marked "?? check this", with one row for the sheet and not one for each size: "Check the unit: mm taken, but a note says inches". So a note that says inches does not win when the numbers were plainly made in mm.
+- **No mark** when the note, the title block or the brackets say the unit that was taken, and nothing says the other one.
+- **It is such a sheet** when at least as many sizes have both numbers as have one, or when three have both and that is a quarter of those with one.
+- **No signs:** how many digits a number has, a thread, and a table of conversions beside the drawing. `30 (30)` is a size for reference.
+- **The tolerance** comes from the main number. When only the converted number has one, or when both differ by more than their last digit, the size asks.
+
+**Each pair is checked.** The other number has to be this one converted, to the last digit that it shows. Else the size asks, with both numbers and how far they are apart: `4.5 [115.3]` is 1 mm off.
+
+**How sure this is.** The reader was tried on the made-up sheets in [tests/charts/units/both](../../tests/charts/units/both), and the rule was written with these in view. The arithmetic of steps 2 and 3 was also tried on numbers by chance ([chance.py](../../tests/charts/units/both/chance.py)). No real drawing was tried, so nobody knows how often each case comes. A wrong unit from this rule costs the rounding of the converted number, not 25.4 times the size.
+
+**The person is told.** When no words and no brackets say the unit, one row of the report says that the sheet has both units, which one was taken and the largest difference between the two numbers of a size: "The sheet gives mm and inches: inches taken, up to 0.094 mm apart". The text behind it says why, names that size and how to choose the other unit. The row is there with a part and without. When the person chose the unit, the report says it too. The web page reads a PDF with the same reader ([#303](https://github.com/mkinney/pdf2sc/issues/303)): its line "Assumed" says which unit was taken, by what, the largest difference, and what on the sheet says the other unit. For a scan it takes no unit from a sheet with bare numbers in both units and asks.
+
+**When the two numbers of a size are far apart.** When both name their units and the inches are rounded by 1 % or more, the size asks for a look.
 
 **The numbers of the zones** do not take the line of a size. One row alone proves no frame: sizes that are all measured from one edge, 0, 1, 2, 3, 4, stand in equal steps too. A row with a 0 before it is never one of zones.
 
-**What can go wrong.** A sheet says `mm` behind one of these words and means only a table. The word `UNITS` could be as wrong before. A sheet with zone numbers along one side only, or with a text outside of its frame, keeps them as sizes without a line, and the report lists each.
+**What can go wrong.** An old inch part that was drawn again in mm, `12.70 [.500]`, is taken in inches, with the mark. When the words name the converted unit and no number shows it, that unit is taken, with the mark if anything is against it. A slip in the last digit hides in the rounding. A sheet says `mm` behind one of these words and means only a table. The word `UNITS` could be as wrong before. A sheet with zone numbers along one side only, or with a text outside of its frame, keeps them as sizes without a line, and the report lists each.

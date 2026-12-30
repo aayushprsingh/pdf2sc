@@ -12,7 +12,7 @@ use super::hole_cells::GAP;
 use super::hole_table::{Holes, Off, Row, Table, number, table_of, whole};
 use super::leaders::{circle_at, circles_of, leaders_of};
 use super::letters::tidy;
-use super::read::read_page;
+use super::tries::read_page;
 use super::{Kind, Size, Sizes, Unit};
 use crate::shapes::{Arc, Point, distance};
 use crate::{Page, Refusal, Text};

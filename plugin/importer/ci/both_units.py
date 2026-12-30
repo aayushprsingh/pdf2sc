@@ -1,7 +1,7 @@
 """A plate that names no unit and has each length in inches with the mm below it (#201). Its thickness is .39 in, and beside it stands
 10 mm, which is .394 in. The part has the volume of the inches, and the report says so with that difference. A hole that is only in
-inches keeps its size. When the other numbers are too far away they are other sizes, and there is no part. A plate with a boss on
-its far side (#110) is built from such a sheet too. Original code."""
+inches keeps its size. When other numbers are too far away, each of these sizes asks for a look with both of its numbers (#301). A
+plate with a boss on its far side (#110) is built from such a sheet too. Original code."""
 
 import math
 import re
@@ -57,8 +57,13 @@ def both_units(host, scratch, measure):
         (body,) = measured["bodies"]
         assert math.isclose(body["volume_mm3"], volume, rel_tol=1e-6), (options, body, volume)
     path.write_bytes(sheet(IN_MM | FAR))
-    reply, (measured,) = host.open(path, measure)
-    assert not measured["bodies"] and "both mm and inches" in reply["loss_report"]["items"][0]["title"], reply
+    reply, (measured, tree) = host.open(path, measure, ("component.list", {}))
+    assert tree["components"][0]["name"].startswith("CHECK: "), tree
+    titles = [i["title"] for i in reply["loss_report"]["items"]]
+    for text, off in (("80 mm", 16.5), ("90 mm", 13.8), ("120 mm", 18.4)):
+        assert any(t.startswith("Check ") and f'"{text}" beside it is {off} mm off' in t for t in titles), (text, titles)
+    (body,) = measured["bodies"]
+    assert math.isclose(body["volume_mm3"], volume, rel_tol=1e-6), (body, volume)
     print(f"the plate with each length in both units: {volume:.3f} mm3 as in inches, and the difference is said", flush=True)
     data, volume = boss()
     path.write_bytes(data)

@@ -85,8 +85,8 @@ function apartFrom(item, text) {
 export const textOf = (r) => [r.text, ...(r.limits ?? []), ...(r.pair?.slice(1) ?? []), r.after].filter(Boolean).join(" ");
 
 // The numbers, words and signs of a text; not its spaces, brackets, points and the signs of a tolerance, X, Ø, □ and
-// a counterbore, which are said by its kind or in words. In 4XØ8 and 4XR2 the X belongs to the number before it.
-const pieces = (text) => (tidy(readable(text)).toUpperCase().match(/\d*[.,]?\d+|(?<=\d)X(?=S?[RØ][.,]?\d)|\p{L}+|[^\s\p{L}\d.,;:()[\]+±\-/\u2044×]/gu) ?? []).filter((t) => !/^[XØ⌴⌵□]$/.test(t)).map((t) => (/\d/.test(t) ? String(Number(t.replace(",", "."))) : t));
+// a counterbore, which are said by its kind or in words.
+const pieces = (text) => (tidy(readable(text)).toUpperCase().match(/\d*[.,]?\d+|(?<=\d ?)X(?=S?[RØ])|\p{L}+|[^\s\p{L}\d.,;:()[\]+±\-/\u2044×]/gu) ?? []).filter((t) => !/^[XØ⌴⌵□]$/.test(t)).map((t) => (/\d/.test(t) ? String(Number(t.replace(",", "."))) : t));
 // What its kind, its count and its unit say without the words: Ø for DIA, 4 x for 4 HOLES.
 const SAID = /^(?:DIA|RAD|S?R|SØ?|REF|DEG|MM|IN|INCH|"|°|HOLES?|PLACES?|PLCS?)$/;
 

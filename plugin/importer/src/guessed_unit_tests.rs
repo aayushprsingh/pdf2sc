@@ -69,7 +69,6 @@ fn what_can_mislead_is_still_asked() {
     for name in [
         "no-sign",
         "inch-weak-sign",
-        "inch-one-size-in-mm",
         "mm-one-text-of-inches",
         "mm-three-decimals-inch-thread",
         "mm-numbers-inch-lines",

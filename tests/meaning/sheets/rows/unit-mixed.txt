@@ -18,5 +18,5 @@ HYBRID ¦ 40 ¦ 1.500 | unit ? | asked | STANDARDS std-unit-word-hybrid: the wor
 3/4 ¦ 1-1/4 ¦ M5 | unit inch | marked | RULES 48: the metric thread proves nothing; the fractions are inches (shop use)
 ALL DIMENSIONS IN MM ¦ 1.250 ±.005 ¦ .500 | unit mm | sure | HARM 4: the note beats the look of the numbers
 DIMENSIONS ARE IN INCHES ¦ 0,5 ¦ 12,5 | unit inch | sure | RULES 46: the note decides, also against a comma
-1.50" ¦ 2.25" ¦ 3.00" ¦ 40 mm | unit inch | marked | RULES 49: the one size in mm is the odd one; the sheet itself has no note, so its unit is marked
-25 mm ¦ 40 mm ¦ 60 mm ¦ 1.5" | unit mm | marked | RULES 49: the one size in inches is the odd one
+1.50" ¦ 2.25" ¦ 3.00" ¦ 40 mm | unit inch | sure | RULES 49 and docs/decisions/301-unit-kinds.md: each size names its unit and needs no mark, and one row of the report names the odd one
+25 mm ¦ 40 mm ¦ 60 mm ¦ 1.5" | unit mm | sure | RULES 49 and docs/decisions/301-unit-kinds.md: each size names its unit and needs no mark, and one row of the report names the odd one

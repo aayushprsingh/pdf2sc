@@ -115,7 +115,6 @@ THRU at a turned part without a bore from end to end | it says THRU, but no hole
 a word beside a hole that the builder does not know | a word beside a hole is not understood | there: check the word beside the hole
 a depth that no hole of the part has | no hole was found for one depth | there: say which hole the depth is for
 a depth that belongs to no hole | it is not clear which hole one depth is for | there: say which hole the depth is for
-a depth in another unit than the drawing | one depth is in another unit than the drawing | there: write the depth in the unit of the drawing
 a depth that is no plain number | one depth cannot be read as a number | there: type the number that is named below
 two depths for one hole | one hole has two depths | there: delete the one of the two that is wrong
 a depth and a hole that differ in how many times | a depth and its hole have different counts | there: say how many places have the size that is named below

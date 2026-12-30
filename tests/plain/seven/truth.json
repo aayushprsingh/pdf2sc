@@ -1,0 +1,11 @@
+{
+ "a-inch-marks-and-6mm": {"volume_mm3": 3917.22398, "box_mm": [25.4, 6.35, 25.4], "center_of_mass_mm": [12.7, 3.175, 12.7], "holes_mm": [{"from": [12.7, 0, 12.7], "to": [12.7, 6.35, 12.7], "diameter": 6.0}], "in_the_middle": true},
+ "b-decimals-inches-stated": {"volume_mm3": 3917.22398, "box_mm": [25.4, 6.35, 25.4], "center_of_mass_mm": [12.7, 3.175, 12.7], "holes_mm": [{"from": [12.7, 0, 12.7], "to": [12.7, 6.35, 12.7], "diameter": 6.0}], "in_the_middle": true},
+ "c-no-scale-given": {"volume_mm3": 3917.22398, "box_mm": [25.4, 6.35, 25.4], "center_of_mass_mm": [12.7, 3.175, 12.7], "holes_mm": [{"from": [12.7, 0, 12.7], "to": [12.7, 6.35, 12.7], "diameter": 6.0}], "in_the_middle": true},
+ "d-no-units-at-all": {"volume_mm3": 3917.22398, "box_mm": [25.4, 6.35, 25.4], "center_of_mass_mm": [12.7, 3.175, 12.7], "holes_mm": [{"from": [12.7, 0, 12.7], "to": [12.7, 6.35, 12.7], "diameter": 6.0}], "in_the_middle": true},
+ "e-drill-in-words": {"volume_mm3": 3917.22398, "box_mm": [25.4, 6.35, 25.4], "center_of_mass_mm": [12.7, 3.175, 12.7], "holes_mm": [{"from": [12.7, 0, 12.7], "to": [12.7, 6.35, 12.7], "diameter": 6.0}], "in_the_middle": true},
+ "f-mm-sheet-inch-plate": {"volume_mm3": 3917.22398, "box_mm": [25.4, 6.35, 25.4], "center_of_mass_mm": [12.7, 3.175, 12.7], "holes_mm": [{"from": [12.7, 0, 12.7], "to": [12.7, 6.35, 12.7], "diameter": 6.0}], "in_the_middle": true},
+ "g-no-units-no-scale": {"volume_mm3": 3917.22398, "box_mm": [25.4, 6.35, 25.4], "center_of_mass_mm": [12.7, 3.175, 12.7], "holes_mm": [{"from": [12.7, 0, 12.7], "to": [12.7, 6.35, 12.7], "diameter": 6.0}], "in_the_middle": true},
+ "h-hole-off-center-no-position": {"volume_mm3": 3917.22398, "box_mm": [25.4, 6.35, 25.4], "center_of_mass_mm": [12.918284, 3.175, 12.7], "holes_mm": [{"from": [7.9375, 0, 12.7], "to": [7.9375, 6.35, 12.7], "diameter": 6.0}], "in_the_middle": false},
+ "i-hole-off-center-both-ways": {"volume_mm3": 3917.22398, "box_mm": [25.4, 6.35, 25.4], "center_of_mass_mm": [12.932837, 3.175, 12.525372], "holes_mm": [{"from": [7.62, 0, 16.51], "to": [7.62, 6.35, 16.51], "diameter": 6.0}], "in_the_middle": false}
+}

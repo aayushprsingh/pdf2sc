@@ -169,7 +169,7 @@ impl Statement {
             false => WELDED.is(k),
         };
         let second = m.group(2).as_deref() == Some("2");
-        if self.standard.is_some() || second || !kind.iter().all(is_known) {
+        if self.standard.is_some() || second || kind.is_none() || !kind.iter().all(is_known) {
             self.unknown += 1;
             return;
         }
@@ -320,6 +320,7 @@ mod tests {
         for text in [
             "HOLE TOLERANCE ±.002",
             "ISO 2768-2-K",
+            "ISO 2768",
             "DECIMALS AND FRACTIONS ±.01",
         ] {
             assert!(statement(text).unknown > 0, "{text}");

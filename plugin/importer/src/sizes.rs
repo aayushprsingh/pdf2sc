@@ -59,7 +59,8 @@ impl Read {
         let doubt = doubt.map(|q| q.whole.as_str());
         // A sheet with both units does not name the one that was taken.
         let by_drawing = self.file.drawing.unit_from == Some(UnitFrom::Drawing);
-        let both = self.unit.as_ref().filter(|_| by_drawing);
+        let is_open = by_drawing && !self.guesses.unit_is_said;
+        let both = self.unit.as_ref().filter(|_| is_open);
         Named::new(&self.file, doubt.or(both.map(|b| b[1].as_str())))
     }
 }
@@ -169,6 +170,13 @@ impl List {
         if !placed && size.kind == Kind::Length {
             return self.unusable(size, "its line was not found");
         }
+        // Its line or its fraction alone says the unit: the number of the file is right only with that unit behind the text.
+        let taken_in = size.doubts.iter().find_map(|d| match d {
+            Doubt::TakenIn(unit) => Some(format!("{read} {}", unit.sign())),
+            Doubt::Fraction => Some(format!("{read} {}", Unit::Inch.sign())),
+            _ => None,
+        });
+        let read = taken_in.unwrap_or(read);
         let mut doubts: Vec<Question> = size.doubts.iter().map(Question::from).collect();
         if size.value.is_none() {
             let whole = format!("{read} was taken because it fits its line.");
@@ -280,7 +288,8 @@ pub fn read_in(
         ]);
     }
     let mut guesses = Guesses {
-        of_the_sheet: !about.is_empty() || taken.told.is_some(),
+        of_the_sheet: !about.is_empty() || (taken.told.is_some() && !taken.is_said),
+        unit_is_said: taken.is_said,
         several: several::guess(sizes),
         unit: taken.is_guess.then(|| unit::word(taken.unit)),
         ..Guesses::default()

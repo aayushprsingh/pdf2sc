@@ -87,6 +87,8 @@ fn beside(words: &str, kind: Kind) -> Beside {
             "TYP" | "TYPICAL" if round => out.typical = true,
             "COUNTERBORE" | "CBORE" | "C'BORE" | "C-BORE" if round => out.wider = true,
             "ALL" | "HOLE" | "HOLES" if matches!(before.as_str(), "THRU" | "THROUGH" | "ALL") => {}
+            // How a round hole is made, or that it is one, says nothing about its shape (#301).
+            "DRILL" | "DRILLED" | "REAM" | "REAMED" | "BORE" | "BORED" | "HOLE" if round => {}
             // What the role of the size says already.
             "BSC" | "BASIC" => {}
             // A fit says how far the hole may be off, and changes nothing about its shape.
@@ -273,9 +275,6 @@ pub fn sizes_of(file: &File, turn: &Turn, skip: &BTreeSet<usize>, flat: bool) ->
                         return refuse("a depth that is no plain number");
                     }
                     (_, None) => return refuse("a depth that belongs to no hole"),
-                    (_, Some(said)) if said.other_unit => {
-                        return refuse("a depth in another unit than the drawing");
-                    }
                     (_, Some(_)) if d.count > 1.0 && hole.is_some_and(|h| h.1 != d.count) => {
                         let (i, n) = hole.unwrap_or_default();
                         let about = format!("{name} {} times, {{{i}}} {n} times", d.count);

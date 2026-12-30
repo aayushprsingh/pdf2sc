@@ -152,5 +152,6 @@ fn guess(unit: Unit) -> Taken {
         doubt: Some(text),
         told: Some([row, more.into()]),
         is_guess: false,
+        is_said: false,
     }
 }

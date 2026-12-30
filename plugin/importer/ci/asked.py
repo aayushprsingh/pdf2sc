@@ -104,7 +104,8 @@ def asks(host, scratch, measure):
         said = " ".join([report["summary"], *(i["title"] for i in report["items"])])
         assert ("leave the thickness empty" in said) == (name == "plate") and "type its thickness" not in said, (name, said)
         assert len(report["items"]) < 8, (name, said)
-        reply, (measured, tree) = host.open(path, measure, ("component.list", {}))
+        saved = scratch / f"asked-{name}-saved.sc"
+        reply, (measured, tree, _) = host.open(path, measure, ("component.list", {}), ("file.save", {"path": str(saved)}))
         report = reply["loss_report"]
         rows = [i["title"] for i in report["items"]]
         assert len(measured["bodies"]) == 1, (name, rows)
@@ -113,6 +114,12 @@ def asks(host, scratch, measure):
         # What was guessed comes before all else, also in the name of the design.
         assert rows[0].startswith("One line that does not fit" if name == "line" else "Guess: "), (name, rows)
         assert tree["components"][0]["name"].startswith("CHECK: "), (name, tree)
+        assert measured["bodies"][0]["name"].startswith("CHECK: "), (name, measured)
+        reopened_results, error = host.run(("doc.open", {"path": str(saved)}), measure, ("component.list", {}))
+        assert error is None, (name, error)
+        _, reopened, reopened_tree = reopened_results
+        assert not reopened_tree["components"][0]["name"].startswith("CHECK: "), (name, reopened_tree)
+        assert reopened["bodies"][0]["name"].startswith("CHECK: "), (name, reopened)
         assert not any("not used" in r or "\u2026" in r for r in rows), (name, rows)
         print(f"asked, {name}: {volume:.3f} mm3 from the first opening, marked, and a question with Stop", flush=True)
     # What was typed counts, and the report has both numbers.

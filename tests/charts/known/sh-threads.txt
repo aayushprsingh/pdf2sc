@@ -1,12 +1,19 @@
 # name | alone | on the sheet | why
 std-thread-rounded-root-mj | asked | asked | MJ6 x 1: its number has no value
-std-thread-many-starts | asked | asked | M16 X L4 - P2: its number has no value
-std-thread-class-letter | asked | asked | M9 x 1 - 6H - S: its number has no value
+std-thread-many-starts | marked | marked | M16 X L4 - P2: How many times is not clear: 4, 2.
+std-thread-class-letter | marked | marked | M9 x 1 - 6H - S: In its text also stands S, and that is not read.
 std-thread-fit | asked | asked | M10 - 6H/6g: its number has no value
-std-thread-and-drill | asked | asked | M8 x 14/Ø6,8 x 19: its number has no value
+std-thread-lh-metric | marked | marked | M10 LH: A left-hand thread: a right-hand one does not fit it. No thread is cut into the part here, so say its hand to who makes it.
+std-thread-lh-inch | marked | marked | 1/2-13 UNC-2B LH: A left-hand thread: a right-hand one does not fit it. No thread is cut into the part here, so say its hand to who makes it.
+std-thread-and-drill | marked | marked | M8 x 14/Ø6,8 x 19: How many times is not clear: 19.; The number behind the thread is too large for its pitch: it can be the depth of the thread, or the length of a screw.
+std-thread-length-only | marked | marked | M8 x 16: The number behind the thread is too large for its pitch: it can be the depth of the thread, or the length of a screw.
+std-thread-toe | marked | marked | 1/2-13 UNC-2A TOE: In its text also stands TOE, and that is not read.
+std-thread-tbe | marked | marked | 1/2-13 UNC-2A TBE: In its text also stands TBE, and that is not read.
 std-thread-end-view | right | missed | M10: left out: in a table
 std-gear-disc | asked | marked | made up: length 20; made up: length 2; made up: angle 20°
 std-gear-table | right | marked | Ø.500: Near it stands OVER PINS. It is not known whether that belongs to it.; The drawing says 1 of this size, but 3 circles of it are drawn.
-std-thread-and-depth | asked | asked | M8 x 14/19: its number has no value
-std-thread-least-length | missed | missed | M10 x 1.5,: left out: a note
+std-thread-and-depth | marked | marked | M8 x 14/19: The number behind the thread is too large for its pitch: it can be the depth of the thread, or the length of a screw.; In its text also stands 19, and that is not read.
+std-thread-bare-cross | marked | marked | M4 x 9: The number behind the thread is too large for its pitch: it can be the depth of the thread, or the length of a screw.
+std-thread-hidden-side | marked | marked | M10 x 16: The number behind the thread is too large for its pitch: it can be the depth of the thread, or the length of a screw.
+std-thread-least-length | marked | marked | M10 x 1.5,: Near it stands 18 min. LENGTH. It is not known whether that belongs to it.
 std-gear-slanted-lines | right | asked | made up: length 20; made up: length 2; made up: angle 27°

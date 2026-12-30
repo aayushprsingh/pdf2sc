@@ -286,7 +286,8 @@ pub fn runs(path: &BezPath, transform: Affine) -> Vec<Run> {
             PathEl::ClosePath => {
                 if now.points.len() > 1 {
                     let (start, end) = (now.points[0], now.points[now.points.len() - 1]);
-                    if distance(start, end) > 0.01 {
+                    // One line that is closed goes back over itself: it is that one line, not two (#301).
+                    if distance(start, end) > 0.01 && now.points.len() > 2 {
                         now.points.push(start);
                         now.bent.push(false);
                     }

@@ -3,9 +3,9 @@
 
 mod common;
 
-use common::drawn::{one, read, two};
+use common::drawn::{leader, one, read, two};
 use common::{text, with};
-use pdf2sc_reader::sizes::{Kind, Sizes};
+use pdf2sc_reader::sizes::{About, Doubt, Kind, Note, Sizes};
 
 fn notes(all: &Sizes) -> Vec<&str> {
     all.notes.iter().map(|n| n.text.as_str()).collect()
@@ -104,5 +104,54 @@ fn two_drawn_signs_are_two_sizes() {
     for (said, value) in [("Ø6.20", 6.2), ("Ø8.40", 8.4)] {
         let size = one(&all, said);
         assert_eq!((size.kind, size.value), (Kind::Diameter, Some(value)));
+    }
+}
+
+/// No sign is put before a text at a hole that was not read (#206).
+#[test]
+fn what_cannot_be_read_at_a_hole_stays_as_it_stands() {
+    let said = "M12 / 1.75 X 20 DEEP";
+    let all = read(&leader(said, 100.0, 200.0, 12.0));
+    let hole = one(&all, said);
+    assert_eq!((hole.kind, hole.value), (Kind::Diameter, None));
+    assert!(hole.others.is_empty() && !hole.sure(), "{hole:?}");
+    // A thread with a last number that no word explains: the thread is read, and the number asks.
+    let said = "M12 X 1.75 X 20";
+    let all = read(&leader(said, 100.0, 200.0, 12.0));
+    let note = all.notes.iter().find(|n| n.text == said).unwrap();
+    assert_eq!(note.about, About::Thread);
+    assert_eq!(note.doubts, [Doubt::Count("20".into())]);
+}
+
+/// Each number of a counterbore and of a thread with its depth has its place (#311).
+#[test]
+fn a_counterbore_in_words_and_a_metric_thread_have_their_depth() {
+    let all = read(&leader("\\33012 C'BORE X 15 DEEP", 100.0, 200.0, 12.0));
+    let hole = one(&all, "Ø12");
+    assert_eq!((hole.kind, hole.value), (Kind::Diameter, Some(12.0)));
+    assert_eq!(hole.words, ["counterbore"]);
+    let depth = |n: &&Note| n.about == About::Depth && n.text.contains("15");
+    assert_eq!(all.notes.iter().filter(depth).count(), 1);
+    let said = "M12 X 1.75 X 20 DEEP";
+    let all = read(&leader(said, 100.0, 200.0, 12.0));
+    let notes: Vec<_> = all
+        .notes
+        .iter()
+        .map(|n| (n.about, &n.text[..], n.count))
+        .collect();
+    assert_eq!(notes, [(About::Thread, said, 1)]);
+}
+
+/// The builder takes the depth from the text of the note (#74).
+#[test]
+fn a_thread_with_its_depth_is_one_note() {
+    for said in [
+        "#4-40 UNC-2B .50 DEEP",
+        "1/4-20 UNC .50 DEEP, DRILL THRU",
+        "M12 X 1.75 X 20 DEEP",
+    ] {
+        let all = read(&leader(said, 100.0, 200.0, 12.0));
+        let notes: Vec<_> = all.notes.iter().map(|n| (n.about, &n.text[..])).collect();
+        assert_eq!(notes, [(About::Thread, said)]);
     }
 }

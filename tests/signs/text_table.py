@@ -13,6 +13,7 @@ import sys
 
 import damage
 import fuzz
+import red
 import text_fuzz
 import text_judge
 import text_page
@@ -202,7 +203,7 @@ def main():
         (text_fuzz.OUT / f"text-{'clean' if given.clean else 'grid'}.json").write_text(json.dumps(results, ensure_ascii=False, default=sorted), encoding="utf-8")
         print(text_fuzz.summary(results))
         return
-    known = json.loads(text_fuzz.KNOWN["all"].read_text(encoding="utf-8"))
+    known = red.read_list(text_fuzz.KNOWN["all"])
     out = text_fuzz.OUT.parent / "TEXTFUZZ.md"
     out.write_text(document(read_back("clean"), read_back("all"), read_back("grid"), known), encoding="utf-8")
     print(f"{out.name}: {len(out.read_text(encoding='utf-8').splitlines())} lines")

@@ -10,7 +10,7 @@ use super::plan::{Plan, Which, drawn};
 use super::sides::fit;
 use super::straight::is_as_drawn;
 use super::views::{Chosen, NO_PROJECTION};
-use super::which_side::the_one_that_is_seen;
+use super::which_side::{same_part, the_one_that_explains, the_one_that_is_seen};
 use super::{Res, stop};
 use crate::file::{File, Projection};
 
@@ -87,7 +87,14 @@ pub(super) fn of_chosen(file: &File, chosen: &Chosen, which: Which) -> Res<Plan>
         _ => match ways() {
             [Ok(one), Ok(other)] if one.same(&other) => Ok(one),
             [Err(one), Err(other)] if one == other || one.lacks_as(&other) => Err(one),
-            [Ok(one), Ok(other)] => the_one_that_fits([one, other]).ok_or_else(not_named),
+            [Ok(one), Ok(other)] => {
+                // The views say it first. When they do not and it is the same part either way, nobody has to be asked (#301).
+                let either = same_part(file, &one, &other).then(|| one.clone());
+                let shown = the_one_that_fits([one, other]);
+                shown.or(either).ok_or_else(not_named)
+            }
+            // Only with the sheet itself: a file that was saved was asked about at the page, and its answer is in it.
+            ways if file.unread.is_some() => the_one_that_explains(ways).ok_or_else(not_named),
             _ => Err(not_named()),
         },
     }

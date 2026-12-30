@@ -60,8 +60,6 @@ text-count-4x-dia-point-250-thru@Cousine | marked | marked | 4X Ø.250 THRU: 4X 
 text-count-4x-dia-point-250-thru@Courier Prime | marked | marked | 4X Ø.250 THRU: 4X stands a little away from the number, and is taken as its number of times.; Near it stands THRU. It is not known whether that belongs to it.
 text-title-sheet-1-of-3@Cousine | asked | asked | made up: length 3; made up: length 1
 text-title-sheet-1-of-3@Courier Prime | asked | asked | made up: length 3; made up: length 1
-text-title-date-2026-03-14@Cousine | asked | asked | made up: length 2026
-text-title-date-2026-03-14@Courier Prime | asked | asked | made up: length 2026
 text-title-weight-1-25-lb@Cousine | asked | asked | made up: length 1.25
 text-title-weight-1-25-lb@Courier Prime | asked | asked | made up: length 1.25
 text-note-1-break-all-sharp-edges-point-010-max@Cousine | asked | right | made up: length 1.; made up: length .010

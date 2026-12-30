@@ -2,11 +2,13 @@
 //! Provenance: port of `second`, `rounded` and their patterns in `web/page/read-twice.js`, of this repository.
 
 use super::Unit;
+use super::convert::{Two, Written};
 use super::doubt::Doubt;
 use super::measure::{limits_form, size, unit_of};
 use super::pattern::{Found, patterns};
 use super::reading::Reading;
 use super::run::Run;
+use super::second::is_same_tolerance;
 use super::value::{Tolerance, plain, tolerance};
 
 const OWN: &str = r#"(?:mm|inch|in\.?|")?"#;
@@ -20,7 +22,6 @@ patterns! {
     MAY_COUNT = new(r"^ ?\( ?\d+ ?\)$");
     /// The first number with its unit, and the one in brackets. Not with a tolerance: nobody knows which unit that has.
     TWICE = any_case(r#"(?<![\d.,/⁄'±+-] ?)(\d+[.,]\d+|[.,]\d+|\d+) ?(mm|inch|in\.?|") ?([\[(]) ?(\d+[.,]\d+|[.,]\d+|\d+) ?(mm|inch|in\.?|")? ?([\])])(?!.*[±+]|.*- ?[\d.,])"#);
-    PLACES = new(r"[.,](\d+)");
 }
 
 /// The unit at a number wins over the one of the sheet (#125): of 0.63in [15.9mm] on a sheet in millimeters 15.9 is the size,
@@ -48,15 +49,6 @@ pub fn in_unit(text: &str, unit: Option<Unit>) -> String {
     })
 }
 
-/// The last place of a number, by which it is rounded: 0.01 for 0.63. A fraction is exact.
-fn last(text: &str) -> f64 {
-    let places = PLACES.find(text).and_then(|f| f.group(1));
-    match text.contains(['/', '⁄']) {
-        true => 0.0,
-        false => 10_f64.powi(-places.map_or(0, |p| p.chars().count() as i32)),
-    }
-}
-
 /// A whole number without a unit can be a count, 51 (2).
 pub fn may_count(text: &str) -> bool {
     MAY_COUNT.is(text)
@@ -68,8 +60,9 @@ pub fn square(text: &str) -> (String, Vec<String>) {
     (SQUARE.without(text), inside)
 }
 
-/// Do both units say the same tolerance? Each number is rounded by itself, and never by a third.
-fn is_same_tolerance(own: Tolerance, other: Tolerance, times: f64, slip: f64) -> bool {
+/// Do both units say the same tolerance, where the second one stands in the brackets with its own? Each number is rounded by
+/// itself, and never by a third.
+fn same_limits(own: Tolerance, other: Tolerance, times: f64, slip: f64) -> bool {
     let pairs = [(own.upper, other.upper), (own.lower, other.lower)];
     pairs.into_iter().all(|(a, b)| {
         let (a, b) = (a * times, b);
@@ -77,36 +70,42 @@ fn is_same_tolerance(own: Tolerance, other: Tolerance, times: f64, slip: f64) ->
     })
 }
 
-/// Is it the same size, but for the last places of both? Then the two numbers say the unit of the first one, also when it is
-/// not written.
+/// Is it the same size, converted to the last digit that it shows? Then the two numbers say the unit of the first one, also when
+/// it is not written. A tolerance in the brackets has to be the own one, converted.
 pub fn second(read: &mut Reading, inside: &[String], unit: Option<Unit>) {
     let told: Vec<&str> = inside.iter().map(|s| s.trim()).collect();
     let told = told.join(" ");
-    let parts = INSIDE.find(&told);
-    let number = parts.as_ref().and_then(|p| p.named("number"));
-    let limits = parts.and_then(|p| p.named("limits"));
-    let digits = |c: &char| c.is_ascii_digit() || matches!(c, '.' | ',');
-    let n = plain(&number.unwrap_or_else(|| told.chars().filter(digits).collect()));
-    let same = |mm: f64, inch: f64, a: &str, b: &str| {
-        (mm - 25.4 * inch).abs() <= (0.01 * mm).min(0.6 * (last(a) + 25.4 * last(b)))
-    };
-    let value = read.value.filter(|_| inside.len() == 1);
-    let same = value.zip(n).and_then(|(v, n)| {
-        let inch = same(n, v, &told, &read.text).then_some(Unit::Inch);
-        inch.or(same(v, n, &read.text, &told).then_some(Unit::Mm))
-    });
-    let agrees = |unit: &Unit| {
+    let limits = INSIDE.find(&told).and_then(|p| p.named("limits"));
+    let is_one = inside.len() == 1 && read.value.is_some();
+    let both = Written::of(&read.text).filter(|_| is_one);
+    let both = both.zip(Written::of(&told));
+    let ways = [Unit::Inch, Unit::Mm].map(|own| (own, both.map(|(a, b)| Two::new(a, own, b))));
+    let own_limits = read.tolerance;
+    let limits_agree = |unit: Unit| {
         let Some(text) = &limits else { return true };
+        let last = Written::of(text).map_or(1.0, |w| w.last);
         let (times, slip) = match unit {
-            Unit::Inch => (25.4, last(text)),
-            Unit::Mm => (1.0 / 25.4, 1.1 * last(text)),
+            Unit::Inch => (25.4, last),
+            Unit::Mm => (1.0 / 25.4, 1.1 * last),
         };
-        let both = read.tolerance.zip(tolerance(text, None));
-        both.is_some_and(|(own, other)| is_same_tolerance(own, other, times, slip))
+        let both = own_limits.zip(tolerance(text, None));
+        both.is_some_and(|(own, other)| same_limits(own, other, times, slip))
     };
-    let Some(same) = same.filter(agrees) else {
+    let same = ways.iter().find(|(own, two)| {
+        read.unit.is_none_or(|unit| unit == *own)
+            && two.is_some_and(|two| two.agrees(*own))
+            && limits_agree(*own)
+    });
+    let Some((same, _)) = same.copied() else {
+        let two = ways.iter().filter_map(|(_, two)| *two);
+        let apart = two.map(|two| two.apart()).min_by(f64::total_cmp);
+        let near = ways.iter().any(|(_, two)| two.is_some_and(|t| t.is_near()));
         read.word(told.clone());
-        read.doubt(Doubt::NotTheSame(told));
+        read.doubt(Doubt::NotTheSame {
+            own: read.text.clone(),
+            other: told,
+            apart: apart.filter(|_| near),
+        });
         return;
     };
     read.told.push(format!(
@@ -115,6 +114,21 @@ pub fn second(read: &mut Reading, inside: &[String], unit: Option<Unit>) {
     let own = *read.unit.get_or_insert(same);
     if unit.is_some_and(|u| u != own) {
         read.doubt(Doubt::OtherUnit(own));
+    }
+}
+
+/// The same for the number that `dual.rs` took out of the text. Its limits are compared, and never taken: they were converted too.
+pub fn beside(read: &mut Reading, r: &Run, other: &str, unit: Option<Unit>) {
+    second(read, &[other.to_string()], unit);
+    let own = Run::plain(other.trim_matches(['[', ']', '(', ')', ' ']));
+    let limits = size(&own, &own.text, None).and_then(|o| o.tolerance);
+    let (mine, its) = ((read.tolerance, r), (limits, &own));
+    let is_same = match unit.or(read.unit) {
+        Some(Unit::Inch) => is_same_tolerance(its, mine),
+        _ => is_same_tolerance(mine, its),
+    };
+    if !is_same || (limits.is_some() && read.tolerance.is_none()) {
+        read.doubt(Doubt::OtherSays(other.into()));
     }
 }
 

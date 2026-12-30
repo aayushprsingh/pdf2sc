@@ -3,6 +3,7 @@
 
 use super::Unit;
 use super::doubt::Doubt;
+use super::kinds::Proof;
 use super::value::Tolerance;
 
 /// What a note is about: it has no value that a line could have.
@@ -50,6 +51,10 @@ pub struct Reading {
     pub words: Vec<String>,
     /// The unit that stands at the number itself, or that two numbers for one size say.
     pub unit: Option<Unit>,
+    /// Its value was converted from the other unit than that of the sheet, and why.
+    pub other: Option<Proof>,
+    /// Then its limits as they are written, in its own unit.
+    pub written: Option<Tolerance>,
     /// The one limit that is written.
     pub one_side: Option<String>,
     /// Two texts can be its other limit: none is taken.
@@ -80,6 +85,8 @@ impl Reading {
             told: Vec::new(),
             words: Vec::new(),
             unit: None,
+            other: None,
+            written: None,
             one_side: None,
             halves: false,
             reference: false,
