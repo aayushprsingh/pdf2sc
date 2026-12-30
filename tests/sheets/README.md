@@ -62,12 +62,37 @@ In the labels, places are points of 1/72 inch from the top left corner of the pa
 | `blueprint` | the sheet of `inked` in white lines on uneven blue, with the same troubles |
 | `crossed` | by hand, and one size or two are crossed out. The new number stands beside it with a letter in a triangle, and the notes say what it was. **The new number counts.** One in three is a scan. The views already have the new size |
 | `unreadable` | an old scan on which a blot, a hole or rubbing took one size. **No part may come from it without a question** |
+| `one-pen` | the lines of the sizes are drawn with the pen of the edges: no width tells them apart |
+| `large-arrows` | arrows as long as those of a large sheet that was printed small |
 
 On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`.
 
 Not each part can have each style: a solid pin has no section, a washer is not long enough to be broken, and one hole needs no count. The table has a `–` there.
 
 Widths of lines, arrows, letters, gaps and the title block differ from seed to seed in every style, also in `tidy`.
+
+## Sheets on which not each shape is a view
+
+[causes.py](causes.py) makes sheets with one trouble each ([#301](https://github.com/mkinney/pdf2sc/issues/301)), with the same three files:
+
+```sh
+python3 -I tests/sheets/causes.py --list                   # the causes, and what has to come out
+python3 -I tests/sheets/causes.py detail --seed 3          # detail-3.pdf and its two files, in target/sheets
+```
+
+| Cause | Its trouble | What has to come out |
+|---|---|---|
+| `detail` | a slot whose sizes stand only at an enlarged view of it | the part |
+| `other-scale` | a view that stands there once more, twice as large | the part |
+| `table` | a ruled table beside the views | the part |
+| `one-width` | all lines have one width, and the arrow heads are drawn as lines | the part |
+| `broken` | a turned part that is drawn broken | the part |
+| `moved` | a view a few mm out of line | the part |
+| `far-off` | a view far out of line | a question |
+| `a-view-more` | one view of another part | a question |
+| `two-parts` | two whole parts, in one scale or in two | a question |
+
+[test_causes.py](../../plugin/importer/ci/test_causes.py) opens four of each with SolidCraft.
 
 ## What the importer makes of them
 
@@ -135,5 +160,6 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [asides.py](asides.py) | what is no view: logos, stamps, symbols, pictures, aslant notes |
 | [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |
 | [test_make.py](test_make.py), [test_judge.py](test_judge.py) | check the truth against arithmetic by hand, the labels against the sheet, and the judge with wrong and mirrored parts. `SEEDS=40 python3 tests/sheets/test_make.py` tries more looks than the 2 of a pull request; the daily run has 20 |
+| [causes.py](causes.py), [test_causes.py](test_causes.py) | the sheets with one trouble each, and their test |
 
 What was decided, and why: [266-made-up-sheets.md](../../docs/decisions/266-made-up-sheets.md).

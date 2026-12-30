@@ -15,7 +15,7 @@ use std::f64::consts::PI;
 
 /// A plate of 100 by 50 by 10 with a hole of 20 in its middle, two points for each mm: its front and its right side.
 const PLATE: &str = "100 150 200 100 re S\n380 150 20 100 re S\n[6 3] 0 d 380 180 m 400 180 l S 380 220 m 400 220 l S [] 0 d\n";
-const VOLUME: f64 = 100.0 * 50.0 * 10.0 - PI * 100.0 * 10.0;
+pub const VOLUME: f64 = 100.0 * 50.0 * 10.0 - PI * 100.0 * 10.0;
 
 /// With round corners, a gap in its lower side, and the lower right corner cut out.
 const FRAME: &str = "150 6 m 14 6 l 9 6 6 9 6 14 c 6 386 l 6 391 9 394 14 394 c 586 394 l 591 394 594 391 594 386 c 594 68 l
@@ -117,8 +117,16 @@ fn bytes(content: &str) -> Vec<u8> {
 }
 
 /// `color`: that of the sizes.
-fn drawn(color: &str) -> Vec<u8> {
+pub fn drawn(color: &str) -> Vec<u8> {
     with(color, "")
+}
+
+/// The plate and its sizes alone, in a frame.
+pub fn alone(color: &str) -> Vec<u8> {
+    let (hole, sizes) = (round(200.0, 200.0, 20.0), sizes(Leads::Closed));
+    bytes(&format!(
+        "{FRAME}{PLATE}{hole}{color} RG {color} rg {sizes}"
+    ))
 }
 
 /// `more` is drawn in black.
@@ -132,7 +140,7 @@ fn with(color: &str, more: &str) -> Vec<u8> {
     ))
 }
 
-fn built(bytes: Vec<u8>) -> Result<Built, String> {
+pub fn built(bytes: Vec<u8>) -> Result<Built, String> {
     let drawing = Drawing::open(bytes).expect("a PDF");
     let mut page = drawing.read(0).expect("a page");
     let source = Source {

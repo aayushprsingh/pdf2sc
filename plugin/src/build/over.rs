@@ -4,67 +4,19 @@
 
 use super::letters::{LETTERS, letters_in};
 use super::look_thread::Threaded;
+use super::of_a_size::{ARROW, ends_at, from_line, is_between, runs_along};
+pub use super::of_a_size::{drawn_for, goes_on};
 use super::one_width::{COLORED, LOOSE};
 use super::page::{Arc, Group, Line, P, View, circle, dist, near, outlines};
 use super::turned::aslant;
 use super::{Given, Res};
 use crate::file::Kind;
 
-/// Points: how long an arrow is, and how far an extension line goes on behind the dimension line.
-const ARROW: f64 = 10.0;
 /// Shorter lines and smaller rounds than these are arrows and letters; in a small view they are a share of it.
 const SHORT: f64 = 6.0;
 const SHARE: f64 = 0.2;
 /// More slanted lines than this in a view of a plate or a block are the hatching of a section.
 pub const HATCH: usize = 4;
-
-/// How far a place is from a line, and from the nearer one of its ends.
-fn from_line(p: P, (a, b): Line) -> (f64, f64) {
-    let long = dist(a, b).max(1e-9);
-    let [u, v] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
-    let along = ((p[0] - a[0]) * u + (p[1] - a[1]) * v).clamp(0.0, long);
-    let foot = [a[0] + along * u, a[1] + along * v];
-    (dist(p, foot), dist(p, a).min(dist(p, b)))
-}
-
-/// Whether a line is drawn for this size: its dimension line, whole or in pieces, one of its extension lines, or its
-/// leader. That it only lies in line with a mark says nothing.
-pub fn drawn_for(s: &Given, line: Line) -> bool {
-    runs_along(s, line) || s.points.iter().any(|p| ends_at(*p, line))
-}
-
-/// A side of an angle, or the dimension line of a length.
-fn runs_along(s: &Given, line: Line) -> bool {
-    match (s.kind, s.points.as_slice()) {
-        (Kind::Angle, &[corner, p, q]) => {
-            // Its two sides run from the corner to behind its round line.
-            let on = |e: P| {
-                let far = |p: P| [2.0 * p[0] - corner[0], 2.0 * p[1] - corner[1]];
-                let [one, other] = [p, q].map(|p| from_line(e, (corner, far(p))).0);
-                one.min(other) < 1.0
-            };
-            on(line.0) && on(line.1)
-        }
-        (Kind::Length, &[p, q]) => is_between(p, q, line),
-        _ => false,
-    }
-}
-
-/// Between two marks; or behind one of them, with an arrow that points inward.
-fn is_between(p: P, q: P, line: Line) -> bool {
-    let k = usize::from(near(p[1], q[1], 0.3));
-    let off = [line.0, line.1].map(|e| from_line(e, (p, q)).0);
-    if (0..2).all(|k| !near(p[k], q[k], 0.3)) {
-        return off[0].max(off[1]) < 1.0;
-    }
-    let level = near(line.0[k], p[k], 1.0) && near(line.1[k], p[k], 1.0);
-    level && (off[0].max(off[1]) < 1.0 || off[0].min(off[1]) < ARROW)
-}
-
-fn ends_at(mark: P, line: Line) -> bool {
-    let (off, end) = from_line(mark, line);
-    off < 1.0 && end < ARROW
-}
 
 /// The same where the width does not say that the line is no edge of this view (one_width.rs). A mark at an edge needs no
 /// extension line, so a line that only ends there or goes on behind it is none. A leader does end at an edge: that of a
@@ -133,17 +85,6 @@ fn length_inside(v: &View, (a, b): Line) -> f64 {
         }
     }
     (to - from).max(0.0) * dist(a, b)
-}
-
-/// Whether an arc goes on along the round that this size stands at, to its arrow; or is the round line of an angle.
-pub fn goes_on(s: &Given, c: &Arc) -> bool {
-    if let (Kind::Angle, &[corner, p, _]) = (s.kind, s.points.as_slice()) {
-        return dist(corner, c.centre) < 1.0 && near(dist(corner, p), c.radius, 1.0);
-    }
-    s.kind == Kind::Radius
-        && !c.whole()
-        && circle(&s.points)
-            .is_some_and(|(at, r)| dist(at, c.centre) < 1.0 && near(r, c.radius, 1.0))
 }
 
 /// Whether an arc is the outside of a thread, which is drawn thin around its hole; or a line its leader.

@@ -68,6 +68,8 @@ a round that is not drawn as large as the wall makes it | the outer round of a b
 a corner without a size | the size of one corner was not found | there: add the missing size
 a hole without a place | the place of one hole was not found | there: add the missing size
 a hole without a size of its own | the size of one hole was not found | there: add the missing size
+lengths across a round part, and no sign for a diameter | some sizes look like diameters, but have no sign | other: if they are diameters, open this PDF again and choose "Build it, and mark each guess"
+circles out of line with the side of a round part | the circles are not in line with the round part | other: if they are its end, open this PDF again and choose "Build it, and mark each guess"
 no diameters, so it is no turned part | no diameter was found, so it is no turned part | yourself
 a size without a number | the number of one size cannot be read | there: type the number that is named below
 a size that nobody has confirmed | one size is not confirmed | there: confirm the size that is named below

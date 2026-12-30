@@ -43,6 +43,7 @@ BY_HAND = {
     "plate": ((4.5 * 2.75 - ROUND * (4 * 0.281**2 + 0.875**2)) * 0.375, (4.5, 0.375, 2.75)),
     "bracket": ((60 * 8 + 37 * 8) * 40 - ROUND * (2 * 7**2 + 11**2) * 8, (60, 40, 45)),
     "block": (3 * 2 * 1.25 - ROUND * (0.406**2 * 0.875 + 0.688**2 * 0.375), (3, 2, 1.25)),
+    "post": (ROUND * (40**2 * 11 + 23**2 * 41 + 15**2 * 15 - 6**2 * 67), (40, 40, 67)),
     "shaft": (ROUND * (0.875**2 * 0.875 + 1.5**2 * 1.25 + 1.125**2 * 1.125 + 0.75**2 * 1.25), (4.5, 1.5, 1.5)),
     "flange": (ROUND * (90**2 * 12 + 46**2 * 22 - 25**2 * 34 - 4 * 9**2 * 12), (34, 90, 90)),
     "slotted": ((98 * 52 - 30 * 14 - ROUND * (14**2 + 12**2)) * 10, (98, 10, 52)),
@@ -82,7 +83,7 @@ def by_rays(part, steps=240):
 
 class Parts(unittest.TestCase):
     def test_truth(self):
-        self.assertEqual(set(BY_HAND), set(make.SINGLE), "each part has its row above")
+        self.assertEqual(set(BY_HAND), {n for n, p in make.PARTS.items() if not p().items}, "each part has its row above")
         for name, (volume, box) in BY_HAND.items():
             part = make.PARTS[name]()
             truth, mm = part.truth(), 25.4 if part.unit == "inch" else 1

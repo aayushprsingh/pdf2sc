@@ -369,7 +369,10 @@ pub fn read_in(
     }
     (file.unusable, file.counted) = (list.unusable, list.counted);
     file.not_to_scale = list.not_to_scale;
-    about.extend(as_drawn(&mut file));
+    // Putting a detail back or a broken view together is read from the lines, and still counts as a guess: the name says CHECK (#312).
+    let drawn = as_drawn(&mut file);
+    guesses.of_the_sheet |= !drawn.is_empty();
+    about.extend(drawn);
     let moved = set_in_line(&mut file);
     if !moved.is_empty() {
         about.push(out_of_line(&moved));

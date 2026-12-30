@@ -7,7 +7,8 @@ use crate::edges::Skin;
 use crate::model::{Feature, features};
 use crate::shot::shots;
 use crate::sizes::Read;
-use crate::solid::Solid;
+use crate::solid::{P3, Solid};
+use crate::stands::{stood, upright};
 use pdf2sc_plugin::build::advice::advice;
 use pdf2sc_plugin::build::all_through::{Note, note};
 use pdf2sc_plugin::build::look_hidden::left_off;
@@ -17,6 +18,7 @@ use pdf2sc_plugin::build::page::Line;
 use pdf2sc_plugin::build::plan::{Plan, Which, plan_with};
 use pdf2sc_plugin::build::rounded::{on_the_part, rounded};
 use pdf2sc_plugin::build::sane::{Odd as Misfit, odd as misfits, why as probably};
+use pdf2sc_plugin::build::turned_reading::LIES;
 use pdf2sc_plugin::build::{Stop, flat};
 use pdf2sc_plugin::file::{File, Kind, Unit};
 use pdf2sc_plugin::kept::Kept;
@@ -93,7 +95,10 @@ pub struct Params {
 pub struct Built {
     pub params: Params,
     pub features: Vec<Feature>,
+    /// The part as it was looked at: a turned one lies along X.
     pub solid: Solid,
+    /// Its features have it standing along Z, as the drawing shows it (stands.rs).
+    pub stood: bool,
     pub body: String,
     /// What the drawing does not say and was taken as it usually is.
     pub assumed: Vec<String>,
@@ -105,6 +110,17 @@ pub struct Built {
     pub odd: Option<String>,
     /// The note ALL HOLES THROUGH, when a hole of the part goes through by it; or the text why it does not count, which `not` names.
     pub noted: Option<String>,
+}
+
+impl Built {
+    /// Its least and its greatest place in the design.
+    pub fn ends(&self) -> [P3; 2] {
+        if self.stood {
+            upright(self.solid.ends)
+        } else {
+            self.solid.ends
+        }
+    }
 }
 
 /// What stands on the drawing, in the place of `{3}` in a text about size 3.
@@ -344,15 +360,19 @@ pub fn compared(read: Read, seen: bool) -> Result<Built, Why> {
     };
     let odd = odd.map(|odd| told(&text(&odd), &rows));
     let all = |list: &[String]| list.iter().map(|t| told(t, &rows)).collect::<Vec<_>>();
+    let up = plan.stands.then(|| stood(&features)).flatten();
+    let lies = (plan.stands && up.is_none()).then(|| LIES.to_string());
+    let assumed: Vec<String> = plan.assumed.iter().cloned().chain(lies).collect();
     Ok(Built {
         body: body_name(&kept, &[]),
-        assumed: all(&[plan.assumed.clone(), left_off(&plan.sheet, &shots)].concat()),
+        assumed: all(&[assumed, left_off(&plan.sheet, &shots)].concat()),
         not: all(&[plan.not.as_slice(), &plan.over].concat()),
         texts: plan.texts.clone(),
         odd,
         noted,
         params,
-        features,
+        stood: up.is_some(),
+        features: up.unwrap_or(features),
         solid,
     })
 }

@@ -11,6 +11,8 @@ mod enlarge;
 mod linework;
 mod numbered;
 mod on_picture;
+mod one_pen;
+mod one_pen_heads;
 mod opaque;
 mod own_letters;
 mod packed;

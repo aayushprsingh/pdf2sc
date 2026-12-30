@@ -122,6 +122,8 @@ STYLES = {
                 "dpi": [125, 150], "tilt": (-1, 1), "yellow": (0, 1), "uneven": (0, 0.6), "dust": (0.1, 0.4)},
     "unreadable": {"about": "an old scan on which nobody can read one of the sizes: no part without a question", **AGED, "same": "unreadable", "hard": [False, True],
                    "copies": [0, 1], "stains": [0.5, 1], "creases": [0.5, 1], "torn": [0.5, 1], "lost": ["blot", "hole", "rubbed"]},
+    "one-pen": {"about": "the lines of the sizes are drawn with the pen of the edges: no width tells them apart", "thin_share": (1.0, 1.0)},
+    "large-arrows": {"about": "arrows as long as those of a large sheet that was printed small", "arrow": (16.5, 19)},
 }
 
 

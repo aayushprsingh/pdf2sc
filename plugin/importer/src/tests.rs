@@ -83,6 +83,19 @@ impl StandIn {
         }
     }
 
+    /// SolidCraft with the part standing: what lies along X goes up.
+    pub fn upright(solid: &Solid) -> Self {
+        let up = |v: &Value| json!([-v[2].as_f64().expect("z"), v[1], v[0]]);
+        let mut out = Self::new(solid);
+        let its = &mut out.measured["bodies"][0]["bbox"];
+        let (low, high) = (up(&its["min"]), up(&its["max"]));
+        *its = json!({"min": [high[0], low[1], low[2]], "max": [low[0], high[1], high[2]]});
+        for edge in out.edges["edges"].as_array_mut().expect("edges") {
+            edge["mid"] = up(&edge["mid"]);
+        }
+        out
+    }
+
     /// From now on it makes a part with two bodies, which is never the one of the drawing.
     pub fn is_another(&mut self) {
         let one = self.measured["bodies"][0].clone();

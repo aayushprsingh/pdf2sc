@@ -25,12 +25,14 @@ from drawn import View  # noqa: E402
 from full import full  # noqa: E402
 from paper import Paper, apart, around, pen  # noqa: E402
 from more_parts import PARTS as SINGLE  # noqa: E402
+from parts import post  # noqa: E402
 from raster import picture  # noqa: E402
 from styles import STYLES, Luck, looks, sheet_name  # noqa: E402
 from title import MARGIN, NOTES, Title, fields, frame, note_lines, notes  # noqa: E402
 from unfit import ASSEMBLIES, CHANGES  # noqa: E402
 
-PARTS = {**SINGLE, **ASSEMBLIES}
+# A new part goes to the end: the place of a part here is the seed of its sheets (test_styles.py), and the others keep their looks.
+PARTS = {**SINGLE, **ASSEMBLIES, "post": post}
 FORMAT = "pdf2sc made-up sheet, 1"
 PAPERS = {"mm": ((842, 595), (1191, 842)), "inch": ((792, 612), (1224, 792))}  # A4 and A3, Letter and Tabloid
 SCALES = {"mm": ((5, "5:1"), (2, "2:1"), (1, "1:1"), (0.5, "1:2")), "inch": ((4, "4:1"), (2, "2:1"), (1, "1:1"), (0.5, "1:2"), (0.25, "1:4"))}
@@ -45,12 +47,13 @@ def placed(views, reach, space, angle):
     lower left corner of each goes."""
     at = {"front": (0.0, 0.0)}
     front = reach["front"]
-    side = next(n for n in views if n in ("left", "right"))
-    at[side] = front[2] + space - reach[side][0], 0.0
+    side = next((n for n in views if n in ("left", "right")), None)
+    if side:
+        at[side] = front[2] + space - reach[side][0], 0.0
     if "above" in views:
         way = 1 if angle == "third" else -1
         y = front[3] + space - reach["above"][1] if way > 0 else front[1] - space - reach["above"][3]
-        while not apart(moved(reach["above"], 0, y), moved(reach[side], *at[side]), space / 2):
+        while side and not apart(moved(reach["above"], 0, y), moved(reach[side], *at[side]), space / 2):
             y += way * 4
         at["above"] = 0.0, y
     return at

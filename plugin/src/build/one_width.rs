@@ -2,15 +2,14 @@
 //! of a view close a shape. An extension line, a leader or a dimension line with its arrows ends at nothing (closed.rs).
 //! Provenance: original code; plane geometry.
 
+use super::Given;
 use super::closed::closed_shapes;
 use super::frame::without_frame;
+use super::heads;
 use super::heaps::{Heap, heaps, line_up};
-use super::lost::TOO_SMALL;
-use super::over::{drawn_for, goes_on};
-use super::page::{Arc, Bounds, Group, Line, MOST, TOO_MANY};
-use super::places::NO_SIZE;
-use super::views::{Chosen, NO_LINE_UP, SMALL_SHAPE};
-use super::{Given, Stop};
+use super::of_a_size::{drawn_for, goes_on};
+use super::page::{Arc, Bounds, Group, Line, MOST, P, bounds, near};
+use super::twice::apart;
 use crate::file::Kind;
 
 /// The width of the lines that were taken out: narrower than any line of a sheet. So the builder treats them as the thin lines
@@ -19,43 +18,23 @@ pub const LOOSE: f64 = -1.0;
 /// The same for the lines that only their color made thinner than the edges (#188). Each of them that could be an edge is told.
 pub const COLORED: f64 = -3.0;
 
-impl Chosen {
-    /// A refusal with what the sheet itself has to do with it.
-    pub fn question(&self, why: Stop) -> Stop {
-        let why = self.with_views(why);
-        if self.one_width { told(why) } else { why }
-    }
+/// What the widths of the lines say about the edges.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Widths {
+    /// The edges have a width of their own, or no line of a size is on the sheet.
+    Differ,
+    /// All are equal: the edges are those that close a shape.
+    Equal,
+    /// All are equal, and they are too many, or too many close to each other, to be looked through: a line of a size is still among
+    /// the edges.
+    TooMany,
 }
 
-/// A refusal because of the views, or of an edge that nothing explains, says what makes them hard to find on such a sheet.
-fn told(why: Stop) -> Stop {
-    let of_edges = [
-        NO_LINE_UP,
-        SMALL_SHAPE,
-        TOO_MANY,
-        "two views on the same side",
-        "a shape as wide as the page",
-        "a view without a closed outline",
-        "lines inside a view that form no closed window",
-        "lines inside a view: a pocket, a rib or a step that no outline shows",
-        "a round without a size",
-        "a corner without a size",
-        NO_SIZE,
-        TOO_SMALL,
-    ];
-    if !of_edges.contains(&why.rule.as_str()) {
-        return why;
-    }
-    // Two thoughts, and the report of the importer has a row for each.
-    let equal =
-        "all lines of this sheet are equally wide; a line of a size can be taken for an edge";
-    let about = if why.about.is_empty() {
-        equal.into()
-    } else {
-        format!("{equal}; {}", why.about)
-    };
-    Stop { about, ..why }
-}
+/// What is said beside a part that was built all the same, such as one with many lines of letters.
+pub const NOT_LOOKED_FOR: &str = "the look for the lines of the sizes among the edges: all lines of this sheet are equally wide, and they are too many";
+
+/// A double frame has so many lines.
+const FRAME: usize = 8;
 
 /// Lines that only their color made thinner than the edges (#188) are treated as those that `split` takes out: an edge can have
 /// the color of the sizes too, and then a row under "Assumed" says so.
@@ -70,11 +49,12 @@ pub fn loosen(groups: &mut [Group]) {
 
 /// Whether all whole lines are equally wide and some of them belong to the sizes. The round line of a marked angle is taken out of
 /// them first: it runs from edge to edge. When a line of a size closes no shape, all that closes none is taken out too, and the
-/// dashed lines count as thinner than the edges.
-pub fn split(groups: &mut Vec<Group>, sizes: &[Given], page: Bounds) -> bool {
-    let mut whole = (0..groups.len()).filter(|i| !groups[*i].dash);
+/// dashed lines count as thinner than the edges. The limit comes before all that compares lines with each other: a file can have many.
+pub fn split(groups: &mut Vec<Group>, sizes: &[Given], page: Bounds) -> Widths {
+    let aside = |g: &Group| is_frame(g, page) || is_far(g, sizes);
+    let mut whole = (0..groups.len()).filter(|i| !groups[*i].dash && !aside(&groups[*i]));
     let (Some(edges), None) = (whole.next(), whole.next()) else {
-        return false;
+        return Widths::Differ;
     };
     let width = groups[edges].width;
     let of_a_size = |l: &Line| {
@@ -82,23 +62,34 @@ pub fn split(groups: &mut Vec<Group>, sizes: &[Given], page: Bounds) -> bool {
         lengths.any(|s| drawn_for(s, *l))
     };
     let all = &groups[edges];
-    let few = all.lines.len() <= MOST && all.arcs.len() <= MOST / 4;
+    let is_equal = |lines: &[Line], then: Widths| {
+        let equal = lines.iter().any(of_a_size);
+        if equal { then } else { Widths::Differ }
+    };
+    if all.lines.len() > MOST || all.arcs.len() > MOST / 4 {
+        return is_equal(&all.lines, Widths::TooMany);
+    }
     let of_an_angle =
         |c: &Arc| !c.whole() && sizes.iter().any(|s| s.kind == Kind::Angle && goes_on(s, c));
     let (angles, arcs): (Vec<Arc>, _) = all.arcs.iter().copied().partition(of_an_angle);
-    let rest = Group {
+    let mut rest = Group {
         lines: all.lines.clone(),
         arcs,
         ..*all
     };
-    // Too many of them, or too many close to each other.
-    let Some(found) = few.then(|| closed_shapes(&[&rest])).flatten() else {
-        return all.lines.iter().any(of_a_size);
+    let Some(heads) = heads::take(&mut rest) else {
+        return is_equal(&all.lines, Widths::TooMany);
+    };
+    rest.lines = apart(&rest.lines);
+    // Too many close to each other.
+    let Some(found) = closed_shapes(&[&rest]) else {
+        return is_equal(&all.lines, Widths::TooMany);
     };
     let mut taken = found.others;
-    if angles.is_empty() && !taken.lines.iter().any(of_a_size) {
-        return found.edges.lines.iter().any(of_a_size);
+    if angles.is_empty() && heads.is_empty() && !taken.lines.iter().any(of_a_size) {
+        return is_equal(&found.edges.lines, Widths::Equal);
     }
+    taken.lines.extend(heads);
     let marks = small_ones(&without_frame(&found.edges, groups, sizes, page).0);
     let (lines, arcs) = (found.edges.lines.into_iter(), found.edges.arcs.into_iter());
     // Each in its order, which gives the holes their numbers.
@@ -118,7 +109,32 @@ pub fn split(groups: &mut Vec<Group>, sizes: &[Given], page: Bounds) -> bool {
             arc.id = id;
         }
     }
-    true
+    Widths::Equal
+}
+
+/// Whether a kind of line draws nothing but the frame of the sheet: a few lines, each along more than half of the page. Programs give the
+/// frame a width of its own, also when all else has one.
+fn is_frame(group: &Group, page: Bounds) -> bool {
+    let long = |(a, b): &Line| {
+        (0..2).any(|k| {
+            (a[k] - b[k]).abs() > 0.5 * (page[k + 2] - page[k]) && near(a[1 - k], b[1 - k], 0.05)
+        })
+    };
+    let few = (1..=FRAME).contains(&group.lines.len());
+    few && group.arcs.is_empty() && group.lines.iter().all(long)
+}
+
+/// Whether a kind of line stands beside all that has a size, as a title block does. A view without a size would be no view that the
+/// builder can use.
+fn is_far(group: &Group, sizes: &[Given]) -> bool {
+    let spots: Vec<P> = sizes.iter().flat_map(|s| s.points.clone()).collect();
+    if spots.is_empty() || group.lines.is_empty() || !group.arcs.is_empty() {
+        return false;
+    }
+    let all = bounds(&spots);
+    let beside =
+        |(a, b): &Line| (0..2).any(|k| a[k].max(b[k]) < all[k] || all[k + 2] < a[k].min(b[k]));
+    group.lines.iter().all(beside)
 }
 
 /// The small closed shapes that are in line with nothing larger, such as the sign of the projection or a letter. They are

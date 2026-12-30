@@ -1,15 +1,17 @@
 //! The questions that a person new to CAD can answer when the sizes alone make no part (#201): whether it is one flat plate, all
-//! missing lengths in one list, and one line that does not fit the others. What is asked about is lit up in the drawing: `points`
-//! are the ends of its lines, two for each.
+//! missing lengths in one list, one line that does not fit the others, and whether it is one round part (#188). What is asked about
+//! is lit up in the drawing: `points` are the ends of its lines, two for each.
 //! Provenance: original code. When a yes makes a part, and which one comes first, only the plugin's rules
-//! say (first.rs, plate.rs, measured.rs, build/look_odd.rs).
+//! say (first.rs, plate.rs, measured.rs, build/look_odd.rs, build/turned_reading.rs).
 
 use pdf2sc_plugin::answers::has_thickness;
 use pdf2sc_plugin::assume::Taken;
 use pdf2sc_plugin::build::given::Turn;
 use pdf2sc_plugin::build::page::{Line, P};
+use pdf2sc_plugin::build::turned_reading::Round;
 use pdf2sc_plugin::file::{Dimension, File};
 use pdf2sc_plugin::plate::Plate;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 /// The question in the shape that the page knows; `choices` as in make.rs.
@@ -82,6 +84,50 @@ pub fn lengths(new: &[Dimension], taken: &[Taken]) -> Value {
     // `whole` goes into the mark of the size: what the lines measure, and what was taken for it.
     let item = |(d, t): (&Dimension, &Taken)| json!({"kind": d.kind, "text": d.text, "value": d.value, "points": d.points, "whole": t.whole});
     out["items"] = json!(new.iter().zip(taken).map(item).collect::<Vec<_>>());
+    out
+}
+
+/// What a yes to "Is this one round part?" is for: the ids of the lengths without a sign, and the circles. A yes to something else is
+/// none to this.
+#[derive(Serialize, Deserialize, PartialEq, Eq)]
+pub struct AsRound {
+    signs: Vec<String>,
+    end: bool,
+}
+
+impl AsRound {
+    pub fn new(file: &File, its: &Round) -> Self {
+        let id = |i: &usize| Some(file.dimensions.get(*i)?.id.clone());
+        AsRound {
+            signs: its.signs.iter().filter_map(id).collect(),
+            end: its.end,
+        }
+    }
+}
+
+/// "Is this one round part?"
+pub fn round_part(file: &File, its: &Round, called: &dyn Fn(usize) -> String) -> Value {
+    let mut text = "Is this one round part?".to_string();
+    let names: Vec<String> = its.signs.iter().map(|i| called(*i)).collect();
+    match names.as_slice() {
+        [] => {}
+        [one] => {
+            text += &format!(" The size {one} has no sign for a diameter, and is taken as one.")
+        }
+        all => {
+            let all = all.join(", ");
+            text +=
+                &format!(" The sizes {all} have no sign for a diameter, and are taken as such.");
+        }
+    }
+    if its.end {
+        text += " The circles do not stand in line with its side, and are taken as its end.";
+    }
+    let choices = json!([{"say": "Yes, one round part", "round": AsRound::new(file, its)}]);
+    let mut out = ask("round", &text, &its.signs, &choices);
+    let sizes = its.signs.iter().filter_map(|i| file.dimensions.get(*i));
+    let ends = sizes.flat_map(|d| d.points.iter().take(2));
+    out["points"] = json!(ends.collect::<Vec<_>>());
     out
 }
 

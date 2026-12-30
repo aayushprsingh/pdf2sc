@@ -159,8 +159,8 @@ class View(Handwork):
 
     def words(self, one):
         if self.look["by_hand"]:
-            return wording.long(self.value(one), one.round, self.part.unit, self.look, self.luck(one, "words"))
-        return (DIA if one.round else "") + (one.letter or number(self.value(one) if one.said is None else one.said, self.part.unit, self.look))
+            return wording.long(self.value(one), one.round and one.sign, self.part.unit, self.look, self.luck(one, "words"))
+        return (DIA if one.round and one.sign else "") + (one.letter or number(self.value(one) if one.said is None else one.said, self.part.unit, self.look))
 
     def along(self, one):
         """Where a size begins and ends along its line, and how much of that is to spare: less than nothing, and the arrows come from outside."""

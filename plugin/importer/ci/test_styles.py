@@ -33,7 +33,7 @@ KNOWN = ROOT / "tests/sheets/known.json"
 # The step without the symbol is not its own mirror image, so a projection that is guessed in silence gives a wrong part there.
 ANGLES = {"washer": ("third", True), "bushing": ("first", True), "pin": ("third", False), "plate": ("first", False), "bracket": ("first", True),
           "block": ("third", True), "shaft": ("first", True), "flange": ("first", False), "slotted": ("third", True), "step": ("first", False),
-          "clamp": ("third", False), "cover": ("first", False)}
+          "clamp": ("third", False), "cover": ("first", False), "post": ("third", False)}
 
 
 def seed_of(part, style):

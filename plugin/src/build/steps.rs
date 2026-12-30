@@ -74,7 +74,7 @@ pub struct Script {
 }
 
 /// SolidCraft's plane across an axis, and the axes and signs of its sketch.
-fn plane(axis: usize) -> (&'static str, [(usize, f64); 2]) {
+pub fn plane(axis: usize) -> (&'static str, [(usize, f64); 2]) {
     match axis {
         0 => ("YZ", [(1, 1.0), (2, 1.0)]),
         1 => ("XZ", [(0, 1.0), (2, -1.0)]),

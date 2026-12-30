@@ -19,6 +19,8 @@ After that the sheet is one with two widths, and all other rules stay as they ar
 
 **When the views are still not clear,** or a line in them is an edge that nothing explains, the reason says first that all lines of the sheet are equally wide. It says so too when each line of a size closes a shape with others.
 
+**More than 1500 lines or 375 arcs,** or so many close to each other that they are a pattern, are not looked through for the lines of the sizes: a file can have many, and the look compares them with each other. The limit comes first, and the report says that nobody looked, beside a question and beside a part.
+
 **When the color says it** ([#188](https://github.com/mkinney/pdf2sc/issues/188), [accepted by the owner](https://github.com/mkinney/pdf2sc/pull/277#issuecomment-8194393474) with a row under "Assumed" when the color takes away a line that could be an edge). Some programs draw every line in one width and the sizes in a color of their own. A PDF that is opened in SolidCraft is looked at for that first:
 
 | What | Taken when | Else |

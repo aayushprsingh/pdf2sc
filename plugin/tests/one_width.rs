@@ -97,6 +97,25 @@ fn the_part_is_the_same_without_the_widths() {
     }
 }
 
+/// Its frame and its title block are drawn in widths of their own: all that has to do with the part has one width.
+#[test]
+fn a_frame_and_a_title_block_in_other_widths_change_nothing() {
+    let ring = ring_with_sizes().file();
+    let mut file = in_one_width(ring.clone(), 0.5);
+    let page = &file["drawing"]["page"];
+    let [w, h] = ["width", "height"].map(|k| page[k].as_f64().unwrap());
+    draw(
+        &mut file,
+        2.0,
+        "none",
+        &box_of(15.0, 15.0, w - 15.0, h - 15.0),
+        &[],
+    );
+    let title = box_of(w - 200.0, h - 60.0, w - 15.0, h - 15.0);
+    draw(&mut file, 0.25, "none", &title, &[]);
+    assert_eq!(will(&file), will(&ring));
+}
+
 #[test]
 fn a_line_that_may_be_an_edge_is_named() {
     let mut d = ring_with_sizes();

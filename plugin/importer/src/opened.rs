@@ -3,7 +3,7 @@
 
 use pdf2sc_reader::picture::Painted;
 use pdf2sc_reader::scan::{Format, Shot, format_of};
-use pdf2sc_reader::{Drawing, Page, Refusal};
+use pdf2sc_reader::{Drawing, Page, Refusal, Turn};
 
 pub struct Seen {
     pub page: Page,
@@ -21,13 +21,14 @@ fn is_named_as_picture(name: &str) -> bool {
     PICTURES.iter().any(|end| name.ends_with(end))
 }
 
-/// What a file is stands in its first bytes. Only when they say nothing its name tells which sentence helps.
-pub fn seen(bytes: Vec<u8>, name: &str) -> Result<Seen, Refusal> {
+/// What a file is stands in its first bytes. Only when they say nothing its name tells which sentence helps. A PDF comes with its
+/// drawing, which can be read once more.
+pub fn seen(bytes: Vec<u8>, name: &str) -> Result<(Seen, Option<Drawing>), Refusal> {
     if let Some(format) = format_of(&bytes) {
         let shot = Shot::open(&bytes)?;
         drop(bytes);
         let page = shot.read()?;
-        return Ok(Seen {
+        let seen = Seen {
             painted: shot.paint(),
             page,
             pages: 1,
@@ -36,17 +37,33 @@ pub fn seen(bytes: Vec<u8>, name: &str) -> Result<Seen, Refusal> {
                 Format::Jpeg => "jpeg",
                 Format::Webp => "webp",
             },
-        });
+        };
+        return Ok((seen, None));
     }
     if is_named_as_picture(name) {
         return Err(Refusal::BadPicture);
     }
     let drawing = Drawing::open(bytes)?;
-    let (page, turn) = drawing.read_upright(0)?;
+    let seen = of_pdf(&drawing, drawing.read_upright(0)?)?;
+    Ok((seen, Some(drawing)))
+}
+
+fn of_pdf(drawing: &Drawing, (page, turn): (Page, Option<Turn>)) -> Result<Seen, Refusal> {
     Ok(Seen {
         painted: drawing.paint_turned(0, turn)?,
         page,
         pages: drawing.pages(),
         kind: "pdf",
     })
+}
+
+/// The same page once more, with the lines of its sizes told from the edges by their arrows, and how many they are (one_pen.rs).
+/// None when there are none.
+pub fn by_one_pen(drawing: &Drawing) -> Result<Option<(Seen, usize)>, Refusal> {
+    let (mut page, turn) = drawing.read_upright(0)?;
+    let taken = page.thin_by_one_pen();
+    if taken == 0 {
+        return Ok(None);
+    }
+    Ok(Some((of_pdf(drawing, (page, turn))?, taken)))
 }

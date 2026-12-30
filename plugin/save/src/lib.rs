@@ -33,6 +33,9 @@ mod shot;
 #[allow(dead_code)] // `volume` is for SolidCraft's answer, which only the importer has
 #[path = "../../importer/src/solid.rs"]
 mod solid;
+#[allow(dead_code)] // `lying` is for SolidCraft's answer too
+#[path = "../../importer/src/stands.rs"]
+mod stands;
 #[path = "../../importer/src/surfaces.rs"]
 mod surfaces;
 
@@ -87,6 +90,7 @@ use pdf2sc_plugin::build::page::Line;
 use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::build::sides::READ;
 use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
+use pdf2sc_plugin::build::turned_reading::{NO_SIGN, Round};
 use pdf2sc_plugin::build::unseen::ONLY_END;
 use pdf2sc_plugin::file::{File, Unit};
 use pdf2sc_plugin::measure::tidy;
@@ -114,6 +118,8 @@ pub struct Ready {
     pub measured: Vec<String>,
     /// How many sizes the file has.
     pub given: usize,
+    /// What was taken for a round part. The page asks before it saves.
+    pub round: Option<Round>,
     /// Those that begin with "?? check this:", and why.
     pub check: BTreeMap<usize, Vec<String>>,
 }
@@ -236,12 +242,15 @@ pub fn ready(
         }
         doubts.entry(t.size).or_default().push(t.whole);
     }
+    let mut round = None;
     if let Ok(plan) = plan_with(&file, Which::None) {
+        round = Round::taken(&plan.assumed);
         let text = |i: usize| file.dimensions[i].text.clone().unwrap_or_default();
         // A window is no hole, and goes through by the same rule (open_windows.rs).
         let is_taken = |t: &&String| {
-            let by_its_end = [ONLY_END, AS_THE_EDGE].iter().any(|end| t.ends_with(end));
             let of_round = t.contains(ONE_MIDDLE) || t.ends_with(OVER_ROUND);
+            let ends = [ONLY_END, AS_THE_EDGE, NO_SIGN];
+            let by_its_end = ends.iter().any(|end| t.ends_with(end));
             t.starts_with(HOLE) || by_its_end || of_round
         };
         for told in plan.assumed.iter().filter(is_taken) {
@@ -269,7 +278,7 @@ pub fn ready(
     let check = built.params.asked.clone();
     unchecked(&mut built.params, &open);
     open.retain(|i| *i < given);
-    let [low, high] = built.solid.ends;
+    let [low, high] = built.ends();
     let (by, sign, digits) = match unit {
         Some(Unit::Inch) => (25.4, "in", 4),
         _ => (1.0, "mm", 3),
@@ -289,6 +298,7 @@ pub fn ready(
         open,
         measured,
         given,
+        round,
         check,
     })
 }

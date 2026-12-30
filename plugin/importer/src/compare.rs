@@ -5,6 +5,7 @@
 
 use crate::edges::{Piece, Skin, Spot};
 use crate::solid::{P3, Solid};
+use crate::stands::lying;
 use serde_json::{Value, json};
 
 /// SolidCraft, as an importer may use it.
@@ -47,8 +48,14 @@ fn place(v: &Value) -> Option<P3> {
     Some([n(0)?, n(1)?, n(2)?])
 }
 
-/// What SolidCraft makes of it is the part, or what is wrong with it.
-pub fn compare(host: &mut dyn Host, design: &str, body: &str, solid: &Solid) -> Result<(), String> {
+/// What SolidCraft makes of it is the part, or what is wrong with it. `solid`: the part as it lies. `stood`: the design has it standing.
+pub fn compare(
+    host: &mut dyn Host,
+    design: &str,
+    body: &str,
+    (solid, stood): (&Solid, bool),
+) -> Result<(), String> {
+    let back = |p: P3| if stood { lying(p) } else { p };
     host.stage(design)?;
     let reply = host.run("inspect.measure", &json!({}))?;
     let bodies = reply.get("bodies").and_then(Value::as_array);
@@ -62,18 +69,22 @@ pub fn compare(host: &mut dyn Host, design: &str, body: &str, solid: &Solid) -> 
     }
     let skin = Skin::new(solid);
     let ends = skin.ends().ok_or("its box is not known")?;
-    let is = |k: usize, name: &str| {
-        let its = one.get("bbox").and_then(|b| place(b.get(name)?));
-        its.is_some_and(|p| (0..3).all(|i| (p[i] - ends[k][i]).abs() < PLACE))
+    let corner = |name: &str| one.get("bbox").and_then(|b| place(b.get(name)?)).map(back);
+    let is = |(p, q): (P3, P3)| {
+        let same = |i: usize| {
+            let (low, high) = (p[i].min(q[i]), p[i].max(q[i]));
+            (low - ends[0][i]).abs() < PLACE && (high - ends[1][i]).abs() < PLACE
+        };
+        (0..3).all(same)
     };
-    if !is(0, "min") || !is(1, "max") {
+    if !corner("min").zip(corner("max")).is_some_and(is) {
         return Err("its box is another one".into());
     }
     let reply = host.run("model.edges", &json!({"body": body}))?;
     let edges = reply.get("edges").and_then(Value::as_array);
     let mut long = 0.0;
     for edge in edges.ok_or("its edges are not known")? {
-        let middle = edge.get("mid").and_then(place);
+        let middle = edge.get("mid").and_then(place).map(back);
         let length = edge.get("length").and_then(Value::as_f64);
         let (Some(middle), Some(length)) = (middle, length) else {
             return Err("its edges are not known".into());

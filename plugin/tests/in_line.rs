@@ -1,11 +1,13 @@
 //! A view that somebody moved a little on the sheet is set in line, with what belongs to it, and that is said (#188). What is not
-//! sure to be such a view stays where it is, and the views are a question. All drawings are made up.
+//! sure to be such a view stays where it is. Then the views are a question, or for a round part, whose end may stand anywhere, a
+//! part with that to check (turned_reading.rs). All drawings are made up.
 //! Provenance: original code.
 
 mod common;
 
 use common::sheet::{Drawing, across, box_of, down, round};
 use pdf2sc_plugin::build::in_line::set_in_line;
+use pdf2sc_plugin::build::turned_reading::ANYWHERE;
 use pdf2sc_plugin::file::{File, Kind, read};
 use pdf2sc_plugin::kept::Kept;
 use pdf2sc_plugin::unusable::Unusable;
@@ -43,13 +45,25 @@ fn bushing(by: f64, more: f64) -> Drawing {
     d
 }
 
+/// A block in three views, the one from its side `by` points out of line.
+fn block(by: f64) -> Drawing {
+    let mut d = Drawing::new();
+    d.solid.extend(box_of(200.0, 250.0, 440.0, 370.0));
+    d.solid.extend(box_of(200.0, 100.0, 440.0, 190.0));
+    d.solid.extend(box_of(500.0, 250.0 + by, 590.0, 370.0 + by));
+    d.sizes.push(across(80.0, 200.0, 440.0, 400.0));
+    d.sizes.push(down(40.0, 250.0 + by, 370.0 + by, 620.0));
+    d.sizes.push(across(30.0, 500.0, 590.0, 400.0));
+    d
+}
+
 #[test]
 fn a_view_a_little_out_of_line_is_set_in_line_and_named() {
     let right = built(file(&bushing(0.0, 0.0)));
     assert!(right.starts_with("Will be built: "), "{right}");
     for (by, mm) in [(-8.0, "2.8 mm"), (-2.0, "0.7 mm"), (5.0, "1.8 mm")] {
         let as_it_is = built(file(&bushing(by, 0.0)));
-        assert!(as_it_is.starts_with("The part cannot"), "{as_it_is}");
+        assert!(as_it_is.contains(ANYWHERE), "{as_it_is}");
         let mut moved = file(&bushing(by, 0.0));
         let told = set_in_line(&mut moved);
         assert_eq!(told.len(), 1, "{by}");
@@ -68,10 +82,18 @@ fn a_view_that_stands_in_line_stays() {
 
 #[test]
 fn a_view_that_is_farther_off_or_has_another_size_stays() {
-    for d in [bushing(10.0, 0.0), bushing(-10.0, 0.0), bushing(5.0, 2.0)] {
-        let mut file = file(&d);
+    let after = |d: &Drawing| {
+        let mut file = file(d);
         assert!(set_in_line(&mut file).is_empty());
-        let told = built(file);
+        built(file)
+    };
+    for by in [10.0, -10.0] {
+        let told = after(&bushing(by, 0.0));
+        assert!(told.contains(ANYWHERE), "{told}");
+    }
+    // An end that is larger than the part is wide, and a part that is not round.
+    for d in [bushing(5.0, 2.0), block(30.0)] {
+        let told = after(&d);
         assert!(told.starts_with("The part cannot be built: "), "{told}");
     }
 }
@@ -86,14 +108,7 @@ fn views_that_the_person_chose_stay() {
 /// Of three views two stand in line: the third one moves to them, not they to it.
 #[test]
 fn of_three_views_the_one_that_is_off_moves() {
-    let mut d = Drawing::new();
-    d.solid.extend(box_of(200.0, 250.0, 440.0, 370.0));
-    d.solid.extend(box_of(200.0, 100.0, 440.0, 190.0));
-    d.solid.extend(box_of(500.0, 255.0, 590.0, 375.0));
-    d.sizes.push(across(80.0, 200.0, 440.0, 400.0));
-    d.sizes.push(down(40.0, 255.0, 375.0, 620.0));
-    d.sizes.push(across(30.0, 500.0, 590.0, 400.0));
-    let mut moved = file(&d);
+    let mut moved = file(&block(5.0));
     assert_eq!(set_in_line(&mut moved).len(), 1);
     // The size at that view goes with it, and those of the others stay.
     let up_and_down: Vec<f64> = moved.dimensions[1].points.iter().map(|p| p[1]).collect();

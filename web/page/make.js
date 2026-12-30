@@ -130,7 +130,7 @@ async function typed(e) {
   }, text);
 }
 
-async function choose({ say: said, words, projection, unit, plate, take, despite, more }) {
+async function choose({ say: said, words, projection, unit, plate, take, despite, round, more }) {
   const { work } = app;
   const { items } = now;
   if (more) {
@@ -142,6 +142,7 @@ async function choose({ say: said, words, projection, unit, plate, take, despite
   return answer(() => {
     if (plate) mine().told.plate = plate;
     if (despite) mine().told.despite = despite;
+    if (round) mine().told.round = round;
     if (take) takeMeasured(items);
     if (unit) {
       const kept = setUnit(work, unit);
@@ -170,7 +171,7 @@ async function no(say) {
   if (what === "through") return toSize(sizes[0]);
   return answer(() => {
     if (what === "middle") mine().notInTheMiddle = true;
-    else mine().told[{ plate: "not_a_plate", lengths: "one_by_one", line: "not_despite" }[what]] = true;
+    else mine().told[{ plate: "not_a_plate", lengths: "one_by_one", line: "not_despite", round: "not_round" }[what]] = true;
   }, say);
 }
 

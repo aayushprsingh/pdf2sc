@@ -76,6 +76,7 @@ await test("the made block", WIDE, (h) => made(h, "block", "90 x 30 x 40 mm"));
 await test("the made tapped_block", WIDE, (h) => made(h, "tapped_block", "90 x 30 x 40 mm"));
 await test("the made pin", WIDE, (h) => made(h, "pin", "90 x 30 x 30 mm"));
 await test("the made bush", WIDE, (h) => made(h, "bush", "50 x 40 x 40 mm"));
+await test("the made post", WIDE, (h) => made(h, "post", "30 x 60 x 30 mm", [["Is this one round part?", { press: "Yes" }]]));
 await test("the made cover", WIDE, (h) => made(h, "cover", "80 x 40 x 15 mm"));
 // The full lines of the bracket say how its views stand. The boss of the cover is hidden, so without the word it is asked.
 await test("the made cover without its projection", WIDE, async (h) => {

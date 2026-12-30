@@ -36,8 +36,8 @@ pub enum Extent {
         /// Its sides lean inwards by half a right angle.
         narrower: bool,
     },
-    /// Once around the axis X.
-    Around,
+    /// Once around the axis X, or around Z when the part stands `up` (stands.rs).
+    Around { up: bool },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -104,7 +104,7 @@ impl Reader<'_> {
 
     fn extent(&self, command: &str, args: &Value) -> Option<Extent> {
         if command == "solid.revolve" {
-            return (args.get("axis")? == "X").then_some(Extent::Around);
+            return (args.get("axis")? == "X").then_some(Extent::Around { up: false });
         }
         if args.get("through_all").is_some_and(|t| t == true) {
             return Some(Extent::Through);

@@ -5,7 +5,18 @@
 use super::page::{Role, View, near};
 use super::views::NO_LINE_UP;
 use super::{Res, stop};
+use crate::file::Projection;
 use std::collections::BTreeSet;
+
+/// The projections that the views of a sheet fit (#312): the one that the sheet names by its symbol or in words, else both.
+/// The same pictures stand around the front view in both, so their places alone never say which one holds. Which one is taken
+/// is chosen later, from the part that each one makes (slice 8, which_end.rs).
+pub fn fit(named: Option<Projection>) -> Vec<Projection> {
+    match named {
+        Some(one) => vec![one],
+        None => vec![Projection::Third, Projection::First],
+    }
+}
 
 /// Which axis runs along the paper's x and y of a view, and its sign to the right and down.
 pub fn runs(role: Role) -> [(usize, f64); 2] {
@@ -120,4 +131,15 @@ pub fn page_at(v: &View, k: usize, along: f64) -> f64 {
     let sign = runs(v.role)[k].1;
     let (from, to) = if k == 0 { (v.x0, v.x1) } else { (v.y0, v.y1) };
     (if sign > 0.0 { from } else { to }) + sign * along
+}
+
+#[cfg(test)]
+mod fit_tests {
+    use super::*;
+
+    #[test]
+    fn a_sheet_that_names_no_projection_fits_both() {
+        assert_eq!(fit(None), [Projection::Third, Projection::First]);
+        assert_eq!(fit(Some(Projection::First)), [Projection::First]);
+    }
 }

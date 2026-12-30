@@ -6,8 +6,13 @@ use super::axis_holes::about_the_axis;
 use super::look::NEAR;
 use super::num::Num;
 use super::page::{Role, near};
-use super::plan::Plan;
+use super::plan::{Plan, Which, drawn};
+use super::sides::fit;
+use super::straight::is_as_drawn;
+use super::views::{Chosen, NO_PROJECTION};
 use super::which_side::the_one_that_is_seen;
+use super::{Res, stop};
+use crate::file::{File, Projection};
 
 /// The radii in mm of the edges that are seen from the left and from the right end.
 pub type Ends = [Vec<f64>; 2];
@@ -54,9 +59,13 @@ fn fits(plan: &Plan) -> bool {
     })
 }
 
-/// The one of two plans, for both projections, that the views themselves show; of a turned part the one whose end views show what
-/// is there. None when that is not the same part, or when neither fits.
+/// The one of two plans, for both projections, that is right: of a straight part one whose views are drawn as they would be seen
+/// (straight.rs). Else the one that the views themselves show; of a turned part the one whose end views show what is there. None when
+/// that is not the same part, or when neither fits.
 pub fn the_one_that_fits(both: [Plan; 2]) -> Option<Plan> {
+    if let Some(i) = both.iter().position(is_as_drawn) {
+        return both.into_iter().nth(i);
+    }
     let steps = |p: &Plan| serde_json::to_string(&p.steps).ok();
     if both[0].sheet.side.is_none() {
         return the_one_that_is_seen(both);
@@ -65,4 +74,21 @@ pub fn the_one_that_fits(both: [Plan; 2]) -> Option<Plan> {
         return None;
     }
     both.into_iter().find(fits)
+}
+
+/// The plan in the projection of the sheet. When it names none, the one that both make, or that the views show.
+pub(super) fn of_chosen(file: &File, chosen: &Chosen, which: Which) -> Res<Plan> {
+    let not_named = || stop(NO_PROJECTION, "");
+    let ways = || [false, true].map(|first| drawn(file, chosen, first, which));
+    // The views say which projections fit (sides.rs); here one is chosen.
+    match fit(*file.drawing.projection).as_slice() {
+        [one] => drawn(file, chosen, *one == Projection::First, which),
+        // Only when the answer makes a difference has somebody to give it.
+        _ => match ways() {
+            [Ok(one), Ok(other)] if one.same(&other) => Ok(one),
+            [Err(one), Err(other)] if one == other || one.lacks_as(&other) => Err(one),
+            [Ok(one), Ok(other)] => the_one_that_fits([one, other]).ok_or_else(not_named),
+            _ => Err(not_named()),
+        },
+    }
 }

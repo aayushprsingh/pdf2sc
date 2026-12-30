@@ -26,6 +26,7 @@ use pdf2sc_plugin::build::plan::{Which, plan_with};
 use pdf2sc_plugin::build::round_sizes::BARE;
 use pdf2sc_plugin::build::stop;
 use pdf2sc_plugin::build::thread_depth::CAN_BE_DEEPER;
+use pdf2sc_plugin::build::turned_reading::{NO_SIGN, Round};
 use pdf2sc_plugin::build::unseen::ONLY_END;
 use pdf2sc_plugin::file::{File, Kind, Unit};
 use pdf2sc_plugin::measure::tidy;
@@ -33,6 +34,8 @@ use pdf2sc_plugin::short;
 use pdf2sc_reader::sizes::Aside;
 
 /// The reasons of the importer itself (reasons.txt).
+const SIGNS: &str = "lengths across a round part, and no sign for a diameter";
+const END: &str = "circles out of line with the side of a round part";
 const MIDDLE: &str = "places that are only drawn in the middle";
 pub const BELOW: &str = "a thickness below zero";
 pub const NOTHING: &str = "a thickness of next to nothing";
@@ -113,6 +116,23 @@ fn round_by_length(file: &File) -> Option<Why> {
     Some(refusal(file.clone(), &stop(BARE, &about)))
 }
 
+/// Why there is no part when only a guess makes it a round one, and nobody may guess.
+fn is_it_round(file: &File, its: &Round) -> Why {
+    let text = |i: &usize| Some(short(file.dimensions.get(*i)?.text.as_deref()?, TEXT));
+    let signs: Vec<String> = its.signs.iter().filter_map(text).collect();
+    let mut about = Vec::new();
+    if !signs.is_empty() {
+        about.push(format!("No sign for a diameter at {}.", signs.join(", ")));
+    }
+    if its.end {
+        about.push("The circles do not stand in line with the side of the part.".into());
+    }
+    Why {
+        about: about.join(" "),
+        ..Why::new(if its.signs.is_empty() { END } else { SIGNS })
+    }
+}
+
 /// How thick the plate is, in words. That it is one was taken by the importer, and its thickness is the one size that says so.
 fn as_thick(read: &mut Read) -> Option<String> {
     let i = read.file.dimensions.iter().position(is_thickness)?;
@@ -129,10 +149,14 @@ fn as_thick(read: &mut Read) -> Option<String> {
 
 /// One view cannot show how deep a hole is. The part has it through, and the person is asked. So also when its depth is just
 /// the thickness: a drawing hardly says a depth then. And when only the view of its end shows it (#201).
-fn through(read: &mut Read) {
-    let Ok(plan) = plan_with(&read.file, Which::None) else {
-        return;
-    };
+/// Comes back with what was taken for a round part.
+fn through(read: &mut Read) -> Option<Round> {
+    let plan = plan_with(&read.file, Which::None).ok()?;
+    let round = Round::taken(&plan.assumed);
+    if let Some(its) = &round {
+        read.guesses.steps += 1;
+        (read.guesses.signs, read.guesses.end) = (its.signs.len(), its.end);
+    }
     for text in &plan.assumed {
         if text.ends_with(CAN_BE_DEEPER) {
             // The hole and its depth, which is a size of its own.
@@ -152,6 +176,9 @@ fn through(read: &mut Read) {
             "Its depth is the thickness of the part. Compare both with the drawing."
         } else if text.contains(HAS_FLOOR) {
             "The drawing shows its floor, and the note ALL HOLES THROUGH says that it goes through."
+        } else if text.ends_with(NO_SIGN) {
+            ask = "is it a diameter?";
+            "No sign for a diameter was read beside it. It goes across the middle of the part from edge to edge."
         } else if text.ends_with(AS_THE_EDGE) {
             ask = "is it as deep as its edge?";
             "No text says how deep this round is. It was cut as deep as the edge that it lies in."
@@ -172,6 +199,7 @@ fn through(read: &mut Read) {
             read.doubts.entry(i).or_default().push(ask);
         }
     }
+    round
 }
 
 /// What is only drawn in the middle was put there without a word of the drawing or the person.
@@ -285,7 +313,9 @@ pub fn answered(
             {
                 return (rows, Err(why));
             }
-            through(&mut read);
+            if let Some(its) = through(&mut read).filter(|_| way == Way::Ask) {
+                return (rows, Err(is_it_round(&read.file, &its)));
+            }
             if read.guesses.plate.is_some() {
                 read.guesses.plate = as_thick(&mut read);
             }

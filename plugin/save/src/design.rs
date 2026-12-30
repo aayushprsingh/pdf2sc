@@ -51,7 +51,7 @@ pub fn design(built: &Built, unit: &Named, paper: &Paper, picture: Option<&Pictu
     let made = written(&built.features, &built.params.names, &built.body, FIRST);
     let params = [built.params.all.as_slice(), &made.params].concat();
     // Left of the part, so that it covers nothing when somebody shows it. A finished part comes alone.
-    let left = built.solid.ends[0][0] - APART - paper.wide;
+    let left = built.ends()[0][0] - APART - paper.wide;
     let canvas = picture.map(|p| canvas(p, left, paper.wide, false));
     let mut out = whole("", &params, &made.features, canvas);
     out["reserved_body_names"] = json!([built.body]);

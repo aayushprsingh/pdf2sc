@@ -122,6 +122,7 @@ fn without_lines(file: &File) -> File {
         dimensions: file.dimensions.clone(),
         picked: file.picked.clone(),
         plate: file.plate,
+        not_round: file.not_round,
         despite: file.despite,
         texts: file.texts.clone(),
         unread: file.unread.clone(),

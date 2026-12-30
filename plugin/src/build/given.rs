@@ -358,3 +358,18 @@ pub fn sizes_of(file: &File, turn: &Turn, skip: &BTreeSet<usize>, flat: bool) ->
     super::bolt_circle::by_words(&mut out.used);
     Ok(out)
 }
+
+/// Where the sizes and the notes about threads are marked, before it is asked whether they can be used.
+pub fn marks(file: &File, turn: &Turn) -> Vec<Given> {
+    let says = |d: &Dimension| {
+        d.kind != Kind::Note
+            || d.about == Some(About::Thread)
+            || super::chamfer_note::note(d).is_some()
+    };
+    let all = file.dimensions.iter().enumerate();
+    let one = |(size, d): (usize, &Dimension)| Given {
+        points: d.points.iter().map(|p| turn.at(*p)).collect(),
+        ..Given::new(size, d.kind)
+    };
+    all.filter(|(_, d)| says(d)).map(one).collect()
+}

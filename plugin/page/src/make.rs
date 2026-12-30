@@ -3,7 +3,7 @@
 //! Provenance: original code. Whether a part can be built, and what is missing, only the plugin's rules say.
 
 use crate::here::here;
-use crate::questions::{ask, lengths, line, on_the_file, plate};
+use crate::questions::{AsRound, ask, lengths, line, on_the_file, plate, round_part};
 use pdf2sc_plugin::answers::{MIDDLE, missing};
 use pdf2sc_plugin::assume::assume;
 use pdf2sc_plugin::build::Stop;
@@ -64,6 +64,10 @@ struct Asked {
     despite: Option<[[f64; 2]; 2]>,
     #[serde(default)]
     not_despite: bool,
+    #[serde(default)]
+    round: Option<AsRound>,
+    #[serde(default)]
+    not_round: bool,
 }
 
 impl Asked {
@@ -73,6 +77,7 @@ impl Asked {
         file.unread.clone_from(&self.unread);
         file.counted.clone_from(&self.counted);
         file.plate = self.plate;
+        file.not_round = self.not_round;
         let turn = Turn::new(file.drawing.turn).ok();
         let line = self.despite.zip(turn);
         file.despite = line.map(|([a, b], turn)| Yes::To((turn.at(a), turn.at(b))));
@@ -264,10 +269,17 @@ fn made(bytes: &[u8]) -> Result<Ready, Value> {
     let mut as_it_is = as_it_is.map_err(|_| json!({"state": "open"}))?;
     asked.seen(&mut as_it_is);
     let no = asked.not_despite;
-    ready(as_it_is, asked.doubts, asked.against_unit, middle).map_err(|why| match why.odd {
+    let part = ready(as_it_is, asked.doubts, asked.against_unit, middle);
+    let part = part.map_err(|why| match why.odd {
         Some(odd) if !no => line(&file, &why.about, odd),
         _ => cannot(&why.rule, why.about, why.more, &[]),
-    })
+    })?;
+    match &part.round {
+        Some(its) if asked.round != Some(AsRound::new(&file, its)) => {
+            Err(round_part(&file, its, &|i| called(&file, i)))
+        }
+        _ => Ok(part),
+    }
 }
 
 /// What is there when there is no part, and no answer of the person would make one.

@@ -4,6 +4,7 @@
 #[path = "../../tests/common/mod.rs"]
 mod common;
 
+use common::post::{ABOVE, AT, standing, with_signs, without_signs};
 use common::sheet::{Drawing, angle, plate_among_views, round_corner, step_in_lines};
 use common::{set, size};
 use pdf2sc_page::make::look;
@@ -112,6 +113,41 @@ fn a_line_that_does_not_fit_is_named_and_lit_up() {
     is(&said(&file, &other), "ask", "line");
     let no = json!({"not_despite": true});
     is(&said(&file, &no), "cannot", "cannot");
+}
+
+/// A length without a sign, or circles out of line: no part is there before the yes (#188).
+#[test]
+fn what_is_taken_for_a_round_part_is_asked() {
+    let beside = [400.0, 90.0];
+    is(
+        &said(&with_signs(standing(AT, ABOVE), AT).file(), &json!({})),
+        "can",
+        "can",
+    );
+    let (signs, end) = ("have no sign for a diameter", "do not stand in line");
+    for (d, sizes, has) in [
+        (without_signs(standing(AT, ABOVE), AT), 2, [true, false]),
+        (with_signs(standing(AT, beside), AT), 0, [false, true]),
+        (without_signs(standing(AT, beside), AT), 2, [true, true]),
+    ] {
+        let file = d.file();
+        let asks = said(&file, &json!({}));
+        is(&asks, "ask", "round");
+        let text = asks["text"].as_str().unwrap();
+        assert!(text.starts_with("Is this one round part?"), "{text}");
+        assert_eq!([signs, end].map(|w| text.contains(w)), has, "{text}");
+        // The lengths are lit up: two ends for each.
+        assert_eq!(asks["points"].as_array().map(Vec::len), Some(2 * sizes));
+        let answer = &asks["choices"][0]["round"];
+        let yes = said(&file, &json!({"round": answer}));
+        is(&yes, "can", "can");
+        assert_eq!(yes["check"].as_array().map(Vec::len), Some(sizes), "{yes}");
+        // A yes to something else is none to this, and after a no there is no such part.
+        let other = json!({"round": {"signs": ["d1"], "end": true}});
+        is(&said(&file, &other), "ask", "round");
+        let no = said(&file, &json!({"not_round": true}));
+        assert!(no["state"] != "can" && no["what"] != "round", "{no}");
+    }
 }
 
 /// The same two sheets as in the importer's tests: both go by plugin/src/first.rs.

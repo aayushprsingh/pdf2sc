@@ -74,6 +74,7 @@ class Long:
     side: str
     row: int = 0
     round: bool = False  # a diameter that is seen from the side
+    sign: bool = True  # a diameter without its sign, as many sheets of turned parts have it
     said: float | None = None  # another number than it measures: a fault of the sheet
     letter: str = ""  # it stands there and no number; a table has the numbers
     old: tuple = ()  # (another number that stood there and is crossed out, the letter of the change)
@@ -189,6 +190,18 @@ def block():
         Long("side", (0, 0, 0), (0, 2, 0), "below"), Long("above", (0, 0, 0), (1, 0.75, 0), "left"),
         Long("above", (0, 0, 0), (1, 0.75, 0), "below"), Round("above", hole, "right", through=True, wide=wide)),
                 "a block with a counterbored hole beside its middle", ("front", 0.75))
+
+
+def post():
+    foot, shank, top = Rod(2, (20, 20), 40, 0, 11), Rod(2, (20, 20), 23, 11, 52), Rod(2, (20, 20), 15, 52, 67)
+    bore = Rod(2, (20, 20), 6, 0, 67)
+    return Part("STANDING POST", "mm", "STEEL", ("front", "above"), (foot, shank, top), (bore,), (
+        Long("front", (0, 0, 0), (40, 0, 0), "below", round=True, sign=False),
+        Long("front", (12.5, 0, 67), (27.5, 0, 67), "above", round=True, sign=False),
+        Long("front", (8.5, 0, 52), (31.5, 0, 52), "above", 1, round=True, sign=False),
+        Long("front", (40, 0, 0), (40, 0, 11), "right"), Long("front", (40, 0, 11), (31.5, 0, 52), "right"),
+        Long("front", (40, 0, 0), (27.5, 0, 67), "right", 1), Round("above", bore, "right", through=True)),
+                "a turned part that stands, its diameters without their sign")
 
 
 PARTS = {"washer": washer, "bushing": bushing, "pin": pin, "plate": plate, "bracket": bracket, "block": block}

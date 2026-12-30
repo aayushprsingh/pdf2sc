@@ -4,6 +4,8 @@
 use super::all_through::{doubt, says_all_through};
 use super::flat::says_thickness;
 use super::num::{plain, sizes_in};
+use super::one_width::{NOT_LOOKED_FOR, Widths};
+use super::scale::on_part;
 use super::slots::is_full_round;
 use super::steps::Step;
 use super::views::Chosen;
@@ -54,7 +56,12 @@ pub fn left_out(
     steps: &[Step],
     taken: &[String],
 ) -> Left {
-    let (mut out, mut texts) = (chosen.told.clone(), Vec::new());
+    // What the views say names lengths of the page: here they become lengths of the part.
+    let told = chosen.told.iter().map(|t| on_part(t, &file.drawing));
+    let (mut out, mut texts) = (told.collect::<Vec<String>>(), Vec::new());
+    if chosen.widths == Widths::TooMany {
+        out.push(NOT_LOOKED_FOR.into());
+    }
     // The text why ALL HOLES THROUGH does not count is named here, and nowhere else.
     let doubt = doubt(file, taken);
     let named = doubt.as_ref().and_then(|d| d.at);
