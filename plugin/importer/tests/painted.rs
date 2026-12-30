@@ -71,24 +71,24 @@ fn each_is_built(all: &[(&str, &str, f32)]) {
     assert!(not.is_empty(), "{not:#?}");
 }
 
-/// The part in black and its sizes in grey over it; an edge that goes on as the line of a size; and a plate of rounds, whose middle hole
-/// no size places.
+/// The part in black and its sizes in grey over it; an edge that goes on as the line of a size; and a disc with two flats, whose
+/// hole in the middle no size places, also with two slots along circles around that hole.
 #[test]
 fn the_looks_of_screenshots() {
     for name in [
         "looks/two-tones",
         "looks/runs-on",
-        "looks/two-ears",
-        "looks/two-ears-slots",
+        "looks/flats",
+        "looks/flats-slots",
     ] {
         assert_eq!(about_the_part(sheet(name), "x.pdf", PLATE), BUILT, "{name}");
     }
     let sizes = [100.0, 150.0, 200.0];
     let of = |name| sizes.map(|dpi| (name, PLATE, dpi));
-    let all = ["looks/two-tones", "looks/runs-on", "looks/two-ears"].map(of);
+    let all = ["looks/two-tones", "looks/runs-on", "looks/flats"].map(of);
     each_is_built(&all.concat());
-    // At 100 dpi the thin line along a slot is not found.
-    each_is_built(&of("looks/two-ears-slots")[1..]);
+    // At 100 dpi a sharp corner of a slot is taken for a small round, which has no size: no part, and it says so.
+    each_is_built(&of("looks/flats-slots")[1..]);
 }
 
 #[test]
