@@ -3,10 +3,12 @@
 //! Provenance: port of `web/page/scan.js` and what it uses, of this repository. The letters are read by a net of our own.
 
 mod arrows;
+mod aslant;
 mod axes;
 mod beside;
 mod blunt;
 mod closed;
+mod colored;
 mod continued;
 mod crowd;
 mod dots;
@@ -43,6 +45,7 @@ mod text;
 mod thin;
 mod through;
 mod tidy;
+mod tint;
 mod tones;
 mod twofold;
 mod walls;
@@ -70,6 +73,8 @@ const MOST_LETTERS: usize = 8000;
 /// A picture that is open.
 pub struct Shot {
     pic: Grey,
+    /// None: it is all in black and grey.
+    tint: Option<tint::Tint>,
     /// It was light on dark.
     pub dark: bool,
 }
@@ -77,8 +82,8 @@ pub struct Shot {
 impl Shot {
     pub fn open(bytes: &[u8]) -> Result<Self, Refusal> {
         let format = format_of(bytes).ok_or(Refusal::BadPicture)?;
-        let (pic, dark) = open::open(bytes, format)?;
-        Ok(Self { pic, dark })
+        let ((pic, tint), dark) = open::open(bytes, format)?;
+        Ok(Self { pic, tint, dark })
     }
 
     /// How many pixels wide and high it is, and each in grey, row by row: dark lines on light paper.
@@ -94,14 +99,20 @@ impl Shot {
         let seen = words::letter_height(&all.list).ok_or(Refusal::NoNumbers)?;
         let most = (MOST_PIXELS / self.pic.g.len() as f64).sqrt();
         let k = (CAP / seen).min(3.0).min(most).max(1.0);
+        let told = |mut trace: sheet::Trace, k: f64| {
+            if let Some(tint) = &self.tint {
+                tint.tell(&mut trace, &self.pic, paper, k);
+            }
+            trace.page()
+        };
         let page = if k > 1.05 {
             drop((ink, all));
             let large = self.pic.enlarged(k);
             let ink = large.ink(paper, (REACH as f64 * k).round() as usize);
             let all = ink.pieces().ok_or(Refusal::TooMuch)?;
-            traced(&large, ink, all, paper)?.page()
+            told(traced(&large, ink, all, paper)?, k)
         } else {
-            traced(&self.pic, ink, all, paper)?.page()
+            told(traced(&self.pic, ink, all, paper)?, 1.0)
         };
         if page.lines.is_empty() && page.arcs.is_empty() {
             let shaded = page.images > 0;
@@ -234,6 +245,7 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
     meet::joined(&mut found, &slack);
     tidy::to_circles(&mut found.strokes, &found.bows, &slack);
     tidy::tipped(&mut arrows, &found.strokes, &slack);
+    let slanted = aslant::aslant(&reader, (pic, paper, cap), &arrows, &mut said);
     let pens = pens::Pens::of(&found);
     let mut lines = pens::drawn(&found.strokes, &pens, cap);
     axes::centered(&mut lines, &found.bows, cap);
@@ -241,12 +253,15 @@ fn traced(pic: &Grey, mut ink: Ink, mut all: Pieces, paper: u8) -> Result<sheet:
     Ok(sheet::Trace {
         size: [pic.w, pic.h],
         cap,
+        line_colors: vec![None; lines.len()],
         lines,
         left: found.left,
+        bow_colors: vec![None; found.bows.len()],
         bows: found.bows,
         arrows,
         dots,
         said,
+        slanted,
         outside,
         pens,
         shaded,

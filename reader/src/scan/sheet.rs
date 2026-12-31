@@ -4,11 +4,11 @@
 
 use super::arrows::Arrow;
 use super::dots::Dot;
-use super::fit::{Circle, minus};
+use super::fit::{Circle, cross, dot, minus};
 use super::lines::Bow;
 use super::pens::{Drawn, Pens};
 use super::text::Said;
-use crate::pen::Pen;
+use crate::pen::{Color, Pen};
 use crate::shapes::{Arc, Point, distance};
 use crate::{Page, Text};
 use std::f64::consts::TAU;
@@ -25,6 +25,34 @@ pub struct Doubtful {
     pub other: Option<char>,
 }
 
+/// A row that stands aslant.
+#[derive(Clone, Debug)]
+pub struct Slanted {
+    pub text: String,
+    /// Where its foot begins, and the way in which it goes on.
+    pub at: Point,
+    pub along: Point,
+    pub long: f64,
+    pub cap: f64,
+    pub unsure: Vec<Doubtful>,
+}
+
+impl Slanted {
+    /// Is this place in its box, or so many heights of a capital beside it?
+    pub fn holds(&self, p: Point, beside: f64) -> bool {
+        let d = minus(p, self.at);
+        let (u, v) = (dot(d, self.along), cross(d, self.along));
+        let more = beside * self.cap;
+        (-more..=self.long + more).contains(&u) && (-more..=self.cap + more).contains(&v)
+    }
+
+    pub fn middle(&self) -> Point {
+        let [a, b] = self.along;
+        let (u, v) = (self.long / 2.0, self.cap / 2.0);
+        [self.at[0] + a * u + b * v, self.at[1] + b * u - a * v]
+    }
+}
+
 /// All that was found on a picture, in its own pixels.
 pub struct Trace {
     pub size: [usize; 2],
@@ -32,10 +60,15 @@ pub struct Trace {
     pub cap: f64,
     pub lines: Vec<Drawn>,
     pub bows: Vec<Bow>,
+    /// The color of each (tint.rs), None where nobody can say it.
+    pub line_colors: Vec<Option<Color>>,
+    pub bow_colors: Vec<Option<Color>>,
     pub arrows: Vec<Arrow>,
     /// Small filled rounds on the lines: a dimension line can end in one.
     pub dots: Vec<Dot>,
     pub said: Vec<Said>,
+    /// The rows along a dimension line aslant.
+    pub slanted: Vec<Slanted>,
     /// Those outside of the frame of a crowded sheet.
     pub outside: Vec<Said>,
     pub pens: Pens,
@@ -58,6 +91,12 @@ fn in_word(l: &Drawn, said: &[Said]) -> bool {
     })
 }
 
+/// Is this a stroke of a row aslant? Its letters were followed as lines before they were read.
+fn in_slanted(places: &[Point], rows: &[Slanted]) -> bool {
+    rows.iter()
+        .any(|r| places.iter().all(|p| r.holds(*p, 0.15)))
+}
+
 impl Trace {
     /// How many points a pixel is.
     fn scale(&self) -> f64 {
@@ -69,20 +108,23 @@ impl Trace {
         let to = |p: Point| p.map(|v| (v + 0.5) * q);
         let [w, h] = self.size.map(|n| n as f64 * q);
         let mut page = Page::new(w, h, false);
-        let pen = |width: f64, dash| Pen {
+        let pen = |width: f64, dash, color| Pen {
             width: (width * q * 100.0).round() / 100.0,
             dash,
-            // A picture is read in grey.
-            color: None,
+            color,
         };
-        let lines = self.lines.iter().filter(|l| !in_word(l, &self.said));
+        let lines = self.lines.iter().zip(&self.line_colors);
+        let lines =
+            lines.filter(|(l, _)| !in_word(l, &self.said) && !in_slanted(&l.ends, &self.slanted));
         page.lines = lines
-            .map(|l| (l.ends.map(to), Some(pen(l.width, l.dash))))
+            .map(|(l, color)| (l.ends.map(to), Some(pen(l.width, l.dash, *color))))
             .collect();
         page.arcs = self
             .bows
             .iter()
-            .map(|b| {
+            .zip(&self.bow_colors)
+            .filter(|(b, _)| !in_slanted(&[0.0, 0.3, 0.6, 1.0].map(|s| b.at(s)), &self.slanted))
+            .map(|(b, color)| {
                 let Circle { centre, radius } = b.circle;
                 let arc = Arc {
                     centre: to(centre),
@@ -91,7 +133,7 @@ impl Trace {
                     sweep: b.sweep,
                     off: 0.0,
                 };
-                (arc, pen(self.pens.width(b.weight), "none"))
+                (arc, pen(self.pens.width(b.weight), "none", *color))
             })
             .collect();
         page.fills = self
@@ -119,8 +161,19 @@ impl Trace {
             parts: Vec::new(),
         };
         page.texts.extend(self.said.iter().map(text));
+        page.texts.extend(self.slanted.iter().map(|s| Text {
+            text: s.text.clone(),
+            at: to(s.at),
+            along: s.along,
+            width: s.long * q,
+            by_shape: Vec::new(),
+            height: s.cap * q / CAPITAL,
+            unsure: false,
+            parts: Vec::new(),
+        }));
         page.outside = self.outside.iter().map(text).collect();
         let doubtful = self.said.iter().flat_map(|s| &s.unsure);
+        let doubtful = doubtful.chain(self.slanted.iter().flat_map(|s| &s.unsure));
         page.scanned = Some(
             doubtful
                 .map(|d| Doubtful {

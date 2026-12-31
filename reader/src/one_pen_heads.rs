@@ -4,7 +4,8 @@
 //! Provenance: original code; plane geometry, and the usual forms of an arrow head: long, narrow, and with its line behind it.
 
 use crate::one_pen::{AT, Line, SAME_WAY, cross, dot, minus, off, way_of};
-use crate::shapes::{Point, distance};
+use crate::shapes::{Arc, Point, distance};
+use crate::size_lines::has_round_shaft;
 
 /// Points: a head is so long. Those of a large sheet that was printed small are longer than the usual 3 mm.
 const LONG: [f64; 2] = [2.0, 24.0];
@@ -192,12 +193,14 @@ fn slashes(lines: &[Line], ticks: &[Line], rounds: &[(Point, f64)]) -> Vec<Head>
 pub(crate) fn heads(
     lines: &[Line],
     ticks: &[Line],
-    rounds: &[(Point, f64)],
+    arcs: &[&Arc],
     fills: &[Vec<Point>],
 ) -> Vec<Head> {
     let pointed = filled(fills).chain(open(lines));
-    let mut out: Vec<Head> = pointed.filter(|h| has_shaft(h, lines)).collect();
-    out.extend(slashes(lines, ticks, rounds));
+    let is = |h: &Head| has_shaft(h, lines) || arcs.iter().any(|arc| has_round_shaft(h, arc));
+    let mut out: Vec<Head> = pointed.filter(is).collect();
+    let rounds: Vec<(Point, f64)> = arcs.iter().map(|a| (a.centre, a.radius)).collect();
+    out.extend(slashes(lines, ticks, &rounds));
     out.truncate(MOST);
     out
 }
@@ -259,7 +262,13 @@ mod tests {
         assert!(all.len() == 1 && all[0].own.is_empty());
         let pattern = vec![cross[0]; MOST + 1];
         assert!(heads(&cross[1..], &pattern, &[], &[]).is_empty());
-        let round = [([120.0, 50.0], 20.0)];
-        assert_eq!(heads(&cross[1..2], &cross[..1], &round, &[]).len(), 1);
+        let round = Arc {
+            centre: [120.0, 50.0],
+            radius: 20.0,
+            from: 0.0,
+            sweep: std::f64::consts::TAU,
+            off: 0.0,
+        };
+        assert_eq!(heads(&cross[1..2], &cross[..1], &[&round], &[]).len(), 1);
     }
 }

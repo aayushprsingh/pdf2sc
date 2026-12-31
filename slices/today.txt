@@ -4,12 +4,12 @@
 # A test file `x_tests.rs` and a folder `x/` go with `x.rs`. What stands in no line belongs to no slice.
 
 1 reader/src: blots.rs clip.rs comments.rs enlarge.rs lib.rs opaque.rs packed.rs page.rs pen.rs picture.rs shapes.rs sight.rs stairs.rs unpack.rs upright.rs work.rs
-1 reader/src/scan: arrows.rs axes.rs blunt.rs closed.rs continued.rs crowd.rs dots.rs fit.rs floors.rs grey.rs heavy.rs joined.rs leader.rs lines.rs looks.rs meet.rs mirror.rs open.rs paint.rs pens.rs profile.rs rejoined.rs rounds.rs shade.rs sharp.rs sheet.rs slim.rs split.rs square.rs thin.rs through.rs tidy.rs tones.rs walls.rs
-1 reader/tests: lines.rs long_texts.rs made_pictures.rs refusals.rs rows_of_filters.rs sight.rs upright.rs
+1 reader/src/scan: arrows.rs axes.rs blunt.rs closed.rs colored.rs continued.rs crowd.rs dots.rs fit.rs floors.rs grey.rs heavy.rs joined.rs leader.rs lines.rs looks.rs meet.rs mirror.rs open.rs paint.rs pens.rs profile.rs rejoined.rs rounds.rs shade.rs sharp.rs sheet.rs slim.rs split.rs square.rs thin.rs through.rs tidy.rs tint.rs tones.rs walls.rs
+1 reader/tests: colored_pictures.rs lines.rs long_texts.rs made_pictures.rs refusals.rs rows_of_filters.rs sight.rs upright.rs
 
 2 reader/src: numbered.rs own_letters.rs sign_shape.rs
 2 reader/src/sizes: at_ends.rs bits.rs brackets.rs drawn.rs drawn_words.rs filled.rs frame_signs.rs guard.rs letters.rs own_line.rs pictured.rs sign.rs sign_beside.rs square.rs underline.rs
-2 reader/src/scan: beside.rs is_text.rs net.rs signs.rs teach.rs text.rs twofold.rs ways.rs words.rs
+2 reader/src/scan: aslant.rs beside.rs is_text.rs net.rs signs.rs teach.rs text.rs twofold.rs ways.rs words.rs
 2 reader/tests: no_scale.rs own_letters.rs scans.rs
 2 slices/02-letters/src: alike.rs alone.rs arcs.rs blobs.rs claim.rs decimal.rs doubt.rs draft.rs form.rs frame.rs heads.rs ink.rs joined.rs judge.rs kept.rs lib.rs line.rs lines.rs look.rs mend.rs net.rs oneway.rs pack.rs paint.rs paper.rs pieces.rs read.rs rings.rs row.rs rows.rs settle.rs sheet.rs signs.rs stubs.rs through.rs turn.rs
 2 slices/02-letters/tests: pairs.rs
@@ -23,7 +23,7 @@
 5 plugin/src/build: axes.rs beside.rs beyond.rs bridges.rs broken.rs by_kind.rs closed.rs cut.rs dashes.rs detail.rs divided.rs enlarged.rs frame.rs heads.rs heaps.rs in_line.rs in_pieces.rs letters.rs meets.rs of_a_size.rs one_width.rs outer.rs ovals.rs page.rs pictures.rs readings.rs settled.rs sides.rs strokes.rs twice.rs views.rs zigzag.rs
 5 reader/src: on_picture.rs
 5 reader/src/sizes: in_pictures.rs projection.rs symbol.rs symbol_alone.rs
-5 reader/src: by_color.rs linework.rs one_pen.rs one_pen_heads.rs
+5 reader/src: by_color.rs in_rows.rs line_colors.rs linework.rs one_pen.rs one_pen_heads.rs runs_on.rs size_lines.rs
 5 reader/tests: by_color.rs one_pen.rs
 5 plugin/importer/src: as_drawn.rs one_pen.rs several.rs
 

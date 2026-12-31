@@ -3,6 +3,7 @@
 //! Provenance: original code.
 
 use crate::Page;
+use crate::one_pen::LETTER;
 use crate::pen::{Color, Pen};
 use crate::shapes::{Point, distance};
 use crate::sizes::{Kind, Sizes};
@@ -83,14 +84,16 @@ impl Mark {
 }
 
 impl Page {
-    fn pens(&self) -> impl Iterator<Item = &Pen> {
-        let lines = self.lines.iter().filter_map(|(_, pen)| pen.as_ref());
-        lines.chain(self.arcs.iter().map(|(_, pen)| pen))
-    }
-
-    /// Are all whole lines equally wide?
+    /// Are all whole lines equally wide? On a picture the strokes of letters that nobody could read are not asked.
     fn has_one_width(&self) -> bool {
-        let mut whole = self.pens().filter(|p| p.dash == "none");
+        let asked = |long: f64| self.scanned.is_none() || long >= LETTER;
+        let lines = self.lines.iter();
+        let lines = lines.filter(|([a, b], _)| asked(distance(*a, *b)));
+        let arcs = self.arcs.iter();
+        let arcs = arcs.filter(|(arc, _)| asked(arc.sweep * arc.radius));
+        let pens = lines.filter_map(|(_, pen)| pen.as_ref());
+        let pens = pens.chain(arcs.map(|(_, pen)| pen));
+        let mut whole = pens.filter(|p| p.dash == "none");
         let first = whole.next().map(|p| p.width);
         first.is_some_and(|width| whole.all(|p| p.width == width))
     }

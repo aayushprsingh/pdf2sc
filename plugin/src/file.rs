@@ -106,6 +106,9 @@ pub struct File {
     /// All whole lines are equally wide on the sheet, and the importer has made some thinner for their color alone. Never in a file.
     #[serde(skip)]
     pub by_color: bool,
+    /// The lines in the pen of the edges that belong to a size by their form (size_lines.rs). Never in a file.
+    #[serde(skip)]
+    pub size_lines: crate::size_lines::SizeLines,
 }
 
 #[derive(Clone, Deserialize, PartialEq)]

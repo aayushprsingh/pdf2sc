@@ -14,7 +14,7 @@ pub use crate::opened::Source;
 use crate::pages::not_read;
 use crate::part::Why;
 use crate::several;
-use crate::sheet::{assumed, far, general, general_open, known, lines, title};
+use crate::sheet::{assumed, far, general, general_open, known, lines, size_lines, title};
 use crate::unit::{self, Taken};
 use pdf2sc_plugin::build::in_line::set_in_line;
 use pdf2sc_plugin::build::not_to_scale::{only_it, without_it};
@@ -353,6 +353,7 @@ pub fn read_in(
     file.unread = Some(sizes.bare.clone());
     file.arrows.clone_from(&sizes.arrows);
     file.by_color = page.by_color;
+    file.size_lines = size_lines(page);
     file.drawing.general_open = general_open(sizes);
     // The depth in the note of a thread is as sure as the note, and as the unit.
     for i in 0..file.dimensions.len() {

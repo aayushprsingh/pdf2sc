@@ -17,6 +17,7 @@ const WIDE: f64 = 0.9;
 const HEAD: f64 = 12.0;
 
 /// Lines and arcs whose boxes touch each other.
+#[derive(Clone)]
 pub struct Heap {
     pub bounds: Bounds,
     pub lines: Vec<Line>,

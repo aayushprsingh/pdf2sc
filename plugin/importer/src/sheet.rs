@@ -6,6 +6,7 @@
 use crate::choice::Choice;
 use pdf2sc_plugin::file::{self, New};
 use pdf2sc_plugin::short;
+use pdf2sc_plugin::size_lines::SizeLines;
 use pdf2sc_reader::sizes::{For, Holes, Question, Rule, Sizes, State, Title};
 use pdf2sc_reader::{LineKind, Page};
 use serde_json::{Value, json};
@@ -40,6 +41,28 @@ pub fn lines(page: &Page, holes: Option<&Holes>) -> Value {
 pub fn all_lines(page: &Page) -> New<Vec<file::LineKind>> {
     serde_json::from_value(written(&page.line_kinds(None)))
         .map_or_else(|_| New::default(), New::says)
+}
+
+/// Those that belong to a size by their form, as the file has its lines.
+pub fn size_lines(page: &Page) -> SizeLines {
+    let its = page.of_sizes();
+    let line = |(i, sure): &(usize, bool)| {
+        let [a, b] = page.lines[*i].0;
+        ([a[0], a[1], b[0], b[1]], *sure)
+    };
+    let arc = |(i, sure): &(usize, bool)| {
+        let c = &page.arcs[*i].0;
+        ([c.centre[0], c.centre[1], c.radius, c.from, c.sweep], *sure)
+    };
+    SizeLines {
+        lines: its.lines.iter().map(line).collect(),
+        arcs: its.arcs.iter().map(arc).collect(),
+        ends: its
+            .ends
+            .iter()
+            .map(|(_, [a, b])| [a[0], a[1], b[0], b[1]])
+            .collect(),
+    }
 }
 
 /// Only when it holds without a question.

@@ -35,6 +35,7 @@ pub mod part;
 pub mod plate;
 pub mod row;
 pub mod rules;
+pub mod size_lines;
 pub mod sketches;
 pub mod table;
 pub mod tolerated;

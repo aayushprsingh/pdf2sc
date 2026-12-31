@@ -73,6 +73,12 @@ A trouble that keeps the reader of pictures from finding the lines of real pictu
 |---|---|
 | `slim-heads` | a small, soft picture of the screen, 110 or 130 dots per inch: the dimension lines are nearly as heavy as the edges, and the arrow heads are short and slim. In black and white such a head is a flat bump on its line |
 | `dots` | a clean picture of the screen, 130 to 200 dots per inch: each dimension line ends in a small filled round on its extension line, not in an arrow head |
+| `coloured-sizes` | a picture of the screen in colors ([#361](https://github.com/mkinney/pdf2sc/issues/361)): thin black edges and sizes in one color, all lines of one width. The frame is wider |
+| `coloured-edges` | the same the other way round: the edges have a color, the sizes are black |
+| `one-colour` | the sheet of `coloured-sizes` with edges and sizes in one color: only the form of the lines tells them apart |
+| `red-stamp` | thin black edges, blue sizes, and a red stamp that lies over the edges of a view |
+
+[aslant.py](aslant.py) draws one more trouble, which no part of the styles has: a plate that stands aslant, with its numbers along its sides, where `60` from the other side is a clean `09`. The tests of all these are in [reader/tests/colored_pictures.rs](../../reader/tests/colored_pictures.rs), each as a PNG and as a JPEG.
 
 On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`.
 
@@ -178,6 +184,7 @@ A new part goes to the **end** of its list, in [more_parts.py](more_parts.py) or
 | [script.py](script.py) | writing by hand: a few shapes for each sign as strokes, drawn anew each time |
 | [ruler.py](ruler.py) | lines, circles, dashes and arrows as a ruling pen, a compass and a hand leave them |
 | [wording.py](wording.py), [byhand.py](byhand.py) | how an old sheet says a size and what its title block says; where the words stand, and a size that is crossed out |
+| [aslant.py](aslant.py) | a plate that stands aslant, as a picture |
 | [aged.py](aged.py), [wear.py](wear.py) | an old scan: what happens to the ink, the paper and the picture; folds, stains, a torn corner, a stamp over a size |
 | [asides.py](asides.py) | what is no view: logos, stamps, symbols, pictures, aslant notes |
 | [test_old.py](test_old.py) | checks the sheets by hand and the old scans: no two signs alike, all words in their boxes, each size still to be read, the lost one gone |

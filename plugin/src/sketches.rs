@@ -10,6 +10,7 @@ use crate::build::pictures::{pictures, specks};
 use crate::build::views::{at_places, marks, owners};
 use crate::build::{Given, frame::without_frame, scale::scale};
 use crate::file::{Drawing, File, Kind};
+use crate::size_lines::{Counted, still_goes_around};
 use crate::unit::is_known;
 use crate::{CHECK, short};
 use serde_json::{Value, json};
@@ -50,6 +51,8 @@ pub struct Sketches {
     pub by: f64,
     /// Left, upper, right and lower end of the page as it is turned.
     page: [f64; 4],
+    /// The lines of the sizes that are no real lines of these sketches.
+    pub of_sizes: Counted,
 }
 
 /// The name of a design without a part. `name`: that of the drawing's file.
@@ -165,25 +168,47 @@ impl Sketches {
             let arcs = arcs.filter(|c| c.extremes().iter().all(holds)).copied();
             (lines.collect(), arcs.collect())
         };
-        let is_view: Vec<bool> = shapes.iter().map(Heap::goes_around).collect();
+        // Numbers and scales are found by now. What is left of a shape without the lines of its sizes says whether it is a view.
+        let size_lines = file.size_lines.placed(&turn);
+        let mut shapes = shapes;
+        let mut counted = vec![Counted::default(); shapes.len()];
+        let all = shapes.iter_mut().zip(&mut counted);
+        let doubtful: Vec<_> = all.map(|(s, n)| size_lines.taken_out(s, n)).collect();
+        let all = shapes.iter().zip(&doubtful);
+        let is_view: Vec<bool> = all.map(|(s, d)| still_goes_around(s, d)).collect();
         let mut gone = pictures(&shapes, &sizes);
         gone.extend(specks(&shapes, &sizes));
         // Without the pictures the person would have nothing.
         if !(0..shapes.len()).any(|i| is_view[i] && !gone.contains(&i)) {
             gone.clear();
         }
-        let views = shapes.into_iter().zip(sure).enumerate();
+        let views = shapes.into_iter().zip(sure).zip(doubtful).enumerate();
         let views: Vec<Drawn> = views
             .filter(|(i, _)| is_view[*i] && !gone.contains(i))
-            .map(|(i, (shape, sure))| Drawn {
-                number: i + 1,
-                hidden: hidden(&shape.bounds),
-                shape,
-                sure,
+            .map(|(i, ((shape, sure), (lines, arcs)))| {
+                let mut hidden: (Vec<Line>, Vec<Arc>) = hidden(&shape.bounds);
+                hidden.0.extend(lines);
+                hidden.1.extend(arcs);
+                Drawn {
+                    number: i + 1,
+                    hidden,
+                    shape,
+                    sure,
+                }
             })
             .filter(|v| v.many() <= MOST)
             .collect();
-        (!views.is_empty()).then_some(Sketches { views, by, page })
+        let its = views.iter().map(|v| counted[v.number - 1]);
+        let of_sizes = its.fold(Counted::default(), |a, b| Counted {
+            left_out: a.left_out + b.left_out,
+            doubtful: a.doubtful + b.doubtful,
+        });
+        (!views.is_empty()).then_some(Sketches {
+            views,
+            by,
+            page,
+            of_sizes,
+        })
     }
 
     pub fn count(&self) -> usize {

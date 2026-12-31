@@ -3,6 +3,7 @@
 //! Provenance: original code; the reasons and their next steps are those of reasons.txt.
 
 use crate::words::Next;
+use pdf2sc_plugin::size_lines::Counted;
 
 /// What is there, when there is no part.
 #[derive(Clone, Default)]
@@ -15,6 +16,8 @@ pub struct Kept {
     /// How many views are sketches, and at how many of them the scale is not sure.
     pub views: usize,
     pub unsure: usize,
+    /// The lines of the sizes that would have been edges of these sketches by their width.
+    pub of_sizes: Counted,
     /// When the unit is not known: the row about it, and what stands behind it.
     pub unit: Option<[String; 2]>,
     /// Each size says "?? check this:" because of the unit, so their number says nothing more.
@@ -108,6 +111,20 @@ impl Kept {
                 format!("Check the sketches: the scale of {n} of {all} is not sure"),
                 more,
             ),
+        }
+        let Counted { left_out, doubtful } = self.of_sizes;
+        if doubtful > 0 {
+            let row = format!(
+                "{} for construction: is it an edge?",
+                many(doubtful, "line")
+            );
+            let more = "These lines of the sketches hang on the lines of a size, have their color or stand in a row as dashes do, and can still be edges. If one is an edge, make it a real line.";
+            add("size_lines", row, more);
+        }
+        if left_out > 0 {
+            let row = format!("Not in the sketches: {} of sizes", many(left_out, "line"));
+            let more = "They have an arrow, end at a text, or lead to such a line. The sketch \"Original drawing\" has them all. If an edge is missing, copy it from there.";
+            add("size_lines", row, more);
         }
         if self.doubtful > 0 && !self.unit_doubt {
             let is = if self.doubtful == 1 { "is" } else { "are" };
