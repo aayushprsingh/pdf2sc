@@ -1,7 +1,10 @@
 //! Opens a PNG, JPEG or WebP file as grey pixels. The size of the picture is looked at before anything is unpacked, and a
-//! large one is made smaller while its rows come in, so that a hostile file cannot fill the memory. Its colors are kept beside it.
+//! large one is made smaller while its rows come in, so that a hostile file cannot fill the memory. Its colors are kept beside it. One
+//! with faces that are filled is opened a second time, in its colors, and the fills are taken out (fills.rs, flat.rs).
 //! Provenance: original code on the public interfaces of the crates png, zune-jpeg and image-webp (MIT or Apache-2.0).
 
+use super::fills::{self, Color, Colors, Found};
+use super::flat;
 use super::grey::Grey;
 use super::tint::{Cells, Tint};
 use crate::Refusal;
@@ -62,6 +65,20 @@ impl Tone {
     }
 }
 
+/// A color as it is seen on white paper.
+fn seen([r, g, b, a]: [u8; 4]) -> Color {
+    let over = |v: u8| (u16::from(v) * u16::from(a) / 255) as u8;
+    [r, g, b].map(|v| over(v).saturating_add(255 - a))
+}
+
+/// What becomes of the pixels.
+#[derive(Clone, Copy)]
+struct How {
+    tone: Tone,
+    /// The colors are wanted too, for each pixel.
+    keep: bool,
+}
+
 /// Takes the rows of the picture, and makes it smaller by a whole number.
 struct Rows {
     by: usize,
@@ -69,15 +86,20 @@ struct Rows {
     out: Grey,
     sums: Vec<u32>,
     held: usize,
-    tone: Tone,
+    how: How,
     cells: Cells,
+    colors: Vec<Color>,
+    /// Those of the pixels that become one.
+    color_sums: Vec<[u32; 3]>,
 }
 
 /// A picture in grey, and its colors when it has some.
 type Seen = (Grey, Option<Tint>);
+/// Also its colors for each pixel, when they were wanted.
+type Whole = (Seen, Vec<Color>);
 
 impl Rows {
-    fn new(w: usize, h: usize, tone: Tone) -> Self {
+    fn new(w: usize, h: usize, how: How) -> Self {
         let by = (1..)
             .find(|k| (w / k) * (h / k) <= WORKED)
             .unwrap_or(1)
@@ -94,35 +116,48 @@ impl Rows {
             },
             sums: vec![0; small],
             held: 0,
-            tone,
+            how,
             cells: Cells::new(w, by),
+            colors: Vec::with_capacity(if how.keep { small * high } else { 0 }),
+            color_sums: vec![[0; 3]; if how.keep { small } else { 0 }],
         }
     }
 
     fn row(&mut self, color: impl Fn(usize) -> [u8; 4]) {
         self.cells.row((0..self.wide).map(&color));
-        let tone = self.tone;
+        let How { tone, keep } = self.how;
         let pixel = |x: usize| tone.of(color(x));
         if self.by == 1 {
             self.out.g.extend((0..self.wide).map(pixel));
+            if keep {
+                self.colors.extend((0..self.wide).map(|x| seen(color(x))));
+            }
             return;
         }
         for (i, sum) in self.sums.iter_mut().enumerate() {
             let here = i * self.by..(i + 1) * self.by;
             *sum += here.map(|x| u32::from(pixel(x))).sum::<u32>();
         }
+        for (i, sum) in self.color_sums.iter_mut().enumerate() {
+            for own in (i * self.by..(i + 1) * self.by).map(|x| seen(color(x))) {
+                (0..3).for_each(|k| sum[k] += u32::from(own[k]));
+            }
+        }
         self.held += 1;
         if self.held == self.by {
             let n = (self.by * self.by) as u32;
             self.out.g.extend(self.sums.iter().map(|s| (s / n) as u8));
             self.sums.fill(0);
+            let mean = self.color_sums.iter().map(|s| s.map(|v| (v / n) as u8));
+            self.colors.extend(mean);
+            self.color_sums.fill([0; 3]);
             self.held = 0;
         }
     }
 
-    fn finish(mut self) -> Seen {
+    fn finish(mut self) -> Whole {
         self.out.g.resize(self.out.w * self.out.h, u8::MAX);
-        (self.out, self.cells.finish())
+        ((self.out, self.cells.finish()), self.colors)
     }
 }
 
@@ -147,15 +182,15 @@ fn pixel(row: &[u8], x: usize, bytes: usize) -> [u8; 4] {
     }
 }
 
-fn whole(all: &[u8], w: usize, h: usize, samples: usize, tone: Tone) -> Seen {
-    let mut rows = Rows::new(w, h, tone);
+fn whole(all: &[u8], w: usize, h: usize, samples: usize, how: How) -> Whole {
+    let mut rows = Rows::new(w, h, how);
     for row in all.chunks((w * samples).max(1)).take(h) {
         rows.row(|x| pixel(row, x, samples));
     }
     rows.finish()
 }
 
-fn png(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
+fn png(bytes: &[u8], how: How) -> Result<Whole, Refusal> {
     let limits = png::Limits { bytes: 16 << 20 };
     let mut decoder = png::Decoder::new_with_limits(Cursor::new(bytes), limits);
     decoder.set_transformations(png::Transformations::normalize_to_color8());
@@ -171,9 +206,9 @@ fn png(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
         reader
             .next_frame(&mut all)
             .map_err(|_| Refusal::BadPicture)?;
-        return Ok(whole(&all, w, h, samples, tone));
+        return Ok(whole(&all, w, h, samples, how));
     }
-    let mut rows = Rows::new(w, h, tone);
+    let mut rows = Rows::new(w, h, how);
     for _ in 0..h {
         // A picture with rows that are missing can lack a size, and nobody would see it.
         let row = reader.next_row().map_err(|_| Refusal::BadPicture)?;
@@ -183,7 +218,7 @@ fn png(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
     Ok(rows.finish())
 }
 
-fn jpeg(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
+fn jpeg(bytes: &[u8], how: How) -> Result<Whole, Refusal> {
     let options = DecoderOptions::default()
         .set_max_width(LONGEST)
         .set_max_height(LONGEST)
@@ -200,10 +235,10 @@ fn jpeg(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
     };
     fits(w, h, most)?;
     let all = decoder.decode().map_err(|_| Refusal::BadPicture)?;
-    Ok(whole(&all, w, h, all.len() / (w * h), tone))
+    Ok(whole(&all, w, h, all.len() / (w * h), how))
 }
 
-fn webp(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
+fn webp(bytes: &[u8], how: How) -> Result<Whole, Refusal> {
     let mut decoder =
         image_webp::WebPDecoder::new(Cursor::new(bytes)).map_err(|_| Refusal::BadPicture)?;
     let (w, h) = decoder.dimensions();
@@ -216,20 +251,69 @@ fn webp(bytes: &[u8], tone: Tone) -> Result<Seen, Refusal> {
         .read_image(&mut all)
         .map_err(|_| Refusal::BadPicture)?;
     let samples = if decoder.has_alpha() { 4 } else { 3 };
-    Ok(whole(&all, w, h, samples, tone))
+    Ok(whole(&all, w, h, samples, how))
 }
 
-/// The picture in grey, dark lines on light paper. Also whether it was light on dark.
-pub fn open(bytes: &[u8], format: Format) -> Result<(Seen, bool), Refusal> {
-    let open = |tone| match format {
-        Format::Png => png(bytes, tone),
-        Format::Jpeg => jpeg(bytes, tone),
-        Format::Webp => webp(bytes, tone),
+/// A picture that is open: in grey, dark lines on light paper, and its colors.
+pub struct Opened {
+    pub seen: Seen,
+    /// It was light on dark.
+    pub dark: bool,
+    /// There are faces in color on it that could not be taken out.
+    pub faces: bool,
+}
+
+pub fn open(bytes: &[u8], format: Format) -> Result<Opened, Refusal> {
+    let open = |tone, keep| {
+        let how = How { tone, keep };
+        match format {
+            Format::Png => png(bytes, how),
+            Format::Jpeg => jpeg(bytes, how),
+            Format::Webp => webp(bytes, how),
+        }
     };
-    let first = open(Tone::Light)?;
-    if first.0.is_dark() {
-        drop(first);
-        return Ok((open(Tone::Dark)?, true));
+    let light = |tone| Ok(open(tone, false)?.0);
+    let first = light(Tone::Light)?;
+    if !fills::may_be(&first.0) {
+        return either(first, false, light);
     }
-    Ok((first, false))
+    let [w, h] = [first.0.w, first.0.h];
+    drop(first);
+    let (seen, c) = open(Tone::Light, true)?;
+    let pic = Colors { w, h, c };
+    match fills::found(&pic) {
+        Found::Fills(fills) => {
+            drop(seen);
+            let flat = flat::flat(pic, &fills);
+            let again = |tone| {
+                let mut rows = Rows::new(w, h, How { tone, keep: false });
+                for row in flat.c.chunks(w) {
+                    rows.row(|x| {
+                        let [r, g, b] = row[x];
+                        [r, g, b, 255]
+                    });
+                }
+                Ok(rows.finish().0)
+            };
+            either(again(Tone::Light)?, false, again)
+        }
+        Found::Left => either(seen, true, light),
+        Found::Nothing => either(seen, false, light),
+    }
+}
+
+/// A picture that is light on dark is turned around: `again` makes it anew.
+fn either(
+    first: Seen,
+    faces: bool,
+    again: impl Fn(Tone) -> Result<Seen, Refusal>,
+) -> Result<Opened, Refusal> {
+    let dark = first.0.is_dark();
+    let seen = if dark {
+        drop(first);
+        again(Tone::Dark)?
+    } else {
+        first
+    };
+    Ok(Opened { seen, dark, faces })
 }

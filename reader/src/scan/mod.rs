@@ -12,7 +12,9 @@ mod colored;
 mod continued;
 mod crowd;
 mod dots;
+mod fills;
 mod fit;
+mod flat;
 mod floors;
 mod grey;
 mod heavy;
@@ -77,13 +79,21 @@ pub struct Shot {
     tint: Option<tint::Tint>,
     /// It was light on dark.
     pub dark: bool,
+    /// There are faces in color on it that could not be taken out.
+    faces: bool,
 }
 
 impl Shot {
     pub fn open(bytes: &[u8]) -> Result<Self, Refusal> {
         let format = format_of(bytes).ok_or(Refusal::BadPicture)?;
-        let ((pic, tint), dark) = open::open(bytes, format)?;
-        Ok(Self { pic, tint, dark })
+        let own = open::open(bytes, format)?;
+        let (pic, tint) = own.seen;
+        Ok(Self {
+            pic,
+            tint,
+            dark: own.dark,
+            faces: own.faces,
+        })
     }
 
     /// How many pixels wide and high it is, and each in grey, row by row: dark lines on light paper.
@@ -93,6 +103,14 @@ impl Shot {
 
     /// The page as the rules for the sizes know it, in points.
     pub fn read(&self) -> Result<Page, Refusal> {
+        self.traced().map_err(|why| match why {
+            Refusal::TooMuch if self.faces => Refusal::ColoredPicture,
+            Refusal::TooMuch => Refusal::CrowdedPicture,
+            _ => why,
+        })
+    }
+
+    fn traced(&self) -> Result<Page, Refusal> {
         let paper = self.pic.paper().ok_or(Refusal::Photo)?;
         let ink = self.pic.ink(paper, REACH);
         let all = ink.pieces().ok_or(Refusal::TooMuch)?;

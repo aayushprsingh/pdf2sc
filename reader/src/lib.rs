@@ -72,6 +72,10 @@ pub enum Refusal {
     /// One that is drawn beside the lines.
     PictureOnPage,
     TooMuch,
+    /// The same of a picture file.
+    CrowdedPicture,
+    /// The same, and there are faces in color on it that could not be taken out: they make the lines.
+    ColoredPicture,
     TooLong,
     /// Nobody can say before how long a part of it becomes.
     Unclear,
@@ -108,7 +112,11 @@ impl fmt::Display for Refusal {
             Self::PictureOnPage => {
                 "a picture on the page has too many pixels. Save the PDF again with a smaller one, and open that"
             }
-            Self::TooMuch => "the page has more lines or texts than a drawing of one part",
+            Self::TooMuch => "the page has more lines or texts than a drawing of one part. Print the piece of it with one part as a PDF of its own, and open that",
+            Self::CrowdedPicture => "the picture has more lines or texts than a drawing of one part. Cut the picture to one part, or open the PDF of the drawing",
+            Self::ColoredPicture => {
+                "its lines cannot be told from the colors that its faces are filled with. Save the picture without the colors, or open the PDF of the drawing"
+            }
             Self::TooLong => {
                 "a part of it is too long when it is unpacked, or its parts together take too long"
             }
