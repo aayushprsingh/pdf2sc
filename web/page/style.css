@@ -53,6 +53,9 @@ a { color: var(--accent); }
 .privacy { border-left: 4px solid var(--good); padding: 0.25rem 0.75rem; }
 .today, .caution { border-left: 4px solid var(--look); padding: 0.25rem 0.75rem; }
 .today strong { font-weight: 600; }
+.wip { border: 3px solid var(--look); border-radius: 0.5rem; padding: 0.75rem 1rem; background: var(--panel); }
+.wip strong { display: block; margin-bottom: 0.25rem; color: var(--look); font-size: 1.5rem; line-height: 1.25; }
+.working .wip { display: none; }
 .help { margin: 0.25rem 0 0.75rem; font-size: 1rem; color: var(--soft); }
 label, legend { font-weight: 600; }
 label small { font-size: inherit; font-weight: 400; color: var(--soft); }
