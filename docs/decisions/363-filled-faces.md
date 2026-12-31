@@ -10,7 +10,7 @@ Exercise books and CAD programs fill the faces of a view with a color. The reade
 |---|---|
 | a wide area in one tone, or in tones that run smoothly, with an end that is sharp | paper |
 | a line or a number on it, dark or light | stays, in its color; a light one is turned dark |
-| the end of the area at the paper, with a line there | the line stays |
+| the end of the area at the paper, with a line there | the line stays; on a dark fill a black line is told by the little room that is left between the two |
 | the same without a line | **a line is drawn there**, a little heavier than most lines of the picture |
 | faint ripples beside a line, from the packing of a JPEG | paper |
 | areas of different tones side by side: a shaded view in perspective | nothing is taken out |

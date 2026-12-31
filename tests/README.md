@@ -71,7 +71,7 @@ Small sheets with round and flat parts whose sizes have no diameter sign are mad
 
 [scans/truth.json](scans/truth.json) says what stands on the two scans and where, read by eye from enlarged pictures. `unclear`: that part of the size cannot be read by a person either.
 
-What stands on the made-up pictures is in their tests: those in colors and the plate in [reader/tests/colored_pictures.rs](../reader/tests/colored_pictures.rs) and [one_width_pictures.rs](../plugin/importer/tests/one_width_pictures.rs), the two others in [reader/tests/made_pictures.rs](../reader/tests/made_pictures.rs), which also makes a sheet with too many strokes out of [pictures/plate.png](pictures/plate.png).
+What stands on the made-up pictures is in their tests: those in colors and the plate in [reader/tests/colored_pictures.rs](../reader/tests/colored_pictures.rs) and [one_width_pictures.rs](../plugin/importer/tests/one_width_pictures.rs), the filled faces and their twins in [reader/tests/filled_faces.rs](../reader/tests/filled_faces.rs) and the same importer test, the others in [reader/tests/made_pictures.rs](../reader/tests/made_pictures.rs), which also makes a sheet with too many strokes out of [pictures/plate.png](pictures/plate.png).
 
 [drawings/truth.json](drawings/truth.json) says for each of the twenty what stands on it and where: kind, value, tolerance, count, and the line or circle it belongs to. The script writes it while it draws. [web/tests/reading.mjs](../web/tests/reading.mjs) counts what the page reads right, wrong, not at all and too much, and checks that the files are what the script draws.
 
