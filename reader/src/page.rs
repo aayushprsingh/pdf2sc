@@ -68,6 +68,8 @@ pub struct Page {
     pub scanned: Option<Vec<crate::scan::Doubtful>>,
     /// A picture with too many pieces of lines: so many short ones were left out.
     pub lines_left: usize,
+    /// Such a picture had a watermark, or wide faces in one pale grey, which were taken out before it was read (scan/wash.rs).
+    pub washed: bool,
     /// The texts of such a picture that lie outside of the frame of its sheet: no size is looked for in them.
     pub outside: Vec<Text>,
     /// The tips of arrow heads of a picture that only its grey shows: too slim, small or blurred for the ink alone.

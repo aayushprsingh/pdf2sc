@@ -56,6 +56,7 @@ mod in_pictures;
 mod join;
 mod kinds;
 mod leaders;
+mod left_out;
 mod letters;
 mod level;
 mod levels;

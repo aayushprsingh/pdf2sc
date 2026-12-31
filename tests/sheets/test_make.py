@@ -324,6 +324,17 @@ class Sheets(unittest.TestCase):
         self.assertGreater(look["thin"], 0.7 * look["thick"])
         self.assertLess(look["arrow"], look["size"])
         self.assertEqual(make.looks("dots", make.Luck("bracket/dots/2"))["arrows"], "dot")
+        for seed in range(9):  # 80 to 90 degrees, and no longer than half a letter
+            look = make.looks("wide-heads", make.Luck(f"bracket/wide-heads/{seed}"))
+            self.assertTrue(40 < math.degrees(look["spread"]) <= 45 and look["arrow"] < 0.55 * look["size"], look["arrow"])
+        # The words of the watermark are pale, wide lines; without it the sheet is as it was.
+        pale = [line for line in make.sheet("bracket", "watermark", 3)[0].out if line.endswith(" S") and float(line.split()[0]) > 10]
+        self.assertGreater(len(pale), 6)
+        self.assertFalse(any(make.looks(style, make.Luck(style))["watermark"] for style in make.STYLES))
+        # A lump has eight corners, a head three: there are as many of them as of heads, or one more.
+        shapes = [line.count(" l") for line in make.sheet("bracket", "worn-heads", 4)[0].out if line.endswith(" h f")]
+        self.assertIn(shapes.count(7) - shapes.count(2), (0, 1))
+        self.assertGreaterEqual(shapes.count(7), 10)
         # A dot is a filled round of 24 corners, and no line of an arrow head is drawn.
         sheet = make.sheet("bracket", "dots", 2)[0]
         rounds = [line for line in sheet.out if line.endswith(" h f") and line.count(" l") == 23]

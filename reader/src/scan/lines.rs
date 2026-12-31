@@ -113,6 +113,28 @@ pub fn alike(a: Option<f64>, b: Option<f64>) -> bool {
     a.max(b) < ALIKE * a.min(b)
 }
 
+/// How a picture is looked at, whichever ink of it.
+#[derive(Clone, Copy)]
+pub struct Look<'a> {
+    pub pic: &'a Grey,
+    pub paper: u8,
+    pub cap: f64,
+    /// The frame of the sheet, when it has one.
+    pub frame: Option<[f64; 4]>,
+}
+
+impl<'a> Look<'a> {
+    pub fn at(self, ink: &'a Ink) -> Sight<'a> {
+        Sight {
+            pic: self.pic,
+            ink,
+            paper: f64::from(self.paper),
+            cap: self.cap,
+            frame: self.frame,
+        }
+    }
+}
+
 pub struct Sight<'a> {
     pub pic: &'a Grey,
     pub ink: &'a Ink,

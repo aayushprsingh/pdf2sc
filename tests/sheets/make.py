@@ -18,7 +18,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import aged  # noqa: E402
 import wording  # noqa: E402
-from asides import balloons, beside, free, pressed  # noqa: E402
+from asides import balloons, beside, free, pressed, watermark  # noqa: E402
 from byhand import crossed  # noqa: E402
 from cuts import LETTERS, Broken, Cut, Detail, broken, plane, small_size, trace  # noqa: E402
 from drawn import View  # noqa: E402
@@ -138,6 +138,8 @@ def attempt(part, look, words, paper, scale, name):
     if min(room) < 0:
         return None
     x, y = MARGIN + 8 + room[0] * luck.between(0.1, 0.6) - whole[0], low + room[1] * luck.between(0.3, 0.7) - whole[1]
+    if look["watermark"]:
+        watermark(s, luck)
     frame(s, look)
     title.draw(s, s.width - MARGIN, MARGIN)
     if lines:

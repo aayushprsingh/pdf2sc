@@ -5,29 +5,17 @@
 use super::blunt::{Blunt, blunt};
 use super::fit::{dot, minus};
 use super::grey::Ink;
+pub use super::head::Arrow;
 use super::lines::{Bow, Sight, Stroke};
 use super::profile::{Profile, Ramp, profile, ramp};
 use super::slim::Weighed;
 use crate::shapes::{Point, distance};
 use std::f64::consts::TAU;
 
-#[derive(Clone, Debug)]
-pub struct Arrow {
-    pub tip: Point,
-    /// Out of the arrow over its tip.
-    pub way: Point,
-    pub long: f64,
-    pub wide: f64,
-    /// How thick its line is.
-    pub(super) line: f64,
-    /// It ends at a line that crosses there.
-    pub(super) stop: bool,
-    pub(super) fit: f64,
-    /// Where it stands along its line.
-    pub(super) s: f64,
-    /// Only the grey of the picture shows it (slim.rs): the ink alone does not.
-    pub weighed: bool,
-}
+/// How much wider a head gets with each step: 2 is one of 90 degrees. From the first value on it counts only at a line that crosses
+/// at its tip.
+const WIDE: f64 = 1.6;
+const WIDEST: f64 = 2.4;
 
 /// The part of a heap of thicknesses that only grows, or only falls: without the edge of a line that crosses there, and without the
 /// rounded back of the arrow. `back`: so many times longer than its back an arrow is at least.
@@ -89,14 +77,22 @@ impl Look<'_> {
                 zero = at + (r.zero - at).signum() * 0.1 * cap;
             }
         }
-        let size = (back - zero).abs();
-        if size < 0.35 * cap || size > 3.4 * cap || (most > 1.02 * cap && size < 0.75 * most) {
-            return;
-        }
         // The tip stands at the middle of the line that it touches.
         let near = self.crossings.iter().copied();
-        let near = near.filter(|c| (c - zero).abs() < 0.36 * cap);
+        // One of 90 degrees is short. The corner where two lines meet looks like it, but it has no line that crosses at its tip: one
+        // that crosses nearer to its back is none.
+        let is_wide = r.slope.abs() >= WIDE;
+        let is_at_tip = |c: &f64| !is_wide || (c - zero).abs() < (c - back).abs();
+        let near = near.filter(|c| (c - zero).abs() < 0.36 * cap && is_at_tip(c));
         let stop = near.min_by(|a, b| (a - zero).abs().total_cmp(&(b - zero).abs()));
+        if is_wide && (stop.is_none() || r.fit < 0.9) {
+            return;
+        }
+        let size = (back - zero).abs();
+        let least = if is_wide { 0.2 } else { 0.35 };
+        if size < least * cap || size > 3.4 * cap || (most > 1.02 * cap && size < 0.75 * most) {
+            return;
+        }
         let s = stop.unwrap_or(zero) - self.p.over;
         let way = self.p.way;
         self.found.push(Arrow {
@@ -129,7 +125,7 @@ impl Look<'_> {
         // It must rise or fall, and lie near to a straight line.
         if let Some(r) = ramp(&self.p.out, i, j)
             && r.fit > 0.6
-            && (0.1..1.6).contains(&r.slope.abs())
+            && (0.1..WIDEST).contains(&r.slope.abs())
         {
             let (back, front) = if r.slope > 0.0 { (j, i) } else { (i, j) };
             self.keep(&r, back, Some(front), most);
@@ -346,52 +342,4 @@ pub fn arrows_on_bows(layers: Layers, bows: &mut [Bow]) -> Vec<Arrow> {
         }
     }
     out
-}
-
-impl Arrow {
-    #[cfg(test)]
-    pub fn at(tip: Point, way: Point, long: f64) -> Self {
-        Self {
-            tip,
-            way,
-            long,
-            wide: long / 3.0,
-            line: 2.0,
-            stop: true,
-            fit: 0.0,
-            s: 0.0,
-            weighed: false,
-        }
-    }
-
-    /// Behind an arrow there is only its line. Where a line touches a circle the ink grows in the same way, but then both go on.
-    fn ends(&self, ink: &Ink, cap: f64) -> bool {
-        let half = self.wide / 2.0;
-        let (mut seen, mut full) = (0, 0);
-        for k in 0..6 {
-            let back = self.long + cap * (0.12 + 0.05 * f64::from(k));
-            for side in [-1.0, 1.0] {
-                for share in [0.7, 1.0, 1.3] {
-                    let out = side * (half * share).max(self.line / 2.0 + 1.5);
-                    let [x, y] = [0, 1].map(|i| self.tip[i] - self.way[i] * back);
-                    seen += 1;
-                    let is = ink.is(x - self.way[1] * out, y + self.way[0] * out);
-                    full += usize::from(is);
-                }
-            }
-        }
-        4 * full < seen
-    }
-
-    /// It as a filled shape with three corners, as a CAD program would draw it.
-    pub fn corners(&self) -> Vec<Point> {
-        let half = self.wide.min(self.long / 1.6) / 2.0;
-        let ([x, y], [u, v]) = (self.tip, self.way);
-        let back = [x - u * self.long, y - v * self.long];
-        vec![
-            self.tip,
-            [back[0] - v * half, back[1] + u * half],
-            [back[0] + v * half, back[1] - u * half],
-        ]
-    }
 }

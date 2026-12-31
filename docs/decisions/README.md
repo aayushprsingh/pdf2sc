@@ -12,6 +12,7 @@ One file for each critical decision, `<issue>-<slug>.md`: what was chosen, why, 
 | [314-ties-slice.md](314-ties-slice.md) | Proposed: the sizes of a sheet get their places all at once |
 | [317-features-slice.md](317-features-slice.md) | In part proposed: features and their depth are found by what explains the lines |
 | [361-lines-of-sizes.md](361-lines-of-sizes.md) | Proposed: lines of sizes are known by their form, then by their color, and are no edges of a sketch |
+| [363-filled-faces.md](363-filled-faces.md) | Proposed: a filled face of a picture is an area, and its rim is an edge |
 | [319-check-slice.md](319-check-slice.md) | Proposed: the check draws the part again, and counts what the sizes fix |
 
 ## Reading a drawing

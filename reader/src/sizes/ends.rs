@@ -129,7 +129,8 @@ pub fn dots(ground: &Ground, ends: &Near<usize>) -> Vec<Arrow> {
             let way = back(unit(minus(other, tip)));
             let is_on = to_segment(tip, line[0], line[1]) < 0.1 * wide + 0.1
                 || cross(way, minus(line[0], tip)).abs() < 0.1 * wide;
-            let is_long = distance(line[0], line[1]) > 2.0 * wide;
+            // It begins in the middle of the dot: as much of it as the dot is wide stands out. A narrow place has no more.
+            let is_long = distance(line[0], line[1]) > 1.5 * wide;
             if is_on && is_long && is_crossed(ground, tip, way, wide) {
                 out.push(Arrow {
                     tip,

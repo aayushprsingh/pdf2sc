@@ -22,6 +22,10 @@ const BLACK: i32 = 40;
 /// A pixel further than this from the tone around it is no noise: at least, and at most.
 const NOISE: [i32; 2] = [20, 40];
 
+/// A stroke of a large letter has more than so many squares of its width, and a word has so many letters.
+const SLIM: usize = 8;
+const WORDS: usize = 3;
+
 pub type Color = [u8; 3];
 
 /// A picture in its colors.
@@ -281,18 +285,26 @@ pub fn found(pic: &Colors) -> Found {
     let (id, count) = areas(&cells, paper);
     let wide = widths(&cells, &id, count.len());
     let groups = grouped(&cells, &id, &count, side, paper);
-    let mut is_fill = vec![false; count.len()];
-    let mut left = false;
-    for a in (1..count.len()).filter(|a| wide[*a] * CELL >= side) {
-        let first = groups.first(a);
-        left |= groups.bad[first];
-        is_fill[first] = !groups.bad[first];
-    }
     let (mut black, mut all) = (vec![0_usize; count.len()], vec![0_usize; count.len()]);
     for i in (0..id.len()).filter(|i| id[*i] != 0) {
         let first = groups.first(id[i]);
         all[first] += 1;
         black[first] += usize::from(far(cells.mean[i], [0; 3]) < BLACK);
+    }
+    let mut widest = vec![0; count.len()];
+    for a in 1..count.len() {
+        let first = groups.first(a);
+        widest[first] = wide[a].max(widest[first]);
+    }
+    let is_wide = |a: &usize| widest[*a] * CELL >= side;
+    // Large words under the drawing are faces as well, but slim ones: a watermark (wash.rs).
+    let slim = |a: &usize| is_wide(a) && all[*a] > SLIM * widest[*a].pow(2);
+    let is_words = (1..count.len()).filter(slim).count() >= WORDS;
+    let mut is_fill = vec![false; count.len()];
+    let mut left = false;
+    for a in (1..count.len()).filter(is_wide) {
+        left |= groups.bad[a];
+        is_fill[a] = !groups.bad[a] && !is_words;
     }
     let mut tone = vec![None; id.len()];
     let mut near = VecDeque::new();

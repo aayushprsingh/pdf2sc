@@ -10,6 +10,8 @@ const GAP: f64 = 0.6;
 const OUT: f64 = 0.15;
 /// The slimmest sign, a 1.
 const SLIM: f64 = 0.2;
+/// The number of a piece that went whole as a line, before the letters were looked for.
+pub const ERASED: u16 = 0;
 
 /// Where the piece lies as the row is read: along it from its first letter, and up from its foot, in heights of a capital.
 pub fn on_row(s: &Said, p: &Piece) -> ([f64; 2], [f64; 2]) {
@@ -49,19 +51,27 @@ pub fn doubted(said: &mut [Said], list: &[Piece], dropped: &[Piece]) {
         .collect();
     for s in said.iter_mut() {
         let long = s.long / s.cap;
+        let is_neat = |u: [f64; 2], v: [f64; 2]| {
+            v[0] > -OUT && v[1] < 1.0 + OUT && v[1] - v[0] > 0.7 && u[1] - u[0] < 1.3
+        };
         let at = |(p, dropped): &(&Piece, bool)| {
             let (u, v) = on_row(s, p);
-            let neat = v[0] > -OUT && v[1] < 1.0 + OUT && v[1] - v[0] > 0.7 && u[1] - u[0] < 1.3;
-            let in_row = neat || *dropped && v[1].min(1.0) - v[0].max(0.0) > 0.5;
+            let in_row = is_neat(u, v) || *dropped && v[1].min(1.0) - v[0].max(0.0) > 0.5;
             let first = u[1] <= 0.1 && u[1] > -GAP;
             let last = u[0] >= long - 0.1 && u[0] < long + GAP;
             (in_row && (first || last)).then_some(first)
         };
         let ends: Vec<bool> = all.iter().filter_map(at).collect();
-        let inner = all.iter().filter(|(_, dropped)| *dropped);
-        let inner = inner.filter_map(|(p, _)| {
+        // What went whole as a line can be a 1 when it stands in the row as one.
+        let inner = all.iter().filter(|(p, dropped)| *dropped || p.id == ERASED);
+        let inner = inner.filter_map(|(p, dropped)| {
             let (u, v) = on_row(s, p);
-            gap_at(s, u).filter(|_| v[1].min(1.0) - v[0].max(0.0) > 0.5)
+            let in_row = if *dropped {
+                v[1].min(1.0) - v[0].max(0.0) > 0.5
+            } else {
+                is_neat(u, v)
+            };
+            gap_at(s, u).filter(|_| in_row)
         });
         let inner: BTreeSet<usize> = inner.collect();
         for first in ends {
@@ -125,6 +135,50 @@ mod tests {
             let mut said = [six(way)];
             doubted(&mut said, &[own, piece(2, x, y)], &[]);
             assert_eq!(!said[0].unsure.is_empty(), asks, "{x:?} {y:?} {way:?}");
+        }
+    }
+
+    /// In 1.500 the 1 was taken for a line: .500 is not the size.
+    #[test]
+    fn a_number_that_begins_with_its_point_can_lack_a_digit() {
+        let own = piece(1, [100, 140], [180, 199]);
+        for (x, asks) in [([90, 93], true), ([60, 63], false)] {
+            let mut said = [Said {
+                text: ".500".into(),
+                long: 40.0,
+                ends: vec![4.0, 16.0, 28.0, 40.0],
+                ..six(LEVEL)
+            }];
+            doubted(&mut said, &[own, piece(2, x, [180, 199])], &[]);
+            assert_eq!(!said[0].unsure.is_empty(), asks, "{x:?}");
+        }
+    }
+
+    /// The same behind the point: 2.125 is read as 2. and 25, or as 2.25 with a gap. Then the signs at both sides are not sure. A line
+    /// that is longer than the row, or beside it, hides no digit.
+    #[test]
+    fn a_number_that_lost_a_one_behind_its_point_is_not_sure() {
+        let own = piece(1, [100, 160], [180, 199]);
+        let row = |text: &str, ends: &[f64]| Said {
+            text: text.into(),
+            long: ends[ends.len() - 1],
+            ends: ends.to_vec(),
+            ..six(LEVEL)
+        };
+        for (text, ends) in [("2.", vec![14.0, 20.0]), ("2,", vec![14.0, 20.0])] {
+            let mut said = [row(text, &ends)];
+            doubted(&mut said, &[own, piece(0, [124, 127], [180, 199])], &[]);
+            assert_eq!(said[0].unsure.len(), 1, "{text}");
+        }
+        for (x, y, doubts) in [
+            ([124, 127], [180, 199], 2),
+            ([124, 127], [150, 230], 0),
+            ([124, 127], [203, 222], 0),
+            ([104, 107], [180, 199], 0),
+        ] {
+            let mut said = [row("2.25", &[14.0, 20.0, 46.0, 60.0])];
+            doubted(&mut said, &[own, piece(0, x, y)], &[]);
+            assert_eq!(said[0].unsure.len(), doubts, "{x:?} {y:?}");
         }
     }
 

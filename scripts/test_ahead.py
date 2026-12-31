@@ -196,7 +196,7 @@ def test_today():
     """Each file of a slice is reached from its crate, but for those that only tests have. Else its uses would not be seen."""
     count = ahead.Count(one_slice.ROOT)
     lost = [p for p in count.slices if p.endswith(".rs") and "/tests/" not in p and p not in count.files]
-    assert lost == ["reader/src/scan/looks.rs", "plugin/importer/src/all_outputs.rs"], lost
+    assert lost == ["reader/src/scan/looks.rs", "reader/src/scan/tips.rs", "plugin/importer/src/all_outputs.rs"], lost
 
 
 if __name__ == "__main__":

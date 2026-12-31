@@ -49,6 +49,7 @@ class Paper(pen.Sheet):
         self.look, self.colour = look if "by_hand" in look else {**BY_MACHINE, **look}, BLACK
         self.letters = look["letters"]  # one of the forms in styles.py
         self.reach = None  # the box around what was drawn since `measure`
+        self.tips = 0  # so many arrow heads are drawn
         self.labels = {"views": [], "sizes": [], "others": []}
         self.hand, self.luck = look["hand"], Luck(f"{look.get('sheet')}/ink")  # who writes now, and how the pen runs
         if self.look["by_hand"]:
@@ -147,7 +148,13 @@ class Paper(pen.Sheet):
             self.path([(x - half * math.cos(b), y - half * math.sin(b)), (x + half * math.cos(b), y + half * math.sin(b))], 1.0)
             return
         ends = [(x - long * math.cos(a + s), y - long * math.sin(a + s)) for s in (self.look["spread"], -self.look["spread"])]
-        if form == "open":
+        self.tips += 1
+        if self.look.get("worn") and form == "fill" and self.tips % 2:  # as wide at its tip as at its back, and widest between
+            half = long * math.sin(self.look["spread"])
+            on = lambda back, out: (x - back * long * math.cos(a) - out * half * math.sin(a), y - back * long * math.sin(a) + out * half * math.cos(a))
+            lump = [(0, 0.7), (0.3, 1), (0.65, 0.8), (0.9, 0.35)]
+            self.path([on(*p) for p in lump] + [on(back, -out) for back, out in reversed(lump)], 0, close=True, fill=True)
+        elif form == "open":
             self.path([ends[0], (x, y), ends[1]], self.look["thin"])
         else:
             self.path([(x, y), *ends], 0, close=True, fill=True)

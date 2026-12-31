@@ -16,7 +16,7 @@ use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 const CAP: f64 = 24.0;
 
-enum Shape {
+pub(super) enum Shape {
     Line(Point, Point),
     /// Its circle, and from where to where in radians.
     Round(Circle, f64, f64),
@@ -48,7 +48,7 @@ fn off(s: &Shape, p: Point) -> f64 {
 }
 
 /// Each shape with how wide its line is. The edges are soft, as they are on a screen.
-fn painted(all: &[(Shape, f64)]) -> Grey {
+pub(super) fn painted(all: &[(Shape, f64)]) -> Grey {
     let (w, h) = (400, 300);
     let places = (0..h).flat_map(|y| (0..w).map(move |x| [x as f64, y as f64]));
     let dark = |p: Point| {
@@ -166,7 +166,7 @@ fn level_dashes_make_a_level_line() {
 fn letters_and_barbs(all: &[(Shape, f64)]) -> (Vec<[usize; 2]>, usize) {
     let ink: Ink = painted(all).ink(255, 3);
     let whole = ink.pieces().unwrap();
-    let (pieces, barbs) = super::letters(&ink, whole, CAP).unwrap();
+    let (pieces, barbs, _) = super::letters(&ink, whole, CAP).unwrap();
     let mut out: Vec<[usize; 2]> = pieces.list.iter().map(|p| [p.wide(), p.high()]).collect();
     out.sort_unstable();
     (out, barbs.len())

@@ -152,3 +152,22 @@ fn a_crowded_picture_marks_the_part_and_says_so() {
     assert_eq!(rows, [row]);
     assert_eq!(crate::rows::behind(Topic::Crowded).0, "crowded");
 }
+
+/// What was taken out of a picture before it was read is said in one row, which has room for all of it.
+#[test]
+fn a_watermark_that_was_taken_out_is_a_row_of_the_report() {
+    let mut page = page("drawings/15-shop-sheet");
+    let rows = |page: &Page| {
+        let said = page.asides(&sizes(page, Unit::Inch));
+        let its = said.iter().filter(|a| a.topic == Topic::Washed);
+        its.flat_map(crate::rows::of_topic).collect::<Vec<_>>()
+    };
+    assert!(rows(&page).is_empty());
+    page.washed = true;
+    let all = rows(&page);
+    assert!(
+        all.len() == 1 && all[0].chars().count() <= crate::points::ROW,
+        "{all:?}"
+    );
+    assert_eq!(crate::rows::behind(Topic::Washed).0, "washed");
+}

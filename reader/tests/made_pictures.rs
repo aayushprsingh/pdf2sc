@@ -1,5 +1,5 @@
 //! Made-up pictures with the troubles that keep the lines of real pictures from being found (#163): arrow heads that are slim and
-//! soft on a heavy line, dots in place of arrow heads, and a sheet with far more strokes than a drawing has. The sheets are tests/made-pictures and
+//! soft on a heavy line, dots in place of arrow heads, heads as wide as a right angle, a watermark, worn heads, and a sheet with far more strokes than a drawing has. The sheets are tests/made-pictures and
 //! tests/pictures. Original code.
 
 use pdf2sc_reader::scan::Shot;
@@ -71,6 +71,65 @@ fn dots_at_the_ends_of_dimension_lines_are_found() {
     // Each length has its two ends.
     let lengths = sizes.iter().filter(|s| s.kind == Kind::Length);
     assert!(lengths.filter(|s| s.points.len() == 2).count() >= 9);
+}
+
+/// `python3 -I tests/sheets/make.py bracket wide-heads --seed 5`: short, filled arrow heads of nearly 90 degrees. They were taken for
+/// the corners where two lines meet, and no length found its line (2 of the 12 were right, both by their sign Ø). What the thinning
+/// makes of such a head before the number 8 looks like an Ø: that is no line.
+#[test]
+fn heads_of_ninety_degrees_are_found() {
+    let page = read(&file("made-pictures/bracket-wide-heads-5.png"));
+    let sizes = page.sizes_in(Some(Unit::Mm)).unwrap().sizes;
+    let lengths = [60.0, 45.0, 8.0, 8.0, 14.0, 40.0, 30.0, 44.0, 12.0, 16.0];
+    let mut truth: Vec<(Kind, f64)> = lengths.map(|v| (Kind::Length, v)).to_vec();
+    truth.extend([(Kind::Diameter, 11.0), (Kind::Diameter, 7.0)]);
+    let (right, wrong) = judged(&sizes, &truth);
+    assert!(right == 12 && wrong == 0, "{right} right, {wrong} wrong");
+}
+
+/// `python3 -I tests/sheets/make.py bracket watermark --seed 3`: large, pale words lie under the whole drawing. Lines and numbers
+/// over them hung together with them (1 of the 12 sizes was right, and two were wrong with a mark).
+#[test]
+fn a_drawing_over_a_watermark_is_read_as_without_it() {
+    let page = read(&file("made-pictures/bracket-watermark-3.png"));
+    let sizes = page.sizes_in(Some(Unit::Mm)).unwrap().sizes;
+    let lengths = [60.0, 45.0, 8.0, 8.0, 14.0, 40.0, 30.0, 44.0, 12.0, 16.0];
+    let mut truth: Vec<(Kind, f64)> = lengths.map(|v| (Kind::Length, v)).to_vec();
+    truth.extend([(Kind::Diameter, 11.0), (Kind::Diameter, 7.0)]);
+    let (right, wrong) = judged(&sizes, &truth);
+    assert!(right == 12 && wrong == 0, "{right} right, {wrong} wrong");
+}
+
+/// `python3 -I tests/sheets/make.py bracket worn-heads --seed 4`: one of the two heads of each size is worn to a lump. No length found
+/// its line (2 of the 12 were right, both by their sign Ø). The clear head shows what the other one was, and the size says so.
+#[test]
+fn a_worn_head_is_found_by_the_clear_one_and_said() {
+    let page = read(&file("made-pictures/bracket-worn-heads-4.png"));
+    let sizes = page.sizes_in(Some(Unit::Mm)).unwrap().sizes;
+    let lengths = [60.0, 45.0, 8.0, 8.0, 14.0, 40.0, 30.0, 44.0, 12.0, 16.0];
+    let mut truth: Vec<(Kind, f64)> = lengths.map(|v| (Kind::Length, v)).to_vec();
+    truth.extend([(Kind::Diameter, 11.0), (Kind::Diameter, 7.0)]);
+    let (right, wrong) = judged(&sizes, &truth);
+    assert!(right >= 10 && wrong == 0, "{right} right, {wrong} wrong");
+    for size in sizes.iter().filter(|s| s.kind == Kind::Length) {
+        assert!(size.doubts.contains(&Doubt::FaintHead), "{size:?}");
+    }
+}
+
+/// `python3 -I tests/sheets/make.py shaft watermark --seed 2`: the sizes are twice as high as the letters of the title block, so each 1
+/// of them is as long as a line and is lost before the letters are read. Ø1.500 was Ø.500 without a word.
+#[test]
+fn a_one_that_was_taken_for_a_line_leaves_a_doubt() {
+    let page = read(&file("made-pictures/shaft-watermark-2.png"));
+    let sizes = page.sizes_in(Some(Unit::Inch)).unwrap().sizes;
+    let right = [0.875, 1.25, 1.125, 4.5, 1.5, 0.75];
+    let is_right = |s: &&Size| s.value.is_some_and(|v| right.contains(&v));
+    let wrong: Vec<&Size> = sizes.iter().filter(|s| !is_right(s)).collect();
+    for size in &wrong {
+        let own = size.doubts.iter().filter(|d| **d != Doubt::Picture);
+        assert!(own.count() > 0, "{size:?}");
+    }
+    assert!(sizes.len() - wrong.len() >= 3, "{sizes:?}");
 }
 
 /// A picture in grey of these pixels.

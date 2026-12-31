@@ -5,7 +5,7 @@
 mod common;
 
 use common::drawn::{one, others_are_sure, read, round};
-use common::text;
+use common::{text, with};
 use pdf2sc_reader::sizes::{Kind, Sizes};
 
 /// How one end is drawn at x, for a line that comes from the side `way` points away from. Then how far before x the line ends.
@@ -92,6 +92,44 @@ fn a_length_is_read_with_each_kind_of_end() {
             assert!(there, "{what}: {:?}", size.points);
         }
     }
+}
+
+/// In a narrow place the number leaves only a short piece of line at each dot, here 4.2 points at dots of 2.4. A shorter one, all but
+/// hidden by its dot, is no dimension line.
+#[test]
+fn a_dot_with_a_short_piece_of_line_is_an_end() {
+    let narrow = |piece: f64| {
+        let ends = [60.0, 78.0].map(|x| dot(x, 200.0, 0.0).0).concat();
+        let cuts = [60.0, 78.0]
+            .map(|x| format!("{x} 170 m {x} 204 l S\n"))
+            .concat();
+        let (a, b) = (60.0 + piece, 78.0 - piece);
+        let line = format!("60 200 m {a} 200 l S\n{b} 200 m 78 200 l S\n");
+        read(&(line + &ends + &cuts + &text("9", 66.5, 196.8)))
+    };
+    let all = narrow(4.2);
+    let size = one(&all, "9");
+    assert_eq!((size.kind, size.value), (Kind::Length, Some(9.0)));
+    assert_eq!(size.points.len(), 2, "{:?}", size.doubts);
+    assert!(!is_at_a_line(&narrow(2.0), "9"));
+}
+
+/// Two arrows point at each other from outside, and the short tail of each is 1.6 degrees aslant, as a picture is traced: 1.1 points
+/// beside the other tip. A PDF says exactly where its lines are, and there it is no pair.
+#[test]
+fn a_short_tail_on_a_picture_is_a_little_aslant() {
+    let arrow = |x: f64, way: f64, up: f64| {
+        let at = |on: f64, out: f64| format!("{} {}", x - way * on, 200.0 - up * on + out);
+        let tail = format!("{} m {} l S\n", at(0.0, 0.0), at(12.0, 0.0));
+        let head = [at(0.0, 0.0), at(7.0, 1.2), at(7.0, -1.2)];
+        tail + &format!("{} m {} l {} l f\n", head[0], head[1], head[2])
+    };
+    let cuts = [60.0, 100.0].map(|x| format!("{x} 170 m {x} 204 l S\n"));
+    let all = arrow(60.0, 1.0, 0.028) + &arrow(100.0, -1.0, 0.028) + &cuts.concat();
+    let mut page = with(&(all + &text("20", 75.0, 196.5))).read().unwrap();
+    assert!(!is_at_a_line(&page.sizes().unwrap(), "20"));
+    page.scanned = Some(Vec::new());
+    assert!(is_at_a_line(&page.sizes().unwrap(), "20"));
 }
 
 /// Two sizes in a row share the dot or the head that stands between them.

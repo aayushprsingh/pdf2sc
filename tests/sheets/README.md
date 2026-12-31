@@ -77,8 +77,13 @@ A trouble that keeps the reader of pictures from finding the lines of real pictu
 | `coloured-edges` | the same the other way round: the edges have a color, the sizes are black |
 | `one-colour` | the sheet of `coloured-sizes` with edges and sizes in one color: only the form of the lines tells them apart |
 | `red-stamp` | thin black edges, blue sizes, and a red stamp that lies over the edges of a view |
+| `wide-heads` | a clean picture of the screen, 150 or 200 dots per inch: the arrow heads are filled, short, and as wide as 80 to 90 degrees |
+| `watermark` | a clean picture of the screen, 130 to 200 dots per inch: the black drawing lies over large, pale words in wide strokes, from corner to corner |
+| `worn-heads` | a clean picture of the screen, 130 to 200 dots per inch: each second arrow head is worn to a lump that has grown together with the line at its tip |
 
 [aslant.py](aslant.py) draws one more trouble, which no part of the styles has: a plate that stands aslant, with its numbers along its sides, where `60` from the other side is a clean `09`. The tests of all these are in [reader/tests/colored_pictures.rs](../../reader/tests/colored_pictures.rs), each as a PNG and as a JPEG.
+
+[fills.py](fills.py) draws plates whose faces are filled with a color ([#363](https://github.com/mkinney/pdf2sc/issues/363)), as in exercise books: in one tone, in tones that run two ways, dark with light lines on it, without a line around it, with a hole, and two views. With `--bare` it draws the same sheet without the fill. [reader/tests/filled_faces.rs](../../reader/tests/filled_faces.rs) wants the same lines and sizes from both.
 
 On an old scan a person must be able to read each size that the truth needs, and the title block. So [aged.py](aged.py) looks at each of them after all the damage and gives back ink where too much is gone, and `test_old.py` measures it. Only `unreadable` has a size that is gone, and its truth says `must_ask`.
 

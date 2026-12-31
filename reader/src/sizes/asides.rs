@@ -4,6 +4,7 @@
 
 use super::areas::Why;
 use super::idle::is_idle;
+use super::left_out::of_picture;
 use super::letters::tidy;
 use super::pattern::patterns;
 use super::rows::is_month;
@@ -57,6 +58,8 @@ pub enum Topic {
     Plan,
     /// A picture with more pieces of lines than are followed: the shortest, and what lies outside of the frame, were left out.
     Crowded,
+    /// A watermark or a pale face of a picture was taken out before it was read.
+    Washed,
     /// A table of sizes: the drawing names its sizes by letters, and their numbers stand in the table.
     Tables,
 }
@@ -278,7 +281,7 @@ fn left(sizes: &Sizes) -> [Option<Aside>; 5] {
 }
 
 /// What the file has besides its drawing.
-fn file(page: &Page, sizes: &Sizes) -> [Option<Aside>; 7] {
+fn file(page: &Page, sizes: &Sizes) -> [Option<Aside>; 6] {
     let some = |topic, n: usize, text: String| {
         let each = plain(vec![n.to_string()]);
         (n > 0).then_some(Aside { topic, text, each })
@@ -330,29 +333,14 @@ fn file(page: &Page, sizes: &Sizes) -> [Option<Aside>; 7] {
                 page.drawn_over
             ),
         ),
-        some(
-            Topic::Crowded,
-            page.lines_left,
-            format!(
-                "This picture is full of small pieces, such as dust, a rough margin or very small text, and not all were followed: {} were left out, the shortest and what lies outside of the frame of the sheet. Sizes can be missing: compare the sizes with the drawing.",
-                page.lines_left
-            ),
-        ),
     ]
 }
 
 /// The most important ones first.
 pub fn asides(page: &Page, sizes: &Sizes) -> Vec<Aside> {
     let [tolerances, notes, marks, works, block] = left(sizes);
-    let [
-        drawn,
-        unseen,
-        hidden,
-        comments,
-        pictures,
-        pictorial,
-        crowded,
-    ] = file(page, sizes);
+    let [drawn, unseen, hidden, comments, pictures, pictorial] = file(page, sizes);
+    let [crowded, washed] = of_picture(page);
     let scales = &sizes.scale.unsure;
     let several = (scales.len() > 1).then(|| named(scales)).flatten();
     let scales = several.map(|t| Aside {
@@ -373,6 +361,7 @@ pub fn asides(page: &Page, sizes: &Sizes) -> Vec<Aside> {
     let (general, bare) = (general(sizes), no_number(sizes));
     let all = [
         crowded,
+        washed,
         drawn,
         general,
         tolerances,

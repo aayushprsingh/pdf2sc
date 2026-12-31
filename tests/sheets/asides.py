@@ -6,6 +6,7 @@ names, words and marks are made up for the tests. Original code, no packages.
 import functools
 import math
 
+import letters
 from paper import CAP, Paper, apart
 from solid import cross, dot, facing, go, meets, slanted, span, unit
 from styles import Luck
@@ -67,6 +68,21 @@ def pressed(s, box, luck):
     s.put(*on(0, 0), words, size, turn)
     s.ink(BLACK)
     s.is_other("stamp", (min(p[0] for p in corners), min(p[1] for p in corners), max(p[0] for p in corners), max(p[1] for p in corners)), words, "pressed")
+
+
+def watermark(s, luck):
+    """Large pale words under the whole sheet, from corner to corner, as a program or a shop prints them. They say nothing of the part."""
+    words, turn = luck.pick(["SAMPLE", "EXAMPLE", "TEST COPY"]), math.atan2(s.height, s.width)
+    size = 0.62 * math.hypot(s.width, s.height) / letters.wide(words, None)
+    co, si, u = math.cos(turn) * size, math.sin(turn) * size, -letters.wide(words, None) / 2
+    s.ink((1 - s.look["watermark"],) * 3)
+    for c in words:
+        wide, strokes = letters.strokes(c, None)
+        for stroke in strokes:
+            on = [(u + p[0], p[1] - CAP / 2) for p in stroke]
+            s.path([(s.width / 2 + a * co - b * si, s.height / 2 + a * si + b * co) for a, b in on], 0.13 * size)
+        u += wide
+    s.ink(BLACK)
 
 
 def finish(s, part, x, y, luck):
