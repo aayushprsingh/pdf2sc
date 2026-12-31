@@ -2,7 +2,7 @@
 //! face ends without a line, its rim is drawn. What comes out is the same drawing without its fill.
 //! Provenance: original code.
 
-use super::fills::{CELL, Color, Colors, Fills, far};
+use super::fills::{CELL, Color, Colors, Fills, far, light, mixed, turned};
 
 /// Pixels: so far from a fill the blur of its rim and of the lines at it reaches.
 const NEAR: usize = 3;
@@ -30,23 +30,6 @@ enum Is {
     /// A line that is as light as the paper, on the fill.
     Light,
     Ink,
-}
-
-/// How bright a color is, 0 to 255.
-fn light(c: Color) -> i32 {
-    let [r, g, b] = c.map(i32::from);
-    (299 * r + 587 * g + 114 * b) / 1000
-}
-
-/// White for black, and a light red for a dark one.
-fn turned(c: Color) -> Color {
-    let sum = i32::from(c[0].max(c[1]).max(c[2])) + i32::from(c[0].min(c[1]).min(c[2]));
-    c.map(|v| (i32::from(v) + 255 - sum).clamp(0, 255) as u8)
-}
-
-fn mixed(a: Color, b: Color, part: f64) -> Color {
-    let one = |k: usize| f64::from(a[k]) + (f64::from(b[k]) - f64::from(a[k])) * part;
-    [one(0), one(1), one(2)].map(|v| v.round().clamp(0.0, 255.0) as u8)
 }
 
 struct Flat<'a> {
@@ -315,13 +298,20 @@ impl Flat<'_> {
         (0..self.is.len()).map(one).collect()
     }
 
+    fn is_outside(&self, k: usize) -> bool {
+        matches!(self.is[k], Is::Paper | Is::Outer)
+    }
+
     /// The places where a face ends at the paper and no line is there.
     fn bare_rim(&self) -> Vec<usize> {
         let (w, tile) = (self.pic.w, self.fills.side);
-        let is_outside = |k: usize| matches!(self.is[k], Is::Paper | Is::Outer);
         let rim: Vec<usize> = (w..self.is.len().saturating_sub(w))
             .filter(|i| matches!(self.is[*i], Is::Fill | Is::Inner))
-            .filter(|i| [i - 1, i + 1, i - w, i + w].into_iter().any(is_outside))
+            .filter(|i| {
+                [i - 1, i + 1, i - w, i + w]
+                    .into_iter()
+                    .any(|k| self.is_outside(k))
+            })
             .filter(|i| self.is[*i] == Is::Fill || self.has(*i, NEAR, |k| k == Is::Fill))
             .collect();
         // A line that only crosses the rim is not it: so each part of the rim is judged as a whole.
@@ -380,12 +370,18 @@ pub fn flat(pic: Colors, fills: &Fills) -> Colors {
     // The edges of a part are heavier than its sizes.
     let wide = (3 * own.pen()).div_ceil(2).max(2);
     let ink = own.ink();
-    let (before, after) = ((wide - 1) / 2, wide / 2);
+    // The middle of the line is where the color ends: what cannot be halved goes to the outside.
+    let around = |i: usize, step: usize| match own.is_outside(i - step) && !own.is_outside(i + step)
+    {
+        true => (wide / 2, (wide - 1) / 2),
+        false => ((wide - 1) / 2, wide / 2),
+    };
     for i in own.bare_rim() {
         let (x, y) = (i % pic.w, i / pic.w);
-        for j in y.saturating_sub(before)..(y + after + 1).min(pic.h) {
+        let ((left, right), (up, down)) = (around(i, 1), around(i, pic.w));
+        for j in y.saturating_sub(up)..(y + down + 1).min(pic.h) {
             let row = j * pic.w;
-            c[row + x.saturating_sub(before)..row + (x + after + 1).min(pic.w)].fill(ink);
+            c[row + x.saturating_sub(left)..row + (x + right + 1).min(pic.w)].fill(ink);
         }
     }
     Colors {

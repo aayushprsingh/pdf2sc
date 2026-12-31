@@ -41,6 +41,24 @@ pub fn far(a: Color, b: Color) -> i32 {
     one(0).max(one(1)).max(one(2))
 }
 
+/// How bright a color is, 0 to 255.
+pub fn light(c: Color) -> i32 {
+    let [r, g, b] = c.map(i32::from);
+    (299 * r + 587 * g + 114 * b) / 1000
+}
+
+/// White for black, and a light red for a dark one.
+pub fn turned(c: Color) -> Color {
+    let sum = i32::from(c[0].max(c[1]).max(c[2])) + i32::from(c[0].min(c[1]).min(c[2]));
+    c.map(|v| (i32::from(v) + 255 - sum).clamp(0, 255) as u8)
+}
+
+/// The color so far on the way from one to the other, 0 to 1.
+pub fn mixed(a: Color, b: Color, part: f64) -> Color {
+    let one = |k: usize| f64::from(a[k]) + (f64::from(b[k]) - f64::from(a[k])) * part;
+    [one(0), one(1), one(2)].map(|v| v.round().clamp(0.0, 255.0) as u8)
+}
+
 /// The filled faces of a picture.
 pub struct Fills {
     /// Cells in a row.

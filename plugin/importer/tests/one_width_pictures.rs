@@ -20,6 +20,13 @@ impl Host for Nobody {
 
 /// How many real lines each sketch of a view has, and the rows of the report about lines of sizes.
 fn read(name: &str) -> (Vec<usize>, Vec<String>) {
+    let (views, rows) = opened(name);
+    let rows = rows.into_iter().filter(|(code, _)| code == "size_lines");
+    (views, rows.map(|(_, title)| title).collect())
+}
+
+/// The same, and each row of the report: its code and its title.
+fn opened(name: &str) -> (Vec<usize>, Vec<(String, String)>) {
     let path = format!(
         "{}/../../tests/made-pictures/{name}",
         env!("CARGO_MANIFEST_DIR")
@@ -28,8 +35,8 @@ fn read(name: &str) -> (Vec<usize>, Vec<String>) {
     let opened = pdf2sc_importer::open(bytes, name, Want::default(), &mut Nobody);
     let opened = opened.expect("opened");
     let rows = opened.report["items"].as_array().expect("rows").iter();
-    let rows = rows.filter(|r| r["code"] == "size_lines");
-    let rows = rows.map(|r| r["title"].as_str().expect("a title").to_string());
+    let rows = rows.map(|r| ["code", "title"].map(|k| r[k].as_str().unwrap_or("").to_string()));
+    let rows = rows.map(|[code, title]| (code, title));
     let design: Value = serde_json::from_str(&opened.design).expect("a design");
     let all = design["features"].as_array().expect("features");
     let is_view = |f: &&Value| {
@@ -77,7 +84,8 @@ fn a_stamp_over_a_view_is_for_construction_and_the_view_stays() {
 }
 
 /// A plate whose face is filled with a color (#363), without a thickness: its sketch is the outline of five lines and the edge on the
-/// face, as from the same sheet without the fill, and nothing of the fill and of the sizes.
+/// face, as from the same sheet without the fill, and nothing of the fill and of the sizes. The
+/// reason why there is no part is the same too: a rim that is drawn beside its place loses a size.
 #[test]
 fn a_filled_face_gives_the_sketch_of_its_outline() {
     for (case, twin, wanted) in [
@@ -89,12 +97,16 @@ fn a_filled_face_gives_the_sketch_of_its_outline() {
         ("two-views", "plate-bare-two-views", vec![7, 4]),
     ] {
         for end in ["png", "jpg"] {
-            for name in [
-                format!("{twin}.{end}"),
-                format!("plate-filled-{case}.{end}"),
-            ] {
-                assert_eq!(read(&name).0, wanted, "{name}");
-            }
+            let read = |name: &str| {
+                let (views, rows) = opened(&format!("{name}.{end}"));
+                let why = rows.into_iter().map(|(_, title)| title);
+                let why: Vec<String> = why.filter(|t| t.starts_with("No part: ")).collect();
+                (views, why)
+            };
+            let (own, bare) = (read(&format!("plate-filled-{case}")), read(twin));
+            assert_eq!(own.0, wanted, "{case}.{end}");
+            assert_eq!(own.1.len(), 1, "{case}.{end}");
+            assert_eq!(own, bare, "{case}.{end}");
         }
     }
 }
