@@ -11,6 +11,7 @@
 2 reader/src/sizes: at_ends.rs bits.rs brackets.rs drawn.rs drawn_words.rs filled.rs frame_signs.rs guard.rs letters.rs own_line.rs pictured.rs sign.rs sign_beside.rs square.rs underline.rs
 2 reader/src/scan: beside.rs is_text.rs net.rs signs.rs teach.rs text.rs twofold.rs ways.rs words.rs
 2 reader/tests: no_scale.rs own_letters.rs scans.rs
+2 reader/tests/hard_characters: draw.rs faults.rs judge.rs main.rs
 2 slices/02-letters/src: alike.rs alone.rs arcs.rs blobs.rs claim.rs decimal.rs doubt.rs draft.rs form.rs frame.rs heads.rs ink.rs joined.rs judge.rs kept.rs lib.rs line.rs lines.rs look.rs mend.rs net.rs oneway.rs pack.rs paint.rs paper.rs pieces.rs read.rs rings.rs row.rs rows.rs settle.rs sheet.rs signs.rs stubs.rs through.rs turn.rs
 2 slices/02-letters/tests: pairs.rs
 

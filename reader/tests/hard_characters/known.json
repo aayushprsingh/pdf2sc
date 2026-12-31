@@ -1,0 +1,41 @@
+{
+"Broken": {
+ "why": "A gap parts it into two pieces or takes away what tells it from another.",
+ "is": {
+  "1": "nothing", "3": "nothing", "9": "wrong"}},
+"Crossed": {
+ "why": "Line and character are one piece, and the net was taught that this is no sign. The page takes long lines out before (`without_lines` in scan/grey.rs), but not an arrow head or a line that is short or soft.",
+ "is": {
+  "0": "nothing", "1": "nothing", "2": "nothing", "3": "nothing", "4": "nothing",
+  "5": "nothing", "7": "nothing", "8": "nothing", "9": "nothing"}},
+"Filled": {
+ "why": "Its holes are full or nearly so. Where nobody can tell a 6 from an 8, a doubt that names both is the best answer, and nothing is still better than a wrong one.",
+ "is": {
+  "6": "wrong, with a doubt", "8": "nothing", "9": "wrong, with a doubt", "R": "nothing"}},
+"Fraction": {
+ "why": "Digit, bar and digit stand over each other, so that no upright cut parts them, and the net sees the bar with each digit.",
+ "is": {
+  "/": "nothing", "1": "nothing", "2": "nothing", "3": "nothing", "4": "nothing",
+  "8": "wrong, with a doubt"}},
+"Hand": {
+ "why": "The net was taught with fonts of print, and with none of lettering by hand.",
+ "is": {
+  "0": "nothing", "1": "nothing", "2": "wrong, with a doubt", "3": "nothing", "4": "nothing",
+  "5": "nothing", "6": "wrong", "7": "nothing", "8": "nothing", "9": "nothing",
+  "B": "wrong", "C": "wrong, with a doubt", "R": "wrong, with a doubt"}},
+"Joined": {
+ "why": "The net was taught that two signs in one piece are none. The row cuts such a piece only where a column has less than 45 % of the most ink (`apart` in scan/text.rs), and here a piece of the neighbour is left.",
+ "is": {
+  "0": "wrong", "1": "nothing", "2": "nothing", "3": "nothing", "4": "nothing",
+  "5": "wrong, with a doubt", "6": "nothing", "7": "nothing", "8": "nothing", "9": "nothing",
+  "R": "nothing"}},
+"Line": {
+ "why": "As Crossed: the line at the foot or the side is one piece with the character.",
+ "is": {
+  "0": "nothing", "1": "nothing", "2": "nothing", "3": "nothing", "4": "nothing",
+  "5": "wrong, with a doubt", "6": "nothing", "7": "nothing", "8": "wrong", "9": "nothing"}},
+"Small": {
+ "why": "Fewer than 14 pixels with ragged edges.",
+ "is": {
+  "3": "nothing", "6": "wrong, with a doubt", "7": "nothing", "9": "nothing", "Ø": "nothing"}}
+}
