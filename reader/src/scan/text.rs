@@ -38,7 +38,7 @@ pub(super) struct Sign {
     pub c: char,
     pub sure: f32,
     /// What else it can be.
-    other: Option<char>,
+    pub other: Option<char>,
     pub span: Span,
     pub ids: Vec<u16>,
 }
@@ -98,7 +98,7 @@ fn median(mut all: Vec<usize>) -> Option<usize> {
 /// The row as it is read, while its signs are looked at.
 pub(super) struct Row<'a> {
     pub sheet: &'a Sheet<'a>,
-    frame: Frame,
+    pub frame: Frame,
     /// Where the letters end and where they stand.
     pub line: [f64; 2],
     pub cap: f64,
@@ -122,7 +122,7 @@ impl Reader {
     }
 
     /// The best sign for the ink of these pieces in a box, with its twins counted in.
-    fn sign(&self, row: &Row, span: Span, ids: &[u16]) -> Sign {
+    pub(super) fn sign(&self, row: &Row, span: Span, ids: &[u16]) -> Sign {
         let likely = self
             .net
             .likely(&row.sheet.input(row.frame, span, ids, row.line));
@@ -143,7 +143,7 @@ impl Reader {
     }
 
     /// Letters that touch: cut where there is the least ink, so that each part is a sign.
-    fn apart(&self, row: &Row, whole: &Sign) -> Option<Vec<Sign>> {
+    pub(super) fn apart(&self, row: &Row, whole: &Sign) -> Option<Vec<Sign>> {
         let ink = row.sheet.columns(row.frame, whole.span, &whole.ids);
         let most = ink.iter().copied().fold(0.0, f32::max);
         let low = |k: usize| {
@@ -254,7 +254,7 @@ impl Reader {
             line: [head, foot],
             cap: foot - head,
         };
-        let mut signs = self.signs_of(&row, word);
+        let mut signs = self.with_fractions(&row, self.signs_of(&row, word));
         trim(&mut signs, row.cap);
         inches(&mut signs, row.cap);
         // Plain strokes alone are lines.

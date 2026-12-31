@@ -42,6 +42,7 @@ mod shade;
 mod sharp;
 mod sheet;
 mod signs;
+mod slash;
 mod slim;
 mod specks;
 mod split;

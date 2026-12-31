@@ -179,6 +179,56 @@ fn a_small_stacked_fraction_is_one_number() {
     assert_eq!(all, [1.75, 2.5, 3.625], "{got:?}");
 }
 
+/// The sheet with these texts drawn in the middle of level lines, and what is read of it.
+fn drawn(texts: &[(f64, String)], unit: Unit) -> Sizes {
+    let mut sheet = made("plain").sheet();
+    sheet.content = String::from("0.6 w 1.4 w 420 60 120 60 re S 0.6 w\n");
+    for (i, (long, text)) in texts.iter().enumerate() {
+        let y = 480.0 - 50.0 * i as f64;
+        sheet.content += &length("", [60.0, y], *long, End::Head(7.0, 2.4), 10.0);
+        let [x, y] = [60.0 + long / 2.0 - 6.0, y + 3.0];
+        sheet.content += &format!("q 1 0 0 1 {x} {y} cm {text} Q\n");
+    }
+    let shot = Shot::open(&painted(sheet.bytes(), 200.0).png());
+    let page = shot.and_then(|s| s.read()).unwrap();
+    page.sizes_in(Some(unit)).unwrap()
+}
+
+fn values(got: &Sizes) -> Vec<f64> {
+    let mut all: Vec<_> = got.sizes.iter().filter_map(|s| s.value).collect();
+    all.sort_by(f64::total_cmp);
+    all
+}
+
+/// 1/8 as one small sign, as printers set it: its digits touch the slanted bar, and no upright cut parts them.
+#[test]
+fn a_small_fraction_with_a_slanted_bar_is_cut_along_the_bar() {
+    let small = |whole: &str, above: &str, below: &str| {
+        let x = if whole.is_empty() { 0.0 } else { 7.4 };
+        let foot = x + 3.4 * above.len() as f64 - 1.6;
+        let bar = format!("0.8 w {} 0 m {} 7.2 l S\n", foot, foot + 4.4);
+        print(whole, 0.0, 0.0, 10.0)
+            + &print(above, x, 2.9, 6.0)
+            + &bar
+            + &print(below, foot + 2.7, 0.0, 6.0)
+    };
+    let all = [
+        ("", "1", "8"),
+        ("", "3", "4"),
+        ("1", "1", "2"),
+        ("2", "5", "8"),
+    ];
+    let mut texts: Vec<_> = all.map(|(w, a, b)| small(w, a, b)).into();
+    // The other numbers of the sheet say how high its letters are.
+    texts.extend(["12", "24", "36", "48"].map(|n| print(n, 0.0, 0.0, 10.0)));
+    let long = (0..8).map(|i| 110.0 + 37.0 * i as f64);
+    let got = drawn(&long.zip(texts).collect::<Vec<_>>(), Unit::Inch);
+    let want = [0.125, 0.75, 1.5, 2.625, 12.0, 24.0, 36.0, 48.0];
+    assert_eq!(values(&got), want, "{got:?}");
+    let mut small = got.sizes.iter().filter(|s| s.text.contains('/'));
+    assert!(small.all(is_asked), "{got:?}");
+}
+
 /// A speck beside one number looks like the mark of a foot, and the sheet is not in feet for that. When many have it, it is.
 #[test]
 fn one_mark_of_a_foot_is_not_the_unit_of_a_scan() {

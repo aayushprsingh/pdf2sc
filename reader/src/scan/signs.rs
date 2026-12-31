@@ -120,6 +120,13 @@ impl Sheet<'_> {
         (b.u0..=b.u1).map(of).collect()
     }
 
+    /// The ink in this box, place by place along the row and row by row down.
+    pub fn ink_of(&self, frame: Frame, b: Span, ids: &[u16]) -> Vec<f32> {
+        let of =
+            |v: usize| (b.u0..=b.u1).map(move |u| self.dark(frame.at(u as isize, v as isize), ids));
+        (b.v0..=b.v1).flat_map(of).collect()
+    }
+
     /// The box without the paper at its sides. None: there is no ink.
     pub fn tight(&self, frame: Frame, b: Span, ids: &[u16]) -> Option<Span> {
         let ink = |u: usize, v: usize| {

@@ -12,6 +12,7 @@
 - **One mark of a foot does not put a scan in feet.** A speck beside a number looks like it, and the sheet lost all its sizes for that. On a picture a third of the numbers have to have the mark. A PDF is read as before.
 - **A word that is not wholly read behind a whole hole size leaves the size, with a doubt:** 2X Ø7 T?U gives Ø7, and asks.
 - **A number beside ink that nobody read asks.** A digit or a tolerance can be lost there.
+- **A small fraction with a slanted bar is cut along its bar.** Its digits touch the bar or stand over it, and no upright cut parts them. The bar is the stroke with ink from the foot to the head; what stands left above it and right below it is read alone. Only what stands on a rule is taken: an odd number over 2, 4, 8, 16, 32 or 64. Each one that is read so asks.
 - **A decimal point is judged by the height of its letters**, not by a number of pixels. Where two digits have room for a point between them, the size asks: "Look whether there is a decimal point between them."
 - **What is as large as a letter and was not read is named in the report with its place:** beside "62.5", or at the top left. Holes, arrows and marks of two strokes are left out. It is one row, "A size may be missing".
 - **Slashes count as arrows** where two lines meet squarely. Dots are found as before (`scan/dots.rs`). A filled head may be up to twice as wide as long, when it touches a line.
