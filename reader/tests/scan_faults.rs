@@ -229,6 +229,25 @@ fn a_small_fraction_with_a_slanted_bar_is_cut_along_the_bar() {
     assert!(small.all(is_asked), "{got:?}");
 }
 
+/// A worn point is a ragged spot. It is read, or the size asks: 2.75 is never a plain 275.
+#[test]
+fn a_worn_decimal_point_is_read_and_asks() {
+    let spot = |x: f64| {
+        let [a, b, c, d] = [x, x + 0.9, x + 1.6, x + 2.3];
+        format!("{a} 0 m {a} 2.2 l {b} 1.1 l {c} 2.4 l {d} 0.9 l {c} 0 l f\n")
+    };
+    let number = |before: &str, after: &str| {
+        let x = 5.56 * before.len() as f64;
+        print(before, 0.0, 0.0, 10.0) + &spot(x + 0.6) + &print(after, x + 3.6, 0.0, 10.0)
+    };
+    let texts = [("2", "75"), ("4", "25"), ("", "625"), ("3", "50")];
+    let texts = texts.map(|(a, b)| number(a, b));
+    let long = [150.0, 210.0, 100.0, 180.0];
+    let got = drawn(&long.into_iter().zip(texts).collect::<Vec<_>>(), Unit::Inch);
+    assert_eq!(values(&got), [0.625, 2.75, 3.5, 4.25], "{got:?}");
+    assert!(got.sizes.iter().all(is_asked), "{got:?}");
+}
+
 /// A speck beside one number looks like the mark of a foot, and the sheet is not in feet for that. When many have it, it is.
 #[test]
 fn one_mark_of_a_foot_is_not_the_unit_of_a_scan() {

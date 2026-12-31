@@ -148,6 +148,7 @@ pub fn cut(said: &mut [Said], ink: &Ink, left: &[u16]) {
         }
         let long = s.long / s.cap;
         for p in loose(s, ink, left) {
+            s.doubt_spot(p.u, p.v);
             let [wide, high] = [p.u, p.v].map(|s| s[1] - s[0]);
             let is_near = |gap: f64| p.u[1] > -gap && p.u[0] < long + gap;
             let in_row = p.v[0] < 0.5 && p.v[1] > 0.5 && high > 0.6;

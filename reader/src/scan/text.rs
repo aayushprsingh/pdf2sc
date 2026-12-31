@@ -5,6 +5,7 @@
 use super::is_text::{is_text, sure_for};
 use super::meant::{inches, meant, trim};
 use super::net::{NONE, Net, SIGNS};
+use super::points::spots;
 use super::sheet::Doubtful;
 use super::signs::{Frame, Sheet, Span, Way};
 use super::words::Word;
@@ -255,6 +256,7 @@ impl Reader {
             cap: foot - head,
         };
         let mut signs = self.with_fractions(&row, self.signs_of(&row, word));
+        spots(&mut signs, row.line[1], row.cap);
         trim(&mut signs, row.cap);
         inches(&mut signs, row.cap);
         // Plain strokes alone are lines.

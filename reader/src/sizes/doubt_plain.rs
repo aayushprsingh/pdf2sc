@@ -89,7 +89,7 @@ impl Doubt {
             Self::Frame => "A tolerance frame stands at it, and is not read.",
             Self::Picture => "Check this: it was read from a picture.",
             Self::LostPoint => {
-                "Two of its digits stand apart on the picture. Look whether there is a decimal point between them."
+                "A decimal point can be lost in this number. Look on the drawing whether one stands between its digits or before them."
             }
             Self::NoArrows => {
                 "Its line has no arrows at its ends. Look whether it is a dimension line."
