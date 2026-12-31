@@ -1,5 +1,6 @@
 //! Pictures whose lines all have one width (#361): the lines of the sizes are not in the sketches of the views, also when all is black,
-//! and the report says so. A stamp over a view does not take the view away. The pictures are made up. Original code.
+//! and the report says so. A stamp over a view does not take the view away, and a fill is none of its lines (#363). The pictures are
+//! made up. Original code.
 
 use pdf2sc_importer::Want;
 use pdf2sc_importer::compare::Host;
@@ -72,5 +73,28 @@ fn a_stamp_over_a_view_is_for_construction_and_the_view_stays() {
         assert!(views.len() >= 3, "{end}: {views:?}");
         let said = |r: &String| r.contains("for construction: is it an edge?");
         assert!(rows.iter().any(said), "{end}: {rows:?}");
+    }
+}
+
+/// A plate whose face is filled with a color (#363), without a thickness: its sketch is the outline of five lines and the edge on the
+/// face, as from the same sheet without the fill, and nothing of the fill and of the sizes.
+#[test]
+fn a_filled_face_gives_the_sketch_of_its_outline() {
+    for (case, twin, wanted) in [
+        ("one-tone", "plate-bare", vec![6]),
+        ("two-ways", "plate-bare", vec![6]),
+        ("light-lines", "plate-bare", vec![6]),
+        ("no-rim", "plate-bare", vec![6]),
+        ("hole", "plate-bare-hole", vec![7]),
+        ("two-views", "plate-bare-two-views", vec![7, 4]),
+    ] {
+        for end in ["png", "jpg"] {
+            for name in [
+                format!("{twin}.{end}"),
+                format!("plate-filled-{case}.{end}"),
+            ] {
+                assert_eq!(read(&name).0, wanted, "{name}");
+            }
+        }
     }
 }

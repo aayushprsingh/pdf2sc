@@ -168,7 +168,13 @@ impl Flat<'_> {
             let at_rim =
                 self.has(i, NEAR, |k| k == Is::Paper) && self.has(i, NEAR, |k| k == Is::Fill);
             let (one, two, its) = (light(tone), light(paper), light(own));
-            let least = if at_rim { 2 * noise } else { 0 };
+            // Between a dark fill and black there is less room than that.
+            let room = if two > 127 {
+                one.min(two)
+            } else {
+                255 - one.max(two)
+            };
+            let least = if at_rim { (2 * noise).min(room / 2) } else { 0 };
             let is_line = if two > 127 {
                 its < one.min(two) - least
             } else {
@@ -212,7 +218,13 @@ impl Flat<'_> {
         let lines = (0..self.is.len()).filter(|i| {
             let i = *i;
             let inside = || !self.around(i, 2).any(|k| open[k]);
-            matches!(self.is[i], Is::Paper | Is::Inner | Is::Outer) && {
+            // The soft edge of a black line is darker than the fill. On a pale fill what is a little paler is a ripple.
+            let is_lighter = || {
+                let tone = self.tone(i).map_or(paper, |t| light(t.0));
+                (light(self.pic.c[i]) - tone) * (paper - tone) > 0
+                    && (self.is[i] != Is::Inner || (paper - tone).abs() > DARK)
+            };
+            matches!(self.is[i], Is::Paper | Is::Inner | Is::Outer) && is_lighter() && {
                 let inside = inside();
                 let both = |[a, b]: &[isize; 2]| {
                     is_fill(i, inside, [*a, *b]) && is_fill(i, inside, [-a, -b])
@@ -235,6 +247,21 @@ impl Flat<'_> {
         }
     }
 
+    /// So plain a whole line is at least: less on a fill that is itself near to the ink.
+    fn whole(&self, i: usize) -> i32 {
+        let room = self.tone(i).map_or(255, |t| far(t.0, self.ink()));
+        INK.min(3 * room / 4).max(1)
+    }
+
+    /// The color of a line on this paper.
+    fn ink(&self) -> Color {
+        if light(self.fills.paper) > 127 {
+            [0; 3]
+        } else {
+            [255; 3]
+        }
+    }
+
     /// The colors without the fill.
     fn cleared(&self) -> Vec<Color> {
         let paper = self.fills.paper;
@@ -250,7 +277,15 @@ impl Flat<'_> {
                 return own;
             }
             if is != Is::Ink && is != Is::Light {
-                return paper;
+                // Black fades to the paper by the same greys as a dark fill does: right at a line they are its own.
+                let line = self.around(i, 1).filter(|k| self.is[*k] == Is::Ink);
+                let line = line.map(|k| (self.plainness(k), k)).max();
+                let Some((_, at)) = line.filter(|l| l.0 >= self.whole(l.1)) else {
+                    return paper;
+                };
+                let whole = far(self.pic.c[at], paper).max(1);
+                let part = f64::from(far(own, paper)) / f64::from(whole);
+                return mixed(paper, self.pic.c[at], part.min(1.0));
             }
             // The darkest place of the line beside it has the color of the line.
             let same = self.around(i, NEAR).filter(|k| self.is[*k] == is);
@@ -258,13 +293,14 @@ impl Flat<'_> {
             let (most, at) = best.unwrap_or((self.plainness(i), i));
             // Beside a line the packing of a JPEG leaves ripples, more of color than of light.
             let off = |t: (Color, usize)| (light(own) - light(t.0)).abs();
-            let is_plain =
-                |k: usize| matches!(self.is[k], Is::Ink | Is::Light) && self.plainness(k) >= INK;
-            let is_faint = most < INK && self.tone(i).is_some_and(|t| off(t) < PLAIN);
+            let is_plain = |k: usize| {
+                matches!(self.is[k], Is::Ink | Is::Light) && self.plainness(k) >= self.whole(k)
+            };
+            let is_faint = most < self.whole(at) && self.tone(i).is_some_and(|t| off(t) < PLAIN);
             if is_faint && self.around(i, BLOCK).any(is_plain) {
                 return paper;
             }
-            let part = f64::from(self.plainness(i)) / f64::from(most.max(INK));
+            let part = f64::from(self.plainness(i)) / f64::from(most.max(self.whole(at)));
             let color = self.pic.c[at];
             mixed(
                 paper,
@@ -289,15 +325,20 @@ impl Flat<'_> {
             .filter(|i| self.is[*i] == Is::Fill || self.has(*i, NEAR, |k| k == Is::Fill))
             .collect();
         // A line that only crosses the rim is not it: so each part of the rim is judged as a whole.
-        let of = |i: usize| (i / w / tile) * (w / tile + 1) + i % w / tile;
-        let mut seen = vec![[0_usize; 2]; of(self.is.len()) + w / tile + 2];
+        // At a corner or a crossing it is short, and has many places near other lines: so with the parts around it.
+        let (wide, high) = (w / tile + 1, self.pic.h / tile + 1);
+        let of = |i: usize| (i / w / tile) * wide + i % w / tile;
+        let mut seen = vec![[0_usize; 2]; wide * high];
         for i in &rim {
             let is_line = |k: usize| self.is[k] == Is::Ink && self.plainness(k) >= PLAIN;
             seen[of(*i)][0] += 1;
             seen[of(*i)][1] += usize::from(self.around(*i, NEAR).any(is_line));
         }
         let is_bare = |i: &usize| {
-            let [all, drawn] = seen[of(*i)];
+            let (x, y) = (*i % w / tile, *i / w / tile);
+            let rows = y.saturating_sub(1)..(y + 2).min(high);
+            let near = rows.flat_map(|j| &seen[j * wide..][x.saturating_sub(1)..(x + 2).min(wide)]);
+            let [all, drawn] = near.fold([0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]);
             2 * drawn < all
         };
         rim.into_iter().filter(is_bare).collect()
@@ -338,11 +379,7 @@ pub fn flat(pic: Colors, fills: &Fills) -> Colors {
     let mut c = own.cleared();
     // The edges of a part are heavier than its sizes.
     let wide = (3 * own.pen()).div_ceil(2).max(2);
-    let ink = if light(fills.paper) > 127 {
-        [0; 3]
-    } else {
-        [255; 3]
-    };
+    let ink = own.ink();
     let (before, after) = ((wide - 1) / 2, wide / 2);
     for i in own.bare_rim() {
         let (x, y) = (i % pic.w, i / pic.w);

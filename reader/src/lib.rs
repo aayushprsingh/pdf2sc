@@ -112,10 +112,10 @@ impl fmt::Display for Refusal {
             Self::PictureOnPage => {
                 "a picture on the page has too many pixels. Save the PDF again with a smaller one, and open that"
             }
-            Self::TooMuch => "the page has more lines or texts than a drawing of one part. Print the piece of it with one part as a PDF of its own, and open that",
-            Self::CrowdedPicture => "the picture has more lines or texts than a drawing of one part. Cut the picture to one part, or open the PDF of the drawing",
+            Self::TooMuch => "the page has more lines or texts than a drawing of one part. Open a PDF with one part only",
+            Self::CrowdedPicture => "it has more lines or texts than a drawing of one part. Cut the picture to one part, or open the PDF",
             Self::ColoredPicture => {
-                "its lines cannot be told from the colors that its faces are filled with. Save the picture without the colors, or open the PDF of the drawing"
+                "the colors of its faces hide the lines. Save the picture without the colors, or open the PDF"
             }
             Self::TooLong => {
                 "a part of it is too long when it is unpacked, or its parts together take too long"

@@ -292,9 +292,9 @@ pub fn found(pic: &Colors) -> Found {
         black[first] += usize::from(far(cells.mean[i], [0; 3]) < BLACK);
     }
     let mut widest = vec![0; count.len()];
-    for a in 1..count.len() {
+    for (a, own) in wide.iter().enumerate().skip(1) {
         let first = groups.first(a);
-        widest[first] = wide[a].max(widest[first]);
+        widest[first] = widest[first].max(*own);
     }
     let is_wide = |a: &usize| widest[*a] * CELL >= side;
     // Large words under the drawing are faces as well, but slim ones: a watermark (wash.rs).
